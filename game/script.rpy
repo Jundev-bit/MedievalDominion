@@ -3,56 +3,169 @@
 
 define narrador = Character(None)
 define alaric = Character("Alaric")
+define silas = Character("Silas", color="#D8B878")
+
+
+image silas normal = "images/characters/silas_normal.png"
+
 
 label start:
 
     scene black with fade
 
+    # INTRODUÇÃO — PARTE 1: A CARTA MISTERIOSA
+
+    scene expression "images/backgrounds/pov_olhar_janela.png" with fade
+
     narrador "Reino de Aethelgard."
 
-    narrador "Durante muitos anos, a família Valerius foi conhecida por sua riqueza e influência."
+    narrador "Durante gerações, a família Valerius foi conhecida por sua riqueza, influência e poder."
 
-    narrador "Mas até mesmo as famílias mais poderosas podem cair no esquecimento."
+    narrador "Mas os anos passaram, e o nome Valerius lentamente desapareceu das conversas da nobreza."
 
-    narrador "Em uma noite fria, uma carta inesperada chegou às mãos de Alaric Valerius."
+    narrador "Em uma noite silenciosa, Alaric recebeu uma carta inesperada."
 
-    alaric "Uma carta? Quem poderia estar me procurando?"
+    scene expression "images/backgrounds/carta_selada.png" with fade
 
-    narrador "O envelope estava marcado com o antigo brasão da família."
+    alaric "O brasão dos Valerius..."
 
-    narrador "Ao abrir a correspondência, Alaric encontrou uma notícia inesperada."
+    alaric "Faz anos que não recebo notícias da família."
 
-    narrador "Seu tio havia falecido."
+    narrador "Alaric examinou o pergaminho e começou a ler."
 
-    narrador "E toda a propriedade da família, incluindo a antiga mansão, havia sido deixada para ele."
+    narrador "A mensagem era curta e direta."
 
-    alaric "A Mansão Valerius... Então agora ela pertence a mim."
+    narrador "\"Ao Senhor Alaric,\""
 
-    narrador "Sem conhecer os segredos que o aguardavam, Alaric decidiu retornar às terras de sua família."
+    narrador "Por ordem do Lorde Marven d'Valcrest, você está, por meio desta, formalmente convocado a Highridge Keep com a máxima urgência."
 
-    narrador "Sua jornada estava apenas começando."
+    narrador "Assuntos de extrema importância concernentes ao reino exigem sua presença imediata."
 
-    return
+    narrador "Não se atrase."
 
-    # Show a background. This uses a placeholder by default, but you can
-    # add a file (named either "bg room.png" or "bg room.jpg") to the
-    # images directory to show it.
+    narrador "Assinado: Marven d'Valcrest."
 
-    scene bg room
+    alaric "Assuntos de grande importância?"
 
-    # This shows a character sprite. A placeholder is used, but you can
-    # replace it by adding a file named "eileen happy.png" to the images
-    # directory.
+    alaric "Por que tanto mistério? E por que agora?"
 
-    show eileen happy
+    narrador "A carta não explicava o motivo da convocação."
 
-    # These display lines of dialogue.
+    narrador "Mesmo desconfiado, Alaric sabia que não poderia simplesmente ignorá-la."
 
-    e "You've created a new Ren'Py game."
+    alaric "Muito bem... Parece que chegou a hora de retornar à Mansão Valerius."
 
-    e "Once you add a story, pictures, and music, you can release it to the world!"
+    scene expression "images/backgrounds/sd_cs.png" with fade
+
+    narrador "Na manhã seguinte, Alaric partiu rumo às terras de sua família."
+
+    narrador "Ele ainda não imaginava o que encontraria ao chegar."
+
+    jump intro_parte2
+
+
+# INTRODUÇÃO — PARTE 2: A HERANÇA
+
+label intro_parte2:
 
     
-    # This ends the game.
+
+    scene black with fade
+
+    narrador "Após uma longa jornada pelas estradas de Aethelgard, Alaric finalmente alcançou as antigas terras de sua família."
+
+    narrador "A chuva havia cessado, mas o céu permanecia cinzento."
+
+    scene expression "images/backgrounds/intro_chegada.png" with dissolve
+
+    narrador "Diante dele estava a Mansão Valerius."
+
+    narrador "A propriedade, outrora símbolo de riqueza e prestígio, agora apresentava sinais evidentes de abandono."
+
+    alaric "Então... este é o estado da antiga mansão?"
+
+    alaric "Parece que ninguém cuida deste lugar há anos."
+
+    narrador "Enquanto Alaric observava a construção, a porta principal se abriu lentamente."
+
+    show silas normal onlayer master zorder 100:
+        zoom 0.65
+        xalign 0.5
+        yalign 1.0
+
+    with dissolve
+
+    silas "Senhor Alaric?"
+
+    alaric "Sim. E você seria...?"
+
+    silas "Meu nome é Silas. Sou a governanta desta propriedade."
+
+    silas "Estávamos esperando sua chegada."
+
+    alaric "Recebi uma carta exigindo minha presença com urgência."
+
+    alaric "Mas ninguém se deu ao trabalho de explicar o motivo."
+
+    silas "Compreendo sua indignação, senhor."
+
+    silas "Infelizmente, tenho notícias que talvez sejam difíceis de receber."
+
+    alaric "Notícias?"
+
+    silas "Seu tio... faleceu recentemente."
+
+    narrador "Por alguns instantes, Alaric permaneceu em silêncio."
+
+    alaric "Meu tio está morto?"
+
+    silas "Sim, senhor. Sinto muito por sua perda."
+
+    alaric "E por que ninguém me informou antes?"
+
+    silas "As circunstâncias foram complicadas. A propriedade passou por momentos difíceis."
+
+    silas "Mas existe outra questão que preciso comunicar."
+
+    alaric "Estou ouvindo."
+
+    silas "Seu tio deixou um testamento."
+
+    silas "De acordo com sua última vontade, o senhor é o único herdeiro da Mansão Valerius."
+
+    alaric "Eu?"
+
+    alaric "Ele deixou tudo isso para mim?"
+
+    silas "Sim, senhor. A mansão e suas dependências agora estão sob sua responsabilidade."
+
+    narrador "Alaric voltou os olhos para a construção deteriorada."
+
+    alaric "Uma mansão abandonada..."
+
+    alaric "Não sei se devo considerar isso uma herança ou um problema."
+
+    silas "Talvez um pouco dos dois, senhor."
+
+    silas "Mas acredito que a propriedade ainda possa recuperar sua antiga grandeza."
+
+    alaric "Veremos."
+
+    silas "De qualquer forma, o senhor deve estar exausto da viagem."
+
+    silas "Preparei um quarto para que possa descansar."
+
+    alaric "Agradeço, Silas."
+
+    silas "Amanhã teremos outros assuntos importantes para tratar."
+
+    narrador "Sem compreender completamente a situação, Alaric entrou na mansão que agora lhe pertencia."
+
+    narrador "Ele ainda não sabia que sua herança escondia um problema muito maior."
+
+    hide silas normal with dissolve
+
+    scene black with fade
 
     return
+
