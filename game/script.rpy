@@ -87,6 +87,23 @@ init python:
 
         return (recebidos, conquistados)
 
+# Recompensas para a interface clicável de conversa do sandbox.
+init python:
+    def sandbox_silas_conversar():
+        pontos, coracoes = ganhar_afinidade_silas(2)
+        ganho_confianca = min(1, 100 - renpy.store.silas_confianca)
+        renpy.store.silas_confianca += ganho_confianca
+        renpy.notify("Silas: Afinidade +{} | Confiança +{}".format(pontos, ganho_confianca))
+        if coracoes:
+            renpy.notify("Silas: +{} coração!".format(coracoes))
+
+    def sandbox_silas_flertar():
+        pontos, coracoes = ganhar_afinidade_silas(5)
+        renpy.notify("Silas: Afinidade +{}".format(pontos))
+        if coracoes:
+            renpy.notify("Silas: +{} coração!".format(coracoes))
+
+
 # ==========================================
 # TRANSFORM PADRÃO PARA NPCs NO DIÁLOGO
 # ==========================================
@@ -981,6 +998,8 @@ label intro_parte3:
 
 label inicio_sandbox:
 
+    $ hud_desbloqueada = True
+
     scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png" with fade
 
     narrador "Mansão Valerius — Primeiro dia."
@@ -1012,25 +1031,25 @@ label inicio_sandbox:
 
 
 # ==========================================
-# MENU TEMPORÁRIO DA MANSÃO
+# NAVEGAÇÃO VISUAL DA MANSÃO (SANDBOX)
 # ==========================================
 
 label menu_mansao:
 
     scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png"
 
-    menu:
+    # A tela está definida em game/sandbox_npcs.rpy.
+    # A HUD continua sendo desenhada por game/hud.rpy.
+    call screen exploracao_salao
 
-        "O que Alaric deseja fazer?"
+    if _return == "escritorio":
+        jump visitar_escritorio
 
-        "Visitar o escritório":
-            jump visitar_escritorio
+    elif _return == "financas":
+        jump consultar_financas
 
-        "Conversar com Silas":
-            jump conversar_silas
-
-        "Consultar a situação financeira":
-            jump consultar_financas
+    # Mantém o salão como hub quando a exploração terminar.
+    jump menu_mansao
 
 
 label visitar_escritorio:
@@ -1164,13 +1183,13 @@ label consultar_financas:
 # ==========================================
 # TELA DE STATUS — reutilizável para NPCs
 # ==========================================
-screen status_personagens():
+screen status_personagens(via_hud=False):
 
     modal True
     zorder 100
     default indice_npc = 0
 
-        # Índices das personagens já conhecidas
+    # Índices das personagens já conhecidas
     $ disponiveis = []
 
     if silas_conhecida:
@@ -1189,6 +1208,11 @@ screen status_personagens():
         $ disponiveis.append(4)
 
     $ npc_atual = disponiveis[indice_npc % len(disponiveis)] if disponiveis else -1
+    $ nome = "Nenhuma personagem conhecida"
+    $ afinidade = 0
+    $ confianca = 0
+    $ coracoes = 0
+    $ descricao = "Converse com uma personagem para desbloquear seu perfil."
 
     add "images/ui/menu/status_personagens.png" xysize (1920, 1080)
 
@@ -1230,10 +1254,10 @@ screen status_personagens():
             
     elif npc_atual == 3:
         $ nome = "Mira"
-        $ afinidade = freya_afinidade
-        $ confianca = freya_confianca
-        $ coracoes = freya_coracoes
-        $ descricao = "Ferreira de Aethelgard. Forte, competitiva e determinada."
+        $ afinidade = mira_afinidade
+        $ confianca = mira_confianca
+        $ coracoes = mira_coracoes
+        $ descricao = "Personagem de Aethelgard. Perfil em desenvolvimento."
 
         add "images/npcs/Mira_normal.jpg":
             xpos 365
@@ -1243,10 +1267,10 @@ screen status_personagens():
 
     elif npc_atual == 4:
         $ nome = "Lyra"
-        $ afinidade = freya_afinidade
-        $ confianca = freya_confianca
-        $ coracoes = freya_coracoes
-        $ descricao = "Ferreira de Aethelgard. Forte, competitiva e determinada."
+        $ afinidade = lyra_afinidade
+        $ confianca = lyra_confianca
+        $ coracoes = lyra_coracoes
+        $ descricao = "Personagem de Aethelgard. Perfil em desenvolvimento."
 
         add "images/npcs/lyra_normal.jpg":
             xpos 365
@@ -1306,16 +1330,38 @@ screen status_personagens():
         ypos 388
         xysize (95, 145)
         background None
-        action SetScreenVariable("indice_npc", (indice_npc - 1) % len(disponiveis)) 
+        action SetScreenVariable("indice_npc", (indice_npc - 1) % max(1, len(disponiveis)))
 
+    # SETA ESQUERDA
+    button:
+        xpos 260
+        ypos 388
+        xysize (95, 145)
+        background None
+        action SetScreenVariable("indice_npc", (indice_npc - 1) % max(1, len(disponiveis)))
+
+    # SETA DIREITA
     button:
         xpos 830
         ypos 388
         xysize (95, 145)
         background None
-        action SetScreenVariable("indice_npc", (indice_npc + 1) % len(disponiveis)) 
+        action SetScreenVariable("indice_npc", (indice_npc + 1) % max(1, len(disponiveis)))
+
+    # BOTÃO VOLTAR
     textbutton "Voltar":
-        xpos 1640
+        xpos 1660
         ypos 950
+        xsize 170
+        ysize 65
+
         text_size 34
-        action Return()
+        text_color "#F4D9A0"
+        background Solid("#29130F")
+        hover_background Solid("#684022")
+
+        action If(
+            via_hud,
+            Hide("status_personagens"),
+            Return()
+        )    

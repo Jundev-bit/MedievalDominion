@@ -1,0 +1,275 @@
+# =========================================
+# MEDIEVAL DOMINION - HUD PRINCIPAL
+# =========================================
+
+# A HUD começa bloqueada durante a introdução.
+default hud_desbloqueada = False
+
+init python:
+    if "hud_fixo" not in config.overlay_screens:
+        config.overlay_screens.append("hud_fixo")
+
+
+# ANIMACAO AO PASSAR O MOUSE
+transform hud_hover:
+    zoom 1.0
+
+    on hover:
+        linear 0.18 zoom 1.10
+
+    on idle:
+        linear 0.18 zoom 1.0
+
+
+# MENU FIXO DOS CENARIOS
+screen hud_fixo():
+
+    zorder 20
+
+    # Esconde os icones durante dialogos,
+    # escolhas e outras telas abertas.
+    if hud_desbloqueada and not (
+        renpy.get_screen("say")
+        or renpy.get_screen("choice")
+        or renpy.get_screen("main_menu")
+        or renpy.get_screen("status_personagens")
+        or renpy.get_screen("inventario_hud")
+        or renpy.get_screen("hud_em_desenvolvimento")
+        or renpy.get_screen("conversa_silas")
+    ):
+
+        # PAINEL DE HORA< DIA E DINHEIRO
+        fixed:
+            xpos 35
+            ypos -15
+            xsize 600
+            ysize 200
+
+            add "images/ui/hud/painel_atributos.png":
+                xysize (600, 200)
+
+            # Horário americano
+            text "[horario_formatado()]":
+                xpos 115
+                ypos 87
+                size 25
+                color "#F4D9A0"
+
+            # Dia (até 4 dígitos)
+            text "[dia_atual]":
+                xpos 315
+                ypos 87
+                size 25
+                color "#F4D9A0"
+
+            # Quantidade de moedas
+            text "[dinheiro:,]":
+                xpos 445
+                ypos 87
+                size 25
+                color "#F4D9A0"    
+
+        hbox:
+            xalign 0.95
+            ypos 45
+            spacing 15
+            
+
+            # QUESTS
+            imagebutton:
+                idle Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
+                hover Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
+                xysize (85, 85)
+                at hud_hover
+                action Show("hud_em_desenvolvimento", titulo="Missões")
+                tooltip "Missões"
+
+            # INVENTÁRIO
+            fixed:
+                xsize 85
+                ysize 85
+
+                imagebutton:
+                    idle Transform(
+                        "images/ui/hud/inventario.jpg",
+                        xysize=(100, 100)
+                    )
+                    hover Transform(
+                        "images/ui/hud/inventario.jpg",
+                        xysize=(100, 100)
+                    )
+                    xpos -7
+                    ypos -7
+                    at hud_hover
+                    action Show("inventario_hud")
+                    tooltip "Inventário"
+
+            # STATUS DO JOGADOR
+            imagebutton:
+                idle Transform("images/ui/hud/status.jpg", xysize=(85, 85))
+                hover Transform("images/ui/hud/status.jpg", xysize=(85, 85))
+                xysize (85, 85)
+                at hud_hover
+                action Show("hud_em_desenvolvimento", titulo="Status do jogador")
+                tooltip "Status"
+
+            # RELACIONAMENTOS
+            imagebutton:
+                idle Transform("images/ui/hud/relacionamento.jpg", xysize=(85, 85))
+                hover Transform("images/ui/hud/relacionamento.jpg", xysize=(85, 85))
+                xysize (85, 85)
+                at hud_hover
+                action Show("status_personagens", via_hud=True)
+                tooltip "Relacionamentos"
+
+# =========================================
+# TELA DO INVENTARIO
+# =========================================
+
+screen inventario_hud():
+
+    modal True
+    zorder 200
+
+    default item_selecionado = None
+
+    # Fundo escurecido
+    add Solid("#000000BB")
+
+    # Interface central do inventario
+    fixed:
+        xalign 0.5
+        yalign 0.5
+        xsize 700
+        ysize 955
+
+        add "images/ui/inventory/inventario_base.png":
+            xysize (700, 955)
+
+        # =====================================
+        # SLOTS COM IMAGENS E QUANTIDADES
+        # =====================================
+
+        # =====================================
+        # INVENTARIO - 4 COLUNAS X 3 LINHAS
+        # =====================================
+
+        for indice, item_id in enumerate(ITENS_INVENTARIO):
+
+            $ quantidade = inventario_quantidades.get(item_id, 0)
+
+            button:
+                xpos (115 + (indice % 4) * 125)
+                ypos (135 + (indice // 4) * 125)
+
+                xsize 110
+                ysize 110
+
+                background None
+                hover_background Solid("#D9B66A33")
+
+                action SetScreenVariable("item_selecionado", item_id)
+
+                if quantidade > 0:
+
+                    # ICONE CENTRALIZADO
+                    add Transform(
+                        IMAGENS_ITENS[item_id],
+                        xysize=(82, 82),
+                        fit="contain"
+                    ):
+                        xalign 0.5
+                        yalign 0.5
+
+                    # QUANTIDADE NO CANTO INFERIOR DIREITO
+                    text str(quantidade):
+                        xpos 75
+                        ypos 79
+                        xsize 30
+                        text_align 1.0
+                        size 20
+                        bold True
+                        color "#FFFFFF"
+                        outlines [(2, "#000000", 0, 0)]
+
+        # =====================================
+        # MEIO - DESCRICAO DO ITEM
+        # =====================================
+
+        if item_selecionado is not None:
+
+            $ item = ITENS_INVENTARIO[item_selecionado]
+
+            text item["descricao"]:
+                xpos 130
+                ypos 635
+                xsize 475
+                size 21
+                color "#40261D"
+
+            # =================================
+            # INFERIOR - UTILIDADE DO ITEM
+            # =================================
+
+            text item["utilidade"]:
+                xpos 130
+                ypos 770
+                xsize 475
+                size 21
+                color "#40261D"
+
+        else:
+
+            text "Selecione um item para consultar sua descricao.":
+                xpos 130
+                ypos 635
+                xsize 475
+                size 21
+                color "#40261D"
+
+            text "A utilidade do item aparecera aqui.":
+                xpos 130
+                ypos 770
+                xsize 475
+                size 21
+                color "#40261D"
+
+    # Fechar inventario
+    textbutton "Voltar":
+        xpos 1570
+        ypos 950
+        text_size 32
+        action Hide("inventario_hud")
+
+    key "K_ESCAPE" action Hide("inventario_hud")
+
+# =========================================
+# TELAS AINDA NAO IMPLEMENTADAS
+# =========================================
+
+screen hud_em_desenvolvimento(titulo):
+
+    modal True
+    zorder 200
+
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        padding (45, 35)
+
+        vbox:
+            spacing 20
+
+            text titulo:
+                size 44
+                color "#F4D9A0"
+
+            text "Sistema em desenvolvimento.":
+                size 30
+
+            textbutton "Voltar":
+                action Hide("hud_em_desenvolvimento")
+
+    key "K_ESCAPE" action Hide("hud_em_desenvolvimento")
