@@ -148,17 +148,17 @@ screen inventario_hud():
 
                 # POSICOES INDIVIDUAIS DOS 12 SLOTS
         $ posicoes_slots = [
-            (120, 140),  # 1 - Erva Vermelha
-            (240, 140),  # 2 - Erva Azul
-            (360, 140),  # 3 - Erva Verde
-            (485, 130),  # 4 - Ferro
+            (128, 150),  # 1 - Erva Vermelha
+            (240, 150),  # 2 - Erva Azul
+            (350, 150),  # 3 - Erva Verde
+            (450, 150),  # 4 - Ferro
 
-            (115, 260),  # 5 - Cobre
+            (125, 260),  # 5 - Cobre
             (240, 260),  # 6 - Bronze
-            (360, 260),  # 7 - Rosa
-            (480, 260),  # 8 - Chocolate
+            (350, 260),  # 7 - Rosa
+            (460, 260),  # 8 - Chocolate
 
-            (122, 390),  # 9  - Buque
+            (130, 370),  # 9  - Buque
             (240, 385),  # 10 - Vazio
             (365, 385),  # 11 - Vazio
             (490, 385),  # 12 - Vazio

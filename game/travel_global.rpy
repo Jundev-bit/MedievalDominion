@@ -36,7 +36,7 @@ screen barra_navegacao(nome, destino, posicao):
 
         background None
 
-        action SetVariable("comodo_atual", destino)
+        action SetVariable("viajar_com_tempo", destino)
 
         fixed:
             xsize 420
@@ -70,9 +70,11 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Armazém", "armazem", 1)
         use barra_navegacao("Cozinha", "cozinha", 2)
 
-    elif comodo_atual in ("Escritorio"):
+    elif comodo_atual in ("escritorio"):
 
-        use barra_navegacao("Voltar ao Salão", "salao", 0)
+        use barra_reformas_escritorio
+
+        use barra_navegacao("Voltar ao Salão", "salao", 1)
 
     elif comodo_atual == "corredor_superior":
 
@@ -81,9 +83,24 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Alquimia", "alquimia", 2)
         use barra_navegacao("Banheiro", "banheiro", 3)
 
-    elif comodo_atual in ("master_room", "hospedes", "alquimia", "banheiro"):
+    # ACOES DO QUARTO PRINCIPAL
+    elif comodo_atual == "master_room":
 
-        use barra_navegacao("Voltar ao Corredor", "corredor_superior", 0)
+        use barra_acao_master("Dormir", "painel_dormir_master", 0)
+
+        use barra_acao_master("Chamar NPC", "painel_chamar_npc_master", 1)
+            
+        use barra_navegacao("Voltar ao Corredor","corredor_superior", 2)
+
+
+    # OUTROS COMODOS DO ANDAR SUPERIOR
+    elif comodo_atual in ("hospedes", "alquimia", "banheiro"):
+
+        use barra_navegacao(
+            "Voltar ao Corredor",
+            "corredor_superior",
+            0
+        )
 
     elif comodo_atual == "armazem":
 
@@ -97,6 +114,10 @@ screen menu_navegacao_mansao():
 
         use barra_navegacao("Voltar ao Salão", "salao", 0)
         use barra_navegacao("Armazém", "armazem", 1)
+    
+    elif comodo_atual in ("ferreiro"):
+
+        use barra_navegacao("Voltar ao Salão", "salao", 0)
 
     elif comodo_atual in ("subsolo"):
 

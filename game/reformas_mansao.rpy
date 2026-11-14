@@ -1,0 +1,462 @@
+# ==========================================
+# MEDIEVAL DOMINION
+# SISTEMA DE REFORMAS DA MANSAO
+# ==========================================
+
+# PROGRESSO DE CADA COMODO
+# Nivel 1 = abandonado
+# Nivel 2 = reforma
+# Nivel 3 = completo
+
+default niveis_reforma = {
+    "salao": 1,
+    "escritorio": 1,
+    "armazem": 1,
+    "cozinha": 1,
+    "master_room": 1,
+    "hospedes": 1,
+    "alquimia": 1,
+    "ferreiro": 1,
+    "corredor_superior": 1,
+    "banheiro": 1,
+}
+
+# Obras em andamento:
+# { "comodo": {"nivel": 2, "fim": 3000} }
+
+default obras_reforma = {}
+
+
+init python:
+
+    # IMAGENS REAIS DO PROJETO
+
+    CENARIOS_REFORMA = {
+
+        "salao": [
+            "images/backgrounds/salao_principal_nivel_1_abandonado.png",
+            "images/backgrounds/salao_principal_nivel_2_reforma.png",
+            "images/backgrounds/salao_principal_nivel_3_completo.png",
+        ],
+
+        "escritorio": [
+            "images/backgrounds/escritorio_nivel_1_abandonado.png",
+            "images/backgrounds/escritorio_nivel_2_reforma.png",
+            "images/backgrounds/escritorio_nivel_3_completo.png",
+        ],
+
+        "armazem": [
+            "images/backgrounds/armazem_nivel_1_abandonado.png",
+            "images/backgrounds/armazem_nivel_2_reforma.png",
+            "images/backgrounds/armazem_nivel_3_completo.png",
+        ],
+
+        "cozinha": [
+            "images/backgrounds/cozinha nv 1.png",
+            "images/backgrounds/cozinha nv 2.png",
+            "images/backgrounds/cozinha nv 3.png",
+        ],
+
+        "master_room": [
+            "images/backgrounds/master_room nv 1.png",
+            "images/backgrounds/master_room nv 2.png",
+            "images/backgrounds/master_room nv 3.png",
+        ],
+
+        "hospedes": [
+            "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
+            "images/backgrounds/quarto_de_hospedes_nivel_2_reforma.png",
+            "images/backgrounds/quarto_de_hospedes_nivel_3_completo.png",
+        ],
+
+        "alquimia": [
+            "images/backgrounds/alquimia nv 1.png",
+            "images/backgrounds/alquimia nv 2.png",
+            "images/backgrounds/alquimia nv 3.png",
+        ],
+
+        "ferreiro": [
+            "images/backgrounds/ferreiro_nivel_1_abandonado.png",
+            "images/backgrounds/ferreiro_nivel_2_reforma.png",
+            "images/backgrounds/ferreiro_nivel_3_completo.png",
+        ],
+
+        "corredor_superior": [
+            "images/backgrounds/corredor_nivel_1.png",
+            "images/backgrounds/corredor_nivel_2.png",
+            "images/backgrounds/corredor_nivel_3.png",
+        ],
+
+        "banheiro": [
+            "images/backgrounds/banheiro_nivel_1.png",
+            "images/backgrounds/banheiro_nivel_2.png",
+            "images/backgrounds/banheiro_nivel_3.png",
+        ],
+    }
+
+    # LOCAIS EXIBIDOS NO MENU
+
+    LOCAIS_REFORMA = [
+        ("salao", "Salao Principal"),
+        ("escritorio", "Escritorio"),
+        ("armazem", "Armazem"),
+        ("cozinha", "Cozinha"),
+        ("master_room", "Master Room"),
+        ("hospedes", "Quarto de Hospedes"),
+        ("alquimia", "Alquimia"),
+        ("ferreiro", "Forja"),
+        ("corredor_superior", "Corredor Superior"),
+        ("banheiro", "Banheiro"),
+    ]
+
+    # TEMPO DE CONSTRUCAO EM DIAS
+    # Coloque 0 para reformas instantaneas.
+
+    DIAS_REFORMA = {
+        2: 1,
+        3: 2,
+    }
+
+    # CUSTOS CONFIGURAVEIS
+    # Zero por enquanto para facilitar os testes.
+
+    CUSTOS_REFORMA = {
+        2: 0,
+        3: 0,
+    }
+
+
+    def normalizar_comodo_reforma(comodo):
+
+        # O destino legado usa o mesmo quarto principal.
+        if comodo == "andar_superior":
+            return "master_room"
+
+        return comodo
+
+
+    def nivel_atual_reforma(comodo):
+
+        comodo = normalizar_comodo_reforma(comodo)
+
+        return niveis_reforma.get(comodo, 1)
+
+
+    def imagem_cenario_mansao(comodo):
+
+        comodo_reforma = normalizar_comodo_reforma(comodo)
+
+        if comodo_reforma in CENARIOS_REFORMA:
+
+            nivel = nivel_atual_reforma(comodo_reforma)
+
+            return CENARIOS_REFORMA[comodo_reforma][nivel - 1]
+
+        # Mantem os cenarios que ainda nao possuem upgrades.
+        return CENARIOS_MANSAO[comodo]
+
+
+    def minuto_total_jogo():
+
+        return (
+            (dia_atual - 1) * 1440
+            + hora_atual * 60
+            + minuto_atual
+        )
+
+
+    def prazo_obra_formatado(comodo):
+
+        obra = obras_reforma.get(comodo)
+
+        if obra is None:
+            return ""
+
+        fim = obra["fim"]
+
+        dia = fim // 1440 + 1
+        hora = (fim % 1440) // 60
+        minuto = fim % 60
+
+        return "Dia {} - {:02d}:{:02d}".format(
+            dia, hora, minuto
+        )
+
+
+    def concluir_reformas():
+
+        concluidas = []
+        agora = minuto_total_jogo()
+
+        for comodo, obra in list(obras_reforma.items()):
+
+            if agora >= obra["fim"]:
+
+                niveis_reforma[comodo] = obra["nivel"]
+
+                del obras_reforma[comodo]
+
+                concluidas.append(comodo)
+
+        if concluidas:
+
+            renpy.notify(
+                "{} reforma(s) concluida(s)!".format(
+                    len(concluidas)
+                )
+            )
+
+            renpy.restart_interaction()
+
+
+    def iniciar_reforma(comodo):
+
+        global ouro
+
+        comodo = normalizar_comodo_reforma(comodo)
+
+        concluir_reformas()
+
+        if comodo not in CENARIOS_REFORMA:
+            renpy.notify("Local indisponivel.")
+            return
+
+        if comodo in obras_reforma:
+            renpy.notify("Este local ja possui uma obra.")
+            return
+
+        nivel = nivel_atual_reforma(comodo)
+
+        if nivel >= 3:
+            renpy.notify("Este local ja esta completo.")
+            return
+
+        proximo_nivel = nivel + 1
+
+        custo = CUSTOS_REFORMA[proximo_nivel]
+
+        if ouro < custo:
+            renpy.notify("Ouro insuficiente.")
+            return
+
+        ouro -= custo
+
+        duracao = DIAS_REFORMA[proximo_nivel] * 1440
+
+        obras_reforma[comodo] = {
+            "nivel": proximo_nivel,
+            "fim": minuto_total_jogo() + duracao,
+        }
+
+        # Permite obras instantaneas quando duracao = 0.
+        if duracao == 0:
+            concluir_reformas()
+        else:
+            renpy.notify("Reforma iniciada!")
+
+        renpy.restart_interaction()
+
+    # ==========================================
+# PAINEL DE REFORMAS
+# ==========================================
+
+screen painel_reformas_mansao():
+
+    modal True
+    zorder 200
+
+    default local_escolhido = "salao"
+
+    add Solid("#000000CC")
+
+    # Verifica obras enquanto o painel estiver aberto.
+    if obras_reforma:
+        timer 0.5 action Function(concluir_reformas) repeat True
+
+    frame:
+
+        xalign 0.5
+        yalign 0.5
+
+        xsize 1480
+        ysize 900
+
+        background Solid("#251018F5")
+        padding (30, 30)
+
+        vbox:
+            spacing 16
+
+            text "REFORMAS DA MANSAO VALERIUS":
+                size 43
+                bold True
+                color "#F4D9A0"
+                xalign 0.5
+
+            text "Selecione um ambiente para restaurar.":
+                size 25
+                color "#FFFFFF"
+                xalign 0.5
+
+            hbox:
+                spacing 25
+
+                # LISTA DOS COMODOS
+
+                viewport:
+
+                    xsize 440
+                    ysize 630
+
+                    scrollbars "vertical"
+                    mousewheel True
+                    draggable True
+
+                    vbox:
+                        spacing 8
+
+                        for chave, nome in LOCAIS_REFORMA:
+
+                            $ nivel = nivel_atual_reforma(chave)
+
+                            textbutton "{} - Nivel {}/3".format(
+                                nome, nivel
+                            ):
+                                xsize 405
+                                text_size 23
+                                text_color "#F4D9A0"
+
+                                action SetScreenVariable(
+                                    "local_escolhido",
+                                    chave
+                                )
+
+                # DETALHES DO LOCAL
+
+                vbox:
+                    spacing 18
+                    xsize 800
+
+                    $ nivel = nivel_atual_reforma(local_escolhido)
+
+                    text "Nivel atual: {}/3".format(nivel):
+                        size 32
+                        color "#E9C477"
+
+                    # PREVIA DO CENARIO ATUAL
+
+                    add Transform(
+                        imagem_cenario_mansao(local_escolhido),
+                        xysize=(780, 440),
+                        fit="contain"
+                    )
+
+                    if local_escolhido in obras_reforma:
+
+                        $ obra = obras_reforma[local_escolhido]
+
+                        text "REFORMA EM ANDAMENTO":
+                            size 28
+                            color "#E9C477"
+
+                        text "Proximo nivel: {}".format(
+                            obra["nivel"]
+                        ):
+                            size 24
+
+                        text "Conclusao: {}".format(
+                            prazo_obra_formatado(local_escolhido)
+                        ):
+                            size 24
+
+                    elif nivel >= 3:
+
+                        text "AMBIENTE COMPLETAMENTE RESTAURADO":
+                            size 26
+                            color "#92D28C"
+
+                    else:
+
+                        $ proximo = nivel + 1
+                        $ custo = CUSTOS_REFORMA[proximo]
+                        $ dias = DIAS_REFORMA[proximo]
+
+                        text "Custo: {} moedas de ouro".format(custo):
+                            size 24
+                            color "#FFFFFF"
+
+                        text "Duracao: {} dia(s)".format(dias):
+                            size 24
+                            color "#FFFFFF"
+
+                        textbutton "Iniciar reforma - Nivel {}".format(
+                            proximo
+                        ):
+                            text_size 28
+                            text_color "#F4D9A0"
+
+                            action Function(
+                                iniciar_reforma,
+                                local_escolhido
+                            )
+
+            hbox:
+                spacing 30
+                xalign 0.5
+
+                # BOTAO PARA TESTAR A PASSAGEM DO TEMPO
+
+                textbutton "Aguardar 1 dia":
+                    text_size 25
+                    action [
+                        Function(avancar_tempo, 1440),
+                        Function(concluir_reformas)
+                    ]
+
+                textbutton "Voltar ao Escritorio":
+                    text_size 25
+                    action Hide("painel_reformas_mansao")
+
+    key "K_ESCAPE" action Hide("painel_reformas_mansao")
+
+
+# ==========================================
+# BARRA DOURADA DE ACESSO NO ESCRITORIO
+# ==========================================
+
+screen barra_reformas_escritorio():
+
+    button:
+
+        xpos 35
+        ypos 800
+
+        xsize 420
+        ysize 90
+
+        background None
+
+        action Show("painel_reformas_mansao")
+
+        fixed:
+            xsize 420
+            ysize 90
+
+            add Transform(
+                "images/ui/hud/painel_viagem.png",
+                xysize=(420, 90)
+            )
+
+            text "Reformas da Mansao":
+
+                xalign 0.5
+                yalign 0.5
+
+                xsize 360
+                text_align 0.5
+
+                size 28
+                bold True
+                color "#F4D9A0"
+
+                outlines [(2, "#29130F", 0, 0)]        

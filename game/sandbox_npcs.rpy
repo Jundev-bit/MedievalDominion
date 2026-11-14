@@ -24,7 +24,11 @@ screen exploracao_salao():
     zorder 0
     modal False
 
-    add CENARIOS_MANSAO[comodo_atual] xysize (1920, 1080)
+    add imagem_cenario_mansao(comodo_atual) xysize (1920, 1080)
+
+    # Verifica automaticamente as obras concluidas
+    if obras_reforma:
+        timer 0.5 action Function(concluir_reformas) repeat True
     
     # Navegacao entre os comodos
     use menu_navegacao_mansao
@@ -47,7 +51,7 @@ screen exploracao_salao():
             xpos 180
             ypos 450
 
-            action SetVariable("comodo_atual", "corredor_superior")
+            action Function("viajar_com_tempo", "corredor_superior")
             tooltip "Subir a escada"
 
     # SETA PARA DESCER AO HALL
@@ -69,8 +73,39 @@ screen exploracao_salao():
             xalign 0.5
             yalign 0.98
 
-            action SetVariable("comodo_atual", "salao")
-            tooltip "Descer ao Hall"    
+            action Function("viajar_com_tempo", "salao")
+            tooltip "Descer ao Hall"
+
+    # ==========================================
+    # SETA PARA ENTRAR NO SUBSOLO
+    # ==========================================
+
+    if comodo_atual == "salao":
+
+        imagebutton:
+
+            idle Transform(
+                "images/ui/hud/seta_oeste.png",
+                xysize=(110, 110),
+                fit="contain"
+            )
+
+            hover Transform(
+                "images/ui/hud/seta_oeste.png",
+                xysize=(120, 120),
+                fit="contain"
+            )
+
+            # Proximo a armadura do salao
+            xpos 720
+            ypos 570
+
+            action Function(
+                viajar_com_tempo,
+                "subsolo"
+            )
+
+            tooltip "Descer ao Subsolo"            
 
     # Silas é clicável no salão e desaparece ao começar a conversa.
     if comodo_atual == "salao" and not renpy.get_screen("conversa_silas"):
@@ -79,7 +114,7 @@ screen exploracao_salao():
             idle Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
             hover Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
             xpos 965
-            ypos 200
+            ypos 400
             action [SetVariable("silas_conhecida", True), Show("conversa_silas")]
             tooltip "Conversar com Silas"
 

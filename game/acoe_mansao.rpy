@@ -1,0 +1,188 @@
+
+# ==========================================
+# MEDIEVAL DOMINION - ACOES DA MANSAO
+# ==========================================
+
+init python:
+
+    # TROCAR DE COMODO - GASTA 10 MINUTOS
+    def viajar_com_tempo(destino):
+
+        if renpy.store.comodo_atual == destino:
+            return
+
+        renpy.store.comodo_atual = destino
+
+        avancar_tempo(10)
+
+        # Atualiza as reformas concluidas.
+        concluir_reformas()
+
+        renpy.restart_interaction()
+
+
+    # DORMIR ATE AS 08:00 DO DIA SEGUINTE
+    def dormir_master_room():
+
+        if renpy.store.comodo_atual != "master_room":
+            return
+
+        minutos_atuais = (
+            renpy.store.hora_atual * 60
+            + renpy.store.minuto_atual
+        )
+
+        minutos_dormindo = (
+            1440 - minutos_atuais + 480
+        )
+
+        avancar_tempo(minutos_dormindo)
+
+        concluir_reformas()
+
+        renpy.notify(
+            "Voce descansou. Um novo dia comecou!"
+        )
+
+        renpy.restart_interaction()
+
+
+# ==========================================
+# BARRAS DE ACOES DO MASTER ROOM
+# ==========================================
+
+screen barra_acao_master(nome, tela, posicao):
+
+    button:
+        xpos 35
+        ypos (800 + posicao * 65)
+
+        xsize 420
+        ysize 90
+
+        background None
+
+        action Show(tela)
+
+        fixed:
+            xsize 420
+            ysize 90
+
+            add Transform(
+                "images/ui/hud/painel_viagem.png",
+                xysize=(420, 90)
+            )
+
+            text nome:
+                xalign 0.5
+                yalign 0.5
+                xsize 360
+                text_align 0.5
+                size 30
+                bold True
+                color "#F4D9A0"
+                outlines [(2, "#29130F", 0, 0)]
+
+
+# ==========================================
+# MENU DE DESCANSO
+# ==========================================
+
+screen painel_dormir_master():
+
+    modal True
+    zorder 200
+
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+
+        xsize 750
+
+        background Solid("#251018F5")
+
+        padding (45, 35)
+
+        vbox:
+            spacing 25
+
+            text "DESCANSAR":
+                size 42
+                bold True
+                color "#F4D9A0"
+                xalign 0.5
+
+            text "Deseja descansar ate a manha seguinte?":
+                size 27
+                color "#FFFFFF"
+                xalign 0.5
+
+            textbutton "Dormir ate as 08:00":
+                xalign 0.5
+                text_size 30
+
+                action [
+                    Hide("painel_dormir_master"),
+                    Function(dormir_master_room)
+                ]
+
+            textbutton "Cancelar":
+                xalign 0.5
+                text_size 28
+                action Hide("painel_dormir_master")
+
+    key "K_ESCAPE" action Hide("painel_dormir_master")
+
+
+# ==========================================
+# MENU PARA CHAMAR NPC
+# ==========================================
+
+screen painel_chamar_npc_master():
+
+    modal True
+    zorder 200
+
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+
+        xsize 760
+
+        background Solid("#251018F5")
+
+        padding (45, 35)
+
+        vbox:
+            spacing 25
+
+            text "CHAMAR PERSONAGEM":
+                size 42
+                bold True
+                color "#F4D9A0"
+                xalign 0.5
+
+            text "Quem deseja chamar aos seus aposentos?":
+                size 25
+                color "#FFFFFF"
+                xalign 0.5
+
+            textbutton "Chamar Silas":
+                xalign 0.5
+                text_size 30
+
+                action [
+                    Hide("painel_chamar_npc_master"),
+                    Show("conversa_silas")
+                ]
+
+            textbutton "Cancelar":
+                xalign 0.5
+                text_size 28
+                action Hide("painel_chamar_npc_master")
+
+    key "K_ESCAPE" action Hide("painel_chamar_npc_master")
