@@ -1219,7 +1219,7 @@ screen status_personagens(via_hud=False):
         $ descricao = "Representante do Sindicato da Moeda Sangrenta. Dados ainda não implementados."
 
         add "images/npcs/kaela_fullbody.jpg":
-            xpos 260
+            xpos 350
             ypos 140
             xysize (700, 700)
             fit "contain"

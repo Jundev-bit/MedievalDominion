@@ -36,7 +36,7 @@ screen barra_navegacao(nome, destino, posicao):
 
         background None
 
-        action SetVariable("viajar_com_tempo", destino)
+        action Function(trocar_comodo_10min, destino)
 
         fixed:
             xsize 420

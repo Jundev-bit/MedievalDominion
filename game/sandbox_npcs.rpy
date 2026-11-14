@@ -14,10 +14,35 @@ init python:
         chave = (npc, tipo)
         return romance_interacoes_diarias.get(chave, -1) != dia
 
+    
     def romance_registrar_interacao(npc, tipo, dia):
+
         chave = (npc, tipo)
+
+        # Impede repetir a mesma interacao no mesmo dia.
+        if romance_interacoes_diarias.get(chave, -1) == dia:
+            return
+
+        # Recompensas da Silas.
+        if npc == "silas":
+
+            if tipo == "conversar":
+                sandbox_silas_conversar()
+
+            elif tipo == "flertar":
+                sandbox_silas_flertar()
+
+            elif tipo == "presentear":
+                renpy.notify("Sistema de presentes em desenvolvimento.")
+                
+                return
+
+        # Registra a interacao realizada.
         romance_interacoes_diarias[chave] = dia
+
+        # Atualiza as telas.
         renpy.restart_interaction()
+
 
 screen exploracao_salao():
 
@@ -51,7 +76,7 @@ screen exploracao_salao():
             xpos 180
             ypos 450
 
-            action Function("viajar_com_tempo", "corredor_superior")
+            action Function(trocar_comodo_10min, "corredor_superior")
             tooltip "Subir a escada"
 
     # SETA PARA DESCER AO HALL
@@ -73,7 +98,7 @@ screen exploracao_salao():
             xalign 0.5
             yalign 0.98
 
-            action Function("viajar_com_tempo", "salao")
+            action Function(trocar_comodo_10min, "salao")
             tooltip "Descer ao Hall"
 
     # ==========================================
@@ -101,7 +126,7 @@ screen exploracao_salao():
             ypos 570
 
             action Function(
-                viajar_com_tempo,
+                trocar_comodo_10min,
                 "subsolo"
             )
 

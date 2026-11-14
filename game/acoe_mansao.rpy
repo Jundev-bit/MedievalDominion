@@ -6,7 +6,7 @@
 init python:
 
     # TROCAR DE COMODO - GASTA 10 MINUTOS
-    def viajar_com_tempo(destino):
+    def trocar_comodo_10min(destino):
 
         if renpy.store.comodo_atual == destino:
             return
