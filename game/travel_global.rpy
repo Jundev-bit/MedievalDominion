@@ -17,6 +17,7 @@ init python:
         "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.png",
         "andar_superior": "images/backgrounds/master_room nv 1.png",
         "corredor_superior": "images/backgrounds/corredor_nivel_1.png",
+        "banheiro": "images/backgrounds/banheiro_nivel_1.png",
     }
 
 
@@ -70,8 +71,9 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Master Room", "master_room", 0)
         use barra_navegacao("Quarto de Hóspedes", "hospedes", 1)
         use barra_navegacao("Alquimia", "alquimia", 2)
+        use barra_navegacao("Banheiro", "banheiro", 3)
 
-    elif comodo_atual in ("master_room", "hospedes", "alquimia"):
+    elif comodo_atual in ("master_room", "hospedes", "alquimia", "banheiro"):
 
         use barra_navegacao("Voltar ao Corredor", "corredor_superior", 0)
 

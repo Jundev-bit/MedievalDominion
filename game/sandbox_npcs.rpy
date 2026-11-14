@@ -66,8 +66,8 @@ screen exploracao_salao():
                 fit="contain"
             )
 
-            xpos 1680
-            ypos 800
+            xalign 0.5
+            yalign 0.98
 
             action SetVariable("comodo_atual", "salao")
             tooltip "Descer ao Hall"    
