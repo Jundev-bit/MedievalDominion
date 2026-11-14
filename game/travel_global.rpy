@@ -18,6 +18,10 @@ init python:
         "andar_superior": "images/backgrounds/master_room nv 1.png",
         "corredor_superior": "images/backgrounds/corredor_nivel_1.png",
         "banheiro": "images/backgrounds/banheiro_nivel_1.png",
+        "subsolo": "images/backgrounds/corredor_under.png",
+        "quarto_escravo": "images/backgrounds/quarto_esc.png",
+        "prisao_escravo": "images/backgrounds/prisao_esc.png",
+        "sala_torturar": "images/backgrounds/sala_tor.png",
     }
 
 
@@ -66,6 +70,10 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Armazém", "armazem", 1)
         use barra_navegacao("Cozinha", "cozinha", 2)
 
+    elif comodo_atual in ("Escritorio"):
+
+        use barra_navegacao("Voltar ao Salão", "salao", 0)
+
     elif comodo_atual == "corredor_superior":
 
         use barra_navegacao("Master Room", "master_room", 0)
@@ -81,14 +89,25 @@ screen menu_navegacao_mansao():
 
         use barra_navegacao("Forja", "ferreiro", 0)
         use barra_navegacao("Voltar ao Salão", "salao", 1)
+        use barra_navegacao("Cozinha", "cozinha", 2)
 
         use barra_registro_armazem
 
-    else:
+    elif comodo_atual in ("cozinha"):
 
         use barra_navegacao("Voltar ao Salão", "salao", 0)
         use barra_navegacao("Armazém", "armazem", 1)
-        use barra_navegacao("Cozinha", "cozinha", 2)
+
+    elif comodo_atual in ("subsolo"):
+
+        use barra_navegacao("Quarto do Escravo", "quarto_escravo", 0)
+        use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
+        use barra_navegacao("Voltar ao Salão", "salao", 2)
+
+    elif comodo_atual in ("quarto_escravo", "sala_torturar"):
+
+        use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)    
+        
 
 screen barra_registro_armazem():
 
