@@ -75,10 +75,11 @@ screen exploracao_salao():
     # Silas é clicável no salão e desaparece ao começar a conversa.
     if comodo_atual == "salao" and not renpy.get_screen("conversa_silas"):
         imagebutton:
-            idle Transform("images/npcs/silas_normal.png", xysize=(330, 650), fit="contain")
-            hover Transform("images/npcs/silas_normal.png", xysize=(330, 650), fit="contain")
-            xpos 1000
-            ypos 330
+            # Silas mais próxima da câmera: ~20% maior, mantendo o centro e os pés.
+            idle Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
+            hover Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
+            xpos 965
+            ypos 200
             action [SetVariable("silas_conhecida", True), Show("conversa_silas")]
             tooltip "Conversar com Silas"
 
