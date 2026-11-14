@@ -1,0 +1,120 @@
+# ==========================================
+# MEDIEVAL DOMINION - NAVEGACAO DA MANSAO
+# ==========================================
+
+default comodo_atual = "salao"
+
+init python:
+
+    CENARIOS_MANSAO = {
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.png",
+        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.png",
+        "armazem": "images/backgrounds/armazem_nivel_1_abandonado.png",
+        "cozinha": "images/backgrounds/cozinha nv 1.png",
+        "master_room": "images/backgrounds/master_room nv 1.png",
+        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
+        "alquimia": "images/backgrounds/alquimia nv 1.png",
+        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.png",
+        "andar_superior": "images/backgrounds/master_room nv 1.png",
+        "corredor_superior": "images/backgrounds/corredor_nivel_1.png",
+    }
+
+
+screen barra_navegacao(nome, destino, posicao):
+
+    button:
+        xpos 35
+        ypos (800 + posicao * 65)
+
+        xsize 420
+        ysize 90
+
+        background None
+
+        action SetVariable("comodo_atual", destino)
+
+        fixed:
+            xsize 420
+            ysize 90
+
+            # Imagem da barra
+            add Transform(
+                "images/ui/hud/painel_viagem.png",
+                xysize=(420, 90)
+            )
+
+            # Nome do local centralizado
+            text nome:
+                xalign 0.5
+                yalign 0.5
+                xsize 360
+                text_align 0.5
+                size 30
+                bold True
+                color "#F4D9A0"
+                outlines [(2, "#29130F", 0, 0)]
+
+
+screen menu_navegacao_mansao():
+
+    zorder 30
+
+    if comodo_atual == "salao":
+
+        use barra_navegacao("Escritório", "escritorio", 0)
+        use barra_navegacao("Armazém", "armazem", 1)
+        use barra_navegacao("Cozinha", "cozinha", 2)
+
+    elif comodo_atual == "corredor_superior":
+
+        use barra_navegacao("Master Room", "master_room", 0)
+        use barra_navegacao("Quarto de Hóspedes", "hospedes", 1)
+        use barra_navegacao("Alquimia", "alquimia", 2)
+
+    elif comodo_atual in ("master_room", "hospedes", "alquimia"):
+
+        use barra_navegacao("Voltar ao Corredor", "corredor_superior", 0)
+
+    elif comodo_atual == "armazem":
+
+        use barra_navegacao("Forja", "ferreiro", 0)
+        use barra_navegacao("Voltar ao Salão", "salao", 1)
+
+        use barra_registro_armazem
+
+    else:
+
+        use barra_navegacao("Voltar ao Salão", "salao", 0)
+        use barra_navegacao("Armazém", "armazem", 1)
+        use barra_navegacao("Cozinha", "cozinha", 2)
+
+screen barra_registro_armazem():
+
+    button:
+        xpos 35
+        ypos 940
+
+        xsize 420
+        ysize 90
+
+        background None
+        action Show("armazem_deposito")
+
+        fixed:
+            xsize 420
+            ysize 90
+
+            add Transform(
+                "images/ui/hud/painel_viagem.png",
+                xysize=(420, 90)
+            )
+
+            text "Registro do Armazém":
+                xalign 0.5
+                yalign 0.5
+                xsize 360
+                text_align 0.5
+                size 28
+                bold True
+                color "#F4D9A0"
+                outlines [(2, "#29130F", 0, 0)]

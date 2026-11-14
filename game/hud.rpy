@@ -146,21 +146,31 @@ screen inventario_hud():
         add "images/ui/inventory/inventario_base.png":
             xysize (700, 955)
 
-        # =====================================
-        # SLOTS COM IMAGENS E QUANTIDADES
-        # =====================================
+                # POSICOES INDIVIDUAIS DOS 12 SLOTS
+        $ posicoes_slots = [
+            (120, 140),  # 1 - Erva Vermelha
+            (240, 140),  # 2 - Erva Azul
+            (360, 140),  # 3 - Erva Verde
+            (485, 130),  # 4 - Ferro
 
-        # =====================================
-        # INVENTARIO - 4 COLUNAS X 3 LINHAS
-        # =====================================
+            (115, 260),  # 5 - Cobre
+            (240, 260),  # 6 - Bronze
+            (360, 260),  # 7 - Rosa
+            (480, 260),  # 8 - Chocolate
+
+            (122, 390),  # 9  - Buque
+            (240, 385),  # 10 - Vazio
+            (365, 385),  # 11 - Vazio
+            (490, 385),  # 12 - Vazio
+        ]
 
         for indice, item_id in enumerate(ITENS_INVENTARIO):
 
             $ quantidade = inventario_quantidades.get(item_id, 0)
 
             button:
-                xpos (115 + (indice % 4) * 125)
-                ypos (135 + (indice // 4) * 125)
+                xpos posicoes_slots[indice][0]
+                ypos posicoes_slots[indice][1]
 
                 xsize 110
                 ysize 110

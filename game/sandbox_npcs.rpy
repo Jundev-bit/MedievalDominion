@@ -9,6 +9,7 @@ default romance_interacoes_diarias = {}
 
 init python:
 
+
     def romance_pode_interagir(npc, tipo, dia):
         chave = (npc, tipo)
         return romance_interacoes_diarias.get(chave, -1) != dia
@@ -23,10 +24,56 @@ screen exploracao_salao():
     zorder 0
     modal False
 
-    add "images/backgrounds/salao_principal_nivel_1_abandonado.png" xysize (1920, 1080)
+    add CENARIOS_MANSAO[comodo_atual] xysize (1920, 1080)
+    
+    # Navegacao entre os comodos
+    use menu_navegacao_mansao
+
+        # SETA PARA SUBIR A ESCADA DO HALL
+    if comodo_atual == "salao":
+
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_noroeste.png",
+                xysize=(110, 110),
+                fit="contain"
+            )
+            hover Transform(
+                "images/ui/hud/seta_noroeste.png",
+                xysize=(120, 120),
+                fit="contain"
+            )
+
+            xpos 180
+            ypos 450
+
+            action SetVariable("comodo_atual", "corredor_superior")
+            tooltip "Subir a escada"
+
+    # SETA PARA DESCER AO HALL
+    if comodo_atual == "corredor_superior":
+
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(140, 140),
+                fit="contain"
+            )
+
+            hover Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(155, 155),
+                fit="contain"
+            )
+
+            xpos 1680
+            ypos 800
+
+            action SetVariable("comodo_atual", "salao")
+            tooltip "Descer ao Hall"    
 
     # Silas é clicável no salão e desaparece ao começar a conversa.
-    if not renpy.get_screen("conversa_silas"):
+    if comodo_atual == "salao" and not renpy.get_screen("conversa_silas"):
         imagebutton:
             idle Transform("images/npcs/silas_normal.png", xysize=(330, 650), fit="contain")
             hover Transform("images/npcs/silas_normal.png", xysize=(330, 650), fit="contain")
@@ -36,24 +83,7 @@ screen exploracao_salao():
             tooltip "Conversar com Silas"
 
     # Navegação do salão: substitui o menu textual antigo.
-    textbutton "Escritório":
-        xpos 70
-        ypos 860
-        text_size 32
-        action Return("escritorio")
-
-    textbutton "Relatório financeiro":
-        xpos 70
-        ypos 935
-        text_size 32
-        action Return("financas")
-
-    textbutton "Armazém":
-        xpos 20
-        ypos 690
-        text_size 30
-        action Show("armazem_deposito")    
-
+    
 
 screen conversa_silas():
 

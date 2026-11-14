@@ -1036,29 +1036,14 @@ label inicio_sandbox:
 
 label menu_mansao:
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png"
-
-    # A tela está definida em game/sandbox_npcs.rpy.
-    # A HUD continua sendo desenhada por game/hud.rpy.
     call screen exploracao_salao
 
-    if _return == "escritorio":
-        jump visitar_escritorio
-
-    elif _return == "financas":
-        jump consultar_financas
-
-    # Mantém o salão como hub quando a exploração terminar.
     jump menu_mansao
 
 
 label visitar_escritorio:
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado.png" with fade
-
-    alaric "Este escritório será o centro da administração da mansão."
-
-    alaric "Ainda tenho muitos documentos para examinar."
+    $ comodo_atual = "escritorio"
 
     jump menu_mansao
 
