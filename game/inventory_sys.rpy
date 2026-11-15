@@ -103,8 +103,8 @@ default inventario_quantidades = {
     "cobre": 2,
     "bronze": 2,
     "rosa": 1,
-    "chocolate": 1,
-    "buque_flores": 1
+    "chocolate": 3,
+    "buque_flores": 3
 }
 
 

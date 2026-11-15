@@ -92,6 +92,15 @@ init python:
             "images/backgrounds/banheiro_nivel_2.png",
             "images/backgrounds/banheiro_nivel_3.png",
         ],
+        "sala_refeicao": [
+            "images/backgrounds/salao_refeicao_nivel_1_abandonado.png",
+            "images/backgrounds/salao_refeicao_nivel_2_reforma.png",
+            "images/backgrounds/salao_refeicao_nivel_3_completo.png",
+        ],
+        "destilaria": [
+            "images/backgrounds/destilaria_nivel_2.png",
+            "images/backgrounds/destilaria_nivel_3.png",
+        ],
     }
 
     # LOCAIS EXIBIDOS NO MENU
@@ -121,8 +130,8 @@ init python:
     # Zero por enquanto para facilitar os testes.
 
     CUSTOS_REFORMA = {
-        2: 0,
-        3: 0,
+        2: 10000,
+        3: 20000,
     }
 
 
@@ -211,8 +220,6 @@ init python:
 
     def iniciar_reforma(comodo):
 
-        global ouro
-
         comodo = normalizar_comodo_reforma(comodo)
 
         concluir_reformas()
@@ -233,13 +240,12 @@ init python:
 
         proximo_nivel = nivel + 1
 
+        
         custo = CUSTOS_REFORMA[proximo_nivel]
 
-        if ouro < custo:
-            renpy.notify("Ouro insuficiente.")
+        # Só inicia a obra se conseguir pagar.
+        if not gastar_ouro(custo):
             return
-
-        ouro -= custo
 
         duracao = DIAS_REFORMA[proximo_nivel] * 1440
 
@@ -381,6 +387,21 @@ screen painel_reformas_mansao():
                         $ custo = CUSTOS_REFORMA[proximo]
                         $ dias = DIAS_REFORMA[proximo]
 
+
+                        # SALDO E CUSTO DA REFORMA
+                        text "Saldo disponível: {} moedas".format(
+                            formatar_ouro(ouro)
+                        ):
+                            size 24
+                            color "#E9C477"
+
+                        text "Custo da reforma: {} moedas".format(
+                            formatar_ouro(custo)
+                        ):
+                            size 24
+                            color "#FFFFFF"
+
+
                         text "Custo: {} moedas de ouro".format(custo):
                             size 24
                             color "#FFFFFF"
@@ -412,6 +433,16 @@ screen painel_reformas_mansao():
                         Function(avancar_tempo, 1440),
                         Function(concluir_reformas)
                     ]
+
+                
+                # BOTAO TEMPORARIO PARA TESTAR ECONOMIA
+                if config.developer:
+
+                    textbutton "TESTE: +20.000 moedas":
+                        text_size 25
+                        text_color "#92D28C"
+                        action Function(ganhar_ouro, 20000)
+    
 
                 textbutton "Voltar ao Escritorio":
                     text_size 25

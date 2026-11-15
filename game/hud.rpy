@@ -63,7 +63,7 @@ screen hud_fixo():
                 color "#F4D9A0"
 
             # Quantidade de moedas
-            text "[dinheiro:,]":
+            text formatar_ouro(ouro):
                 xpos 445
                 ypos 87
                 size 25

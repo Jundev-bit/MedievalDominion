@@ -23,6 +23,18 @@ init python:
         if romance_interacoes_diarias.get(chave, -1) == dia:
             return
 
+        # Impede flertar com Silas antes de 30 de afinidade.
+        if npc == "silas" and tipo == "flertar":
+
+            afinidade_total = (
+                renpy.store.silas_coracoes * 100
+                + renpy.store.silas_afinidade
+            )
+
+            if afinidade_total < 30:
+                renpy.notify("Você precisa de 30 de afinidade para flertar com Silas.")
+                return
+
         # Recompensas da Silas.
         if npc == "silas":
 
@@ -110,13 +122,13 @@ screen exploracao_salao():
         imagebutton:
 
             idle Transform(
-                "images/ui/hud/seta_oeste.png",
+                "images/ui/hud/seta_leste.png",
                 xysize=(110, 110),
                 fit="contain"
             )
 
             hover Transform(
-                "images/ui/hud/seta_oeste.png",
+                "images/ui/hud/seta_leste.png",
                 xysize=(120, 120),
                 fit="contain"
             )
@@ -146,7 +158,7 @@ screen exploracao_salao():
     # Navegação do salão: substitui o menu textual antigo.
     
 
-screen conversa_silas():
+screen conversa_silas(em_master=False):
 
     modal True
     zorder 100
@@ -181,54 +193,70 @@ screen conversa_silas():
                 color "#FFFFFF"
                 xmaximum 1100
 
+            
             hbox:
                 spacing 18
 
-                                # CONVERSAR
-                if romance_pode_interagir("silas", "conversar", dia_atual):
-
-                    textbutton "Conversar":
-                        action [
-                            Function(romance_registrar_interacao, "silas", "conversar", dia_atual),
-                            SetScreenVariable("fala", "A mansão precisa de muitos reparos, senhor.")
-                        ]
-
-                else:
-                    textbutton "Conversar (já realizado)":
-                        action NullAction()
-
+                # CONVERSAR
+                textbutton "Conversar":
+                    action If(
+                        romance_pode_interagir("silas", "conversar", dia_atual),
+                        [
+                            Function(
+                                romance_registrar_interacao,
+                                "silas", "conversar", dia_atual
+                            ),
+                            SetScreenVariable(
+                                "fala",
+                                "A mansão precisa de muitos reparos, senhor."
+                            )
+                        ],
+                        Notify("Você já conversou com Silas hoje.")
+                    )
 
                 # FLERTAR
-                if romance_pode_interagir("silas", "flertar", dia_atual):
-
-                    textbutton "Flertar":
-                        action [
-                            Function(romance_registrar_interacao, "silas", "flertar", dia_atual),
-                            SetScreenVariable("fala", "Senhor Alaric... que comentário inesperado.")
-                        ]
-
-                else:
-                    textbutton "Flertar (já realizado)":
-                        action NullAction()
-
-
+                textbutton "Flertar":
+                    action If(
+                        (silas_coracoes * 100 + silas_afinidade) < 30,
+                        Notify("Você precisa de 30 de afinidade para flertar."),
+                        If(
+                            romance_pode_interagir("silas", "flertar", dia_atual),
+                            [
+                                Function(
+                                    romance_registrar_interacao,
+                                    "silas", "flertar", dia_atual
+                                ),
+                                SetScreenVariable(
+                                    "fala",
+                                    "Senhor Alaric... que comentário inesperado."
+                                )
+                            ],
+                            Notify("Você já flertou com Silas hoje.")
+                        )
+                    )
+                
                 # PRESENTEAR
-                if romance_pode_interagir("silas", "presentear", dia_atual):
+                textbutton "Presentear":
+                    action If(
+                        romance_pode_interagir(
+                            "silas", "presentear", dia_atual
+                        ),
+                        Show("painel_presentes_silas"),
+                        Notify("Você já presenteou Silas hoje.")
+                    )
 
-                    textbutton "Presentear":
-                        action [
-                            Function(romance_registrar_interacao, "silas", "presentear", dia_atual),
-                            SetScreenVariable("fala", "Ainda não temos presentes disponíveis.")
-                        ]
-
-                else:
-                    textbutton "Presentear (já realizado)":
-                        action NullAction()
-
-                textbutton "Ajuda":
-                    action SetScreenVariable("fala", "Nossa prioridade é organizar o negócio escolhido e recuperar a mansão.")
-
+                # SAIR
                 textbutton "Sair":
                     action Hide("conversa_silas")
+
+            # ACOES DISPONIVEIS APENAS NO MASTER ROOM
+            if em_master and comodo_atual == "master_room":
+
+                textbutton "Ações":
+                    text_size 28
+                    text_color "#E9C477"
+
+                    action Show("painel_acoes_silas")
+
 
     key "K_ESCAPE" action Hide("conversa_silas")

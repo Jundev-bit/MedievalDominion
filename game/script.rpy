@@ -18,10 +18,10 @@ define lyra = Character("Lyra", color="#ad27a2")
 # ==========================================
 
 image silas normal = "images/npcs/silas_normal.png"
-image kaela normal = "images/npcs/kaela_normal.jpg"
+image kaela normal = "images/npcs/kaela_fullbody.jpg"
 image freya normal = "images/npcs/freya_normal.jpg"
-image mira normal = "images/npcs/freya_normal.jpg"
-image lyra normal = "images/npcs/freya_normal.jpg"
+image mira normal = "images/npcs/mira_normal.jpg"
+image lyra normal = "images/npcs/lyra_normal.jpg"
 
 # NEGÓCIOS DA MANSÃO
 
@@ -114,10 +114,11 @@ transform npc_dialogo_direita:
     yalign 0.0
     yoffset 260
 
-transform npc_dialogo_centro:
-    zoom 0.78
-    xalign 0.5
-    yalign 1.0
+transform npc_dialogo_direita2:
+    zoom 1.0
+    xalign 1.30
+    yalign 0.0
+    yoffset 260
 
 transform npc_dialogo_esquerda:
     zoom 0.78
@@ -548,7 +549,7 @@ label intro_parte3:
 
     narrador "Ela observava a deterioração da mansão com uma expressão difícil de interpretar."
 
-    show kaela normal at npc_dialogo_direita
+    show kaela normal at npc_dialogo_direita2
     with dissolve
 
     $ kaela_conhecida = True
@@ -998,6 +999,9 @@ label intro_parte3:
 
 label inicio_sandbox:
 
+    # Saldo inicial para recuperar a mansao.
+    $ conceder_verba_reformas()
+
     $ hud_desbloqueada = True
 
     scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png" with fade
@@ -1035,6 +1039,8 @@ label inicio_sandbox:
 # ==========================================
 
 label menu_mansao:
+
+    $ renpy.retain_after_load()
 
     call screen exploracao_salao
 

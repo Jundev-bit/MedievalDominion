@@ -22,6 +22,8 @@ init python:
         "quarto_escravo": "images/backgrounds/quarto_esc.png",
         "prisao_escravo": "images/backgrounds/prisao_esc.png",
         "sala_torturar": "images/backgrounds/sala_tor.png",
+        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado.png",
+        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2.png"
     }
 
 
@@ -69,6 +71,7 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Escritório", "escritorio", 0)
         use barra_navegacao("Armazém", "armazem", 1)
         use barra_navegacao("Cozinha", "cozinha", 2)
+        use barra_navegacao("Sala de Refeição", "sala_refeicao", 3)
 
     elif comodo_atual in ("escritorio"):
 
@@ -107,6 +110,7 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Forja", "ferreiro", 0)
         use barra_navegacao("Voltar ao Salão", "salao", 1)
         use barra_navegacao("Cozinha", "cozinha", 2)
+        use barra_navegacao("Destilaria", "destilaria", 3)
 
         use barra_registro_armazem
 
@@ -114,10 +118,19 @@ screen menu_navegacao_mansao():
 
         use barra_navegacao("Voltar ao Salão", "salao", 0)
         use barra_navegacao("Armazém", "armazem", 1)
+        use barra_navegacao("Sala de Refeição", "sala_refeicao", 2)
     
     elif comodo_atual in ("ferreiro"):
 
         use barra_navegacao("Voltar ao Salão", "salao", 0)
+    
+    elif comodo_atual in ("destilaria"):
+
+        use barra_navegacao("Armazém", "armazem", 0)
+    elif comodo_atual in ("sala_refeicao"):
+
+        use barra_navegacao("Cozinha", "cozinha", 0)
+        use barra_navegacao("Voltar ao Salão", "salao", 1)
 
     elif comodo_atual in ("subsolo"):
 

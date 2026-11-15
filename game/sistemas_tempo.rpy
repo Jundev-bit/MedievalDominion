@@ -8,9 +8,6 @@ default dia_atual = 1
 default hora_atual = 8
 default minuto_atual = 0
 
-# Dinheiro inicial
-default dinheiro = 0
-
 # Horário em formato americano (AM/PM)
 init python:
 

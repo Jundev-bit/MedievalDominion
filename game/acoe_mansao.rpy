@@ -177,7 +177,7 @@ screen painel_chamar_npc_master():
 
                 action [
                     Hide("painel_chamar_npc_master"),
-                    Show("conversa_silas")
+                    Show("conversa_silas", em_master=True)
                 ]
 
             textbutton "Cancelar":
