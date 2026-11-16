@@ -110,7 +110,7 @@ screen hud_fixo():
                 hover Transform("images/ui/hud/status.jpg", xysize=(85, 85))
                 xysize (85, 85)
                 at hud_hover
-                action Show("hud_em_desenvolvimento", titulo="Status do jogador")
+                action Show("status_alaric")
                 tooltip "Status"
 
             # RELACIONAMENTOS

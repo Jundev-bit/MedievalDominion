@@ -19,6 +19,8 @@ default niveis_reforma = {
     "ferreiro": 1,
     "corredor_superior": 1,
     "banheiro": 1,
+    "destilaria": 2,
+    "sala_refeicao": 1,
 }
 
 # Obras em andamento:
@@ -99,6 +101,7 @@ init python:
         ],
         "destilaria": [
             "images/backgrounds/destilaria_nivel_2.png",
+
             "images/backgrounds/destilaria_nivel_3.png",
         ],
     }
@@ -116,6 +119,8 @@ init python:
         ("ferreiro", "Forja"),
         ("corredor_superior", "Corredor Superior"),
         ("banheiro", "Banheiro"),
+        ("destilaria", "Destilaria"),
+        ("sala_refeicao", "Sala de Refeição"),
     ]
 
     # TEMPO DE CONSTRUCAO EM DIAS
@@ -148,7 +153,12 @@ init python:
 
         comodo = normalizar_comodo_reforma(comodo)
 
-        return niveis_reforma.get(comodo, 1)
+        nivel = niveis_reforma.get(comodo, 1)
+
+        if comodo == "destilaria":
+            return max(2, nivel)
+
+        return nivel
 
 
     def imagem_cenario_mansao(comodo):
@@ -159,6 +169,9 @@ init python:
 
             nivel = nivel_atual_reforma(comodo_reforma)
 
+            if comodo_reforma == "destilaria":
+                return CENARIOS_REFORMA[comodo_reforma][nivel - 2]
+            
             return CENARIOS_REFORMA[comodo_reforma][nivel - 1]
 
         # Mantem os cenarios que ainda nao possuem upgrades.
@@ -325,9 +338,12 @@ screen painel_reformas_mansao():
 
                             $ nivel = nivel_atual_reforma(chave)
 
-                            textbutton "{} - Nivel {}/3".format(
-                                nome, nivel
-                            ):
+                            if chave == "destilaria":
+                                $ texto_local = "{} - Etapa {}/2 (Nível {})".format(nome, nivel - 1, nivel)
+                            else:
+                                $ texto_local = "{} - Nível {}/3".format(nome, nivel)
+
+                            textbutton texto_local:
                                 xsize 405
                                 text_size 23
                                 text_color "#F4D9A0"
