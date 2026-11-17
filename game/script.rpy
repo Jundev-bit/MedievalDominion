@@ -67,35 +67,47 @@ default lyra_afinidade = 0
 default lyra_confianca = 0
 default lyra_coracoes = 0
 
-# 100 pontos de afinidade = 1 coração. Máximo: 5 corações.
+# 100 pontos de afinidade liberam uma quest de coração. Máximo: 5 corações.
 init python:
     def ganhar_afinidade_silas(pontos):
         dados = renpy.store
+
+        # A afinidade só volta a zero ao entregar a quest de coração.
         if pontos <= 0 or dados.silas_coracoes >= 5:
             return (0, 0)
 
-        disponivel = ((5 - dados.silas_coracoes) * 100) - dados.silas_afinidade
-        recebidos = max(0, min(pontos, disponivel))
-        total = dados.silas_afinidade + recebidos
-        conquistados = min(5 - dados.silas_coracoes, total // 100)
-        dados.silas_coracoes += conquistados
+        disponivel = max(0, 100 - dados.silas_afinidade)
+        recebidos = min(pontos, disponivel)
 
-        if dados.silas_coracoes == 5:
-            dados.silas_afinidade = 0
-        else:
-            dados.silas_afinidade = total % 100
+        if recebidos > 0:
+            renpy.retain_after_load()
+            dados.silas_afinidade += recebidos
 
-        return (recebidos, conquistados)
+        # Se o diário estiver cheio, a quest aguarda a próxima vaga.
+        if dados.silas_afinidade >= 100:
+            quest_verificar_coracao_silas_mc()
+
+        # Preserva o retorno usado pelas conversas, flertes e presentes.
+        return (recebidos, 0)
 
 # Recompensas para a interface clicável de conversa do sandbox.
 init python:
     def sandbox_silas_conversar():
         pontos, coracoes = ganhar_afinidade_silas(2)
-        ganho_confianca = min(1, 100 - renpy.store.silas_confianca)
-        renpy.store.silas_confianca += ganho_confianca
+        ganho_confianca = max(0, min(1, 100 - renpy.store.silas_confianca))
+
+        if ganho_confianca > 0:
+            renpy.retain_after_load()
+            renpy.store.silas_confianca += ganho_confianca
+
         renpy.notify("Silas: Afinidade +{} | Confiança +{}".format(pontos, ganho_confianca))
-        if coracoes:
-            renpy.notify("Silas: +{} coração!".format(coracoes))
+
+        # Conversar após aceitar a missão cumpre o objetivo provisório.
+        quest_id = quest_coracao_silas_id_mc()
+
+        if quest_id is not None and quest_requisito_coracao_silas_mc(quest_id):
+            if quest_estado_mc(quest_id) == "em_andamento":
+                quest_avancar_mc(quest_id, 1)
 
     def sandbox_silas_flertar():
         pontos, coracoes = ganhar_afinidade_silas(5)
