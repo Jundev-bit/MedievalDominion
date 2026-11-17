@@ -24,10 +24,11 @@ init python:
             "recompensa_ouro": 100,
             "teste": True,
         },
-
     }
 
-    # MISSOES ADICIONAIS PARA TESTAR OS SLOTS
+    # ==========================================
+    # MISSOES ADICIONAIS PARA TESTE
+    # ==========================================
 
     for numero in range(2, 21):
 
@@ -40,6 +41,74 @@ init python:
             "recompensa_ouro": 100,
             "teste": True,
         }
+
+    # ==========================================
+    # MISSOES DE RELACIONAMENTO - SILAS
+    # ==========================================
+
+    for coracao in range(1, 6):
+
+        CATALOGO_QUESTS_MC["silas_coracao_{}".format(coracao)] = {
+            "nome": "Silas - Elo {}".format(coracao),
+            "categoria": "Relacionamento",
+            "descricao": "Seu relacionamento com Silas está pronto para evoluir. Passe um momento conversando com ela.",
+            "objetivo": "Converse com Silas após aceitar a missão.",
+            "quantidade": 1,
+            "recompensa_ouro": 0,
+            "coracao_silas": coracao,
+            "teste": False,
+        }
+
+    # ==========================================
+    # IDENTIFICAR PROXIMA QUEST DE CORACAO
+    # ==========================================
+
+    def quest_coracao_silas_id_mc():
+
+        if silas_coracoes >= 5:
+            return None
+
+        return "silas_coracao_{}".format(silas_coracoes + 1)
+
+
+    # ==========================================
+    # VALIDAR REQUISITOS DA QUEST
+    # ==========================================
+
+    def quest_requisito_coracao_silas_mc(quest_id):
+
+        dados = CATALOGO_QUESTS_MC.get(quest_id, {})
+
+        coracao = dados.get("coracao_silas")
+
+        if coracao is None:
+            return True
+
+        return (
+            silas_coracoes < 5
+            and silas_afinidade >= 100
+            and coracao == silas_coracoes + 1
+        )
+
+
+    # ==========================================
+    # DISPONIBILIZAR QUEST DE RELACIONAMENTO
+    # ==========================================
+
+    def quest_verificar_coracao_silas_mc():
+
+        quest_id = quest_coracao_silas_id_mc()
+
+        if quest_id is None:
+            return False
+
+        if not quest_requisito_coracao_silas_mc(quest_id):
+            return False
+
+        if quest_estado_mc(quest_id) != "nao_iniciada":
+            return False
+
+        return quest_disponibilizar_mc(quest_id)
 
 
     # ==========================================
@@ -119,6 +188,9 @@ init python:
 
         dados = CATALOGO_QUESTS_MC[quest_id]
 
+        if not quest_requisito_coracao_silas_mc(quest_id):
+            return False
+
         if dados.get("teste", False) and not config.developer:
             return False
 
@@ -150,6 +222,9 @@ init python:
             return False
 
         dados = CATALOGO_QUESTS_MC[quest_id]
+
+        if not quest_requisito_coracao_silas_mc(quest_id):
+            return False
 
         if dados.get("teste", False) and not config.developer:
             return False
@@ -236,21 +311,51 @@ init python:
         if quest_estado_mc(quest_id) != "pronta_entrega":
             return False
 
+        if not quest_requisito_coracao_silas_mc(quest_id):
+            return False
+
         renpy.retain_after_load()
 
-        recompensa = CATALOGO_QUESTS_MC[quest_id]["recompensa_ouro"]
+        dados = CATALOGO_QUESTS_MC[quest_id]
+
+        recompensa = dados.get("recompensa_ouro", 0)
+
+        coracao_silas = dados.get("coracao_silas")
+
+        # MARCAR MISSAO COMO CONCLUIDA
 
         progresso_quests_mc[quest_id]["estado"] = "concluida"
+
+        # RECOMPENSA EM OURO
 
         if recompensa > 0:
 
             ganhar_ouro(recompensa)
 
-        renpy.notify(
-            "Missão concluída: {}".format(
-                CATALOGO_QUESTS_MC[quest_id]["nome"]
+        # RECOMPENSA DE RELACIONAMENTO
+
+        if coracao_silas is not None:
+
+            renpy.store.silas_coracoes = min(
+                5,
+                renpy.store.silas_coracoes + 1
             )
-        )
+
+            renpy.store.silas_afinidade = 0
+
+            renpy.notify("Silas: +1 coração!")
+
+        else:
+
+            renpy.notify(
+                "Missão concluída: {}".format(
+                    dados["nome"]
+                )
+            )
+
+        # VERIFICAR SE EXISTE QUEST AGUARDANDO SLOT
+
+        quest_verificar_coracao_silas_mc()
 
         renpy.restart_interaction()
 
@@ -297,7 +402,6 @@ init python:
     # PREENCHER SLOTS PARA TESTE
     # ==========================================
 
-    
     def quest_preencher_testes_mc():
 
         if not config.developer:
@@ -332,7 +436,6 @@ init python:
             renpy.notify("Nenhuma nova missão disponível.")
 
         renpy.restart_interaction()
-
 
 
 # ==========================================
@@ -392,7 +495,6 @@ screen quest_log_mc():
         add "images/ui/menu/menu_quest.png":
 
             xysize (1600, 900)
-
 
         # ==========================================
         # CINCO SLOTS DE MISSOES
@@ -474,7 +576,6 @@ screen quest_log_mc():
 
                     color "#B38A83"
 
-
         # ==========================================
         # CONTADOR DE MISSOES ACEITAS
         # ==========================================
@@ -489,7 +590,6 @@ screen quest_log_mc():
             size 22
 
             color "#F4D9A0"
-
 
         # ==========================================
         # DETALHES DA MISSAO SELECIONADA
@@ -609,15 +709,27 @@ screen quest_log_mc():
                         thumb None
                         thumb_shadow None
 
-                    # RECOMPENSA
+                    # ==================================
+                    # RECOMPENSA DA MISSAO
+                    # ==================================
 
-                    text "Recompensa: {} moedas de ouro".format(formatar_ouro(quest["recompensa_ouro"])):
+                    if quest.get("coracao_silas") is not None:
 
-                        size 25
-                        bold True
+                        text "Recompensa: +1 coração com Silas":
 
-                        color "#80551F"
+                            size 25
+                            bold True
 
+                            color "#A52D46"
+
+                    else:
+
+                        text "Recompensa: {} moedas de ouro".format(formatar_ouro(quest["recompensa_ouro"])):
+
+                            size 25
+                            bold True
+
+                            color "#80551F"
 
             # ==========================================
             # BOTAO ACEITAR MISSAO
@@ -642,7 +754,6 @@ screen quest_log_mc():
                         quest_selecionada
                     )
 
-
             # ==========================================
             # MISSAO EM ANDAMENTO
             # ==========================================
@@ -658,7 +769,6 @@ screen quest_log_mc():
                     bold True
 
                     color "#79502D"
-
 
             # ==========================================
             # BOTAO ENTREGAR MISSAO
@@ -687,7 +797,6 @@ screen quest_log_mc():
                         )
                     ]
 
-
         else:
 
             # NENHUMA MISSAO SELECIONADA
@@ -702,7 +811,6 @@ screen quest_log_mc():
                 size 28
 
                 color "#79502D"
-
 
         # ==========================================
         # BOTAO VOLTAR SOBRE A IMAGEM
@@ -720,7 +828,6 @@ screen quest_log_mc():
             hover_background Solid("#FFFFFF22")
 
             action Hide("quest_log_mc")
-
 
     # ==========================================
     # CONTROLES TEMPORARIOS DE DESENVOLVIMENTO
@@ -768,7 +875,6 @@ screen quest_log_mc():
                     quest_selecionada,
                     1
                 )
-
 
     # FECHAR COM ESC
 
