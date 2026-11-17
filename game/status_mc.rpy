@@ -11,7 +11,7 @@ default mana_alaric = 50
 default mana_max_alaric = 50
 
 # COMBATE
-default ataque_total_alaric = 10
+default ataque_base_alaric = 10
 default defesa_base_alaric = 5
 
 
@@ -95,7 +95,7 @@ screen status_alaric():
             color "#FFFFFF"
 
         # DEFESA
-        text str(defesa_base_alaric):
+        text str(calcular_defesa_total_alaric()):
             xpos 1500
             ypos 522
             xsize 220

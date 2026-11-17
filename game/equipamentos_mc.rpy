@@ -1,16 +1,16 @@
 
 # ==========================================
-# MEDIEVAL DOMINION - INVENTARIO DE EQUIPAMENTOS
+# MEDIEVAL DOMINION - SISTEMA DE EQUIPAMENTOS
 # ==========================================
 
-# INVENTARIO SEPARADO DOS ITENS PESSOAIS
+# INVENTARIO INDEPENDENTE
 default inventario_equipamentos = {
     "espada_cobre": 1,
     "espada_aco": 1,
     "escudo_madeira": 1,
 }
 
-# EQUIPAMENTOS ATUALMENTE USADOS POR ALARIC
+# EQUIPAMENTOS UTILIZADOS POR ALARIC
 default equipamentos_equipados = {
     "arma": None,
     "escudo": None,
@@ -54,6 +54,7 @@ init python:
         "escudo_madeira": {
             "nome": "Escudo de Madeira",
             "tipo": "escudo",
+            "defesa": 5,
         },
 
         # ELMOS
@@ -61,6 +62,7 @@ init python:
         "elmo_ferro": {
             "nome": "Elmo de Ferro",
             "tipo": "elmo",
+            "defesa": 4,
         },
 
         # PEITORAIS
@@ -68,6 +70,7 @@ init python:
         "peitoral_ferro": {
             "nome": "Peitoral de Ferro",
             "tipo": "peitoral",
+            "defesa": 10,
         },
 
         # LUVAS
@@ -75,6 +78,7 @@ init python:
         "luvas_couro": {
             "nome": "Luvas de Couro",
             "tipo": "luvas",
+            "defesa": 2,
         },
 
         # BOTAS
@@ -82,11 +86,12 @@ init python:
         "botas_couro": {
             "nome": "Botas de Couro",
             "tipo": "botas",
+            "defesa": 2,
         },
     }
 
     # ==========================================
-    # NOMES DAS CATEGORIAS
+    # CATEGORIAS DOS EQUIPAMENTOS
     # ==========================================
 
     NOMES_SLOTS = {
@@ -99,7 +104,7 @@ init python:
     }
 
     # ==========================================
-    # CALCULO DE ATAQUE DO ALARIC
+    # CALCULO DE ATAQUE
     # ==========================================
 
     def bonus_ataque_equipamentos_mc():
@@ -111,7 +116,6 @@ init python:
             if item_id:
 
                 dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
-
                 bonus += dados.get("dano", 0)
 
         return bonus
@@ -123,7 +127,30 @@ init python:
 
 
     # ==========================================
-    # FILTRAR EQUIPAMENTOS POR CATEGORIA
+    # CALCULO DE DEFESA
+    # ==========================================
+
+    def bonus_defesa_equipamentos_mc():
+
+        bonus = 0
+
+        for item_id in equipamentos_equipados.values():
+
+            if item_id:
+
+                dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
+                bonus += dados.get("defesa", 0)
+
+        return bonus
+
+
+    def calcular_defesa_total_alaric():
+
+        return defesa_base_alaric + bonus_defesa_equipamentos_mc()
+
+
+    # ==========================================
+    # FILTRAR EQUIPAMENTOS
     # ==========================================
 
     def listar_equipamentos_slot(tipo):
@@ -132,9 +159,9 @@ init python:
 
         for item_id, quantidade in inventario_equipamentos.items():
 
-            item = CATALOGO_EQUIPAMENTOS.get(item_id)
+            dados = CATALOGO_EQUIPAMENTOS.get(item_id)
 
-            if item and item["tipo"] == tipo and quantidade > 0:
+            if dados and dados["tipo"] == tipo and quantidade > 0:
 
                 resultado.append((item_id, quantidade))
 
@@ -142,52 +169,122 @@ init python:
 
 
     # ==========================================
-    # EQUIPAR ARMA DO ALARIC
+    # MENSAGEM DE EQUIPAMENTOS
     # ==========================================
 
-    def equipar_arma_mc(item_id):
+    def comunicar_equipamento_mc(mensagem):
+
+        if renpy.get_screen("janela_equipamentos_mc"):
+
+            renpy.set_screen_variable(
+                "mensagem_equipamento",
+                mensagem,
+                screen="janela_equipamentos_mc"
+            )
+
+        else:
+
+            renpy.notify(mensagem)
+
+        renpy.restart_interaction()
+
+
+    # ==========================================
+    # EQUIPAR QUALQUER EQUIPAMENTO
+    # ==========================================
+
+    def equipar_item_mc(item_id, tipo):
 
         dados = CATALOGO_EQUIPAMENTOS.get(item_id)
 
-        # Verifica se o item realmente e uma arma.
-        if not dados or dados["tipo"] != "arma":
+        # VERIFICA SE O ITEM EXISTE
+        if not dados:
 
-            renpy.notify("Este item nao e uma arma.")
+            comunicar_equipamento_mc("Equipamento inexistente.")
             return
 
-        # Verifica se a arma existe no inventario.
+        # VERIFICA A CATEGORIA
+        if tipo not in NOMES_SLOTS or dados["tipo"] != tipo:
+
+            comunicar_equipamento_mc("Equipamento incompatível.")
+            return
+
+        # VERIFICA O INVENTARIO
         if inventario_equipamentos.get(item_id, 0) <= 0:
 
-            renpy.notify("Voce nao possui esta arma.")
+            comunicar_equipamento_mc("Você não possui este equipamento.")
             return
 
-        # Descobre qual arma Alaric esta usando.
-        arma_antiga = equipamentos_equipados.get("arma")
+        # IDENTIFICA O EQUIPAMENTO ANTERIOR
+        renpy.retain_after_load()
 
-        # Retira a nova arma do inventario.
+        item_antigo = equipamentos_equipados.get(tipo)
+
+        # RETIRA O NOVO ITEM DO INVENTARIO
         inventario_equipamentos[item_id] -= 1
 
         if inventario_equipamentos[item_id] <= 0:
 
             del inventario_equipamentos[item_id]
 
-        # Devolve a arma antiga ao inventario.
-        if arma_antiga is not None:
+        # DEVOLVE O EQUIPAMENTO ANTERIOR
+        if item_antigo is not None:
 
-            inventario_equipamentos[arma_antiga] = (
-                inventario_equipamentos.get(arma_antiga, 0) + 1
+            inventario_equipamentos[item_antigo] = (
+                inventario_equipamentos.get(item_antigo, 0) + 1
             )
 
-        # Equipa a nova arma.
-        equipamentos_equipados["arma"] = item_id
+        # EQUIPA O NOVO ITEM
+        equipamentos_equipados[tipo] = item_id
 
-        renpy.notify("{} equipada!".format(dados["nome"]))
+        comunicar_equipamento_mc(
+            "{} — equipado com sucesso!".format(dados["nome"])
+        )
 
-        renpy.restart_interaction()
+
+    # COMPATIBILIDADE COM A FUNCAO ANTERIOR
+    def equipar_arma_mc(item_id):
+
+        equipar_item_mc(item_id, "arma")
+
+
+    # ==========================================
+    # DESEQUIPAR QUALQUER EQUIPAMENTO
+    # ==========================================
+
+    def desequipar_item_mc(tipo):
+
+        if tipo not in NOMES_SLOTS:
+            return
+
+        item_id = equipamentos_equipados.get(tipo)
+
+        if item_id is None:
+
+            comunicar_equipamento_mc("Nenhum equipamento neste slot.")
+            return
+
+        dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
+
+        renpy.retain_after_load()
+
+        # DEVOLVE O ITEM AO INVENTARIO
+        inventario_equipamentos[item_id] = (
+            inventario_equipamentos.get(item_id, 0) + 1
+        )
+
+        # LIMPA O SLOT
+        equipamentos_equipados[tipo] = None
+
+        comunicar_equipamento_mc(
+            "{} — removido com sucesso!".format(
+                dados.get("nome", item_id)
+            )
+        )
 
 
 # ==========================================
-# JANELA DE SELECAO DE EQUIPAMENTOS
+# JANELA DE EQUIPAMENTOS
 # ==========================================
 
 screen janela_equipamentos_mc(tipo):
@@ -197,22 +294,29 @@ screen janela_equipamentos_mc(tipo):
     modal True
     zorder 310
 
+    $ equipado = equipamentos_equipados.get(tipo)
+    $ dados_equipado = CATALOGO_EQUIPAMENTOS.get(equipado, {})
+    $ itens = listar_equipamentos_slot(tipo)
+
     frame:
 
         xalign 0.5
         yalign 0.5
 
         xsize 850
-        ysize 700
+        ysize 800
 
         background Solid("#290C17F5")
         padding (35, 30)
 
         vbox:
 
-            spacing 16
+            spacing 14
+            xfill True
 
-            # TITULO DA CATEGORIA
+            # ==========================================
+            # TITULO
+            # ==========================================
 
             text NOMES_SLOTS.get(tipo, "Equipamentos"):
 
@@ -222,53 +326,95 @@ screen janela_equipamentos_mc(tipo):
                 xalign 0.5
 
             # MENSAGEM DE CONFIRMACAO
+            fixed:
 
-            if mensagem_equipamento:
+                xfill True
+                ysize 40
 
                 text mensagem_equipamento:
 
-                    size 24
-                    color "#92D28C"
-                    bold True
+                    size 23
+                    color "#F4D28A"
                     xalign 0.5
+                    yalign 0.5
+
+            # ==========================================
+            # EQUIPAMENTO ATUAL
+            # ==========================================
+
+            frame:
+
+                xfill True
+                ysize 130
+
+                background Solid("#401723")
+                padding (15, 12)
+
+                vbox:
+
+                    spacing 8
+                    xfill True
+
+                    if equipado:
+
+                        text "Equipado: {}".format(
+                            dados_equipado.get("nome", equipado)
+                        ):
+
+                            size 24
+                            color "#92D28C"
+
+                        if dados_equipado.get("dano", 0) > 0:
+
+                            text "+{} de Ataque".format(
+                                dados_equipado["dano"]
+                            ):
+
+                                size 21
+                                color "#92D28C"
+
+                        if dados_equipado.get("defesa", 0) > 0:
+
+                            text "+{} de Defesa".format(
+                                dados_equipado["defesa"]
+                            ):
+
+                                size 21
+                                color "#92D28C"
+
+                        textbutton "DESEQUIPAR":
+
+                            xalign 1.0
+
+                            background Solid("#78313B")
+                            hover_background Solid("#A74747")
+
+                            text_size 20
+                            text_bold True
+                            text_color "#FFFFFF"
+
+                            action Function(
+                                desequipar_item_mc,
+                                tipo
+                            )
+
+                    else:
+
+                        text "Nenhum equipamento neste slot.":
+
+                            size 23
+                            color "#CCCCCC"
+                            xalign 0.5
+
+            # ==========================================
+            # INVENTARIO DISPONIVEL
+            # ==========================================
 
             text "Equipamentos disponíveis":
 
                 size 25
-                color "#FFFFFF"
+                color "#F4D28A"
                 xalign 0.5
-
-            # ==========================================
-            # ARMA ATUALMENTE EQUIPADA
-            # ==========================================
-
-            if tipo == "arma":
-
-                $ arma_equipada = equipamentos_equipados.get("arma")
-
-                if arma_equipada:
-
-                    text "Arma equipada: {}".format(
-                        CATALOGO_EQUIPAMENTOS[arma_equipada]["nome"]
-                    ):
-
-                        size 24
-                        color "#92D28C"
-                        xalign 0.5
-
-                else:
-
-                    text "Arma equipada: Nenhuma":
-
-                        size 24
-                        color "#CCCCCC"
-                        xalign 0.5
-
-            # ==========================================
-            # LISTA DE EQUIPAMENTOS
-            # ==========================================
-
-            $ itens = listar_equipamentos_slot(tipo)
 
             viewport:
 
@@ -285,10 +431,11 @@ screen janela_equipamentos_mc(tipo):
 
                     if not itens:
 
-                        text "Você não possui equipamentos desta categoria.":
+                        text "Você não possui outros equipamentos desta categoria.":
 
-                            size 24
+                            size 23
                             color "#CCCCCC"
+                            xmaximum 720
 
                     else:
 
@@ -307,18 +454,33 @@ screen janela_equipamentos_mc(tipo):
                                     spacing 20
                                     yalign 0.5
 
-                                    # IMAGEM DO EQUIPAMENTO
+                                    # IMAGEM DO ITEM
+                                    fixed:
 
-                                    if "imagem" in dados:
+                                        xsize 110
+                                        ysize 110
 
-                                        add Transform(
-                                            dados["imagem"],
-                                            xysize=(110, 110),
-                                            fit="contain"
-                                        )
+                                        if dados.get("imagem") and renpy.loadable(dados["imagem"]):
 
-                                    # INFORMACOES DO EQUIPAMENTO
+                                            add Transform(
+                                                dados["imagem"],
+                                                xysize=(110, 110),
+                                                fit="contain"
+                                            ):
 
+                                                xalign 0.5
+                                                yalign 0.5
+
+                                        else:
+
+                                            text "Sem imagem":
+
+                                                size 15
+                                                color "#AA8890"
+                                                xalign 0.5
+                                                yalign 0.5
+
+                                    # INFORMACOES DO ITEM
                                     vbox:
 
                                         spacing 8
@@ -334,10 +496,7 @@ screen janela_equipamentos_mc(tipo):
                                             size 22
                                             color "#FFFFFF"
 
-                                        # ==========================================
-                                        # BONUS DE ATAQUE
-                                        # ==========================================
-
+                                        # ATAQUE
                                         if dados.get("dano", 0) > 0:
 
                                             text "+{} de Ataque".format(dados["dano"]):
@@ -345,27 +504,37 @@ screen janela_equipamentos_mc(tipo):
                                                 size 22
                                                 color "#92D28C"
 
-                                        # ==========================================
-                                        # BOTAO EQUIPAR
-                                        # ==========================================
+                                        # DEFESA
+                                        if dados.get("defesa", 0) > 0:
 
-                                        if tipo == "arma":
+                                            text "+{} de Defesa".format(dados["defesa"]):
 
-                                            textbutton "Equipar":
+                                                size 22
+                                                color "#92D28C"
 
-                                                text_size 24
-                                                text_color "#E9C477"
+                                        # EQUIPAR
+                                        textbutton "EQUIPAR":
 
-                                                action [
-                                                    Function(equipar_arma_mc, item_id),
-                                                    SetScreenVariable(
-                                                        "mensagem_equipamento",
-                                                        "{} equipada com sucesso!".format(dados["nome"])
-                                                    )
-                                                ]
+                                            xsize 180
+                                            ysize 44
+
+                                            background Solid("#572131")
+                                            hover_background Solid("#D4A65A")
+
+                                            text_size 22
+                                            text_bold True
+                                            text_color "#F4D28A"
+                                            text_hover_color "#290C17"
+                                            text_xalign 0.5
+
+                                            action Function(
+                                                equipar_item_mc,
+                                                item_id,
+                                                tipo
+                                            )
 
             # ==========================================
-            # BOTAO VOLTAR - ESTILO MEDIEVAL
+            # BOTAO VOLTAR
             # ==========================================
 
             textbutton "← VOLTAR":
