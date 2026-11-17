@@ -81,7 +81,7 @@ screen hud_fixo():
                 hover Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
                 xysize (85, 85)
                 at hud_hover
-                action Show("hud_em_desenvolvimento", titulo="Missões")
+                action Show("quest_log_mc") or renpy.get_screen("quest_log_mc")
                 tooltip "Missões"
 
             # INVENTÁRIO

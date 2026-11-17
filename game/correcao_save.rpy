@@ -5,8 +5,10 @@
 
 label after_load:
 
-    # Impede que o menu de reformas reapareca
-    # automaticamente ao carregar um save.
+    # FECHAR PAINEL DE REFORMAS
     hide screen painel_reformas_mansao
+
+    # FECHAR MENU DE MISSOES
+    hide screen quest_log_mc
 
     return
