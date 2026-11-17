@@ -85,6 +85,56 @@ screen status_alaric():
             size 29
             color "#FFFFFF"
 
+        # ==========================================
+        # BARRA DINAMICA DE VIDA
+        # ==========================================
+
+        bar:
+            value AnimatedValue(
+                value=max(0, min(vida_alaric, vida_max_alaric)),
+                range=max(1, vida_max_alaric),
+                delay=0.5
+            )
+
+            xpos 952
+            ypos 302
+            xsize 772
+            ysize 16
+
+            left_bar Solid("#C82E39")
+            right_bar Solid("#00000000")
+
+            left_gutter 0
+            right_gutter 0
+
+            thumb None
+            thumb_shadow None
+
+        # ==========================================
+        # BARRA DINAMICA DE MANA
+        # ==========================================
+
+        bar:
+            value AnimatedValue(
+                value=max(0, min(mana_alaric, mana_max_alaric)),
+                range=max(1, mana_max_alaric),
+                delay=0.5
+            )
+
+            xpos 952
+            ypos 399
+            xsize 772
+            ysize 16
+
+            left_bar Solid("#347ED8")
+            right_bar Solid("#00000000")
+
+            left_gutter 0
+            right_gutter 0
+
+            thumb None
+            thumb_shadow None
+
         # ATAQUE
         text str(calcular_ataque_total_alaric()):
             xpos 1500
