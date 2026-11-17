@@ -829,53 +829,6 @@ screen quest_log_mc():
 
             action Hide("quest_log_mc")
 
-    # ==========================================
-    # CONTROLES TEMPORARIOS DE DESENVOLVIMENTO
-    # ==========================================
-
-    if config.developer:
-
-        hbox:
-
-            xalign 0.5
-            ypos 1000
-
-            spacing 20
-
-            textbutton "DISPONIBILIZAR TESTES":
-
-                xsize 340
-                ysize 55
-
-                style "md_quest_button"
-
-                sensitive len(lista_quests) < LIMITE_QUESTS_MC
-
-                action Function(quest_preencher_testes_mc)
-
-            textbutton "+1 PROGRESSO":
-
-                xsize 260
-                ysize 55
-
-                style "md_quest_button"
-
-                sensitive (
-                    quest_selecionada in lista_quests
-                    and CATALOGO_QUESTS_MC.get(
-                        quest_selecionada, {}
-                    ).get("teste", False)
-                    and quest_estado_mc(
-                        quest_selecionada
-                    ) == "em_andamento"
-                )
-
-                action Function(
-                    quest_avancar_mc,
-                    quest_selecionada,
-                    1
-                )
-
     # FECHAR COM ESC
 
     key "K_ESCAPE" action Hide("quest_log_mc")

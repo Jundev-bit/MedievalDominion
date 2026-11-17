@@ -1294,11 +1294,16 @@ screen status_personagens(via_hud=False):
     # Os cinco corações vazios já fazem parte do fundo.
     # Os conquistados recebem corações vermelhos sobrepostos.
     for i in range(coracoes):
-        text "♥":
-            xpos (1065 + i * 116)
-            ypos 256
-            size 66
-            color "#D94B67"
+        add Transform(
+            "images/ui/hud/coracao.png",
+            xysize=(155, 155),
+            fit="contain"
+        ):
+            xpos (1105 + i * 116)
+            ypos 302
+
+            xanchor 0.5
+            yanchor 0.5
 
     # Oculta apenas os números ilustrados na arte de fundo.
     add Solid("#29130F") xpos 1120 ypos 397 xysize (173, 60)
