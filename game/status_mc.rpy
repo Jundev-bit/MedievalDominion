@@ -11,7 +11,7 @@ default mana_alaric = 50
 default mana_max_alaric = 50
 
 # COMBATE
-default ataque_base_alaric = 10
+default ataque_total_alaric = 10
 default defesa_base_alaric = 5
 
 
@@ -37,100 +37,31 @@ screen status_alaric():
         # IMAGEM PRINCIPAL
         add "images/ui/menu/status_mc.jpg" xysize (1820, 832)
 
-        # ======================================
-        # ESQUERDA - SLOTS DE EQUIPAMENTOS
-        # ======================================
+        # ==========================================
+        # SLOTS DE EQUIPAMENTOS
+        # ==========================================
 
         # ELMO
-        button:
-            xpos 421
-            ypos 198
-            xsize 125
-            ysize 125
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="elmo")
+        use slot_equipamento_mc("elmo", 421, 198, 125)
 
         # ESCUDO
-        button:
-            xpos 220
-            ypos 334
-            xsize 130
-            ysize 130
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="escudo")
+        use slot_equipamento_mc("escudo", 220, 334, 130)
 
-        # Verifica qual arma está equipada
-        $ arma_equipada_mc = equipamentos_equipados.get("arma")
-
-        if arma_equipada_mc:
-
-            # Busca as informações da arma
-            $ dados_arma_mc = CATALOGO_EQUIPAMENTOS.get(arma_equipada_mc)
-
-            # Mostra a imagem da arma dentro do slot
-            if dados_arma_mc and dados_arma_mc.get("imagem"):
-
-                add Transform(
-                    dados_arma_mc["imagem"],
-                    xysize=(104, 104),
-                    fit="contain"
-                ):
-                    xpos 628
-                    ypos 347
-
-        # Área clicável do slot
-        button:
-            xpos 615
-            ypos 334
-            xsize 130
-            ysize 130
-            background None
-            hover_background Solid("#FFFFFF12")
-
-            action Show("janela_equipamentos_mc", tipo="arma")
-
+        # ARMA
+        use slot_equipamento_mc("arma", 615, 334, 130)
 
         # PEITORAL
-        button:
-            xpos 420
-            ypos 376
-            xsize 130
-            ysize 130
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="peitoral")
+        use slot_equipamento_mc("peitoral", 420, 376, 130)
 
-        # LUVAS - LADO ESQUERDO
-        button:
-            xpos 235
-            ypos 485
-            xsize 125
-            ysize 125
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="luvas")
+        # LUVAS - ESQUERDA
+        use slot_equipamento_mc("luvas", 235, 485, 125)
 
-        # LUVAS - LADO DIREITO
-        button:
-            xpos 606
-            ypos 485
-            xsize 125
-            ysize 125
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="luvas")
+        # LUVAS - DIREITA
+        use slot_equipamento_mc("luvas", 606, 485, 125)
 
         # BOTAS
-        button:
-            xpos 425
-            ypos 605
-            xsize 125
-            ysize 125
-            background None
-            hover_background Solid("#FFFFFF12")
-            action Show("janela_equipamentos_mc", tipo="botas")
+        use slot_equipamento_mc("botas", 425, 605, 125)
+
 
         # ======================================
         # DIREITA - ATRIBUTOS DINAMICOS
@@ -155,7 +86,7 @@ screen status_alaric():
             color "#FFFFFF"
 
         # ATAQUE
-        text str(ataque_base_alaric):
+        text str(calcular_ataque_total_alaric()):
             xpos 1500
             ypos 448
             xsize 220
@@ -204,6 +135,81 @@ screen status_alaric():
 
     # ESC fecha a tela
     key "K_ESCAPE" action Hide("status_alaric")
+
+# ==========================================
+# SLOT DINAMICO DE EQUIPAMENTOS
+# ==========================================
+
+screen slot_equipamento_mc(tipo, x, y, tamanho):
+
+    $ equipado = equipamentos_equipados.get(tipo)
+
+    $ dados = CATALOGO_EQUIPAMENTOS.get(equipado, {})
+
+    $ icone_padrao = "images/ui/hud/slot_{}.png".format(tipo)
+
+    button:
+
+        xpos x
+        ypos y
+
+        xsize tamanho
+        ysize tamanho
+
+        padding (0, 0)
+
+        background None
+        hover_background Solid("#FFFFFF12")
+
+        action Show("janela_equipamentos_mc", tipo=tipo)
+
+        fixed:
+
+            xsize tamanho
+            ysize tamanho
+
+            # SLOT OCUPADO
+            if equipado:
+
+                if dados.get("imagem"):
+
+                    add Transform(
+                        dados["imagem"],
+                        xysize=(100, 100),
+                        fit="contain"
+                    ):
+                        xalign 0.5
+                        yalign 0.5
+
+                else:
+
+                    text dados.get("nome", "Equipado"):
+                        size 16
+                        xalign 0.5
+                        yalign 0.5
+                        text_align 0.5
+                        color "#F4D28A"
+
+            # SLOT VAZIO
+            else:
+
+                if renpy.loadable(icone_padrao):
+
+                    add Transform(
+                        icone_padrao,
+                        xysize=(78, 78),
+                        fit="contain"
+                    ):
+                        xalign 0.5
+                        yalign 0.5
+
+                else:
+
+                    text NOMES_SLOTS.get(tipo, tipo):
+                        size 18
+                        color "#F4D28A"
+                        xalign 0.5
+                        yalign 0.5
 
 screen arvore_habilidades_alaric():
 
