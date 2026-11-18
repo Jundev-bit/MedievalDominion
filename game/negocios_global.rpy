@@ -968,24 +968,18 @@ init python:
 
     def fabricar_equipamento_forja_md(projeto_id, selecionados):
 
-        if not forja_pode_fabricar_md(
-            projeto_id,
-            selecionados
-        ):
+        if renpy.get_screen("minigame_forja_md"):
             return
 
-        materiais = forja_quantidades_md(projeto_id)
+        if not forja_pode_fabricar_md(projeto_id, selecionados):
+            return
+
+        jogo = ForjaPrecisaoMD(projeto_id)
 
         # CONSUMIR MATERIAIS
 
-        if not consumir_armazem(materiais):
+        if not consumir_armazem(forja_quantidades_md(projeto_id)):
             return
-
-        # ADICIONAR AO INVENTARIO DE EQUIPAMENTOS
-
-        inventario_equipamentos[projeto_id] = (
-            inventario_equipamentos.get(projeto_id, 0) + 1
-        )
 
         # LIMPAR OS SLOTS
 
@@ -995,16 +989,419 @@ init python:
             screen="painel_blacksmith_md"
         )
 
-        # EXIBIR MENSAGEM
-
         renpy.set_screen_variable(
             "mensagem_forja",
-            CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]
-            + " fabricado com sucesso!",
+            "",
             screen="painel_blacksmith_md"
         )
 
+        # ABRIR MINIGAME
+
+        renpy.show_screen(
+            "minigame_forja_md",
+            jogo=jogo
+        )
+
         renpy.restart_interaction()
+
+
+# ==========================================
+# MEDIEVAL DOMINION - MINIGAME DA FORJA
+# ==========================================
+
+init python:
+
+    import time as tempo_forja_md
+    import math as math_forja_md
+
+    # DIFICULDADE POR RARIDADE
+
+    FORJA_AREA_VERDE_MD = {
+
+        "comum": 0.40,
+        "incomum": 0.30,
+        "raro": 0.20,
+        "epico": 0.12,
+        "lendario": 0.06,
+
+    }
+
+
+    class ForjaPrecisaoMD(object):
+
+        def __init__(self, projeto_id):
+
+            self.projeto_id = projeto_id
+
+            self.raridade = CATALOGO_EQUIPAMENTOS[projeto_id].get(
+                "raridade", "comum"
+            )
+
+            self.area_verde = FORJA_AREA_VERDE_MD.get(
+                self.raridade, 0.40
+            )
+
+            self.acertos = 0
+            self.erros = 0
+            self.posicao = 0.0
+
+            self.fase = "preparar"
+            self.mensagem = ""
+
+            self.inicio = tempo_forja_md.monotonic() + 3.0
+
+            self.contagem = 3
+            self.proxima_martelada = 0.0
+
+
+        # MOVIMENTAR MARCADOR
+
+        def atualizar(self, agora=None):
+
+            if self.fase not in ("preparar", "jogar"):
+                return
+
+            if agora is None:
+                agora = tempo_forja_md.monotonic()
+
+            if self.fase == "preparar":
+
+                self.contagem = max(
+                    0,
+                    int(math_forja_md.ceil(self.inicio - agora))
+                )
+
+                if agora < self.inicio:
+                    return
+
+                self.fase = "jogar"
+
+            ciclo = ((agora - self.inicio) / 1.2) % 2.0
+
+            self.posicao = 1.0 - abs(1.0 - ciclo)
+
+
+        # REALIZAR MARTELADA
+
+        def martelar(self):
+
+            agora = tempo_forja_md.monotonic()
+
+            self.atualizar(agora)
+
+            if self.fase != "jogar" or agora < self.proxima_martelada:
+                return
+
+            self.proxima_martelada = agora + 0.35
+
+            # ACERTO
+
+            if abs(self.posicao - 0.5) <= self.area_verde / 2.0:
+
+                self.acertos += 1
+
+                self.mensagem = "Martelada correta!"
+
+                # VITORIA
+
+                if self.acertos == 7:
+
+                    if inventario_equipamentos.get(self.projeto_id, 0) >= LIMITE_PESSOAL:
+
+                        self.falhar("Inventário de equipamentos cheio.")
+
+                        return
+
+                    inventario_equipamentos[self.projeto_id] = (
+
+                        inventario_equipamentos.get(self.projeto_id, 0) + 1
+
+                    )
+
+                    self.fase = "sucesso"
+
+                    self.mensagem = (
+
+                        CATALOGO_EQUIPAMENTOS[self.projeto_id]["nome"]
+
+                        + " fabricado com sucesso!"
+
+                    )
+
+            # ERRO
+
+            else:
+
+                self.erros += 1
+
+                self.mensagem = "Martelada incorreta!"
+
+                if self.erros == 3:
+
+                    self.falhar("Você atingiu o limite de erros.")
+
+
+        # FALHA NA FABRICACAO
+
+        def falhar(self, motivo):
+
+            if self.fase not in ("preparar", "jogar"):
+                return
+
+            self.fase = "falha"
+
+            self.mensagem = (
+
+                motivo
+
+                + "\nOs materiais foram perdidos."
+
+            )
+
+
+# ==========================================
+# INTERFACE DO MINIGAME DA FORJA
+# ==========================================
+
+screen minigame_forja_md(jogo):
+
+    modal True
+    zorder 300
+
+    add Solid("#000000CC")
+
+    if jogo.fase in ("preparar", "jogar"):
+
+        timer 0.02 repeat True modal True action Function(jogo.atualizar)
+
+
+    # CONTAGEM REGRESSIVA
+
+    if jogo.fase == "preparar":
+
+        vbox:
+
+            xalign 0.5
+            yalign 0.5
+            spacing 25
+
+            text "PREPARE-SE":
+
+                xalign 0.5
+                size 55
+                bold True
+                color "#E9C477"
+
+            text str(jogo.contagem):
+
+                xalign 0.5
+                size 150
+                bold True
+                color "#F4D9A0"
+
+
+    # MINIGAME ATIVO
+
+    elif jogo.fase == "jogar":
+
+        key "K_SPACE" action Function(jogo.martelar)
+
+        frame:
+
+            xalign 0.5
+            yalign 0.5
+
+            xsize 1100
+
+            padding (45, 40)
+
+            background Solid("#251018F5")
+
+            vbox:
+
+                xalign 0.5
+
+                spacing 30
+
+                text "FORJA":
+
+                    xalign 0.5
+                    size 50
+                    bold True
+                    color "#E9C477"
+
+                text CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]:
+
+                    xalign 0.5
+                    size 32
+                    color "#F4D9A0"
+
+                text "Raridade: {}".format(jogo.raridade.capitalize()):
+
+                    xalign 0.5
+                    size 25
+                    color "#E9C477"
+
+
+                # CONTADOR DE ACERTOS
+
+                text "Marteladas: {}/7".format(jogo.acertos):
+
+                    xalign 0.5
+                    size 35
+                    color "#69D68B"
+
+
+                hbox:
+
+                    xalign 0.5
+                    spacing 12
+
+                    for i in range(7):
+
+                        add Solid(
+
+                            "#36965A" if i < jogo.acertos
+                            else "#4A3930"
+
+                        ):
+
+                            xysize (110, 24)
+
+
+                # CONTADOR DE ERROS
+
+                text "Erros: {}/3".format(jogo.erros):
+
+                    xalign 0.5
+                    size 32
+                    color "#FF5555"
+
+
+                # BARRA DE PRECISAO
+
+                fixed:
+
+                    xsize 900
+                    ysize 60
+
+                    xalign 0.5
+
+                    # AREA VERMELHA
+
+                    add Solid("#9C3434"):
+
+                        xysize (900, 50)
+                        yalign 0.5
+
+                    # AREA VERDE
+
+                    add Solid("#3FAD60"):
+
+                        xsize int(900 * jogo.area_verde)
+                        ysize 50
+
+                        xalign 0.5
+                        yalign 0.5
+
+                    # MARCADOR MOVEL
+
+                    add Solid("#FFFFFF"):
+
+                        xpos int(jogo.posicao * 900)
+                        xanchor 0.5
+
+                        yalign 0.5
+
+                        xsize 8
+                        ysize 60
+
+
+                text "Pressione ESPAÇO na área verde":
+
+                    xalign 0.5
+                    size 30
+                    color "#FFFFFF"
+
+
+                fixed:
+
+                    xsize 900
+                    ysize 40
+
+                    text jogo.mensagem:
+
+                        xalign 0.5
+                        yalign 0.5
+
+                        size 28
+                        color "#F4D9A0"
+
+
+    # RESULTADO FINAL
+
+    else:
+
+        frame:
+
+            xalign 0.5
+            yalign 0.5
+
+            xsize 850
+
+            padding (45, 40)
+
+            background Solid("#251018F5")
+
+            vbox:
+
+                xalign 0.5
+                spacing 30
+
+                text ("SUCESSO!" if jogo.fase == "sucesso" else "FALHA!"):
+
+                    xalign 0.5
+                    size 60
+                    bold True
+
+                    color (
+
+                        "#69D68B" if jogo.fase == "sucesso"
+                        else "#FF5555"
+
+                    )
+
+                text jogo.mensagem:
+
+                    xalign 0.5
+                    xmaximum 760
+                    text_align 0.5
+
+                    size 34
+                    color "#F4D9A0"
+
+                textbutton "Voltar":
+
+                    xalign 0.5
+                    text_size 30
+
+                    action Hide("minigame_forja_md")
+
+
+    # CANCELAR MINIGAME
+
+    key "game_menu" action If(
+
+        jogo.fase in ("preparar", "jogar"),
+
+        Function(jogo.falhar, "Tentativa cancelada."),
+
+        Hide("minigame_forja_md")
+
+    )
+
+    key "rollback" action NullAction()
+    key "rollforward" action NullAction()
 
 
 # ==========================================
