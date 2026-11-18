@@ -14,4 +14,13 @@ label after_load:
     hide screen qte_alquimia_md
     hide screen painel_alquimia_md
 
+    # FECHAR MENU DO ARMAZEM
+    hide screen armazem_deposito
+
+    # FECHAR MENU DA FORJA
+    hide screen painel_blacksmith_md
+
+    # FECHAR INVENTARIO PESSOAL
+    hide screen inventario_hud
+
     return

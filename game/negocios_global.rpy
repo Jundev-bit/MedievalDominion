@@ -264,7 +264,7 @@ screen painel_alquimia_md():
         ):
 
             xpos 1172
-            ypos 484
+            ypos 470
             xanchor 0.5
             yanchor 0.5
 
@@ -872,12 +872,157 @@ screen botao_blacksmith_md():
 # MENU PRINCIPAL DA FORJA
 # ==========================================
 
+
+# ==========================================
+# MEDIEVAL DOMINION - RECEITAS DE FORJA
+# ==========================================
+
+init python:
+
+    RECEITAS_FORJA_MD = {
+
+        "espada_cobre": ("cobre", "cobre"),
+
+        "espada_ferro": ("ferro", "ferro"),
+
+        "elmo_ferro": ("ferro", "bronze"),
+
+        "peitoral_ferro": ("ferro", "ferro")
+
+    }
+
+
+    # LISTAR SOMENTE METAIS DO ARMAZEM
+
+    def listar_materiais_forja_md():
+
+        return [
+
+            item_id
+
+            for item_id, dados in ITENS_INVENTARIO.items()
+
+            if dados["categoria"] == "Material"
+            and quantidade_armazem(item_id) > 0
+
+        ]
+
+
+    # CALCULAR QUANTIDADES NECESSARIAS
+
+    def forja_quantidades_md(projeto_id):
+
+        materiais = {}
+
+        for item_id in RECEITAS_FORJA_MD.get(projeto_id, ()):
+
+            materiais[item_id] = (
+                materiais.get(item_id, 0) + 1
+            )
+
+        return materiais
+
+
+    # VERIFICAR SE PODE FABRICAR
+
+    def forja_pode_fabricar_md(projeto_id, selecionados):
+
+        if projeto_id not in RECEITAS_FORJA_MD:
+            return False
+
+        if projeto_id not in CATALOGO_EQUIPAMENTOS:
+            return False
+
+        if sorted(selecionados) != sorted(
+            RECEITAS_FORJA_MD[projeto_id]
+        ):
+            return False
+
+        if inventario_equipamentos.get(projeto_id, 0) >= LIMITE_PESSOAL:
+            return False
+
+        return all(
+
+            quantidade_armazem(item_id) >= quantidade
+
+            for item_id, quantidade in
+            forja_quantidades_md(projeto_id).items()
+
+        )
+
+
+    # REMOVER MATERIAL SELECIONADO
+
+    def forja_remover_material_md(selecionados, item_id):
+
+        materiais = list(selecionados)
+
+        if item_id in materiais:
+
+            materiais.remove(item_id)
+
+        return tuple(materiais)
+
+
+    # FABRICAR EQUIPAMENTO
+
+    def fabricar_equipamento_forja_md(projeto_id, selecionados):
+
+        if not forja_pode_fabricar_md(
+            projeto_id,
+            selecionados
+        ):
+            return
+
+        materiais = forja_quantidades_md(projeto_id)
+
+        # CONSUMIR MATERIAIS
+
+        if not consumir_armazem(materiais):
+            return
+
+        # ADICIONAR AO INVENTARIO DE EQUIPAMENTOS
+
+        inventario_equipamentos[projeto_id] = (
+            inventario_equipamentos.get(projeto_id, 0) + 1
+        )
+
+        # LIMPAR OS SLOTS
+
+        renpy.set_screen_variable(
+            "materiais_selecionados",
+            (),
+            screen="painel_blacksmith_md"
+        )
+
+        # EXIBIR MENSAGEM
+
+        renpy.set_screen_variable(
+            "mensagem_forja",
+            CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]
+            + " fabricado com sucesso!",
+            screen="painel_blacksmith_md"
+        )
+
+        renpy.restart_interaction()
+
+
+# ==========================================
+# MENU PRINCIPAL DA FORJA
+# ==========================================
+
 screen painel_blacksmith_md():
 
     modal True
     zorder 200
 
+    default projeto_selecionado = None
+    default materiais_selecionados = ()
     default mensagem_forja = ""
+
+    $ receita = RECEITAS_FORJA_MD.get(projeto_selecionado, ())
+
+    $ pode_forjar = forja_pode_fabricar_md(projeto_selecionado, materiais_selecionados)
 
     add Solid("#000000BB")
 
@@ -891,28 +1036,297 @@ screen painel_blacksmith_md():
         yalign 0.5
 
 
-    # BOTAO DE FORJAR ITEM
+    # ==========================================
+    # LISTA DE PROJETOS DE FORJA
+    # ==========================================
+
+    vbox:
+
+        xpos 380
+        ypos 212
+
+        spacing 8
+
+        for projeto_id in RECEITAS_FORJA_MD:
+
+            $ dados = CATALOGO_EQUIPAMENTOS[projeto_id]
+
+            button:
+
+                xsize 375
+                ysize 79
+
+                background (
+                    Solid("#D9B66A44")
+                    if projeto_selecionado == projeto_id
+                    else None
+                )
+
+                hover_background Solid("#D9B66A33")
+
+                action [
+
+                    SetScreenVariable(
+                        "projeto_selecionado",
+                        projeto_id
+                    ),
+
+                    SetScreenVariable(
+                        "materiais_selecionados",
+                        ()
+                    ),
+
+                    SetScreenVariable(
+                        "mensagem_forja",
+                        ""
+                    )
+
+                ]
+
+                hbox:
+
+                    spacing 12
+                    yalign 0.5
+
+                    fixed:
+
+                        xsize 75
+                        ysize 75
+
+                        if dados.get("imagem") and renpy.loadable(dados["imagem"]):
+
+                            add Transform(
+                                dados["imagem"],
+                                xysize=(75, 75),
+                                fit="contain"
+                            )
+
+                        else:
+
+                            text "Sem imagem":
+
+                                xalign 0.5
+                                yalign 0.5
+                                size 14
+                                color "#D9C7AD"
+
+                    text dados["nome"]:
+
+                        yalign 0.5
+                        xmaximum 260
+                        size 22
+                        color "#F4D9A0"
+                        bold True
+
+
+    # ==========================================
+    # SLOTS DOS MATERIAIS
+    # ==========================================
+
+    if projeto_selecionado is not None:
+
+        $ posicoes_materiais = ((930, 251), (1319, 251))
+
+        for indice, item_id in enumerate(receita):
+
+            $ preenchido = materiais_selecionados.count(item_id) >= receita[:indice + 1].count(item_id)
+
+            button:
+
+                xpos posicoes_materiais[indice][0]
+                ypos posicoes_materiais[indice][1]
+
+                xanchor 0.5
+                yanchor 0.5
+
+                xsize 110
+                ysize 110
+
+                background None
+                hover_background Solid("#FFD70022")
+
+                sensitive preenchido
+
+                action SetScreenVariable(
+
+                    "materiais_selecionados",
+
+                    forja_remover_material_md(
+                        materiais_selecionados,
+                        item_id
+                    )
+
+                )
+
+                tooltip ITENS_INVENTARIO[item_id]["nome"]
+
+                add Transform(
+
+                    IMAGENS_ITENS[item_id],
+
+                    xysize=(95, 95),
+
+                    fit="contain",
+
+                    alpha=(1.0 if preenchido else 0.25)
+
+                ):
+
+                    xalign 0.5
+                    yalign 0.5
+
+
+        # ==========================================
+        # PREVIA DO EQUIPAMENTO
+        # ==========================================
+
+        $ equipamento = CATALOGO_EQUIPAMENTOS[projeto_selecionado]
+
+        fixed:
+
+            xpos 1130
+            ypos 484
+
+            xanchor 0.5
+            yanchor 0.5
+
+            xsize 110
+            ysize 110
+
+            if equipamento.get("imagem") and renpy.loadable(equipamento["imagem"]):
+
+                add Transform(
+                    equipamento["imagem"],
+                    xysize=(105, 105),
+                    fit="contain"
+                ):
+
+                    xalign 0.5
+                    yalign 0.5
+
+            else:
+
+                text equipamento["nome"]:
+
+                    xalign 0.5
+                    yalign 0.5
+                    text_align 0.5
+                    xmaximum 110
+
+                    size 16
+                    color "#F4D9A0"
+
+
+    # ==========================================
+    # INVENTARIO DE MATERIAIS DA FORJA
+    # ==========================================
+
+    hbox:
+
+        xpos 410
+        ypos 805
+
+        spacing 14
+
+        for item_id in listar_materiais_forja_md():
+
+            $ disponivel = max(0, quantidade_armazem(item_id) - materiais_selecionados.count(item_id))
+
+            button:
+
+                xsize 86
+                ysize 86
+
+                background None
+                hover_background Solid("#FFD70033")
+
+                sensitive (
+
+                    disponivel > 0
+
+                    and receita.count(item_id) >
+                    materiais_selecionados.count(item_id)
+
+                )
+
+                action SetScreenVariable(
+
+                    "materiais_selecionados",
+
+                    materiais_selecionados + (item_id,)
+
+                )
+
+                tooltip ITENS_INVENTARIO[item_id]["nome"]
+
+                fixed:
+
+                    xysize (86, 86)
+
+                    add Transform(
+
+                        IMAGENS_ITENS[item_id],
+
+                        xysize=(76, 76),
+
+                        fit="contain",
+
+                        alpha=(1.0 if disponivel > 0 else 0.35)
+
+                    ):
+
+                        xalign 0.5
+                        yalign 0.5
+
+
+                    text str(disponivel):
+
+                        xalign 0.95
+                        yalign 0.95
+
+                        size 24
+                        bold True
+                        color "#FFFFFF"
+
+                        outlines [(2, "#000000", 0, 0)]
+
+
+    # ==========================================
+    # BOTAO FORJAR ITEM
+    # ==========================================
 
     button:
 
-        xpos 685
+        xpos 880
         ypos 600
 
-        xsize 540
+        xsize 500
         ysize 105
 
         background None
+
         hover_background Solid("#FFD70033")
 
-        action SetScreenVariable(
-            "mensagem_forja",
-            "Botão de forja funcionando!"
+        insensitive_background Solid("#00000066")
+
+        sensitive pode_forjar
+
+        action Function(
+
+            fabricar_equipamento_forja_md,
+
+            projeto_selecionado,
+
+            materiais_selecionados
+
         )
 
-        tooltip "Forjar item"
+        tooltip "Forjar equipamento"
 
 
+    # ==========================================
     # MENSAGEM DE CONFIRMACAO
+    # ==========================================
 
     if mensagem_forja:
 
@@ -932,7 +1346,9 @@ screen painel_blacksmith_md():
                 color "#F4D9A0"
 
 
+    # ==========================================
     # FECHAR MENU
+    # ==========================================
 
     textbutton "Voltar":
 
@@ -945,3 +1361,4 @@ screen painel_blacksmith_md():
         action Hide("painel_blacksmith_md")
 
     key "K_ESCAPE" action Hide("painel_blacksmith_md")
+
