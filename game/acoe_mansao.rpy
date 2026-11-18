@@ -11,6 +11,9 @@ init python:
         if renpy.store.comodo_atual == destino:
             return
 
+        # Preserva o comodo e o horario ao salvar e carregar.
+        renpy.retain_after_load()
+
         renpy.store.comodo_atual = destino
 
         avancar_tempo(10)
