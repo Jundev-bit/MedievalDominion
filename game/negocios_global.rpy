@@ -123,22 +123,17 @@ init python:
 
     def alquimia_finalizar_md(pocao_id):
 
-        if pocao_id not in ITENS_INVENTARIO:
+        if pocao_id not in RECEITAS_ALQUIMIA_MD:
             return False
 
-        if not alquimia_tem_materiais_md(pocao_id):
+        if pocao_id not in ITENS_INVENTARIO:
             return False
 
         if inventario_quantidades.get(pocao_id, 0) >= LIMITE_PESSOAL:
             return False
 
-        ingredientes = alquimia_quantidades_md(pocao_id)
+        # ENTREGAR POCAO AO INVENTARIO PESSOAL
 
-        # Descontar os materiais de uma unica vez.
-        if not consumir_armazem(ingredientes):
-            return False
-
-        # A recompensa vai diretamente para o inventario pessoal.
         return adicionar_item(pocao_id, 1)
 
 
@@ -512,7 +507,8 @@ init python:
                         self.mensagem = (
                             ITENS_INVENTARIO[self.pocao_id]["nome"]
                             + " criada com sucesso!"
-                            + "\nEnviada ao inventário pessoal."
+                            + "\nIngredientes consumidos."
+                            + "\nPoção enviada ao inventário pessoal."
                         )
 
                     else:
@@ -533,7 +529,13 @@ init python:
         def falhar(self, motivo):
 
             self.fase = "falha"
-            self.mensagem = motivo
+
+            self.mensagem = (
+                motivo
+                + "\nNenhuma poção foi criada."
+                + "\nOs ingredientes foram perdidos."
+            )
+
             self.restante = 0.0
 
 
@@ -544,12 +546,28 @@ init python:
         if renpy.get_screen("qte_alquimia_md"):
             return
 
-        if not alquimia_pode_iniciar_md(pocao_id, selecionados):
+        if not alquimia_pode_iniciar_md(
+            pocao_id,
+            selecionados
+        ):
             return
+
+        # PREPARAR MINIGAME
+
+        jogo = AlquimiaQTEMD(pocao_id)
+
+        # CONSUMIR INGREDIENTES DO ARMAZEM
+
+        ingredientes = alquimia_quantidades_md(pocao_id)
+
+        if not consumir_armazem(ingredientes):
+            return
+
+        # INICIAR MINIGAME
 
         renpy.show_screen(
             "qte_alquimia_md",
-            jogo=AlquimiaQTEMD(pocao_id)
+            jogo=jogo
         )
 
         renpy.restart_interaction()
