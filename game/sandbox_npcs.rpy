@@ -144,16 +144,8 @@ screen exploracao_salao():
 
             tooltip "Descer ao Subsolo"            
 
-    # Silas é clicável no salão e desaparece ao começar a conversa.
-    if comodo_atual == "salao" and not renpy.get_screen("conversa_silas"):
-        imagebutton:
-            # Silas mais próxima da câmera: ~20% maior, mantendo o centro e os pés.
-            idle Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
-            hover Transform("images/npcs/silas_normal.png", xysize=(400, 780), fit="contain")
-            xpos 965
-            ypos 400
-            action [SetVariable("silas_conhecida", True), Show("conversa_silas")]
-            tooltip "Conversar com Silas"
+    # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
+    use npc_rotina_mansao_md
 
     # Navegação do salão: substitui o menu textual antigo.
     
@@ -167,7 +159,7 @@ screen conversa_silas(em_master=False):
     add Solid("#00000088")
 
         # Silas ampliada durante a conversa
-    add "images/npcs/silas_normal.png":
+    add "images/npcs/Silas_normal.png":
         zoom 1.0
         xalign 0.0
         yalign 0.0
