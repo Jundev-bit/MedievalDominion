@@ -80,12 +80,21 @@ init python:
         return None
 
 
-    # VERIFICAR PRESENCA DO NPC
-    def npc_presente_md(npc_id, comodo):
+        def npc_presente_md(npc_id, comodo):
 
         local = npc_local_atual_md(npc_id)
 
-        return local is not None and local == comodo
+        if local is None or local != comodo:
+            return False
+
+        # MOSTRAR APENAS A MORADORA DO QUARTO
+        if comodo == "hospedes":
+
+            return (
+                npc_id == renpy.store.quarto_hospede_atual_md
+            )
+
+        return True
 
 
 # ==========================================
