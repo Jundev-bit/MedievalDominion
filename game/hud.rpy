@@ -69,18 +69,8 @@ screen hud_fixo():
                 size 25
                 color "#F4D9A0"  
 
-        # ICONE DE AVANCAR PERIODO
-        if renpy.get_screen("exploracao_salao"):
-            use botao_avancar_periodo_md
-
-        hbox:
-            xalign 0.95
-            ypos 45
-            spacing 15
-
         # BOTAO DE AVANCAR PERIODO
         if renpy.get_screen("exploracao_salao"):
-
             use botao_avancar_periodo_md
 
         hbox:
