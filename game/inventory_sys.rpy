@@ -77,7 +77,7 @@ init python:
             "categoria": "Presente"
         }
     }
-        
+
     # IMAGENS DOS ITENS
     IMAGENS_ITENS = {
         "erva_vermelha": "images/items/materials/erva_red.jpg",
@@ -92,6 +92,56 @@ init python:
         "chocolate": "images/items/materials/choco.png",
         "buque_flores": "images/items/materials/buque.png"
     }
+
+
+# ==========================================
+# CADASTRO DAS POCOES
+# ==========================================
+
+init python:
+
+    ITENS_INVENTARIO.update({
+
+        "pocao_vida": {
+            "nome": "Poção de Vida",
+            "curto": "Vida",
+            "descricao": "Uma poção vermelha de propriedades medicinais.",
+            "utilidade": "Restaura pontos de vida.",
+            "categoria": "Poção"
+        },
+
+        "pocao_mana": {
+            "nome": "Poção de Mana",
+            "curto": "Mana",
+            "descricao": "Uma poção azul carregada de energia mágica.",
+            "utilidade": "Restaura pontos de mana.",
+            "categoria": "Poção"
+        },
+
+        "pocao_ataque": {
+            "nome": "Poção de Ataque",
+            "curto": "Ataque",
+            "descricao": "Uma poção que fortalece o poder ofensivo.",
+            "utilidade": "Aumenta temporariamente o ataque.",
+            "categoria": "Poção"
+        },
+
+        "pocao_defesa": {
+            "nome": "Poção de Defesa",
+            "curto": "Defesa",
+            "descricao": "Uma poção que fortalece a resistência física.",
+            "utilidade": "Aumenta temporariamente a defesa.",
+            "categoria": "Poção"
+        }
+
+    })
+
+    IMAGENS_ITENS.update({
+        "pocao_vida": "images/items/potions/pot_vid.png",
+        "pocao_mana": "images/items/potions/pot_man.png",
+        "pocao_ataque": "images/items/potions/pot_ata.png",
+        "pocao_defesa": "images/items/potions/pot_def.png"
+    })
 
 
 # Quantidades iniciais para testar o inventario.
@@ -195,6 +245,7 @@ init python:
 
         # Consome somente se todos estiverem disponiveis.
         for item_id, quantidade in ingredientes.items():
+
             armazem_quantidades[item_id] -= quantidade
 
         renpy.restart_interaction()

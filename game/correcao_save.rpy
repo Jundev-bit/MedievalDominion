@@ -1,4 +1,3 @@
-
 # ==========================================
 # MEDIEVAL DOMINION - CORRECAO DO LOAD
 # ==========================================
@@ -10,5 +9,9 @@ label after_load:
 
     # FECHAR MENU DE MISSOES
     hide screen quest_log_mc
+
+    # FECHAR MINIGAME E MENU DE ALQUIMIA
+    hide screen qte_alquimia_md
+    hide screen painel_alquimia_md
 
     return

@@ -67,7 +67,7 @@ screen hud_fixo():
                 xpos 445
                 ypos 87
                 size 25
-                color "#F4D9A0"  
+                color "#F4D9A0"
 
         # BOTAO DE AVANCAR PERIODO
         if renpy.get_screen("exploracao_salao"):
@@ -77,7 +77,6 @@ screen hud_fixo():
             xalign 0.95
             ypos 45
             spacing 15
-            
 
             # QUESTS
             imagebutton:
@@ -136,6 +135,7 @@ screen inventario_hud():
     zorder 200
 
     default item_selecionado = None
+    default pagina_inventario = 0
 
     # Fundo escurecido
     add Solid("#000000BB")
@@ -150,7 +150,7 @@ screen inventario_hud():
         add "images/ui/inventory/inventario_base.png":
             xysize (700, 955)
 
-                # POSICOES INDIVIDUAIS DOS 12 SLOTS
+        # POSICOES INDIVIDUAIS DOS 12 SLOTS
         $ posicoes_slots = [
             (128, 150),  # 1 - Erva Vermelha
             (240, 150),  # 2 - Erva Azul
@@ -168,7 +168,40 @@ screen inventario_hud():
             (490, 385),  # 12 - Vazio
         ]
 
-        for indice, item_id in enumerate(ITENS_INVENTARIO):
+        # PAGINACAO: NO MAXIMO 12 TIPOS DE ITENS POR PAGINA
+        $ itens_visiveis = [item_id for item_id in ITENS_INVENTARIO if inventario_quantidades.get(item_id, 0) > 0]
+        $ ultima_pagina = max(0, (len(itens_visiveis) - 1) // 12)
+        $ pagina_atual = min(max(0, pagina_inventario), ultima_pagina)
+        $ inicio = pagina_atual * 12
+        $ itens_pagina = itens_visiveis[inicio:inicio + 12]
+
+        if ultima_pagina > 0:
+
+            hbox:
+                xpos 130
+                ypos 510
+                spacing 30
+
+                textbutton "<":
+                    sensitive pagina_atual > 0
+                    action [
+                        SetScreenVariable("pagina_inventario", pagina_atual - 1),
+                        SetScreenVariable("item_selecionado", None)
+                    ]
+
+                text "{}/{}".format(pagina_atual + 1, ultima_pagina + 1):
+                    yalign 0.5
+                    size 24
+                    color "#40261D"
+
+                textbutton ">":
+                    sensitive pagina_atual < ultima_pagina
+                    action [
+                        SetScreenVariable("pagina_inventario", pagina_atual + 1),
+                        SetScreenVariable("item_selecionado", None)
+                    ]
+
+        for indice, item_id in enumerate(itens_pagina):
 
             $ quantidade = inventario_quantidades.get(item_id, 0)
 
@@ -210,7 +243,7 @@ screen inventario_hud():
         # MEIO - DESCRICAO DO ITEM
         # =====================================
 
-        if item_selecionado is not None:
+        if item_selecionado in itens_pagina:
 
             $ item = ITENS_INVENTARIO[item_selecionado]
 
