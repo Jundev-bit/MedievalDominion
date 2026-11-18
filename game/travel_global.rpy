@@ -82,7 +82,7 @@ screen menu_navegacao_mansao():
     elif comodo_atual == "corredor_superior":
 
         use barra_navegacao("Master Room", "master_room", 0)
-        use barra_navegacao("Quarto de Hóspedes", "painel_quartos_hospedes_md", 1)
+        use barra_acao_master("Quarto de Hóspedes", "painel_quartos_hospedes_md", 1)
         use barra_navegacao("Alquimia", "alquimia", 2)
         use barra_navegacao("Banheiro", "banheiro", 3)
 

@@ -80,7 +80,8 @@ init python:
         return None
 
 
-        def npc_presente_md(npc_id, comodo):
+    # VERIFICAR PRESENCA DO NPC NO COMODO OU QUARTO INDIVIDUAL
+    def npc_presente_md(npc_id, comodo):
 
         local = npc_local_atual_md(npc_id)
 
