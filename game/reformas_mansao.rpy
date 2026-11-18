@@ -172,7 +172,30 @@ init python:
             if comodo_reforma == "destilaria":
                 return CENARIOS_REFORMA[comodo_reforma][nivel - 2]
             
-            return CENARIOS_REFORMA[comodo_reforma][nivel - 1]
+            imagem = CENARIOS_REFORMA[comodo_reforma][nivel - 1]
+
+            # O salao acompanha o horario, sem perder o nivel de reforma.
+            if comodo_reforma == "salao":
+
+                hora = hora_atual
+
+                if 6 <= hora < 12:
+                    sufixo = ""
+                elif 12 <= hora < 17:
+                    sufixo = "_tarde"
+                elif 17 <= hora < 19:
+                    sufixo = "_fim_da_tarde"
+                else:
+                    sufixo = "_noite"
+
+                if sufixo:
+                    variante = imagem[:-4] + sufixo + ".png"
+
+                    # Mantem o jogo funcional enquanto os PNGs nao existirem.
+                    if renpy.loadable(variante):
+                        return variante
+
+            return imagem
 
         # Mantem os cenarios que ainda nao possuem upgrades.
         return CENARIOS_MANSAO[comodo]
