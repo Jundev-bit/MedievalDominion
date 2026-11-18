@@ -142,8 +142,18 @@ screen exploracao_salao():
                 "subsolo"
             )
 
-            tooltip "Descer ao Subsolo"            
+            tooltip "Descer ao Subsolo"  
 
+    # ACESSO AO SISTEMA DE ALQUIMIA
+    if comodo_atual == "alquimia":
+
+        use botao_alquimia_md
+
+    # ACESSO AO SISTEMA DE FORJA
+    if comodo_atual == "ferreiro":
+
+        use botao_blacksmith_md    
+        
     # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
     use npc_rotina_mansao_md
 
