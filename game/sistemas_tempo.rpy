@@ -1,17 +1,21 @@
+
 # =========================================
 # MEDIEVAL DOMINION
 # SISTEMA DE TEMPO E ECONOMIA
 # =========================================
 
-# Calendário
+# CALENDARIO
 default dia_atual = 1
 default hora_atual = 8
 default minuto_atual = 0
 
-# Horário em formato americano (AM/PM)
+
 init python:
 
+    # HORARIO EM FORMATO AMERICANO (AM/PM)
+
     def horario_formatado():
+
         hora = hora_atual % 12
 
         if hora == 0:
@@ -25,7 +29,11 @@ init python:
             periodo
         )
 
+
+    # AVANCAR TEMPO EM MINUTOS
+
     def avancar_tempo(minutos):
+
         global dia_atual, hora_atual, minuto_atual
 
         total = hora_atual * 60 + minuto_atual + minutos
@@ -33,4 +41,88 @@ init python:
         dias_passados, minutos_restantes = divmod(total, 1440)
 
         dia_atual += dias_passados
-        hora_atual, minuto_atual = divmod(minutos_restantes, 60)
+
+        hora_atual, minuto_atual = divmod(
+            minutos_restantes, 60
+        )
+
+
+    # =========================================
+    # PERIODOS DO DIA
+    # =========================================
+
+    PERIODOS_TEMPO_MD = (
+        (10, 10),
+        (14, 10),
+        (18, 10),
+        (19, 10),
+    )
+
+
+    # IDENTIFICAR PROXIMO PERIODO
+
+    def proximo_periodo_md():
+
+        agora = hora_atual * 60 + minuto_atual
+
+        for hora, minuto in PERIODOS_TEMPO_MD:
+
+            destino = hora * 60 + minuto
+
+            if destino > agora:
+
+                return destino - agora
+
+        return None
+
+
+    # AVANCAR PARA O PROXIMO PERIODO
+
+    def avancar_periodo_md():
+
+        minutos = proximo_periodo_md()
+
+        if minutos is None:
+            return
+
+        renpy.retain_after_load()
+
+        avancar_tempo(minutos)
+
+        concluir_reformas()
+
+        renpy.restart_interaction()
+
+
+# =========================================
+# ICONE DE AVANCAR PERIODO
+# =========================================
+
+screen botao_avancar_periodo_md():
+
+    imagebutton:
+
+        idle Transform(
+            "images/ui/hud/tempo_next.png",
+            xysize=(80, 80)
+        )
+
+        hover Transform(
+            "images/ui/hud/tempo_next.png",
+            xysize=(88, 88)
+        )
+
+        insensitive Transform(
+            "images/ui/hud/tempo_next.png",
+            xysize=(80, 80),
+            alpha=0.4
+        )
+
+        xpos 640
+        ypos 45
+
+        sensitive proximo_periodo_md() is not None
+
+        action Function(avancar_periodo_md)
+
+        tooltip "Avançar período"

@@ -17,23 +17,17 @@ init python:
             # HORARIO INICIAL, HORARIO FINAL, LOCAL
             # Os limites sao inclusivos; os intervalos sao deslocamentos.
             "horarios": [
-                (800, 900, "cozinha"),
-                (910, 1100, "salao"),
-                (1110, 1400, "armazem"),
-                (1410, 1500, "sala_refeicao"),
-                (1510, 1700, "corredor_superior"),
-                (1710, 1800, "cozinha"),
+                (800, 1000, "cozinha"),
+                (1010, 1400, "salao"),
+                (1410, 1800, "armazem"),
                 (1810, 1900, "banheiro"),
                 (1910, 750, "hospedes"),
             ],
 
-            # Posicoes iniciais, ajustaveis por comodo.
             "posicoes": {
                 "cozinha": (965, 400),
                 "salao": (965, 400),
                 "armazem": (965, 400),
-                "sala_refeicao": (965, 400),
-                "corredor_superior": (965, 400),
                 "banheiro": (965, 400),
                 "hospedes": (965, 400),
             },
