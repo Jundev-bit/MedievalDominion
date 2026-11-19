@@ -210,6 +210,37 @@ init python:
         renpy.restart_interaction()
         return True
 
+        # DEPOSITAR TODOS OS MATERIAIS DO INVENTARIO
+
+    def depositar_todos_armazem_md():
+
+        total = 0
+
+        for item_id, dados in ITENS_INVENTARIO.items():
+
+            if dados["categoria"] not in ("Erva", "Material"):
+                continue
+
+            quantidade = inventario_quantidades.get(item_id, 0)
+
+            if quantidade <= 0:
+                continue
+
+            if depositar_armazem(item_id, quantidade):
+
+                total += quantidade
+
+        if total > 0:
+
+            renpy.notify(
+                "{} materiais depositados no armazém.".format(total)
+            )
+
+        else:
+
+            renpy.notify("Nenhum material para depositar.")
+
+        renpy.restart_interaction()    
 
     def retirar_armazem(item_id, quantidade=1):
 
@@ -255,124 +286,471 @@ init python:
 # TELA DE ARMAZENAMENTO DA MANSAO
 # ==========================================
 
+
 screen armazem_deposito():
 
     modal True
     zorder 200
 
-    default item_selecionado = "erva_vermelha"
+    default item_selecionado = None
+    default pagina_materiais = 0
+    default pagina_estoque = 0
 
-    # Cenario do armazem
-    add "images/backgrounds/armazem_nivel_1_abandonado.png" xysize (1920, 1080)
+    # ==========================================
+    # ORGANIZACAO DOS MATERIAIS
+    # ==========================================
 
-    # Escurecimento para facilitar a leitura
-    add Solid("#00000099")
+    $ materiais = [item_id for item_id, dados in ITENS_INVENTARIO.items() if dados["categoria"] in ("Erva", "Material")]
 
-    frame:
+    $ total_paginas = max(1, (len(materiais) + 5) // 6)
+
+    $ pagina_lista = min(pagina_materiais, total_paginas - 1)
+
+    $ inicio_lista = pagina_lista * 6
+
+    $ materiais_visiveis = materiais[inicio_lista:inicio_lista + 6]
+
+    # ITENS REALMENTE DEPOSITADOS
+
+    $ estoque = [item_id for item_id in materiais if quantidade_armazem(item_id) > 0]
+
+    $ total_paginas_estoque = max(1, (len(estoque) + 49) // 50)
+
+    $ pagina_atual_estoque = min(pagina_estoque, total_paginas_estoque - 1)
+
+    $ estoque_visivel = estoque[pagina_atual_estoque * 50:pagina_atual_estoque * 50 + 50]
+
+    # QUANTIDADES DO ITEM SELECIONADO
+
+    $ pessoal = inventario_quantidades.get(item_selecionado, 0)
+
+    $ armazenado = quantidade_armazem(item_selecionado)
+
+    $ pode_retirar = min(armazenado, max(0, LIMITE_PESSOAL - pessoal))
+
+    $ total_depositavel = sum(inventario_quantidades.get(item_id, 0) for item_id in materiais)
+
+
+    # ==========================================
+    # FUNDO DO MENU
+    # ==========================================
+
+    add Solid("#000000BB")
+
+    fixed:
+
         xalign 0.5
         yalign 0.5
-        xsize 1150
-        ysize 850
-        background Solid("#251018EE")
-        padding (35, 30)
 
-        vbox:
-            spacing 20
+        xysize (1408, 1056)
 
-            text "ARMAZÉM VALERIUS":
-                size 45
+        add Transform(
+            "images/ui/menu/warehouse.png",
+            xysize=(1408, 1056)
+        )
+
+
+        # ==========================================
+        # LISTA DE MATERIAIS - CINCO POR PAGINA
+        # ==========================================
+
+        for indice, item_id in enumerate(materiais_visiveis):
+
+            textbutton ITENS_INVENTARIO[item_id]["nome"]:
+
+                xpos 65
+                ypos (176 + indice * 44)
+
+                xsize 230
+                ysize 40
+
+                background (
+                    Solid("#792D3EAA")
+                    if item_selecionado == item_id
+                    else None
+                )
+
+                hover_background Solid("#D9B66A33")
+
+                text_size 22
+                text_color "#F4D9A0"
+                text_xalign 0.5
+                text_yalign 0.5
+
+                action SetScreenVariable(
+                    "item_selecionado",
+                    item_id
+                )
+
+
+        # NUMERO DA PAGINA
+
+        text "{}/{}".format(pagina_lista + 1, total_paginas):
+
+            xpos 180
+            ypos 439
+
+            xanchor 0.5
+            yanchor 0.5
+
+            size 18
+            color "#E9C477"
+
+
+        # ==========================================
+        # SETA PARA TROCAR A LISTA DE MATERIAIS
+        # ==========================================
+
+        button:
+
+            xpos 310
+            ypos 265
+
+            xsize 55
+            ysize 75
+
+            background None
+            hover_background Solid("#FFD70033")
+
+            sensitive total_paginas > 1
+
+            action SetScreenVariable(
+                "pagina_materiais",
+                (pagina_lista + 1) % total_paginas
+            )
+
+            tooltip "Próxima página de materiais"
+
+
+        # ==========================================
+        # BOTAO DEPOSITAR 1
+        # ==========================================
+
+        button:
+
+            xpos 373
+            ypos 170
+
+            xsize 215
+            ysize 48
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive (
+                item_selecionado in materiais
+                and pessoal > 0
+            )
+
+            action Function(
+                depositar_armazem,
+                item_selecionado,
+                1
+            )
+
+
+        # ==========================================
+        # BOTAO DEPOSITAR TUDO DO ITEM SELECIONADO
+        # ==========================================
+
+        button:
+
+            xpos 611
+            ypos 170
+
+            xsize 220
+            ysize 48
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive (
+                item_selecionado in materiais
+                and pessoal > 0
+            )
+
+            action Function(
+                depositar_armazem,
+                item_selecionado,
+                pessoal
+            )
+
+
+        # ==========================================
+        # BOTAO RETIRAR 1
+        # ==========================================
+
+        button:
+
+            xpos 855
+            ypos 170
+
+            xsize 210
+            ysize 48
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive (
+                item_selecionado in materiais
+                and pode_retirar > 0
+            )
+
+            action Function(
+                retirar_armazem,
+                item_selecionado,
+                1
+            )
+
+
+        # ==========================================
+        # BOTAO RETIRAR ATE 99
+        # ==========================================
+
+        button:
+
+            xpos 1088
+            ypos 170
+
+            xsize 228
+            ysize 48
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive (
+                item_selecionado in materiais
+                and pode_retirar > 0
+            )
+
+            action Function(
+                retirar_armazem,
+                item_selecionado,
+                pode_retirar
+            )
+
+
+        # ==========================================
+        # DEPOSITO GERAL
+        # ==========================================
+
+        button:
+
+            xpos 485
+            ypos 247
+
+            xsize 710
+            ysize 60
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive total_depositavel > 0
+
+            action Function(depositar_todos_armazem_md)
+
+
+        # ==========================================
+        # INFORMACOES DO ITEM SELECIONADO
+        # ==========================================
+
+        if item_selecionado in materiais:
+
+            $ dados = ITENS_INVENTARIO[item_selecionado]
+
+            if item_selecionado in IMAGENS_ITENS:
+
+                add Transform(
+                    IMAGENS_ITENS[item_selecionado],
+                    xysize=(100, 100),
+                    fit="contain"
+                ):
+
+                    xpos 385
+                    ypos 350
+
+
+            vbox:
+
+                xpos 510
+                ypos 350
+
+                spacing 5
+                xsize 790
+
+                text dados["nome"]:
+
+                    size 30
+                    bold True
+                    color "#F4D9A0"
+
+                text "Inventário pessoal: {}    |    Armazém: {}".format(pessoal, armazenado):
+
+                    size 23
+                    color "#FFFFFF"
+
+                text dados["utilidade"]:
+
+                    size 20
+                    color "#D9C7AD"
+
+                    xmaximum 790
+
+        else:
+
+            text "Selecione um material ou um item do estoque.":
+
+                xpos 830
+                ypos 400
+
+                xanchor 0.5
+                yanchor 0.5
+
+                size 26
                 color "#F4D9A0"
-                xalign 0.5
 
-            text "Selecione um material para depositar ou retirar.":
-                size 25
-                color "#FFFFFF"
-                xalign 0.5
 
-            hbox:
-                spacing 35
+        # ==========================================
+        # INVENTARIO VISUAL DO ARMAZEM
+        # 50 SLOTS - 10 COLUNAS E 5 LINHAS
+        # ==========================================
 
-                # LISTA DE MATERIAIS
-                vbox:
-                    spacing 12
+        for indice in range(50):
 
-                    for item_id in ITENS_INVENTARIO:
+            $ coluna = indice % 10
+            $ linha = indice // 10
 
-                        if ITENS_INVENTARIO[item_id]["categoria"] in ("Erva", "Material"):
+            $ slot_x = 171 + coluna * 118.5
+            $ slot_y = 575 + linha * 88.5
 
-                            textbutton ITENS_INVENTARIO[item_id]["nome"]:
-                                xsize 360
-                                text_size 26
-                                text_color "#E9C477"
-                                action SetScreenVariable(
-                                    "item_selecionado",
-                                    item_id
-                                )
+            if indice < len(estoque_visivel):
 
-                # DETALHES DO MATERIAL
-                vbox:
-                    spacing 22
-                    xsize 600
+                $ item_id = estoque_visivel[indice]
 
-                    text ITENS_INVENTARIO[item_selecionado]["nome"]:
-                        size 36
-                        color "#E9C477"
+                button:
 
-                    text "Inventário pessoal: {}".format(
-                        inventario_quantidades.get(item_selecionado, 0)
-                    ):
-                        size 28
+                    xpos int(slot_x)
+                    ypos int(slot_y)
 
-                    text "Estoque do armazém: {}".format(
-                        quantidade_armazem(item_selecionado)
-                    ):
-                        size 28
+                    xanchor 0.5
+                    yanchor 0.5
 
-                    text ITENS_INVENTARIO[item_selecionado]["utilidade"]:
-                        size 24
-                        color "#D9C7AD"
+                    xsize 94
+                    ysize 74
 
-                    hbox:
-                        spacing 15
+                    padding (0, 0)
 
-                        textbutton "Depositar 1":
-                            action Function(
-                                depositar_armazem,
-                                item_selecionado,
-                                1
-                            )
+                    background (
+                        Solid("#D9B66A55")
+                        if item_selecionado == item_id
+                        else None
+                    )
 
-                        textbutton "Depositar tudo":
-                            action Function(
-                                depositar_armazem,
-                                item_selecionado,
-                                inventario_quantidades.get(item_selecionado, 0)
-                            )
+                    hover_background Solid("#FFD70033")
 
-                    hbox:
-                        spacing 15
+                    action [
 
-                        textbutton "Retirar 1":
-                            action Function(
-                                retirar_armazem,
-                                item_selecionado,
-                                1
-                            )
+                        SetScreenVariable(
+                            "item_selecionado",
+                            item_id
+                        ),
 
-                        textbutton "Retirar até 99":
-                            action Function(
-                                retirar_armazem,
-                                item_selecionado,
-                                min(
-                                    quantidade_armazem(item_selecionado),
-                                    max(0, 99 - inventario_quantidades.get(item_selecionado, 0))
-                                )
-                            )
+                        SetScreenVariable(
+                            "pagina_materiais",
+                            materiais.index(item_id) // 6
+                        )
 
-    textbutton "Voltar ao salão":
-        xpos 1530
+                    ]
+
+                    tooltip ITENS_INVENTARIO[item_id]["nome"]
+
+                    fixed:
+
+                        xysize (94, 74)
+
+                        if item_id in IMAGENS_ITENS:
+
+                            add Transform(
+                                IMAGENS_ITENS[item_id],
+                                xysize=(64, 64),
+                                fit="contain"
+                            ):
+
+                                xalign 0.5
+                                yalign 0.5
+
+                        text str(quantidade_armazem(item_id)):
+
+                            xalign 0.95
+                            yalign 0.95
+
+                            size 20
+                            bold True
+                            color "#FFFFFF"
+
+                            outlines [(2, "#000000", 0, 0)]
+
+
+        # ==========================================
+        # PAGINACAO EXTRA DO ESTOQUE
+        # ==========================================
+
+        if total_paginas_estoque > 1:
+
+            textbutton "Anterior":
+
+                xpos 450
+                ypos 980
+
+                text_size 20
+                text_color "#E9C477"
+
+                action SetScreenVariable(
+                    "pagina_estoque",
+                    (pagina_atual_estoque - 1) % total_paginas_estoque
+                )
+
+            text "{}/{}".format(pagina_atual_estoque + 1, total_paginas_estoque):
+
+                xpos 704
+                ypos 992
+
+                xanchor 0.5
+
+                size 20
+                color "#F4D9A0"
+
+            textbutton "Próxima":
+
+                xpos 850
+                ypos 980
+
+                text_size 20
+                text_color "#E9C477"
+
+                action SetScreenVariable(
+                    "pagina_estoque",
+                    (pagina_atual_estoque + 1) % total_paginas_estoque
+                )
+
+
+    # ==========================================
+    # FECHAR MENU
+    # ==========================================
+
+    textbutton "Voltar":
+
+        xpos 1720
         ypos 970
+
         text_size 30
+        text_color "#E9C477"
+
         action Hide("armazem_deposito")
 
     key "K_ESCAPE" action Hide("armazem_deposito")

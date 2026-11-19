@@ -6,7 +6,7 @@
 
 screen botao_alquimia_md():
 
-    button:
+    imagebutton:
 
         xpos 1000
         ypos 610
@@ -14,33 +14,19 @@ screen botao_alquimia_md():
         xanchor 0.5
         yanchor 0.5
 
-        xsize 260
-        ysize 70
+        idle Transform(
+            "images/ui/hud/maker_pot.png",
+            xysize=(120, 120)
+        )
 
-        background None
+        hover Transform(
+            "images/ui/hud/maker_pot.png",
+            xysize=(130, 130)
+        )
 
         action Show("painel_alquimia_md")
 
-        fixed:
-
-            xsize 260
-            ysize 70
-
-            add Transform(
-                "images/ui/hud/painel_viagem.png",
-                xysize=(260, 70)
-            )
-
-            text "Criar Poções":
-
-                xalign 0.5
-                yalign 0.5
-
-                size 26
-                bold True
-                color "#F4D9A0"
-
-        tooltip "Abrir Alquimia"
+        tooltip "Criar Poções"
 
 
 # ==========================================
@@ -832,42 +818,27 @@ screen qte_alquimia_md(jogo):
 
 screen botao_blacksmith_md():
 
-    button:
+    imagebutton:
 
-        xpos 1000
-        ypos 610
+        xpos 1140
+        ypos 690
 
         xanchor 0.5
         yanchor 0.5
 
-        xsize 260
-        ysize 70
+        idle Transform(
+            "images/ui/hud/init_forge.png",
+            xysize=(120, 120)
+        )
 
-        background None
+        hover Transform(
+            "images/ui/hud/init_forge.png",
+            xysize=(130, 130)
+        )
 
         action Show("painel_blacksmith_md")
 
-        fixed:
-
-            xsize 260
-            ysize 70
-
-            add Transform(
-                "images/ui/hud/painel_viagem.png",
-                xysize=(260, 70)
-            )
-
-            text "Forjar Itens":
-
-                xalign 0.5
-                yalign 0.5
-
-                size 26
-                bold True
-                color "#F4D9A0"
-
-        tooltip "Abrir Forja"
-
+        tooltip "Forjar Itens"
 # ==========================================
 # MENU PRINCIPAL DA FORJA
 # ==========================================
