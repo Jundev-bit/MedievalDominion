@@ -152,8 +152,14 @@ screen exploracao_salao():
     # ACESSO AO SISTEMA DE FORJA
     if comodo_atual == "ferreiro":
 
-        use botao_blacksmith_md    
-        
+        use botao_blacksmith_md  
+
+        # ACESSO AO SISTEMA DA DESTILARIA
+
+    if comodo_atual == "destilaria":
+
+        use botao_destilaria_md
+            
     # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
     use npc_rotina_mansao_md
 

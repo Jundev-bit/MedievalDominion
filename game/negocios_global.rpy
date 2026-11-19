@@ -1730,3 +1730,1404 @@ screen painel_blacksmith_md():
 
     key "K_ESCAPE" action Hide("painel_blacksmith_md")
 
+
+# ==========================================
+# MEDIEVAL DOMINION - DESTILARIA
+# ==========================================
+
+default destilaria_dominadas_md = {}
+default destilaria_metas_md = {}
+default destilaria_estoque_md = {}
+default destilaria_ultimo_dia_md = 0
+default destilaria_relatorio_md = {}
+
+
+init 1 python:
+
+    # INGREDIENTES DA DESTILARIA
+
+    INGREDIENTES_DESTILARIA_MD = {
+
+        "mel": "Mel",
+        "agua": "Água",
+        "cevada": "Cevada",
+        "lupulo": "Lúpulo",
+        "uvas": "Uvas",
+        "acucar": "Açúcar",
+
+    }
+
+    for ingrediente_id, nome in INGREDIENTES_DESTILARIA_MD.items():
+
+        ITENS_INVENTARIO[ingrediente_id] = {
+
+            "nome": nome,
+            "curto": nome,
+            "descricao": "Ingrediente utilizado na destilaria.",
+            "utilidade": "Fabricação de bebidas.",
+            "categoria": "Ingrediente",
+
+        }
+
+        # ICONE PROVISORIO ATE ADICIONARMOS AS ARTES
+
+        IMAGENS_ITENS[ingrediente_id] = Text(
+            nome,
+            size=19,
+            color="#F4D9A0",
+            outlines=[(2, "#000000", 0, 0)]
+        )
+
+
+    # RECEITAS DE BEBIDAS
+
+    RECEITAS_DESTILARIA_MD = {
+
+        "hidromel": {
+            "nome": "Hidromel",
+            "ingredientes": {"mel": 2, "agua": 1},
+            "preco": 50,
+        },
+
+        "cerveja": {
+            "nome": "Cerveja",
+            "ingredientes": {"cevada": 1, "lupulo": 1},
+            "preco": 40,
+        },
+
+        "vinho": {
+            "nome": "Vinho",
+            "ingredientes": {"uvas": 1, "acucar": 1},
+            "preco": 70,
+        },
+
+        "whisky": {
+            "nome": "Whisky",
+            "ingredientes": {"cevada": 2, "agua": 1},
+            "preco": 90,
+        },
+
+    }
+
+
+    # CONFIGURACAO DA DESTILARIA
+
+    DESTILARIA_LIMITE_MANUAL_MD = 15
+
+
+    # CAPACIDADE AUTOMATICA POR NIVEL
+
+    def destilaria_capacidade_md():
+
+        nivel = nivel_atual_reforma("destilaria")
+
+        return 50 if nivel >= 3 else 25
+
+
+    # CALCULAR QUANTOS INGREDIENTES SAO NECESSARIOS
+
+    def destilaria_materiais_md(bebida_id, quantidade):
+
+        receita = RECEITAS_DESTILARIA_MD[bebida_id]
+
+        return {
+
+            item_id: custo * quantidade
+
+            for item_id, custo in receita["ingredientes"].items()
+
+        }
+
+
+    # CALCULAR QUANTAS BEBIDAS PODEM SER PRODUZIDAS
+
+    def destilaria_possiveis_md(bebida_id):
+
+        receita = RECEITAS_DESTILARIA_MD[bebida_id]
+
+        return min(
+
+            quantidade_armazem(item_id) // custo
+
+            for item_id, custo in receita["ingredientes"].items()
+
+        )
+
+
+    # ALTERAR META DE PRODUCAO AUTOMATICA
+
+    def destilaria_ajustar_meta_md(bebida_id, ajuste):
+
+        if not destilaria_dominadas_md.get(bebida_id, False):
+            return
+
+        atual = destilaria_metas_md.get(bebida_id, 0)
+
+        outras = sum(
+
+            quantidade
+
+            for chave, quantidade in destilaria_metas_md.items()
+
+            if chave != bebida_id
+
+        )
+
+        limite = max(0, destilaria_capacidade_md() - outras)
+
+        renpy.retain_after_load()
+
+        destilaria_metas_md[bebida_id] = max(
+            0, min(limite, atual + ajuste)
+        )
+
+        renpy.restart_interaction()
+
+
+# ==========================================
+# BOTAO DE ACESSO A DESTILARIA
+# ==========================================
+
+screen botao_destilaria_md():
+
+    imagebutton:
+
+        xpos 1320
+        ypos 450
+
+        xanchor 0.5
+        yanchor 0.5
+
+        idle Transform(
+            "images/ui/hud/init_distillery.png",
+            xysize=(120, 120)
+        )
+
+        hover Transform(
+            "images/ui/hud/init_distillery.png",
+            xysize=(130, 130)
+        )
+
+        action Show("painel_destilaria_md")
+
+        tooltip "Produzir Bebidas"
+
+
+# ==========================================
+# MENU PRINCIPAL DA DESTILARIA
+# ==========================================
+
+
+# ==========================================
+# MENU PRINCIPAL DA DESTILARIA
+# ==========================================
+
+screen painel_destilaria_md():
+
+    modal True
+    zorder 200
+
+    default bebida_selecionada = "hidromel"
+    default lote_manual = 1
+    default pagina_bebidas = 0
+
+    # INFORMACOES DA RECEITA
+
+    $ receita = RECEITAS_DESTILARIA_MD[bebida_selecionada]
+    $ dominada = destilaria_dominadas_md.get(bebida_selecionada, False)
+    $ meta = destilaria_metas_md.get(bebida_selecionada, 0)
+    $ possiveis = destilaria_possiveis_md(bebida_selecionada)
+    $ capacidade = destilaria_capacidade_md()
+    $ total_metas = sum(destilaria_metas_md.values())
+    $ estoque = destilaria_estoque_md.get(bebida_selecionada, 0)
+
+    # PAGINACAO DAS BEBIDAS
+
+    $ bebidas = list(RECEITAS_DESTILARIA_MD)
+    $ total_paginas = max(1, (len(bebidas) + 3) // 4)
+    $ pagina = min(pagina_bebidas, total_paginas - 1)
+    $ bebidas_visiveis = bebidas[pagina * 4:pagina * 4 + 4]
+
+    $ nomes_gravados = ("hidromel", "cerveja", "vinho", "whisky")
+
+    add Solid("#000000AA")
+
+    fixed:
+
+        xalign 0.5
+        yalign 0.5
+
+        xysize (1600, 960)
+
+        # IMAGEM PRINCIPAL DO MENU
+
+        add Transform(
+            "images/ui/menu/panel_distillery.png",
+            xysize=(1600, 960)
+        )
+
+
+        # ==========================================
+        # CAPACIDADE DE PRODUCAO AUTOMATICA
+        # ==========================================
+
+        text "Produção automática configurada: {}/{}".format(
+            total_metas, capacidade
+        ):
+
+            xpos 800
+            ypos 165
+
+            xanchor 0.5
+            yanchor 0.5
+
+            size 25
+            color "#F4D9A0"
+
+
+        # ==========================================
+        # LISTA DE BEBIDAS
+        # ==========================================
+
+        for indice in range(4):
+
+            $ pos_y = 185 + indice * 117
+
+            if indice < len(bebidas_visiveis):
+
+                $ bebida_id = bebidas_visiveis[indice]
+                $ aprendida = destilaria_dominadas_md.get(bebida_id, False)
+
+                button:
+
+                    xpos 48
+                    ypos pos_y
+
+                    xsize 410
+                    ysize 102
+
+                    padding (0, 0)
+
+                    background (
+                        Solid("#DBA54A22")
+                        if bebida_selecionada == bebida_id
+                        else Solid("#00000022")
+                    )
+
+                    hover_background Solid("#FFD70033")
+
+                    action [
+
+                        SetScreenVariable(
+                            "bebida_selecionada",
+                            bebida_id
+                        ),
+
+                        SetScreenVariable(
+                            "lote_manual", 1
+                        )
+
+                    ]
+
+                    fixed:
+
+                        xysize (410, 102)
+
+                        # NOMES DE FUTURAS RECEITAS
+
+                        if bebida_id != nomes_gravados[indice]:
+
+                            add Solid("#451923"):
+
+                                xpos 12
+                                ypos 12
+
+                                xysize (380, 49)
+
+                            text RECEITAS_DESTILARIA_MD[bebida_id]["nome"]:
+
+                                xpos 24
+                                ypos 24
+
+                                size 31
+                                color "#F4D9A0"
+
+
+                        # STATUS DA RECEITA
+
+                        text (
+                            "Receita dominada"
+                            if aprendida
+                            else "Não dominada"
+                        ):
+
+                            xpos 24
+                            ypos 65
+
+                            size 23
+
+                            color (
+                                "#69D68B"
+                                if aprendida
+                                else "#D9C7AD"
+                            )
+
+
+                        # INDICADOR DA BEBIDA SELECIONADA
+
+                        if bebida_selecionada == bebida_id:
+
+                            text "◆":
+
+                                xpos 365
+                                ypos 22
+
+                                size 26
+                                color "#E9C477"
+
+            else:
+
+                add Solid("#291018"):
+
+                    xpos 60
+                    ypos (pos_y + 12)
+
+                    xysize (385, 78)
+
+
+        # ==========================================
+        # SETA DE PROXIMA PAGINA
+        # ==========================================
+
+        button:
+
+            xpos 205
+            ypos 665
+
+            xsize 100
+            ysize 48
+
+            background None
+
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000044")
+
+            sensitive total_paginas > 1
+
+            action [
+
+                SetScreenVariable(
+                    "pagina_bebidas",
+                    (pagina + 1) % total_paginas
+                ),
+
+                SetScreenVariable(
+                    "bebida_selecionada",
+                    bebidas[((pagina + 1) % total_paginas) * 4]
+                ),
+
+                SetScreenVariable("lote_manual", 1)
+
+            ]
+
+            tooltip "Próxima página de bebidas"
+
+
+        text "{}/{}".format(pagina + 1, total_paginas):
+
+            xpos 255
+            ypos 735
+
+            xanchor 0.5
+
+            size 20
+            color "#E9C477"
+
+
+        # ==========================================
+        # INFORMACOES DA BEBIDA
+        # ==========================================
+
+        text receita["nome"]:
+
+            xpos 510
+            ypos 193
+
+            size 42
+            bold True
+            color "#E9C477"
+
+
+        text "Preço de venda: {} ouro por unidade".format(
+            receita["preco"]
+        ):
+
+            xpos 510
+            ypos 252
+
+            size 27
+            color "#F4D9A0"
+
+
+        text "Estoque para venda: {}".format(estoque):
+
+            xpos 510
+            ypos 290
+
+            size 27
+            color "#69D68B"
+
+
+        # ==========================================
+        # INGREDIENTES NECESSARIOS
+        # ==========================================
+
+        text "INGREDIENTES NECESSÁRIOS":
+
+            xpos 510
+            ypos 350
+
+            size 25
+            color "#E9C477"
+
+
+        for indice, (item_id, custo) in enumerate(
+            receita["ingredientes"].items()
+        ):
+
+            $ necessario = custo * lote_manual
+            $ disponivel = quantidade_armazem(item_id)
+
+            text "{}: {} / {}".format(
+                ITENS_INVENTARIO[item_id]["nome"],
+                disponivel,
+                necessario
+            ):
+
+                xpos 510
+                ypos (387 + indice * 35)
+
+                size 26
+
+                color (
+                    "#69D68B"
+                    if disponivel >= necessario
+                    else "#FF6666"
+                )
+
+
+        # ==========================================
+        # PRODUCAO MANUAL
+        # ==========================================
+
+        text "PRODUÇÃO MANUAL":
+
+            xpos 510
+            ypos 482
+
+            size 27
+            color "#E9C477"
+
+
+        # DIMINUIR QUANTIDADE MANUAL
+
+        textbutton "-":
+
+            xpos 512
+            ypos 518
+
+            xsize 46
+            ysize 40
+
+            padding (0, 0)
+
+            background Solid("#51231E")
+            hover_background Solid("#86503A")
+
+            text_size 28
+            text_color "#E9C477"
+
+            text_xalign 0.5
+            text_yalign 0.5
+
+            sensitive lote_manual > 1
+
+            action SetScreenVariable(
+                "lote_manual",
+                max(1, lote_manual - 1)
+            )
+
+
+        # QUANTIDADE MANUAL
+
+        text str(lote_manual):
+
+            xpos 598
+            ypos 538
+
+            xanchor 0.5
+            yanchor 0.5
+
+            size 32
+            color "#F4D9A0"
+
+
+        # AUMENTAR QUANTIDADE MANUAL
+
+        textbutton "+":
+
+            xpos 640
+            ypos 518
+
+            xsize 46
+            ysize 40
+
+            padding (0, 0)
+
+            background Solid("#51231E")
+            hover_background Solid("#86503A")
+
+            text_size 28
+            text_color "#E9C477"
+
+            text_xalign 0.5
+            text_yalign 0.5
+
+            sensitive lote_manual < DESTILARIA_LIMITE_MANUAL_MD
+
+            action SetScreenVariable(
+                "lote_manual",
+
+                min(
+                    DESTILARIA_LIMITE_MANUAL_MD,
+                    lote_manual + 1
+                )
+            )
+
+
+        # RECOMPENSA
+
+        text "Recompensa na vitória: {} bebidas".format(
+            lote_manual * 2
+        ):
+
+            xpos 510
+            ypos 565
+
+            size 25
+            color "#69D68B"
+
+
+        # ==========================================
+        # BOTAO INICIAR FABRICACAO
+        # ==========================================
+
+        textbutton "Iniciar fabricação":
+
+            xpos 515
+            ypos 595
+
+            xsize 505
+            ysize 60
+
+            padding (0, 0)
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            text_size 29
+            text_color "#F4D9A0"
+            text_insensitive_color "#A99B87"
+
+            text_xalign 0.5
+            text_yalign 0.5
+
+            sensitive possiveis >= lote_manual
+
+            action Function(
+
+                iniciar_destilaria_manual_md,
+
+                bebida_selecionada,
+                lote_manual
+
+            )
+
+
+        # ==========================================
+        # PRODUCAO AUTOMATICA
+        # ==========================================
+
+        text "PRODUÇÃO AUTOMÁTICA":
+
+            xpos 510
+            ypos 704
+
+            size 25
+            color "#E9C477"
+
+
+        # DIMINUIR PRODUCAO AUTOMATICA
+
+        button:
+
+            xpos 512
+            ypos 732
+
+            xsize 46
+            ysize 41
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive dominada and meta > 0
+
+            action Function(
+
+                destilaria_ajustar_meta_md,
+
+                bebida_selecionada,
+                -1
+
+            )
+
+
+        # QUANTIDADE AUTOMATICA
+
+        text (
+            "{} por dia".format(meta)
+            if dominada
+            else "Bloqueada"
+        ):
+
+            xpos 657
+            ypos 752
+
+            xanchor 0.5
+            yanchor 0.5
+
+            size 27
+
+            color (
+                "#F4D9A0"
+                if dominada
+                else "#A99B87"
+            )
+
+
+        # AUMENTAR PRODUCAO AUTOMATICA
+
+        button:
+
+            xpos 758
+            ypos 732
+
+            xsize 46
+            ysize 41
+
+            background None
+            hover_background Solid("#FFD70033")
+            insensitive_background Solid("#00000066")
+
+            sensitive dominada and total_metas < capacidade
+
+            action Function(
+
+                destilaria_ajustar_meta_md,
+
+                bebida_selecionada,
+                1
+
+            )
+
+
+        # PREVISAO DE VENDAS
+
+        if dominada:
+
+            text "Venda diária máxima: {} ouro".format(
+                meta * receita["preco"]
+            ):
+
+                xpos 510
+                ypos 790
+
+                size 26
+                color "#E9C477"
+
+        else:
+
+            text "Vença o minigame para liberar a produção automática.":
+
+                xpos 510
+                ypos 790
+
+                xmaximum 680
+
+                size 23
+                color "#D9C7AD"
+
+
+        # ==========================================
+        # RELATORIO DO ULTIMO DIA
+        # ==========================================
+
+        if destilaria_relatorio_md:
+
+            text "Último fechamento: {} bebidas vendidas | {} ouro".format(
+
+                destilaria_relatorio_md.get("vendidas", 0),
+                destilaria_relatorio_md.get("ouro", 0)
+
+            ):
+
+                xpos 800
+                ypos 855
+
+                xanchor 0.5
+
+                size 27
+                color "#69D68B"
+
+
+        # ==========================================
+        # VOLTAR
+        # ==========================================
+
+        textbutton "Voltar":
+
+            xpos 1420
+            ypos 860
+
+            text_size 29
+            text_color "#E9C477"
+
+            action Hide("painel_destilaria_md")
+
+
+    key "K_ESCAPE" action Hide("painel_destilaria_md")
+
+
+
+# ==========================================
+# MINIGAME DE TEMPERATURA
+# ==========================================
+
+init python:
+
+    import time as tempo_destilaria_md
+    import math as math_destilaria_md
+
+
+    class DestilariaTemperaturaMD(object):
+
+        def __init__(self, bebida_id, quantidade):
+
+            self.bebida_id = bebida_id
+            self.quantidade = quantidade
+
+            self.area_verde = 0.14
+            self.progresso = 50.0
+
+            self.marcador = 0.5
+            self.centro_verde = 0.5
+
+            self.destino = 0.85
+
+            self.aquecendo = False
+
+            # QUANTO MAIOR O LOTE, MAIOR A VELOCIDADE
+
+            self.intervalo = max(
+                5,
+                40 - quantidade * 2
+            )
+
+            self.velocidade_verde = (
+                0.13 * 40.0 / self.intervalo
+            )
+
+            self.velocidade_marcador = max(
+                0.35,
+                self.velocidade_verde + 0.13
+            )
+
+            self.velocidade_atual = 0.0
+            self.suavidade = 0.07
+
+            self.fase = "preparar"
+            self.mensagem = ""
+
+            agora = tempo_destilaria_md.monotonic()
+
+            self.inicio = agora + 3.0
+            self.ultimo_tick = agora
+            self.contagem = 3
+
+
+        def atualizar(self):
+
+            if self.fase not in ("preparar", "jogar"):
+                return
+
+            agora = tempo_destilaria_md.monotonic()
+
+            if self.fase == "preparar":
+
+                self.contagem = max(
+
+                    0,
+
+                    int(math_destilaria_md.ceil(
+                        self.inicio - agora
+                    ))
+
+                )
+
+                if agora < self.inicio:
+                    return
+
+                self.fase = "jogar"
+                self.ultimo_tick = agora
+
+                return
+
+            # TEMPO REAL ENTRE ATUALIZACOES
+
+            delta = min(
+
+                0.10,
+
+                max(0.0, agora - self.ultimo_tick)
+
+            )
+
+            self.ultimo_tick = agora
+
+
+            # MOVIMENTAR A AREA VERDE
+
+            distancia = self.destino - self.centro_verde
+
+            passo = self.velocidade_verde * delta
+
+            if abs(distancia) <= passo:
+
+                self.centro_verde = self.destino
+
+                if self.destino > 0.5:
+
+                    self.destino = renpy.random.uniform(
+                        0.08, 0.30
+                    )
+
+                else:
+
+                    self.destino = renpy.random.uniform(
+                        0.70, 0.92
+                    )
+
+            else:
+
+                self.centro_verde += (
+                    passo if distancia > 0 else -passo
+                )
+
+
+            # MOVIMENTAR O MARCADOR DO JOGADOR
+            velocidade_alvo = (
+                self.velocidade_marcador
+                if self.aquecendo
+                else -self.velocidade_marcador
+            )
+
+            suavizacao = (
+                1.0 - math_destilaria_md.exp(
+                    -delta / self.suavidade
+                )
+            )
+
+            self.velocidade_atual += (
+                velocidade_alvo - self.velocidade_atual
+            ) * suavizacao
+
+            self.marcador += self.velocidade_atual * delta
+
+            self.marcador = max(
+                0.0, min(1.0, self.marcador)
+            )
+
+            # CALCULAR O PROGRESSO
+            dentro = (
+
+                abs(self.marcador - self.centro_verde)
+
+                <= self.area_verde / 2.0
+
+            )
+
+            if dentro:
+
+                self.progresso += 10.0 * delta
+
+            else:
+
+                self.progresso -= 15.0 * delta
+
+            self.progresso = max(
+                0.0, min(100.0, self.progresso)
+            )
+
+
+            # RESULTADO
+
+            if self.progresso >= 100.0:
+
+                self.vencer()
+
+            elif self.progresso <= 0.0:
+
+                self.falhar("A fabricação falhou.")
+
+
+        # PRESSIONAR OU SOLTAR ESPACO
+
+        def controlar_temperatura(self, aquecer):
+
+            self.atualizar()
+
+            if self.fase in ("preparar", "jogar"):
+
+                self.aquecendo = aquecer
+
+
+        # VITORIA
+
+        def vencer(self):
+
+            if self.fase != "jogar":
+                return
+
+            self.fase = "sucesso"
+
+            recompensa = self.quantidade * 2
+
+            primeira_vez = not destilaria_dominadas_md.get(
+                self.bebida_id, False
+            )
+
+            renpy.retain_after_load()
+
+            destilaria_dominadas_md[self.bebida_id] = True
+
+            destilaria_estoque_md[self.bebida_id] = (
+
+                destilaria_estoque_md.get(
+                    self.bebida_id, 0
+                ) + recompensa
+
+            )
+
+            self.mensagem = (
+                "{} bebidas produzidas!".format(recompensa)
+                + "\nEnviadas ao estoque comercial."
+            )
+
+            if primeira_vez:
+
+                self.mensagem += (
+                    "\nReceita dominada!"
+                    "\nProdução automática desbloqueada."
+                )
+
+
+        # DERROTA
+
+        def falhar(self, motivo):
+
+            if self.fase not in ("preparar", "jogar"):
+                return
+
+            self.fase = "falha"
+
+            self.mensagem = (
+
+                motivo
+
+                + "\nOs ingredientes foram perdidos."
+
+            )
+
+
+    # INICIAR FABRICACAO MANUAL
+
+    def iniciar_destilaria_manual_md(bebida_id, quantidade):
+
+        if renpy.get_screen("minigame_destilaria_md"):
+            return
+
+        if bebida_id not in RECEITAS_DESTILARIA_MD:
+            return
+
+        if not 1 <= quantidade <= DESTILARIA_LIMITE_MANUAL_MD:
+            return
+
+        if destilaria_possiveis_md(bebida_id) < quantidade:
+            return
+
+        renpy.retain_after_load()
+
+        if not consumir_armazem(
+            destilaria_materiais_md(bebida_id, quantidade)
+        ):
+            return
+
+        jogo = DestilariaTemperaturaMD(
+            bebida_id,
+            quantidade
+        )
+
+        renpy.show_screen(
+            "minigame_destilaria_md",
+            jogo=jogo
+        )
+
+        renpy.restart_interaction()
+
+
+# ==========================================
+# INTERFACE DO MINIGAME DA DESTILARIA
+# ==========================================
+
+screen minigame_destilaria_md(jogo):
+
+    modal True
+    zorder 300
+
+    add Solid("#000000CC")
+
+    if jogo.fase in ("preparar", "jogar"):
+
+        timer 0.02 repeat True modal True action Function(jogo.atualizar)
+
+        key "K_SPACE" action Function(
+            jogo.controlar_temperatura,
+            True
+        )
+
+        key "keyup_K_SPACE" action Function(
+            jogo.controlar_temperatura,
+            False
+        )
+
+    if jogo.fase == "preparar":
+
+        vbox:
+
+            xalign 0.5
+            yalign 0.5
+            spacing 25
+
+            text "PREPARE-SE":
+
+                xalign 0.5
+                size 55
+                color "#E9C477"
+
+            text str(jogo.contagem):
+
+                xalign 0.5
+                size 150
+                color "#F4D9A0"
+
+    elif jogo.fase == "jogar":
+
+        frame:
+
+            xalign 0.5
+            yalign 0.5
+
+            xsize 1100
+
+            padding (45, 40)
+
+            background Solid("#251018F5")
+
+            vbox:
+
+                spacing 30
+                xalign 0.5
+
+                text "DESTILARIA":
+
+                    xalign 0.5
+                    size 48
+                    bold True
+                    color "#E9C477"
+
+                text RECEITAS_DESTILARIA_MD[jogo.bebida_id]["nome"]:
+
+                    xalign 0.5
+                    size 32
+                    color "#F4D9A0"
+
+                text "Recompensa: {} bebidas".format(jogo.quantidade * 2):
+
+                    xalign 0.5
+                    size 27
+                    color "#E9C477"
+
+                # BARRA DE TEMPERATURA
+
+                fixed:
+
+                    xsize 900
+                    ysize 65
+
+                    xalign 0.5
+
+                    add Solid("#983B36"):
+
+                        xysize (900, 55)
+                        yalign 0.5
+
+                    # AREA VERDE MOVEL
+
+                    add Solid("#43A55B"):
+
+                        xpos int(jogo.centro_verde * 900)
+
+                        xanchor 0.5
+                        yalign 0.5
+
+                        xsize int(900 * jogo.area_verde)
+                        ysize 55
+
+                    # MARCADOR CONTROLADO PELO JOGADOR
+
+                    add Solid("#FFFFFF"):
+
+                        xpos int(jogo.marcador * 900)
+
+                        xanchor 0.5
+                        yalign 0.5
+
+                        xsize 7
+                        ysize 65
+
+                text "Segure ou solte ESPAÇO para controlar a temperatura":
+
+                    xalign 0.5
+                    size 25
+                    color "#FFFFFF"
+
+                # PORCENTAGEM DE PROGRESSO
+
+                text "Progresso: {:.0f}%".format(jogo.progresso):
+
+                    xalign 0.5
+                    size 40
+
+                    color (
+                        "#FF5555"
+                        if jogo.progresso <= 20
+                        else "#69D68B"
+                    )
+
+                bar:
+
+                    value StaticValue(
+                        jogo.progresso, 100.0
+                    )
+
+                    xsize 900
+                    ysize 30
+
+                    xalign 0.5
+
+                    left_bar Solid("#36965A")
+                    right_bar Solid("#4A2930")
+
+    else:
+
+        frame:
+
+            xalign 0.5
+            yalign 0.5
+
+            xsize 850
+
+            padding (45, 40)
+
+            background Solid("#251018F5")
+
+            vbox:
+
+                spacing 30
+                xalign 0.5
+
+                text (
+                    "SUCESSO!"
+                    if jogo.fase == "sucesso"
+                    else "FALHA!"
+                ):
+
+                    xalign 0.5
+                    size 60
+                    bold True
+
+                    color (
+                        "#69D68B"
+                        if jogo.fase == "sucesso"
+                        else "#FF5555"
+                    )
+
+                text jogo.mensagem:
+
+                    xalign 0.5
+                    xmaximum 760
+                    text_align 0.5
+                    size 32
+                    color "#F4D9A0"
+
+                textbutton "Voltar":
+
+                    xalign 0.5
+                    text_size 30
+
+                    action Hide("minigame_destilaria_md")
+
+    key "game_menu" action If(
+
+        jogo.fase in ("preparar", "jogar"),
+
+        Function(jogo.falhar, "Tentativa cancelada."),
+
+        Hide("minigame_destilaria_md")
+
+    )
+
+    key "rollback" action NullAction()
+    key "rollforward" action NullAction()
+
+
+# ==========================================
+# PRODUCAO AUTOMATICA E VENDAS
+# ==========================================
+
+init python:
+
+    def destilaria_processar_dias_md(dia_anterior, novo_dia):
+
+        global destilaria_ultimo_dia_md
+        global destilaria_relatorio_md
+
+        inicio = max(
+
+            dia_anterior + 1,
+
+            destilaria_ultimo_dia_md + 1
+
+        )
+
+        total_ouro = 0
+
+        for dia in range(inicio, novo_dia + 1):
+
+            capacidade = destilaria_capacidade_md()
+
+            produzidas = 0
+            vendidas = 0
+            receita_ouro = 0
+
+            # PRODUCAO AUTOMATICA
+
+            for bebida_id, receita in RECEITAS_DESTILARIA_MD.items():
+
+                if not destilaria_dominadas_md.get(
+                    bebida_id, False
+                ):
+                    continue
+
+                meta = destilaria_metas_md.get(
+                    bebida_id, 0
+                )
+
+                quantidade = min(
+
+                    meta,
+
+                    capacidade,
+
+                    destilaria_possiveis_md(bebida_id)
+
+                )
+
+                if quantidade <= 0:
+                    continue
+
+                materiais = destilaria_materiais_md(
+                    bebida_id,
+                    quantidade
+                )
+
+                if not consumir_armazem(materiais):
+                    continue
+
+                destilaria_estoque_md[bebida_id] = (
+
+                    destilaria_estoque_md.get(
+                        bebida_id, 0
+                    ) + quantidade
+
+                )
+
+                capacidade -= quantidade
+                produzidas += quantidade
+
+
+            # VENDER BEBIDAS DO ESTOQUE COMERCIAL
+
+            for bebida_id, receita in RECEITAS_DESTILARIA_MD.items():
+
+                quantidade = destilaria_estoque_md.get(
+                    bebida_id, 0
+                )
+
+                if quantidade <= 0:
+                    continue
+
+                receita_ouro += (
+
+                    quantidade * receita["preco"]
+
+                )
+
+                vendidas += quantidade
+
+                destilaria_estoque_md[bebida_id] = 0
+
+
+            # SALVAR RESULTADO DIARIO
+
+            destilaria_relatorio_md = {
+
+                "dia": dia,
+                "produzidas": produzidas,
+                "vendidas": vendidas,
+                "ouro": receita_ouro,
+
+            }
+
+            destilaria_ultimo_dia_md = dia
+
+            total_ouro += receita_ouro
+
+
+        # ENTREGAR LUCRO BRUTO AO JOGADOR
+
+        if total_ouro > 0:
+
+            ganhar_ouro(total_ouro)

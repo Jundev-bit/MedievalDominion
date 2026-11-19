@@ -23,4 +23,13 @@ label after_load:
     # FECHAR INVENTARIO PESSOAL
     hide screen inventario_hud
 
+    # FECHAR MENU E MINIGAME DA DESTILARIA
+
+    hide screen minigame_destilaria_md
+    hide screen painel_destilaria_md
+
+    # FECHAR MINIGAME DA FORJA
+
+    hide screen minigame_forja_md
+
     return

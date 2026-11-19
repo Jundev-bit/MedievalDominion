@@ -218,7 +218,7 @@ init python:
 
         for item_id, dados in ITENS_INVENTARIO.items():
 
-            if dados["categoria"] not in ("Erva", "Material"):
+            if dados["categoria"] not in ("Erva", "Material", "Ingrediente"):
                 continue
 
             quantidade = inventario_quantidades.get(item_id, 0)

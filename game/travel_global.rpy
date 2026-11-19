@@ -7,13 +7,13 @@ default comodo_atual = "salao"
 init python:
 
     CENARIOS_MANSAO = {
-        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.png",
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonada.png",
         "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.png",
         "armazem": "images/backgrounds/armazem_nivel_1_abandonado.png",
         "cozinha": "images/backgrounds/cozinha nv 1.png",
         "master_room": "images/backgrounds/master_room nv 1.png",
         "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
-        "alquimia": "images/backgrounds/alquimia nv 1.png",
+        "alquimia": "images/backgrounds/alquimia_01_abandonada.png",
         "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.png",
         "andar_superior": "images/backgrounds/master_room nv 1.png",
         "corredor_superior": "images/backgrounds/corredor_nivel_1.png",

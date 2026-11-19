@@ -36,15 +36,34 @@ init python:
 
         global dia_atual, hora_atual, minuto_atual
 
+        dia_anterior = dia_atual
+
         total = hora_atual * 60 + minuto_atual + minutos
 
-        dias_passados, minutos_restantes = divmod(total, 1440)
+        dias_passados, minutos_restantes = divmod(
+            total, 1440
+        )
+
+        if dias_passados > 0:
+
+            renpy.retain_after_load()
 
         dia_atual += dias_passados
 
         hora_atual, minuto_atual = divmod(
             minutos_restantes, 60
         )
+
+        # PRODUCAO DA DESTILARIA AO INICIAR UM NOVO DIA
+
+        if dia_atual > dia_anterior:
+
+            concluir_reformas()
+
+            destilaria_processar_dias_md(
+                dia_anterior,
+                dia_atual
+            )
 
 
     # =========================================

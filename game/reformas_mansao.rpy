@@ -72,9 +72,9 @@ init python:
         ],
 
         "alquimia": [
-            "images/backgrounds/alquimia nv 1.png",
-            "images/backgrounds/alquimia nv 2.png",
-            "images/backgrounds/alquimia nv 3.png",
+            "images/backgrounds/alquimia_01_abandonada.png",
+            "images/backgrounds/alquimia_02_reforma.png",
+            "images/backgrounds/alquimia_03_completa.png",
         ],
 
         "ferreiro": [
