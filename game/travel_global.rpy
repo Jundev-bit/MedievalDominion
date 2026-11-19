@@ -7,7 +7,7 @@ default comodo_atual = "salao"
 init python:
 
     CENARIOS_MANSAO = {
-        "salao": "images/backgrounds/salao_principal_nivel_1_abandonada.png",
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.png",
         "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.png",
         "armazem": "images/backgrounds/armazem_nivel_1_abandonado.png",
         "cozinha": "images/backgrounds/cozinha nv 1.png",
@@ -73,11 +73,13 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Cozinha", "cozinha", 2)
         use barra_navegacao("Sala de Refeição", "sala_refeicao", 3)
 
-    elif comodo_atual in ("escritorio"):
+    elif comodo_atual == "escritorio":
 
         use barra_reformas_escritorio
 
-        use barra_navegacao("Voltar ao Salão", "salao", 1)
+        use barra_acao_master("Dívida", "painel_divida_md", 1)
+        use barra_acao_master("Trabalhadores", "painel_trabalhadores_md", 2)
+        use barra_navegacao("Voltar ao Salão", "salao", 3)
 
     elif comodo_atual == "corredor_superior":
 

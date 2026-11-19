@@ -1011,6 +1011,8 @@ label intro_parte3:
 
 label inicio_sandbox:
 
+    $ divida_inicializar_md()
+
     # Saldo inicial para recuperar a mansao.
     $ conceder_verba_reformas()
 

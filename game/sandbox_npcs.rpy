@@ -9,6 +9,17 @@ default romance_interacoes_diarias = {}
 
 init python:
 
+    def abrir_console_sandbox_md():
+
+        if config.developer or config.console:
+
+            console = renpy.store._console.console
+
+            if console is not None:
+
+                console.start()
+
+                renpy.call_in_new_context("_console")
 
     def romance_pode_interagir(npc, tipo, dia):
         chave = (npc, tipo)
@@ -60,6 +71,10 @@ screen exploracao_salao():
 
     zorder 0
     modal False
+
+    if config.developer or config.console:
+
+        key "console" action Function(abrir_console_sandbox_md)
 
     add imagem_cenario_mansao(comodo_atual) xysize (1920, 1080)
 
@@ -159,6 +174,12 @@ screen exploracao_salao():
     if comodo_atual == "destilaria":
 
         use botao_destilaria_md
+
+        # ACESSO AO RELATORIO FINANCEIRO
+
+    if comodo_atual == "escritorio":
+
+        use botao_relatorio_financeiro_md    
             
     # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
     use npc_rotina_mansao_md
@@ -192,7 +213,7 @@ screen conversa_silas(em_master=False):
         vbox:
             spacing 12
 
-            text "Silas Kaede":
+            text "Silas Kaede - {}/5 corações".format(silas_coracoes):
                 size 38
                 color "#E9C477"
 
@@ -205,6 +226,14 @@ screen conversa_silas(em_master=False):
             hbox:
                 spacing 18
 
+                # EVENTOS DE RELACIONAMENTO
+                textbutton "Eventos":
+
+                    action Show(
+                        "painel_eventos_relacionamento_md",
+                        npc_id="silas"
+                    )
+
                 # CONVERSAR
                 textbutton "Conversar":
                     action If(
@@ -216,7 +245,7 @@ screen conversa_silas(em_master=False):
                             ),
                             SetScreenVariable(
                                 "fala",
-                                "A mansão precisa de muitos reparos, senhor."
+                                dialogo_relacionamento_silas_md()
                             )
                         ],
                         Notify("Você já conversou com Silas hoje.")

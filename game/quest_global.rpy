@@ -330,7 +330,7 @@ init python:
 
         if recompensa > 0:
 
-            ganhar_ouro(recompensa)
+            ganhar_ouro(recompensa, "Recompensa de missão")
 
         # RECOMPENSA DE RELACIONAMENTO
 

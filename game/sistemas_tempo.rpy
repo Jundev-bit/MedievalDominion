@@ -65,6 +65,12 @@ init python:
                 dia_atual
             )
 
+            # VERIFICAR VENCIMENTO DA DIVIDA
+            divida_processar_dias_md(
+                dia_anterior,
+                dia_atual
+            )
+
 
     # =========================================
     # PERIODOS DO DIA
@@ -97,7 +103,34 @@ init python:
 
     # AVANCAR PARA O PROXIMO PERIODO
 
+        # IDENTIFICAR PERIODO NOTURNO
+
+    def periodo_noturno_md():
+
+        return hora_atual >= 19 or hora_atual < 6
+
+
+    # AVANCAR PERIODO OU IR DORMIR
+
     def avancar_periodo_md():
+
+        # DURANTE A NOITE
+
+        if periodo_noturno_md():
+
+            if comodo_atual != "master_room":
+
+                trocar_comodo_10min("master_room")
+
+            else:
+
+                renpy.show_screen("painel_dormir_master")
+                renpy.restart_interaction()
+
+            return
+
+
+        # DURANTE O DIA
 
         minutos = proximo_periodo_md()
 
@@ -114,7 +147,7 @@ init python:
 
 
 # =========================================
-# ICONE DE AVANCAR PERIODO
+# ICONE DE AVANCAR PERIODO / DORMIR
 # =========================================
 
 screen botao_avancar_periodo_md():
@@ -123,25 +156,39 @@ screen botao_avancar_periodo_md():
 
         idle Transform(
             "images/ui/hud/tempo_next.png",
-            xysize=(80, 80)
+            xysize=(100, 100)
         )
 
         hover Transform(
             "images/ui/hud/tempo_next.png",
-            xysize=(88, 88)
+            xysize=(110, 110)
         )
 
-        insensitive Transform(
-            "images/ui/hud/tempo_next.png",
-            xysize=(80, 80),
-            alpha=0.4
-        )
-
-        xpos 640
-        ypos 45
-
-        sensitive proximo_periodo_md() is not None
+        xpos 620
+        ypos 35
 
         action Function(avancar_periodo_md)
 
-        tooltip "Avançar período"
+        tooltip (
+            "Dormir"
+            if periodo_noturno_md()
+            else "Avançar período"
+        )
+
+
+    # EXIBIR TEXTO DURANTE A NOITE
+
+    if periodo_noturno_md():
+
+        textbutton "Dormir":
+
+            xpos 735
+            ypos 62
+
+            background None
+
+            text_size 30
+            text_color "#E9C477"
+            text_hover_color "#FFFFFF"
+
+            action Function(avancar_periodo_md)

@@ -161,6 +161,7 @@ init python:
         return nivel
 
 
+    
     def imagem_cenario_mansao(comodo):
 
         comodo_reforma = normalizar_comodo_reforma(comodo)
@@ -170,36 +171,74 @@ init python:
             nivel = nivel_atual_reforma(comodo_reforma)
 
             if comodo_reforma == "destilaria":
+
                 return CENARIOS_REFORMA[comodo_reforma][nivel - 2]
-            
+
             imagem = CENARIOS_REFORMA[comodo_reforma][nivel - 1]
 
-            # O salao acompanha o horario, sem perder o nivel de reforma.
-            if comodo_reforma == "salao":
+            # ==========================================
+            # ILUMINACAO DINAMICA DOS COMODOS
+            # ==========================================
+
+            if comodo_reforma in (
+                "salao",
+                "alquimia",
+                "armazem"
+            ):
 
                 hora = hora_atual
 
+                # MANHA
+
                 if 6 <= hora < 12:
-                    sufixo = ""
+
+                    if comodo_reforma == "alquimia":
+
+                        sufixo = "_manha"
+
+                    else:
+
+                        sufixo = ""
+
+                # TARDE
+
                 elif 12 <= hora < 17:
+
                     sufixo = "_tarde"
+
+                # FIM DA TARDE
+
                 elif 17 <= hora < 19:
-                    sufixo = "_fim_da_tarde"
+
+                    if comodo_reforma == "salao":
+
+                        sufixo = "_fim_da_tarde"
+
+                    else:
+
+                        sufixo = "_evening"
+
+                # NOITE
+
                 else:
+
                     sufixo = "_noite"
 
+                # CARREGAR IMAGEM DO HORARIO
+
                 if sufixo:
+
                     variante = imagem[:-4] + sufixo + ".png"
 
-                    # Mantem o jogo funcional enquanto os PNGs nao existirem.
                     if renpy.loadable(variante):
+
                         return variante
 
             return imagem
 
-        # Mantem os cenarios que ainda nao possuem upgrades.
-        return CENARIOS_MANSAO[comodo]
+        # CENARIOS SEM SISTEMA DE REFORMAS
 
+        return CENARIOS_MANSAO[comodo]
 
     def minuto_total_jogo():
 
@@ -280,7 +319,7 @@ init python:
         custo = CUSTOS_REFORMA[proximo_nivel]
 
         # Só inicia a obra se conseguir pagar.
-        if not gastar_ouro(custo):
+        if not gastar_ouro(custo, "Reforma: " + dict(LOCAIS_REFORMA).get(comodo, comodo)):
             return
 
         duracao = DIAS_REFORMA[proximo_nivel] * 1440

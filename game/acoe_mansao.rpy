@@ -6,9 +6,18 @@
 init python:
 
     # TROCAR DE COMODO - GASTA 10 MINUTOS
-    def trocar_comodo_10min(destino):
+    def trocar_comodo_10min(destino, banheiro_confirmado=False):
 
         if renpy.store.comodo_atual == destino:
+            return
+
+        # VERIFICAR ACESSO AO BANHEIRO
+
+        if destino == "banheiro" and not banheiro_confirmado:
+
+            solicitar_entrada_banheiro_md()
+
+            return
             return
 
         # Preserva o comodo e o horario ao salvar e carregar.

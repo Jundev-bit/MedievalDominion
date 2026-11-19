@@ -32,4 +32,28 @@ label after_load:
 
     hide screen minigame_forja_md
 
+    # FECHAR RELATORIO FINANCEIRO
+
+    hide screen painel_relatorio_financeiro_md
+
+    # FECHAR MODAL DO BANHEIRO
+
+    hide screen painel_confirmar_banheiro_md
+
+    # FECHAR EVENTOS E MENU DA DIVIDA
+
+    hide screen painel_eventos_relacionamento_md
+
+    hide screen painel_divida_md
+
+    # COMPATIBILIDADE COM SAVES ANTIGOS
+
+    if hud_desbloqueada:
+
+        $ divida_inicializar_md()
+
+    # FECHAR GERENCIAMENTO DE TRABALHADORES
+
+    hide screen painel_trabalhadores_md    
+
     return

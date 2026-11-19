@@ -3032,11 +3032,15 @@ init python:
 
         )
 
-        total_ouro = 0
-
         for dia in range(inicio, novo_dia + 1):
 
-            capacidade = destilaria_capacidade_md()
+            # PROCESSAR SALARIOS E MORAL DO DIA
+
+            trabalhadores_processar_dia_md(dia)
+
+            # CALCULAR PRODUCAO CONFORME A MORAL
+
+            capacidade = trabalhadores_capacidade_destilaria_md()
 
             produzidas = 0
             vendidas = 0
@@ -3123,11 +3127,12 @@ init python:
 
             destilaria_ultimo_dia_md = dia
 
-            total_ouro += receita_ouro
+            # REGISTRAR AS VENDAS NO DIA CORRETO
 
+            if receita_ouro > 0:
 
-        # ENTREGAR LUCRO BRUTO AO JOGADOR
-
-        if total_ouro > 0:
-
-            ganhar_ouro(total_ouro)
+                ganhar_ouro(
+                    receita_ouro,
+                    "Venda de bebidas",
+                    dia=dia
+                )
