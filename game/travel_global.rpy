@@ -143,6 +143,12 @@ screen menu_navegacao_mansao():
     elif comodo_atual in ("quarto_escravo", "sala_torturar"):
 
         use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)    
+
+    elif comodo_atual == "sala_torturar":
+
+        use barra_acao_master("Treinamentos", "painel_treinamentos_md", 0)
+
+        use barra_navegacao("Voltar ao Subsolo", "subsolo", 1)    
         
 
 screen barra_registro_armazem():

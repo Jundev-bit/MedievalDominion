@@ -54,6 +54,12 @@ label after_load:
 
     # FECHAR GERENCIAMENTO DE TRABALHADORES
 
-    hide screen painel_trabalhadores_md    
+    hide screen painel_trabalhadores_md
+
+        # FECHAR TREINAMENTOS
+
+    hide screen minigame_treinamento_md
+
+    hide screen painel_treinamentos_md    
 
     return
