@@ -157,7 +157,14 @@ screen exploracao_salao():
                 "subsolo"
             )
 
-            tooltip "Descer ao Subsolo"  
+            tooltip ("Subsolo bloqueado - comprar acesso" if not negocio_ativo_md("escravos") else "Descer ao Subsolo")
+
+        if not negocio_ativo_md("escravos"):
+            fixed:
+                xpos 755
+                ypos 560
+                xysize (65, 65)
+                use cadeado_negocio_md(58)
 
     # ACESSO AO SISTEMA DE ALQUIMIA
     if comodo_atual == "alquimia":
