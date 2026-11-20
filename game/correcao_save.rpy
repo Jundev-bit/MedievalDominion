@@ -64,4 +64,6 @@ label after_load:
 
     hide screen painel_personagens_subsolo_md
 
+    hide screen painel_personagens_subsolo_md
+
     return

@@ -190,6 +190,10 @@ screen exploracao_salao():
 
         use botao_relatorio_financeiro_md    
             
+    # TREINAMENTO OFICIAL DO SUBSOLO
+    if comodo_atual == "subsolo":
+        use barra_acao_master("Treinar", "painel_personagens_subsolo_md", 0)
+
     # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
     use npc_rotina_mansao_md
 
