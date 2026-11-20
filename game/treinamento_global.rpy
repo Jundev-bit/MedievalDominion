@@ -1,533 +1,615 @@
-
-# ==========================================
-# MEDIEVAL DOMINION - MINIGAME DE TREINAMENTO
-# ==========================================
+# -*- coding: utf-8 -*-
+# =============================================================
+# MEDIEVAL DOMINION - TREINAMENTO OFICIAL: CORTE POR ARRASTO
+# =============================================================
+# Substitui o antigo minigame de clicar nos circulos.
+# Com personagem selecionado, corte bolas vermelhas (+10) e
+# evite as pretas (-10). A dificuldade aumenta com o tempo.
+# O resultado registra o progresso em personagens_subsolo_md.rpy.
+# =============================================================
 
 init python:
 
-    import time as tempo_treino_md
+    import time as ctmd_tempo
 
-    # CONFIGURACOES DOS TREINAMENTOS
+    # ALTERE AQUI OS PARAMETROS DO TESTE.
+    CTMD_DURACAO = 45.0           # Duracao total em segundos
 
-    TREINAMENTOS_MD = {
+    # DIFICULDADE PROGRESSIVA (niveis 1 a 5; sobe a cada 9 segundos)
+    # No nivel 1: 28% pretos, intervalo 0.62s e velocidade 1.00x.
+    # No nivel 5: 68% pretos, intervalo 0.30s e velocidade 1.72x.
+    CTMD_MAX_NIVEL = 5
+    CTMD_ETAPA_SEGUNDOS = 9.0    # Diminuir = aumentar dificuldade mais cedo
+    CTMD_INTERVALO = 0.62         # Intervalo inicial entre lancamentos
+    CTMD_REDUCAO_INTERVALO = 0.08 # Reducao do intervalo por nivel
+    CTMD_CHANCE_PRETO = 0.28      # Chance inicial de bola preta (28%)
+    CTMD_AUMENTO_PRETO = 0.10     # +10 pontos percentuais por nivel
+    CTMD_AUMENTO_VELOCIDADE = 0.18 # +18% de velocidade por nivel
+    CTMD_CHANCE_DUPLA = 0.30      # A partir do nivel 3: chance de lancar 2 bolas
 
-        "chicote": {
+    CTMD_PONTOS_VERMELHO = 10     # Ganho ao cortar vermelho
+    CTMD_PENALIDADE_PRETO = 10    # Perda ao cortar preto
+    CTMD_PENALIDADE_PERDIDO = 0   # Perda ao deixar vermelho cair (0 = nenhuma)
+    CTMD_GRAVIDADE = 1040.0       # Gravidade dos circulos
+    CTMD_LARGURA = 1920
+    CTMD_ALTURA = 1080
 
-            "nome": "Chicote",
-            "imagem": "images/backgrounds/sala_tor.png",
-            "duracao": 2.0,
-            "raio": 50,
-            "acerto": 10,
-            "erro": 10,
-            "timeout": 15,
+    def ctmd_segmento_toca_circulo(x1, y1, x2, y2, cx, cy, raio):
+        """Verifica o corte entre duas posicoes do mouse e um circulo."""
+        dx = x2 - x1
+        dy = y2 - y1
+        comprimento_quadrado = dx * dx + dy * dy
+        if comprimento_quadrado < 0.001:
+            return False
+        t = ((cx - x1) * dx + (cy - y1) * dy) / float(comprimento_quadrado)
+        t = max(0.0, min(1.0, t))
+        perto_x = x1 + t * dx
+        perto_y = y1 + t * dy
+        return ((cx - perto_x) ** 2 + (cy - perto_y) ** 2 <= raio ** 2)
 
-        },
 
-    }
+    class CTMDPalco(renpy.Displayable):
+        """Desenha os alvos e o rastro do corte sem imagens externas."""
 
-
-    # DESENHAR O ALVO CIRCULAR
-
-    class AlvoTreinamentoMD(renpy.Displayable):
-
-        def __init__(self, raio, **kwargs):
-
-            super(AlvoTreinamentoMD, self).__init__(**kwargs)
-
-            self.raio = raio
-
+        def __init__(self, jogo, **kwargs):
+            super(CTMDPalco, self).__init__(**kwargs)
+            self.jogo = jogo
 
         def render(self, width, height, st, at):
-
-            r = self.raio
-
-            tamanho = r * 2 + 4
-
-            desenho = renpy.Render(tamanho, tamanho)
-
+            desenho = renpy.Render(width, height)
             canvas = desenho.canvas()
 
-            centro = (r + 2, r + 2)
+            # Desenha cada alvo: vermelho = seguro; preto = penalidade.
+            for alvo in self.jogo.alvos:
+                x = int(alvo["x"])
+                y = int(alvo["y"])
+                r = int(alvo["r"])
 
-            canvas.circle(
-                (160, 40, 45, 255),
-                centro,
-                r
-            )
+                if alvo["preto"]:
+                    canvas.circle((5, 5, 9, 230), (x + 6, y + 7), r + 4)
+                    canvas.circle((16, 17, 23, 255), (x, y), r)
+                    canvas.circle((223, 90, 79, 255), (x, y), r, 5)
+                    # Um X torna o perigo reconhecivel mesmo sem cor.
+                    canvas.line((244, 137, 123, 255),
+                                (x - 15, y - 15), (x + 15, y + 15), 6)
+                    canvas.line((244, 137, 123, 255),
+                                (x - 15, y + 15), (x + 15, y - 15), 6)
+                else:
+                    canvas.circle((42, 7, 12, 230), (x + 6, y + 7), r + 4)
+                    canvas.circle((207, 47, 59, 255), (x, y), r)
+                    canvas.circle((255, 187, 118, 255), (x, y), r, 4)
+                    canvas.circle((255, 150, 155, 255),
+                                  (x - r // 3, y - r // 3), max(6, r // 4))
 
-            canvas.circle(
-                (244, 217, 160, 255),
-                centro,
-                r,
-                4
-            )
+            # Trilha do movimento com o mouse pressionado.
+            trilha = self.jogo.trilha
+            if len(trilha) >= 2:
+                for i in range(1, len(trilha)):
+                    x1, y1, _ = trilha[i - 1]
+                    x2, y2, _ = trilha[i]
+                    canvas.line((24, 81, 94, 220),
+                                (int(x1), int(y1)),
+                                (int(x2), int(y2)), 12)
+                    canvas.line((212, 250, 250, 255),
+                                (int(x1), int(y1)),
+                                (int(x2), int(y2)), 5)
 
-            canvas.circle(
-                (244, 217, 160, 255),
-                centro,
-                15,
-                3
-            )
-
+            renpy.redraw(self, 0.033)
             return desenho
 
+        def event(self, ev, x, y, st):
+            # O campo de jogo capta o arrasto; os botoes da HUD continuam livres.
+            if self.jogo.estado != "jogando":
+                return None
 
-    # ==========================================
-    # LOGICA DO MINIGAME
-    # ==========================================
+            if renpy.map_event(ev, "mousedown_1"):
+                if y < 205:
+                    return None
+                self.jogo.iniciar_risco(x, y)
+                raise renpy.IgnoreEvent()
 
-    class TreinamentoPrecisaoMD(object):
+            if renpy.map_event(ev, "mouseup_1"):
+                if self.jogo.arrastando:
+                    self.jogo.finalizar_risco()
+                    raise renpy.IgnoreEvent()
+                return None
 
-        def __init__(self, tipo):
+            if self.jogo.arrastando:
+                self.jogo.mover_risco(x, y)
 
+            return None
+
+
+    class CTMDJogo(object):
+        """Estado temporario deste teste: nao altera saves do jogo."""
+
+        def __init__(self, tipo="chicote"):
             self.tipo = tipo
+            self.fase = "inicio"
+            self.resultado_registrado_md = False
+            self.palco = CTMDPalco(self)
+            self.estado = "inicio"
+            self.pontos = 50
+            self.segundos = CTMD_DURACAO
+            self.cortados = 0
+            self.bombas = 0
+            self.perdidos = 0
+            self.alvos = []
+            self.efeitos = []
+            self.trilha = []
+            self.arrastando = False
+            self.mouse_anterior = None
+            self.ultimo_tick = None
+            self.tempo_spawn = 0.0
+            self.nivel_inicial = 1
+            self.nivel = 1
+            self.intervalo_atual = CTMD_INTERVALO
+            self.chance_preto_atual = CTMD_CHANCE_PRETO
+            self.fator_velocidade = 1.0
+            self.lancamentos = 0
 
-            self.dados = TREINAMENTOS_MD[tipo]
+        def atualizar_dificuldade(self):
+            # A dificuldade depende do tempo de jogo, nao da pontuacao.
+            # Assim, nao diminui quando uma bola preta e cortada.
+            decorridos = CTMD_DURACAO - self.segundos
+            novo_nivel = min(
+                CTMD_MAX_NIVEL,
+                self.nivel_inicial + int(decorridos / CTMD_ETAPA_SEGUNDOS)
+            )
+            self.nivel = max(1, novo_nivel)
+            degraus = self.nivel - 1
+            self.intervalo_atual = max(
+                0.18, CTMD_INTERVALO - degraus * CTMD_REDUCAO_INTERVALO
+            )
+            self.chance_preto_atual = min(
+                0.85, CTMD_CHANCE_PRETO + degraus * CTMD_AUMENTO_PRETO
+            )
+            self.fator_velocidade = (
+                1.0 + degraus * CTMD_AUMENTO_VELOCIDADE
+            )
 
-            self.progresso = 50
-
-            self.acertos = 0
-
-            self.erros = 0
-
+        def comecar(self, nivel_inicial=None):
+            # Ao reiniciar, preserva a dificuldade escolhida.
+            if nivel_inicial is not None:
+                self.nivel_inicial = max(1, min(CTMD_MAX_NIVEL, int(nivel_inicial)))
+            self.estado = "jogando"
             self.fase = "jogar"
+            self.resultado_registrado_md = False
+            self.pontos = 50
+            self.segundos = CTMD_DURACAO
+            self.cortados = 0
+            self.bombas = 0
+            self.perdidos = 0
+            self.alvos = []
+            self.efeitos = []
+            self.trilha = []
+            self.arrastando = False
+            self.mouse_anterior = None
+            self.ultimo_tick = ctmd_tempo.monotonic()
+            self.tempo_spawn = 0.0
+            self.nivel = self.nivel_inicial
+            self.intervalo_atual = CTMD_INTERVALO
+            self.chance_preto_atual = CTMD_CHANCE_PRETO
+            self.fator_velocidade = 1.0
+            self.lancamentos = 0
+            self.atualizar_dificuldade()
+            self.criar_alvo()
+            renpy.redraw(self.palco, 0)
 
-            self.mensagem = "Acerte o alvo!"
+        def criar_alvo(self):
+            if len(self.alvos) >= 10:
+                return
 
-            self.x = 0
+            raio = renpy.random.randint(39, 53)
+            velocidade = self.fator_velocidade
+            self.alvos.append({
+                "x": float(renpy.random.randint(180, 1580)),
+                "y": float(CTMD_ALTURA + raio),
+                "vx": float(renpy.random.randint(-195, 195)) * velocidade,
+                "vy": -float(renpy.random.randint(1190, 1400)) * velocidade,
+                # Escala a gravidade junto com a velocidade: arcos
+                # continuam alcancaveis, mas duram menos tempo.
+                "gravidade": CTMD_GRAVIDADE * velocidade * velocidade,
+                "r": raio,
+                "preto": renpy.random.random() < self.chance_preto_atual,
+            })
 
-            self.y = 0
+        def iniciar_risco(self, x=None, y=None):
+            if self.estado != "jogando":
+                return
+            if x is None or y is None:
+                x, y = renpy.get_mouse_pos()
+            self.arrastando = True
+            self.mouse_anterior = (float(x), float(y))
+            self.trilha.append((float(x), float(y), ctmd_tempo.monotonic()))
 
-            self.novo_alvo()
+        def mover_risco(self, x, y):
+            if not self.arrastando or self.estado != "jogando":
+                return
+            agora = ctmd_tempo.monotonic()
+            atual = (float(x), float(y))
+            if self.mouse_anterior is not None and atual != self.mouse_anterior:
+                self.cortar_segmento(self.mouse_anterior, atual, agora)
+                self.trilha.append((atual[0], atual[1], agora))
+            self.mouse_anterior = atual
+            renpy.redraw(self.palco, 0)
 
+        def finalizar_risco(self):
+            self.arrastando = False
+            self.mouse_anterior = None
 
-        # GERAR ALVO EM POSICAO ALEATORIA
+        def encerrar(self, resultado):
+            if self.estado != "jogando":
+                return
+            self.estado = resultado
+            self.fase = "sucesso" if resultado == "vitoria" else "falha"
+            self.finalizar_risco()
+            subsolo_registrar_resultado_md(self)
 
-        def novo_alvo(self):
-
-            antigo_x = self.x
-
-            antigo_y = self.y
-
-            for tentativa in range(30):
-
-                self.x = renpy.random.randint(100, 1650)
-
-                self.y = renpy.random.randint(150, 930)
-
-                distancia = (
-
-                    (self.x - antigo_x) ** 2
-
-                    + (self.y - antigo_y) ** 2
-
-                )
-
-                if distancia >= 140 ** 2:
-
-                    break
-
-            self.prazo = (
-
-                tempo_treino_md.monotonic()
-
-                + self.dados["duracao"]
-
-            )
-
-
-        # ALTERAR PROGRESSO
-
-        def alterar_progresso(self, valor):
-
-            self.progresso = max(
-
-                0,
-
-                min(100, self.progresso + valor)
-
-            )
-
-            if self.progresso >= 100:
-
-                self.fase = "sucesso"
-
-                self.mensagem = "Treinamento concluído!"
-
-            elif self.progresso <= 0:
-
-                self.fase = "falha"
-
-                self.mensagem = "Treinamento falhou!"
-
+        def registrar_corte(self, alvo, agora):
+            preto = alvo["preto"]
+            if preto:
+                self.pontos = max(0, self.pontos - CTMD_PENALIDADE_PRETO)
+                self.bombas += 1
+                texto = "-{}".format(CTMD_PENALIDADE_PRETO)
+                cor = "#FF8585"
             else:
+                self.pontos = min(100, self.pontos + CTMD_PONTOS_VERMELHO)
+                self.cortados += 1
+                texto = "+{}".format(CTMD_PONTOS_VERMELHO)
+                cor = "#80F0AB"
 
-                self.novo_alvo()
+            self.efeitos.append({
+                "x": int(alvo["x"]),
+                "y": int(alvo["y"]),
+                "texto": texto,
+                "cor": cor,
+                "fim": agora + 0.65,
+            })
 
+            if self.pontos >= 100:
+                self.encerrar("vitoria")
+            elif self.pontos <= 0:
+                self.encerrar("derrota")
 
-        # VERIFICAR TEMPO DO ALVO
+        def cortar_segmento(self, anterior, atual, agora):
+            if self.estado != "jogando":
+                return
+            x1, y1 = anterior
+            x2, y2 = atual
+            if (x2 - x1) ** 2 + (y2 - y1) ** 2 < 14 ** 2:
+                return
+
+            for alvo in list(self.alvos):
+                if ctmd_segmento_toca_circulo(
+                    x1, y1, x2, y2,
+                    alvo["x"], alvo["y"], alvo["r"] + 5
+                ):
+                    self.alvos.remove(alvo)
+                    self.registrar_corte(alvo, agora)
+                    if self.estado != "jogando":
+                        break
 
         def atualizar(self):
-
-            if self.fase != "jogar":
-
+            agora = ctmd_tempo.monotonic()
+            if self.ultimo_tick is None:
+                self.ultimo_tick = agora
                 return
 
-            if tempo_treino_md.monotonic() >= self.prazo:
+            delta = max(0.0, min(0.075, agora - self.ultimo_tick))
+            self.ultimo_tick = agora
+            self.efeitos = [e for e in self.efeitos if e["fim"] > agora]
+            self.trilha = [p for p in self.trilha if agora - p[2] < 0.19]
 
-                self.erros += 1
-
-                self.mensagem = "Tempo esgotado!"
-
-                self.alterar_progresso(
-                    -self.dados["timeout"]
-                )
-
-
-        # REGISTRAR CLIQUE
-
-        def clicar(self):
-
-            if self.fase != "jogar":
-
+            if self.estado != "jogando":
+                renpy.redraw(self.palco, 0)
                 return
 
-            if tempo_treino_md.monotonic() >= self.prazo:
-
-                self.atualizar()
-
+            self.segundos = max(0.0, self.segundos - delta)
+            if self.segundos <= 0:
+                self.encerrar("derrota")
+                renpy.redraw(self.palco, 0)
                 return
 
-            mouse_x, mouse_y = renpy.get_mouse_pos()
+            # A cada etapa: mais bolas pretas, lancamentos mais frequentes
+            # e movimento mais rapido. Os alvos ja lancados mantem sua fisica.
+            self.atualizar_dificuldade()
+            self.tempo_spawn += delta
+            while self.tempo_spawn >= self.intervalo_atual:
+                self.tempo_spawn -= self.intervalo_atual
+                self.criar_alvo()
+                self.lancamentos += 1
+                # Nos niveis avancados, surgem ocasionalmente duas bolas.
+                if (self.nivel >= 3
+                        and renpy.random.random() < CTMD_CHANCE_DUPLA):
+                    self.criar_alvo()
 
-            distancia = (
+            # Fisica: arremesso em arco e queda pela gravidade.
+            for alvo in list(self.alvos):
+                alvo["x"] += alvo["vx"] * delta
+                alvo["y"] += alvo["vy"] * delta
+                alvo["vy"] += alvo["gravidade"] * delta
 
-                (mouse_x - self.x) ** 2
+                if alvo["vy"] > 0 and alvo["y"] > CTMD_ALTURA + alvo["r"] + 10:
+                    self.alvos.remove(alvo)
+                    if not alvo["preto"]:
+                        self.perdidos += 1
+                        self.pontos = max(0, self.pontos - CTMD_PENALIDADE_PERDIDO)
+                        if self.pontos == 0:
+                            self.encerrar("derrota")
 
-                + (mouse_y - self.y) ** 2
+            # Testa o caminho percorrido pelo mouse, nao apenas o ultimo ponto.
+            if self.arrastando and self.estado == "jogando":
+                self.mover_risco(*renpy.get_mouse_pos())
 
-            )
+            renpy.redraw(self.palco, 0)
 
-            # ACERTO
-
-            if distancia <= self.dados["raio"] ** 2:
-
-                self.acertos += 1
-
-                self.mensagem = "Acertou!"
-
-                self.alterar_progresso(
-                    self.dados["acerto"]
-                )
-
-            # ERRO
-
-            else:
-
-                self.erros += 1
-
-                self.mensagem = "Errou!"
-
-                self.alterar_progresso(
-                    -self.dados["erro"]
-                )
-
-
-    # INICIAR TREINAMENTO
+    # DADOS PARA O PAINEL DE TREINAMENTO.
+    TREINAMENTOS_MD = {
+        "chicote": {
+            "nome": "Chicote",
+            "imagem": "images/backgrounds/sala_tor.png",
+        }
+    }
 
     def iniciar_treinamento_md(tipo):
-
         if tipo not in TREINAMENTOS_MD:
-
+            renpy.notify("Treinamento indisponivel.")
             return
-
-        jogo = TreinamentoPrecisaoMD(tipo)
-
+        if subsolo_buscar_personagem_md() is None:
+            renpy.notify("Selecione um personagem antes de treinar.")
+            return
+        jogo = CTMDJogo(tipo)
         renpy.hide_screen("painel_treinamentos_md")
-
-        renpy.show_screen(
-            "minigame_treinamento_md",
-            jogo=jogo
-        )
-
+        renpy.show_screen("minigame_treinamento_md", jogo=jogo)
         renpy.restart_interaction()
 
-# ==========================================
-# INTERFACE DO MINIGAME
-# ==========================================
 
 screen minigame_treinamento_md(jogo):
-
     modal True
-    zorder 300
-
-    add jogo.dados["imagem"] xysize (1920, 1080)
-
-    add Solid("#00000033")
-
-    if jogo.fase == "jogar":
-
-        timer 0.05 repeat True action Function(jogo.atualizar)
-
-        key "mouseup_1" action Function(jogo.clicar)
-
-        # ALVO
-
-        add AlvoTreinamentoMD(jogo.dados["raio"]):
-
-            xpos jogo.x
-
-            ypos jogo.y
-
-            xanchor 0.5
-
-            yanchor 0.5
-
-
-    # TITULO DO TREINAMENTO
-
-    text jogo.dados["nome"]:
-
-        xalign 0.5
-
-        ypos 35
-
-        size 42
-
-        color "#E9C477"
-
-        outlines [(2, "#000000", 0, 0)]
-
-
-    # ==========================================
-    # BARRA LATERAL DE PROGRESSO
-    # ==========================================
-
-    frame:
-
-        xpos 1780
-
-        ypos 170
-
-        xysize (110, 760)
-
-        padding (0, 0)
-
-        background Solid("#251018EE")
-
-        fixed:
-
-            text "{}%".format(jogo.progresso):
-
-                xalign 0.5
-
-                ypos 20
-
-                size 30
-
-                color "#F4D9A0"
-
-            add Solid("#713030"):
-
-                xpos 30
-
-                ypos 85
-
-                xysize (50, 600)
-
-            if jogo.progresso > 0:
-
-                add Solid("#36965A"):
-
-                    xpos 30
-
-                    ypos 685
-
-                    yanchor 1.0
-
-                    xsize 50
-
-                    ysize int(600 * jogo.progresso / 100)
-
-            text "0%":
-
-                xalign 0.5
-
-                ypos 710
-
-                size 25
-
-                color "#F4D9A0"
-
-
-    # CONTADOR DE ACERTOS E ERROS
-
-    frame:
-
-        xpos 40
-
-        ypos 35
-
-        padding (25, 15)
-
-        background Solid("#251018EE")
-
-        vbox:
-
-            spacing 10
-
-            text "Acertos: {}".format(jogo.acertos):
-
-                size 27
-
-                color "#69D68B"
-
-            text "Erros: {}".format(jogo.erros):
-
-                size 27
-
-                color "#FF6666"
-
-
-    # MENSAGEM DE ACERTO OU ERRO
-
-    text jogo.mensagem:
-
-        xalign 0.5
-
-        ypos 1000
-
-        size 30
-
-        color "#FFFFFF"
-
-        outlines [(2, "#000000", 0, 0)]
-
-
-    # ==========================================
-    # RESULTADO
-    # ==========================================
-
-    if jogo.fase in ("sucesso", "falha"):
-
-        add Solid("#000000AA")
-
-        frame:
-
-            xalign 0.5
-
-            yalign 0.5
-
-            xsize 800
-
-            padding (45, 40)
-
-            background Solid("#251018F5")
-
-            vbox:
-
-                spacing 25
-
-                text jogo.mensagem:
-
-                    xalign 0.5
-
-                    size 40
-
-                    color (
-                        "#69D68B"
-                        if jogo.fase == "sucesso"
-                        else "#FF6666"
-                    )
-
-                text "Acertos: {} | Erros: {}".format(
-                    jogo.acertos, jogo.erros
-                ):
-
-                    xalign 0.5
-
-                    size 28
-
-                textbutton "Continuar":
-
-                    xalign 0.5
-
-                    text_size 30
-
-                    action [
-                        Hide("minigame_treinamento_md"),
-                        Show("painel_treinamentos_md")
-                    ]
-
+    zorder 400
+
+    # Usa a sala do subsolo quando disponivel; funciona sem ela tambem.
+    add Solid("#15131B")
+    if renpy.loadable("images/backgrounds/sala_tor.png"):
+        add "images/backgrounds/sala_tor.png" xysize (1920, 1080)
+    add Solid("#090710BA")
+
+    add jogo.palco xysize (1920, 1080)
+
+    # Atualizacao de movimento e leitura continua do arrastar.
+    timer 0.033 repeat True action Function(jogo.atualizar)
+    key "K_ESCAPE" action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
+    key "game_menu" action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
     key "rollback" action NullAction()
 
-    key "game_menu" action [
-        Hide("minigame_treinamento_md"),
-        Show("painel_treinamentos_md")
-    ]
+    # HUD superior - informacoes compactas para nao obstruir o jogo.
+    frame:
+        xpos 32
+        ypos 28
+        xsize 740
+        padding (24, 15)
+        background Solid("#1C141FEE")
+
+        vbox:
+            spacing 9
+            text "TREINAMENTO  |  CHICOTE":
+                size 31
+                bold True
+                color "#EBC784"
+            $ pessoa = subsolo_buscar_personagem_md()
+            if pessoa is not None:
+                text "Personagem: {}".format(pessoa["nome"]):
+                    size 22
+                    color "#EBC784"
+            text "Vermelho +10     Preto -10     Arraste para cortar":
+                size 22
+                color "#F1E8D8"
+            fixed:
+                xsize 675
+                ysize 28
+                add Solid("#5A303A") xysize (675, 28)
+                if jogo.pontos > 0:
+                    add Solid("#55B779") xysize (int(675 * jogo.pontos / 100.0), 28)
+            text "Progresso: {}/100     Acertos: {}     Pretos: {}".format(
+                jogo.pontos, jogo.cortados, jogo.bombas):
+                size 24
+                color "#FFFFFF"
+            text "Dificuldade: {}/{}     Pretos: {}%     Velocidade: {:.2f}x".format(
+                jogo.nivel, CTMD_MAX_NIVEL,
+                int(jogo.chance_preto_atual * 100 + 0.5),
+                jogo.fator_velocidade):
+                size 21
+                color "#EBC784"
+
+    frame:
+        xpos 1570
+        ypos 28
+        xsize 308
+        padding (18, 15)
+        background Solid("#1C141FEE")
+        vbox:
+            spacing 5
+            text "TEMPO RESTANTE":
+                size 22
+                color "#EBC784"
+            text "{} s".format(int(jogo.segundos + 0.99)):
+                xalign 0.5
+                size 47
+                color "#FFFFFF"
+            textbutton "Sair do treino":
+                xalign 0.5
+                text_size 23
+                action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
+
+    # Pop-ups por cortar um alvo.
+    for efeito in jogo.efeitos:
+        text efeito["texto"]:
+            xpos efeito["x"]
+            ypos efeito["y"] - 70
+            size 38
+            bold True
+            color efeito["cor"]
+            outlines [(2, "#000000", 0, 0)]
+
+    # Tela inicial.
+    if jogo.estado == "inicio":
+        add Solid("#00000098")
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 890
+            padding (52, 42)
+            background Solid("#281C29F7")
+            vbox:
+                spacing 24
+                text "TREINAMENTO DE CHICOTE":
+                    xalign 0.5
+                    size 52
+                    bold True
+                    color "#EBC784"
+                text "Segure o botão esquerdo e mova o mouse pelos círculos para cortá-los.":
+                    xalign 0.5
+                    xmaximum 760
+                    text_align 0.5
+                    size 27
+                text "VERMELHO +10    |    PRETO -10":
+                    xalign 0.5
+                    size 31
+                    bold True
+                    color "#E7B1A8"
+                text "Começa com 50 pontos. Alcance 100 antes do tempo acabar. Se chegar a 0, perde.":
+                    xalign 0.5
+                    xmaximum 760
+                    text_align 0.5
+                    size 25
+                text "A cada 9 segundos: mais bolas pretas e bolas mais rápidas. A partir do nível 3, também surgem pares de bolas.":
+                    xalign 0.5
+                    xmaximum 760
+                    text_align 0.5
+                    size 23
+                    color "#EBC784"
+                text "Escolha a dificuldade inicial para comparar:":
+                    xalign 0.5
+                    size 26
+                    color "#FFFFFF"
+                hbox:
+                    xalign 0.5
+                    spacing 22
+                    textbutton "NORMAL":
+                        text_size 26
+                        text_color "#8DF0AD"
+                        action Function(jogo.comecar, 1)
+                    textbutton "DIFÍCIL":
+                        text_size 26
+                        text_color "#EBC784"
+                        action Function(jogo.comecar, 3)
+                    textbutton "EXTREMO":
+                        text_size 26
+                        text_color "#FF9696"
+                        action Function(jogo.comecar, 5)
+                textbutton "Voltar aos treinos":
+                    xalign 0.5
+                    text_size 24
+                    action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
+
+    # Resultado registrado automaticamente no personagem selecionado.
+    if jogo.estado in ("vitoria", "derrota"):
+        add Solid("#000000A0")
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 830
+            padding (54, 38)
+            background Solid("#281C29F7")
+            vbox:
+                spacing 21
+                if jogo.estado == "vitoria":
+                    text "VITÓRIA!":
+                        xalign 0.5
+                        size 48
+                        color "#8DF0AD"
+                else:
+                    text "TREINAMENTO FALHOU":
+                        xalign 0.5
+                        size 48
+                        color "#FF9696"
+                text "Progresso final: {}/100".format(jogo.pontos):
+                    xalign 0.5
+                    size 29
+                text "Vermelhos cortados: {}".format(jogo.cortados):
+                    xalign 0.5
+                    size 27
+                text "Pretos cortados: {}".format(jogo.bombas):
+                    xalign 0.5
+                    size 27
+                text "Vermelhos perdidos: {}".format(jogo.perdidos):
+                    xalign 0.5
+                    size 27
+                textbutton "TENTAR NOVAMENTE":
+                    xalign 0.5
+                    text_size 30
+                    text_color "#EBC784"
+                    action Function(jogo.comecar)
+                textbutton "Voltar aos treinos":
+                    xalign 0.5
+                    text_size 25
+                    action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
 
 
-# ==========================================
-# SELECAO DE TREINAMENTO
-# ==========================================
-
+# =============================================================
+# PAINEL OFICIAL: SELECAO DO TREINAMENTO
+# =============================================================
 screen painel_treinamentos_md():
 
     modal True
     zorder 200
-
     add Solid("#000000BB")
 
     frame:
-
         xalign 0.5
-
         yalign 0.5
-
         xsize 900
-
         padding (45, 35)
-
         background Solid("#251018F5")
 
         vbox:
-
-            spacing 25
-
+            spacing 24
             text "TREINAMENTOS":
-
                 xalign 0.5
-
                 size 42
-
                 color "#E9C477"
 
-            text "Selecione o tipo de treinamento:":
+            $ pessoa = subsolo_buscar_personagem_md()
+            if pessoa is not None:
+                text "Personagem: {}".format(pessoa["nome"]):
+                    xalign 0.5
+                    size 28
+                text "Chicote: {}/100".format(pessoa.get("habilidades", {}).get("chicote", 0)):
+                    xalign 0.5
+                    size 26
+                text "Concluidos: {} | Falhas: {}".format(pessoa.get("treinos_concluidos", 0), pessoa.get("treinos_falhos", 0)):
+                    xalign 0.5
+                    size 24
+            else:
+                text "Selecione um personagem antes de treinar.":
+                    xalign 0.5
+                    size 26
 
+            text "Escolha o tipo de treinamento:":
                 xalign 0.5
-
-                size 28
+                size 27
 
             for tipo, dados in TREINAMENTOS_MD.items():
-
                 textbutton dados["nome"]:
-
                     xalign 0.5
+                    text_size 33
+                    sensitive pessoa is not None
+                    action Function(iniciar_treinamento_md, tipo)
 
-                    text_size 32
-
-                    action Function(
-                        iniciar_treinamento_md,
-                        tipo
-                    )
-
-            textbutton "Voltar":
-
+            textbutton "Voltar aos personagens":
                 xalign 0.5
+                text_size 27
+                action [Hide("painel_treinamentos_md"), Show("painel_personagens_subsolo_md")]
 
-                text_size 28
-
-                action Hide("painel_treinamentos_md")
-
-    key "K_ESCAPE" action Hide("painel_treinamentos_md")
-
+    key "K_ESCAPE" action [Hide("painel_treinamentos_md"), Show("painel_personagens_subsolo_md")]
