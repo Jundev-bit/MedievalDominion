@@ -127,7 +127,7 @@ screen menu_navegacao_mansao():
         use barra_navegacao("Cozinha", "cozinha", 2)
         use barra_navegacao("Destilaria", "destilaria", 3)
 
-        use barra_registro_armazem
+        # Registro agora acessado pelo livro no canto superior esquerdo.
 
     elif comodo_atual in ("cozinha"):
 
@@ -161,36 +161,4 @@ screen menu_navegacao_mansao():
 
         use barra_acao_master("Treinamentos", "painel_treinamentos_md", 0)
 
-        use barra_navegacao("Voltar ao Subsolo", "subsolo", 1)    
-        
-
-screen barra_registro_armazem():
-
-    button:
-        xpos 35
-        ypos 940
-
-        xsize 420
-        ysize 90
-
-        background None
-        action Show("armazem_deposito")
-
-        fixed:
-            xsize 420
-            ysize 90
-
-            add Transform(
-                "images/ui/hud/painel_viagem.png",
-                xysize=(420, 90)
-            )
-
-            text "Registro do Armazém":
-                xalign 0.5
-                yalign 0.5
-                xsize 360
-                text_align 0.5
-                size 28
-                bold True
-                color "#F4D9A0"
-                outlines [(2, "#29130F", 0, 0)]
+        use barra_navegacao("Voltar ao Subsolo", "subsolo", 1)
