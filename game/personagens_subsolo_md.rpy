@@ -11,6 +11,8 @@ default personagens_subsolo_md = [
         "id": "teste_01",
         "nome": "Personagem de teste",
         "habilidades": {"chicote": 0},
+        "obediencia": 0,
+        "ultimo_treino_dia_md": -1,
         "treinos_concluidos": 0,
         "treinos_falhos": 0,
     },
@@ -31,6 +33,29 @@ init python:
         return None
 
 
+    def subsolo_pode_treinar_md(personagem=None):
+        """Cada personagem tem direito a apenas uma sessao por dia."""
+        if personagem is None:
+            personagem = subsolo_buscar_personagem_md()
+
+        return (
+            personagem is not None
+            and personagem.get("ultimo_treino_dia_md", -1) != renpy.store.dia_atual
+        )
+
+
+    def subsolo_marcar_treino_md(personagem_id):
+        """Reserva a tentativa diaria ao iniciar, inclusive se sair antes do fim."""
+        personagem = subsolo_buscar_personagem_md(personagem_id)
+        if not subsolo_pode_treinar_md(personagem):
+            renpy.notify("Este personagem ja treinou hoje. Aguarde o proximo dia.")
+            return False
+
+        renpy.retain_after_load()
+        personagem["ultimo_treino_dia_md"] = renpy.store.dia_atual
+        return True
+
+
     def subsolo_selecionar_personagem_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
 
@@ -45,27 +70,33 @@ init python:
 
 
     def subsolo_registrar_resultado_md(jogo):
-        # Protege contra registro duplicado caso a tela redesenhe.
+        """Credita a obediencia ao personagem da sessao, apenas uma vez."""
         if getattr(jogo, "resultado_registrado_md", False):
             return
 
-        if jogo.fase not in ("sucesso", "falha"):
+        if jogo.estado != "concluido":
             return
 
-        personagem = subsolo_buscar_personagem_md()
-
+        personagem = subsolo_buscar_personagem_md(jogo.personagem_id_md)
         if personagem is None:
-            renpy.notify("Sem personagem selecionado: resultado nao registrado.")
+            renpy.notify("Personagem nao encontrado: resultado nao registrado.")
             return
 
-        if jogo.fase == "sucesso":
-            habilidades = personagem.setdefault("habilidades", {})
-            nivel = habilidades.get(jogo.tipo, 0)
-            habilidades[jogo.tipo] = min(100, nivel + 10)
-            personagem["treinos_concluidos"] = personagem.get("treinos_concluidos", 0) + 1
-        else:
-            personagem["treinos_falhos"] = personagem.get("treinos_falhos", 0) + 1
+        # Todos os treinos completos melhoram obediencia.
+        # Bom desempenho aumenta o ganho, sem exigir pontuacao 100.
+        saldo = max(0, jogo.cortados - 2 * jogo.bombas)
+        ganho = min(10, 1 + saldo // 5)
 
+        anterior = max(0, min(100, personagem.get("obediencia", 0)))
+        depois = min(100, anterior + ganho)
+
+        renpy.retain_after_load()
+        personagem["obediencia"] = depois
+        personagem["treinos_concluidos"] = personagem.get("treinos_concluidos", 0) + 1
+
+        jogo.obediencia_antes_md = anterior
+        jogo.obediencia_depois_md = depois
+        jogo.ganho_obediencia_md = depois - anterior
         jogo.resultado_registrado_md = True
 
 
@@ -102,11 +133,16 @@ screen painel_personagens_subsolo_md():
 
             else:
                 for personagem in personagens_subsolo_md:
-                    $ habilidade = personagem.get("habilidades", {}).get("chicote", 0)
+                    $ obediencia = personagem.get("obediencia", 0)
+                    $ treinou_hoje = not subsolo_pode_treinar_md(personagem)
 
-                    textbutton "{}  |  Chicote: {} / 100".format(personagem["nome"], habilidade):
+                    textbutton "{}  |  Obediencia: {}/100  |  {}".format(
+                        personagem["nome"],
+                        obediencia,
+                        "Ja treinou hoje" if treinou_hoje else "Disponivel"
+                    ):
                         xalign 0.5
-                        text_size 28
+                        text_size 26
                         action Function(subsolo_selecionar_personagem_md, personagem["id"])
 
             textbutton "Voltar":
