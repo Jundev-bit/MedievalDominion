@@ -29,6 +29,10 @@ init python:
 
 screen barra_navegacao(nome, destino, posicao):
 
+    # Verificar se o negocio esta bloqueado
+    $ negocio_id = negocio_do_comodo_md(destino)
+    $ bloqueado = negocio_id is not None and not negocio_ativo_md(negocio_id)
+
     button:
         xpos 35
         ypos (800 + posicao * 65)
@@ -38,9 +42,6 @@ screen barra_navegacao(nome, destino, posicao):
 
         background None
 
-        $ negocio_id = negocio_do_comodo_md(destino)
-        $ bloqueado = negocio_id is not None and not negocio_ativo_md(negocio_id)
-
         action Function(trocar_comodo_10min, destino)
         tooltip ("Bloqueado - comprar acesso" if bloqueado else nome)
 
@@ -48,13 +49,11 @@ screen barra_navegacao(nome, destino, posicao):
             xsize 420
             ysize 90
 
-            # Imagem da barra
             add Transform(
                 "images/ui/hud/painel_viagem.png",
                 xysize=(420, 90)
             )
 
-            # Nome do local centralizado
             text nome:
                 xalign 0.5
                 yalign 0.5
@@ -66,11 +65,13 @@ screen barra_navegacao(nome, destino, posicao):
                 outlines [(2, "#29130F", 0, 0)]
 
             if bloqueado:
-                add Solid("#00000077") xysize (420, 90)
+                add Solid("#00000000") xysize (420, 90)
+
                 fixed:
                     xpos 355
                     ypos 20
                     xysize (48, 48)
+
                     use cadeado_negocio_md(48)
 
 

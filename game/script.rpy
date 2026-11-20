@@ -18,11 +18,11 @@ define lyra = Character("Lyra", color="#ad27a2")
 # ==========================================
 
 # Sprites padronizados: utilizar arquivos reais e limitar ao espaco da tela.
-image silas normal = Transform("images/npcs/Silas_normal.png", xysize=(680, 900), fit="contain")
-image kaela normal = Transform("images/npcs/kaela_fullbody.jpg", xysize=(680, 900), fit="contain")
-image freya normal = Transform("images/npcs/freya_normal.jpg", xysize=(680, 900), fit="contain")
-image mira normal = Transform("images/npcs/mira_normal.jpg", xysize=(680, 900), fit="contain")
-image lyra normal = Transform("images/npcs/lyra_normal.jpg", xysize=(680, 900), fit="contain")
+image silas normal = Transform("images/npcs/Silas_normal_half.png", xysize=(680, 900), fit="contain")
+image kaela normal = Transform("images/npcs/kaela_normal.png", xysize=(680, 900), fit="contain")
+image freya normal = Transform("images/npcs/freya_normal_half.png", xysize=(680, 900), fit="contain")
+image mira normal = Transform("images/npcs/mira_normal_half.png", xysize=(680, 900), fit="contain")
+image lyra normal = Transform("images/npcs/lyra_normal_half.png", xysize=(680, 900), fit="contain")
 
 # NEGÓCIOS DA MANSÃO
 
@@ -123,14 +123,16 @@ init python:
 
 transform npc_dialogo_direita:
     xalign 0.96
-    yalign 1.0
+    yalign -1.15
+    zoom 1.20
 
 transform npc_dialogo_direita2:
     xalign 0.96
-    yalign 1.0
+    yalign -1.30
+    zoom 1.30
 
 transform npc_dialogo_esquerda:
-    zoom 0.78
+    zoom 1.30
     xalign 0.22
     yalign 1.0    
 
@@ -1235,7 +1237,7 @@ screen status_personagens(via_hud=False):
         $ coracoes = kaela_coracoes
         $ descricao = "Representante do Sindicato da Moeda Sangrenta. Dados ainda não implementados."
 
-        add "images/npcs/kaela_fullbody.jpg":
+        add "images/npcs/kaela_fullbody.png":
             xpos 350
             ypos 140
             xysize (700, 700)
