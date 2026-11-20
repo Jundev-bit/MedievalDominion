@@ -38,7 +38,11 @@ screen barra_navegacao(nome, destino, posicao):
 
         background None
 
+        $ negocio_id = negocio_do_comodo_md(destino)
+        $ bloqueado = negocio_id is not None and not negocio_ativo_md(negocio_id)
+
         action Function(trocar_comodo_10min, destino)
+        tooltip ("Bloqueado - comprar acesso" if bloqueado else nome)
 
         fixed:
             xsize 420
@@ -58,8 +62,14 @@ screen barra_navegacao(nome, destino, posicao):
                 text_align 0.5
                 size 30
                 bold True
-                color "#F4D9A0"
+                color ("#B4A9A3" if bloqueado else "#F4D9A0")
                 outlines [(2, "#29130F", 0, 0)]
+
+            if bloqueado:
+                add Solid("#00000077") xysize (420, 90)
+                use cadeado_negocio_md(48):
+                    xpos 355
+                    ypos 20
 
 
 screen menu_navegacao_mansao():
