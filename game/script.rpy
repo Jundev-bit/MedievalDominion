@@ -17,11 +17,12 @@ define lyra = Character("Lyra", color="#ad27a2")
 # IMAGENS DOS NPCs
 # ==========================================
 
-image silas normal = "images/npcs/silas_normal.png"
-image kaela normal = "images/npcs/kaela_fullbody.jpg"
-image freya normal = "images/npcs/freya_normal.jpg"
-image mira normal = "images/npcs/mira_normal.jpg"
-image lyra normal = "images/npcs/lyra_normal.jpg"
+# Sprites padronizados: utilizar arquivos reais e limitar ao espaco da tela.
+image silas normal = Transform("images/npcs/Silas_normal.png", xysize=(680, 900), fit="contain")
+image kaela normal = Transform("images/npcs/kaela_fullbody.jpg", xysize=(680, 900), fit="contain")
+image freya normal = Transform("images/npcs/freya_normal.jpg", xysize=(680, 900), fit="contain")
+image mira normal = Transform("images/npcs/mira_normal.jpg", xysize=(680, 900), fit="contain")
+image lyra normal = Transform("images/npcs/lyra_normal.jpg", xysize=(680, 900), fit="contain")
 
 # NEGÓCIOS DA MANSÃO
 
@@ -121,16 +122,12 @@ init python:
 # ==========================================
 
 transform npc_dialogo_direita:
-    zoom 1.0
-    xalign 1.30
-    yalign 0.0
-    yoffset 260
+    xalign 0.96
+    yalign 1.0
 
 transform npc_dialogo_direita2:
-    zoom 1.0
-    xalign 1.30
-    yalign 0.0
-    yoffset 260
+    xalign 0.96
+    yalign 1.0
 
 transform npc_dialogo_esquerda:
     zoom 0.78
@@ -1229,7 +1226,7 @@ screen status_personagens(via_hud=False):
         $ descricao = "Governanta da Mansão Valerius. Leal, reservada e inteligente."
 
         # Retrato da Silas. A imagem fica restrita ao painel à esquerda.
-        add "images/npcs/silas_normal.png" xpos 365 ypos 140 xysize (455, 700)
+        add Transform("images/npcs/Silas_normal.png", xysize=(455, 700), fit="contain") xpos 365 ypos 140
 
     elif npc_atual == 1:
         $ nome = "Kaela Thul"
@@ -1264,7 +1261,7 @@ screen status_personagens(via_hud=False):
         $ coracoes = mira_coracoes
         $ descricao = "Personagem de Aethelgard. Perfil em desenvolvimento."
 
-        add "images/npcs/Mira_normal.jpg":
+        add "images/npcs/mira_normal.jpg":
             xpos 365
             ypos 140
             xysize (455, 700)
