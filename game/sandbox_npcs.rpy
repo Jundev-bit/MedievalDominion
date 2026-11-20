@@ -208,12 +208,10 @@ screen conversa_silas(em_master=False):
 
     add Solid("#00000088")
 
-        # Silas ampliada durante a conversa
-    add "images/npcs/Silas_normal.png":
-        zoom 1.0
-        xalign 0.0
-        yalign 0.0
-        yoffset 30
+        # Sprite da Silas sempre visivel com diferentes resolucoes de imagem.
+    add Transform("images/npcs/Silas_normal.png", xysize=(620, 900), fit="contain"):
+        xpos 5
+        ypos 140
 
     frame:
         xpos 650
