@@ -5,7 +5,7 @@
 # Substitui o antigo minigame de clicar nos circulos.
 # Com personagem selecionado, corte bolas vermelhas (+10) e
 # evite as pretas (-10). A dificuldade aumenta com o tempo.
-# O resultado registra o progresso em personagens_subsolo_md.rpy.
+# A sessao diaria aumenta a obediencia sem precisar atingir 100 pontos.
 # =============================================================
 
 init python:
@@ -123,8 +123,12 @@ init python:
     class CTMDJogo(object):
         """Estado temporario deste teste: nao altera saves do jogo."""
 
-        def __init__(self, tipo="chicote"):
+        def __init__(self, tipo="chicote", personagem_id_md=None):
             self.tipo = tipo
+            self.personagem_id_md = personagem_id_md
+            self.ganho_obediencia_md = 0
+            self.obediencia_antes_md = 0
+            self.obediencia_depois_md = 0
             self.fase = "inicio"
             self.resultado_registrado_md = False
             self.palco = CTMDPalco(self)
@@ -175,7 +179,7 @@ init python:
             self.estado = "jogando"
             self.fase = "jogar"
             self.resultado_registrado_md = False
-            self.pontos = 10
+            self.pontos = 50
             self.segundos = CTMD_DURACAO
             self.cortados = 0
             self.bombas = 0
@@ -238,11 +242,11 @@ init python:
             self.arrastando = False
             self.mouse_anterior = None
 
-        def encerrar(self, resultado):
+        def encerrar(self, resultado="concluido"):
             if self.estado != "jogando":
                 return
-            self.estado = resultado
-            self.fase = "sucesso" if resultado == "vitoria" else "falha"
+            self.estado = "concluido"
+            self.fase = "concluido"
             self.finalizar_risco()
             subsolo_registrar_resultado_md(self)
 
@@ -267,10 +271,7 @@ init python:
                 "fim": agora + 0.65,
             })
 
-            if self.pontos >= 100:
-                self.encerrar("vitoria")
-            elif self.pontos <= 0:
-                self.encerrar("derrota")
+            # A barra mede desempenho, nao o fim do treino.
 
         def cortar_segmento(self, anterior, atual, agora):
             if self.estado != "jogando":
@@ -307,7 +308,7 @@ init python:
 
             self.segundos = max(0.0, self.segundos - delta)
             if self.segundos <= 0:
-                self.encerrar("derrota")
+                self.encerrar("concluido")
                 renpy.redraw(self.palco, 0)
                 return
 
@@ -335,8 +336,7 @@ init python:
                     if not alvo["preto"]:
                         self.perdidos += 1
                         self.pontos = max(0, self.pontos - CTMD_PENALIDADE_PERDIDO)
-                        if self.pontos == 0:
-                            self.encerrar("derrota")
+                        # O treino continua mesmo com desempenho zero.
 
             # Testa o caminho percorrido pelo mouse, nao apenas o ultimo ponto.
             if self.arrastando and self.estado == "jogando":
@@ -356,10 +356,13 @@ init python:
         if tipo not in TREINAMENTOS_MD:
             renpy.notify("Treinamento indisponivel.")
             return
-        if subsolo_buscar_personagem_md() is None:
+        pessoa = subsolo_buscar_personagem_md()
+        if pessoa is None:
             renpy.notify("Selecione um personagem antes de treinar.")
             return
-        jogo = CTMDJogo(tipo)
+        if not subsolo_marcar_treino_md(pessoa["id"]):
+            return
+        jogo = CTMDJogo(tipo, personagem_id_md=pessoa["id"])
         renpy.hide_screen("painel_treinamentos_md")
         renpy.show_screen("minigame_treinamento_md", jogo=jogo)
         renpy.restart_interaction()
@@ -411,7 +414,7 @@ screen minigame_treinamento_md(jogo):
                 add Solid("#5A303A") xysize (675, 28)
                 if jogo.pontos > 0:
                     add Solid("#55B779") xysize (int(675 * jogo.pontos / 100.0), 28)
-            text "Progresso: {}/100     Acertos: {}     Pretos: {}".format(
+            text "Desempenho: {}/100     Acertos: {}     Pretos: {}".format(
                 jogo.pontos, jogo.cortados, jogo.bombas):
                 size 24
                 color "#FFFFFF"
@@ -478,7 +481,7 @@ screen minigame_treinamento_md(jogo):
                     size 31
                     bold True
                     color "#E7B1A8"
-                text "Começa com 50 pontos. Alcance 100 antes do tempo acabar. Se chegar a 0, perde.":
+                text "Sessao de 45 segundos. A pontuacao calcula a obediencia; atingir 0 ou 100 nao encerra antes do tempo.":
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
@@ -509,8 +512,8 @@ screen minigame_treinamento_md(jogo):
                     text_size 24
                     action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
 
-    # Resultado registrado automaticamente no personagem selecionado.
-    if jogo.estado in ("vitoria", "derrota"):
+    # A tentativa diaria termina somente quando acaba o tempo.
+    if jogo.estado == "concluido":
         add Solid("#000000A0")
         frame:
             xalign 0.5
@@ -520,33 +523,31 @@ screen minigame_treinamento_md(jogo):
             background Solid("#281C29F7")
             vbox:
                 spacing 21
-                if jogo.estado == "vitoria":
-                    text "VITÓRIA!":
-                        xalign 0.5
-                        size 48
-                        color "#8DF0AD"
-                else:
-                    text "TREINAMENTO FALHOU":
-                        xalign 0.5
-                        size 48
-                        color "#FF9696"
-                text "Progresso final: {}/100".format(jogo.pontos):
+                text "SESSAO CONCLUIDA":
+                    xalign 0.5
+                    size 48
+                    color "#8DF0AD"
+                text "Desempenho final: {}/100".format(jogo.pontos):
                     xalign 0.5
                     size 29
+                text "Obediencia: {} -> {} (+{})".format(
+                    jogo.obediencia_antes_md,
+                    jogo.obediencia_depois_md,
+                    jogo.ganho_obediencia_md
+                ):
+                    xalign 0.5
+                    size 30
+                    color "#8DF0AD"
                 text "Vermelhos cortados: {}".format(jogo.cortados):
                     xalign 0.5
                     size 27
                 text "Pretos cortados: {}".format(jogo.bombas):
                     xalign 0.5
                     size 27
-                text "Vermelhos perdidos: {}".format(jogo.perdidos):
+                text "Proximo treino: amanha.":
                     xalign 0.5
-                    size 27
-                textbutton "TENTAR NOVAMENTE":
-                    xalign 0.5
-                    text_size 30
-                    text_color "#EBC784"
-                    action Function(jogo.comecar)
+                    size 25
+                    color "#EBC784"
                 textbutton "Voltar aos treinos":
                     xalign 0.5
                     text_size 25
@@ -581,9 +582,14 @@ screen painel_treinamentos_md():
                 text "Personagem: {}".format(pessoa["nome"]):
                     xalign 0.5
                     size 28
-                text "Chicote: {}/100".format(pessoa.get("habilidades", {}).get("chicote", 0)):
+                text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
                     xalign 0.5
                     size 26
+                if not subsolo_pode_treinar_md(pessoa):
+                    text "Treino de hoje realizado. Volte amanha.":
+                        xalign 0.5
+                        size 24
+                        color "#FFB28E"
                 text "Concluidos: {} | Falhas: {}".format(pessoa.get("treinos_concluidos", 0), pessoa.get("treinos_falhos", 0)):
                     xalign 0.5
                     size 24
@@ -600,7 +606,7 @@ screen painel_treinamentos_md():
                 textbutton dados["nome"]:
                     xalign 0.5
                     text_size 33
-                    sensitive pessoa is not None
+                    sensitive pessoa is not None and subsolo_pode_treinar_md(pessoa)
                     action Function(iniciar_treinamento_md, tipo)
 
             textbutton "Voltar aos personagens":
