@@ -79,7 +79,7 @@ init python:
                     canvas.circle((207, 47, 59, 255), (x, y), r)
                     canvas.circle((255, 187, 118, 255), (x, y), r, 4)
                     canvas.circle((255, 150, 155, 255),
-                                  (x - r // 3, y - r // 3), max(6, r // 4))
+                                (x - r // 3, y - r // 3), max(6, r // 4))
 
             # Trilha do movimento com o mouse pressionado.
             trilha = self.jogo.trilha
@@ -175,7 +175,7 @@ init python:
             self.estado = "jogando"
             self.fase = "jogar"
             self.resultado_registrado_md = False
-            self.pontos = 50
+            self.pontos = 10
             self.segundos = CTMD_DURACAO
             self.cortados = 0
             self.bombas = 0
@@ -504,10 +504,6 @@ screen minigame_treinamento_md(jogo):
                         text_size 26
                         text_color "#EBC784"
                         action Function(jogo.comecar, 3)
-                    textbutton "EXTREMO":
-                        text_size 26
-                        text_color "#FF9696"
-                        action Function(jogo.comecar, 5)
                 textbutton "Voltar aos treinos":
                     xalign 0.5
                     text_size 24
