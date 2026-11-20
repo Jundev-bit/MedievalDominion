@@ -169,13 +169,22 @@ screen exploracao_salao():
 
         use botao_blacksmith_md  
 
-        # ACESSO AO SISTEMA DA DESTILARIA
+    # ACESSO AO SISTEMA DA DESTILARIA
 
     if comodo_atual == "destilaria":
 
         use botao_destilaria_md
 
-        # ACESSO AO RELATORIO FINANCEIRO
+    # BOTAO DE TREINAMENTO NO SUBSOLO
+    if comodo_atual == "subsolo":
+
+        use barra_acao_master(
+            "Treinar",
+            "painel_personagens_subsolo_md",
+            0
+        )   
+
+    # ACESSO AO RELATORIO FINANCEIRO
 
     if comodo_atual == "escritorio":
 
@@ -297,3 +306,5 @@ screen conversa_silas(em_master=False):
 
 
     key "K_ESCAPE" action Hide("conversa_silas")
+
+
