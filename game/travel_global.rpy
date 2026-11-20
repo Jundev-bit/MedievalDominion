@@ -67,9 +67,11 @@ screen barra_navegacao(nome, destino, posicao):
 
             if bloqueado:
                 add Solid("#00000077") xysize (420, 90)
-                use cadeado_negocio_md(48):
+                fixed:
                     xpos 355
                     ypos 20
+                    xysize (48, 48)
+                    use cadeado_negocio_md(48)
 
 
 screen menu_navegacao_mansao():
