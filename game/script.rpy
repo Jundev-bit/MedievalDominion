@@ -124,7 +124,7 @@ init python:
 transform npc_dialogo_direita:
     xalign 0.96
     yalign -1.15
-    zoom 1.20
+    zoom 1.30
 
 transform npc_dialogo_direita2:
     xalign 0.96

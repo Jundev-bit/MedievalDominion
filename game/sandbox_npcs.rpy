@@ -88,15 +88,15 @@ screen exploracao_salao():
     # Livro de registro no quadrado azul do Armazem.
     if comodo_atual == "armazem":
 
-        if renpy.loadable("images/ui/hud/livro_registro_armazem.png"):
+        if renpy.loadable("images/ui/hud/registro_armazem.png"):
             imagebutton:
                 idle Transform(
-                    "images/ui/hud/livro_registro_armazem.png",
+                    "images/ui/hud/registro_armazem.png",
                     xysize=(140, 115),
                     fit="contain"
                 )
                 hover Transform(
-                    "images/ui/hud/livro_registro_armazem.png",
+                    "images/ui/hud/registro_armazem.png",
                     xysize=(150, 125),
                     fit="contain"
                 )
