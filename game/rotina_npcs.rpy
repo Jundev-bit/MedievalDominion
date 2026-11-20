@@ -12,7 +12,7 @@ init python:
             "imagem": "images/npcs/Silas_normal.png",
             "tela_conversa": "conversa_silas",
             "variavel_conhecida": "silas_conhecida",
-            "tamanho": (400, 780),
+            "tamanho": (420, 680),
 
             # HORARIO INICIAL, HORARIO FINAL, LOCAL
             # Os limites sao inclusivos; os intervalos sao deslocamentos.
@@ -25,11 +25,11 @@ init python:
             ],
 
             "posicoes": {
-                "cozinha": (965, 400),
-                "salao": (965, 400),
-                "armazem": (965, 400),
-                "banheiro": (965, 400),
-                "hospedes": (965, 400),
+                "cozinha": (925, 360),
+                "salao": (925, 360),
+                "armazem": (925, 360),
+                "banheiro": (925, 360),
+                "hospedes": (925, 360),
             },
         },
     }
@@ -105,7 +105,7 @@ screen npc_rotina_mansao_md():
             and not renpy.get_screen(dados_npc["tela_conversa"])
         ):
 
-            $ posicao = dados_npc["posicoes"].get(comodo_atual, (965, 400))
+            $ posicao = dados_npc["posicoes"].get(comodo_atual, (925, 360))
 
             imagebutton:
 
