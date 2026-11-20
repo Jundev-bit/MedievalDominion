@@ -11,6 +11,12 @@ init python:
         if renpy.store.comodo_atual == destino:
             return
 
+        # Impede entrada em negocios nao comprados, inclusive por atalhos.
+        negocio_id = negocio_do_comodo_md(destino)
+        if negocio_id is not None and not negocio_ativo_md(negocio_id):
+            solicitar_desbloqueio_negocio_md(negocio_id)
+            return
+
         # VERIFICAR ACESSO AO BANHEIRO
 
         if destino == "banheiro" and not banheiro_confirmado:
