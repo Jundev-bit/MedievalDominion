@@ -85,7 +85,33 @@ screen exploracao_salao():
     # Navegacao entre os comodos
     use menu_navegacao_mansao
 
-        # SETA PARA SUBIR A ESCADA DO HALL
+    # Livro de registro no quadrado azul do Armazem.
+    if comodo_atual == "armazem":
+
+        if renpy.loadable("images/ui/hud/livro_registro_armazem.png"):
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/livro_registro_armazem.png",
+                    xysize=(140, 115),
+                    fit="contain"
+                )
+                hover Transform(
+                    "images/ui/hud/livro_registro_armazem.png",
+                    xysize=(150, 125),
+                    fit="contain"
+                )
+                xpos 100
+                ypos 160
+                action Show("armazem_deposito")
+                tooltip "Registro do Armazem"
+        else:
+            # Fallback antes do PNG ser copiado para o projeto.
+            textbutton "Registro do Armazem":
+                xpos 100
+                ypos 190
+                action Show("armazem_deposito")
+
+    # SETA PARA SUBIR A ESCADA DO HALL
     if comodo_atual == "salao":
 
         imagebutton:
