@@ -277,6 +277,10 @@ screen visualizador_cena_quarto_md(categoria, indice=0):
 
     $ arquivos = subsolo_arquivos_cena_md(quarto_escravo_selecionado_md, categoria)
     $ posicao = max(0, min(indice, len(arquivos) - 1)) if arquivos else 0
+    $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
+    $ arquivo_atual = arquivos[posicao] if arquivos else None
+    $ fala_atual = subsolo_fala_cena_md(quarto_escravo_selecionado_md, categoria, arquivo_atual) if arquivo_atual else ""
+    $ etapa_atual = subsolo_etapa_cena_md(arquivo_atual) if arquivo_atual else ""
 
     add Solid("#09080D")
 
@@ -318,6 +322,31 @@ screen visualizador_cena_quarto_md(categoria, indice=0):
                         text_size 25
                         sensitive posicao + 1 < len(arquivos)
                         action Show("visualizador_cena_quarto_md", categoria=categoria, indice=posicao + 1)
+
+    # Caixa de fala editavel na parte inferior da imagem.
+    if arquivo_atual and pessoa is not None:
+        frame:
+            xalign 0.5
+            ypos 828
+            xsize 1640
+            ysize 190
+            padding (30, 17)
+            background Solid("#251018E8")
+
+            vbox:
+                spacing 10
+                text "{}  -  {}".format(
+                    pessoa.get("nome", "Personagem"),
+                    "Inicio" if etapa_atual == "inicio" else "Climax"
+                ):
+                    size 29
+                    bold True
+                    color "#E9C477"
+
+                text fala_atual:
+                    size 29
+                    color "#FFFFFF"
+                    xmaximum 1530
 
     key "K_ESCAPE" action Hide("visualizador_cena_quarto_md")
     key "game_menu" action Hide("visualizador_cena_quarto_md")
