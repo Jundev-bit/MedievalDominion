@@ -283,9 +283,6 @@ translate english strings:
     old "Gostaria de conhecer você melhor, Silas."
     new "I'd like to get to know you better, Silas."
 
-    old "Naturalmente, senhor."
-    new "Of course, my lord."
-
     old "Trabalho nesta propriedade há alguns anos."
     new "I've worked on this estate for several years."
 
