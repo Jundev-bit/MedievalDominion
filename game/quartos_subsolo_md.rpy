@@ -43,6 +43,15 @@ init python:
         return None
 
 
+    def subsolo_visual_personagem_md(personagem):
+        """Posicao e tamanho individuais, compartilhados por sprite e clique."""
+        if personagem is None:
+            return (675, 370, 450, 750)
+        x, y = personagem.get("posicao_md", (675, 370))
+        largura, altura = personagem.get("tamanho_md", (450, 750))
+        return (int(x), int(y), int(largura), int(altura))
+
+
     def subsolo_abrir_quartos_md():
         subsolo_sincronizar_personagens_md()
         renpy.show_screen("painel_quartos_subsolo_md")
@@ -151,13 +160,13 @@ screen personagem_no_quarto_md():
         if subsolo_personagem_adquirido_md(pessoa):
             $ imagem = subsolo_imagem_quarto_md(pessoa)
             if imagem:
+                $ sx, sy, sw, sh = subsolo_visual_personagem_md(pessoa)
                 imagebutton:
-                    # Area interativa invisivel sobre o retrato da camada master.
-                    # A tecla H oculta apenas esta interface, nao a personagem.
-                    idle Solid("#00000000", xysize=(500, 800))
-                    hover Solid("#00000000", xysize=(500, 800))
-                    xpos 675
-                    ypos 200
+                    # Hitbox usa a mesma posicao e escala do sprite.
+                    idle Solid("#00000000", xysize=(sw, sh))
+                    hover Solid("#00000000", xysize=(sw, sh))
+                    xpos sx
+                    ypos sy
                     action Show("conversa_personagem_quarto_md")
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
