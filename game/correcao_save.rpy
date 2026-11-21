@@ -17,6 +17,9 @@ label after_load:
     # FECHAR MENU DO ARMAZEM
     hide screen armazem_deposito
 
+    # FECHAR SELECAO DE QUARTOS DO SUBSOLO (saves antigos incluidos)
+    hide screen painel_quartos_subsolo_md
+
     # FECHAR MENU DA FORJA
     hide screen painel_blacksmith_md
 
