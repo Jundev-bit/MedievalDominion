@@ -33,37 +33,96 @@ default origem_treino_subsolo_md = "lista"
 
 init python:
 
+    # Valor inicial editavel dos novos personagens descobertos por retrato.
+    # Os personagens dos saves existentes permanecem disponiveis.
+    PRECO_NOVO_PERSONAGEM_SUBSOLO_MD = 1000
+
+    def subsolo_catalogo_retratos_md():
+        """Descobre automaticamente arquivos game/images/slaves/Nome.png."""
+        extensoes = {".png": 0, ".webp": 1, ".jpg": 2,
+                     ".jpeg": 3, ".jfif": 4}
+        encontrados = {}
+        prefixo = "images/slaves/"
+
+        # Ren'Py inclui arquivos soltos e arquivados em .rpa nesta lista.
+        for arquivo in renpy.list_files():
+            if not arquivo.startswith(prefixo):
+                continue
+            nome_arquivo = arquivo[len(prefixo):]
+            if "/" in nome_arquivo or "." not in nome_arquivo:
+                continue
+            nome, extensao = nome_arquivo.rsplit(".", 1)
+            extensao = "." + extensao.lower()
+            ident = nome.strip().lower().replace(" ", "_")
+            if extensao not in extensoes or not ident:
+                continue
+            # Retrato legado de Nami, sem nome individual identificavel.
+            if ident in ("download", "retrato", "thumbnail", "thumb"):
+                continue
+            candidato = (extensoes[extensao], arquivo, nome.replace("_", " "))
+            if ident not in encontrados or candidato[0] < encontrados[ident][0]:
+                encontrados[ident] = candidato
+
+        return [
+            (ident, encontrados[ident][2], encontrados[ident][1])
+            for ident in sorted(encontrados)
+        ]
+
+
+    def subsolo_criar_cadastro_md(ident, nome, imagem, adquirido=False):
+        return {
+            "id": ident,
+            "nome": nome,
+            "imagem": imagem,
+            "adquirido_md": bool(adquirido),
+            "preco_aquisicao_md": PRECO_NOVO_PERSONAGEM_SUBSOLO_MD,
+            "habilidades": {"chicote": 0},
+            "obediencia": 0,
+            "ultimo_treino_dia_md": -1,
+            "ultimo_dialogo_dia_md": -1,
+            "treinos_concluidos": 0,
+            "treinos_falhos": 0,
+        }
+
+
     def subsolo_sincronizar_personagens_md():
-        """Migra saves antigos sem sobrescrever obediencia nem treinos."""
-        modelos = (
+        """Preserva saves e adiciona novos retratos sem apagar progresso."""
+        personagens = renpy.store.personagens_subsolo_md
+        por_id = {str(p.get("id", "")).lower(): p for p in personagens}
+
+        # Nami e Robin ja estavam no jogo, portanto ficam disponiveis.
+        for ident, nome, imagem in (
             ("nami", "Nami", "Nami.jfif"),
             ("robin", "Robin", "Robin.jfif"),
-        )
-        personagens = renpy.store.personagens_subsolo_md
-        por_id = {p.get("id"): p for p in personagens}
-
-        for ident, nome, imagem in modelos:
+        ):
             if ident not in por_id:
-                personagens.append({
-                    "id": ident,
-                    "nome": nome,
-                    "imagem": imagem,
-                    "habilidades": {"chicote": 0},
-                    "obediencia": 0,
-                    "ultimo_treino_dia_md": -1,
-                    "ultimo_dialogo_dia_md": -1,
-                    "treinos_concluidos": 0,
-                    "treinos_falhos": 0,
-                })
-            else:
-                p = por_id[ident]
-                p.setdefault("nome", nome)
-                p["imagem"] = imagem
-                p.setdefault("obediencia", 0)
-                p.setdefault("ultimo_treino_dia_md", -1)
-                p.setdefault("ultimo_dialogo_dia_md", -1)
+                novo = subsolo_criar_cadastro_md(ident, nome, imagem, True)
+                personagens.append(novo)
+                por_id[ident] = novo
 
-        # Conserva qualquer personagem de teste ja treinado no save.
+        # Novas imagens surgem no catalogo como indisponiveis ate
+        # aquisicao. Duplicatas .png/.jpg do mesmo nome nao duplicam NPC.
+        for ident, nome, caminho in subsolo_catalogo_retratos_md():
+            if ident in por_id:
+                # Atualiza o retrato, nunca o progresso da personagem.
+                por_id[ident]["imagem"] = caminho
+            else:
+                novo = subsolo_criar_cadastro_md(ident, nome, caminho, False)
+                personagens.append(novo)
+                por_id[ident] = novo
+
+        for pessoa in personagens:
+            # Personagens de saves anteriores continuam liberados.
+            pessoa.setdefault("adquirido_md", True)
+            pessoa.setdefault("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
+            pessoa.setdefault("obediencia", 0)
+            pessoa.setdefault("ultimo_treino_dia_md", -1)
+            pessoa.setdefault("ultimo_dialogo_dia_md", -1)
+            pessoa.setdefault("treinos_concluidos", 0)
+            pessoa.setdefault("treinos_falhos", 0)
+            pessoa.setdefault("habilidades", {"chicote": 0})
+
+        # Retira somente o placeholder nao utilizado de versoes antigas.
         personagens[:] = [
             p for p in personagens
             if not (
@@ -74,6 +133,48 @@ init python:
                 and p.get("ultimo_treino_dia_md", -1) == -1
             )
         ]
+
+
+    def subsolo_personagem_adquirido_md(personagem):
+        return bool(personagem is not None and personagem.get("adquirido_md", True))
+
+
+    def subsolo_personagens_disponiveis_md():
+        return [
+            p for p in renpy.store.personagens_subsolo_md
+            if subsolo_personagem_adquirido_md(p)
+        ]
+
+
+    def subsolo_personagens_catalogo_md():
+        return [
+            p for p in renpy.store.personagens_subsolo_md
+            if not subsolo_personagem_adquirido_md(p)
+        ]
+
+
+    def subsolo_adquirir_personagem_md(personagem_id):
+        """Desbloqueia um quarto individual pagando o valor do cadastro."""
+        personagem = subsolo_buscar_personagem_md(personagem_id)
+        if personagem is None or subsolo_personagem_adquirido_md(personagem):
+            return False
+
+        if not negocio_ativo_md("escravos"):
+            renpy.notify("Desbloqueie o negocio do Subsolo primeiro.")
+            return False
+
+        preco = max(1, int(personagem.get(
+            "preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD
+        )))
+        if not gastar_ouro(preco, "Cadastro do Subsolo: " + personagem["nome"]):
+            return False
+
+        renpy.retain_after_load()
+        personagem["adquirido_md"] = True
+        renpy.notify("{} agora tem um quarto disponivel.".format(personagem["nome"]))
+        renpy.restart_interaction()
+        return True
+
 
     def subsolo_buscar_personagem_md(personagem_id=None):
         if personagem_id is None:
@@ -93,6 +194,7 @@ init python:
 
         return (
             personagem is not None
+            and subsolo_personagem_adquirido_md(personagem)
             and personagem.get("ultimo_treino_dia_md", -1) != renpy.store.dia_atual
         )
 
@@ -112,8 +214,8 @@ init python:
     def subsolo_selecionar_personagem_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
 
-        if personagem is None:
-            renpy.notify("Personagem nao encontrado.")
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
+            renpy.notify("Personagem ainda nao disponivel.")
             return
 
         renpy.store.personagem_treinamento_id_md = personagem_id
@@ -179,13 +281,13 @@ screen painel_personagens_subsolo_md():
                 xalign 0.5
                 size 27
 
-            if not personagens_subsolo_md:
-                text "Nenhum personagem cadastrado.":
+            if not subsolo_personagens_disponiveis_md():
+                text "Nenhum personagem disponivel.":
                     xalign 0.5
                     size 28
 
             else:
-                for personagem in personagens_subsolo_md:
+                for personagem in subsolo_personagens_disponiveis_md():
                     $ obediencia = personagem.get("obediencia", 0)
                     $ treinou_hoje = not subsolo_pode_treinar_md(personagem)
 
