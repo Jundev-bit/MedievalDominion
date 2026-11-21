@@ -84,12 +84,6 @@ screen menu_navegacao_mansao():
         # O HUD principal continua controlado por game/hud.rpy.
         use barra_navegacao("Voltar ao Mapa", "mapa_mundo", 0)
 
-    elif comodo_atual == "mapa_mundo":
-
-        # Clique nos destinos pela propria arte do mapa.
-        # A Mansao Valerius retorna ao Salao.
-        pass
-
     elif comodo_atual == "salao":
 
         use barra_navegacao("Escritório", "escritorio", 0)
