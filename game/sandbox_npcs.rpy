@@ -121,148 +121,151 @@ screen exploracao_salao():
     if obras_reforma:
         timer 0.5 action Function(concluir_reformas) repeat True
     
-    # Navegacao entre os comodos
-    use menu_navegacao_mansao
+    # Na conversa, o retrato fica em primeiro plano, sem os controles
+    # de exploracao disputando espaco com ele.
+    if not renpy.get_screen("conversa_silas"):
+        # Navegacao entre os comodos
+        use menu_navegacao_mansao
 
-    # Livro de registro no quadrado azul do Armazem.
-    if comodo_atual == "armazem":
+        # Livro de registro no quadrado azul do Armazem.
+        if comodo_atual == "armazem":
 
-        if renpy.loadable("images/ui/hud/registro_armazem.png"):
+            if renpy.loadable("images/ui/hud/registro_armazem.png"):
+                imagebutton:
+                    idle Transform(
+                        "images/ui/hud/registro_armazem.png",
+                        xysize=(140, 115),
+                        fit="contain"
+                    )
+                    hover Transform(
+                        "images/ui/hud/registro_armazem.png",
+                        xysize=(150, 125),
+                        fit="contain"
+                    )
+                    xpos 100
+                    ypos 160
+                    action Show("armazem_deposito")
+                    tooltip "Registro do Armazem"
+            else:
+                # Fallback antes do PNG ser copiado para o projeto.
+                textbutton "Registro do Armazem":
+                    xpos 100
+                    ypos 190
+                    action Show("armazem_deposito")
+
+        # SETA PARA SUBIR A ESCADA DO HALL
+        if comodo_atual == "salao":
+
             imagebutton:
                 idle Transform(
-                    "images/ui/hud/registro_armazem.png",
-                    xysize=(140, 115),
+                    "images/ui/hud/seta_noroeste.png",
+                    xysize=(110, 110),
                     fit="contain"
                 )
                 hover Transform(
-                    "images/ui/hud/registro_armazem.png",
-                    xysize=(150, 125),
+                    "images/ui/hud/seta_noroeste.png",
+                    xysize=(120, 120),
                     fit="contain"
                 )
-                xpos 100
-                ypos 160
-                action Show("armazem_deposito")
-                tooltip "Registro do Armazem"
-        else:
-            # Fallback antes do PNG ser copiado para o projeto.
-            textbutton "Registro do Armazem":
-                xpos 100
-                ypos 190
-                action Show("armazem_deposito")
 
-    # SETA PARA SUBIR A ESCADA DO HALL
-    if comodo_atual == "salao":
+                xpos 180
+                ypos 450
 
-        imagebutton:
-            idle Transform(
-                "images/ui/hud/seta_noroeste.png",
-                xysize=(110, 110),
-                fit="contain"
-            )
-            hover Transform(
-                "images/ui/hud/seta_noroeste.png",
-                xysize=(120, 120),
-                fit="contain"
-            )
+                action Function(trocar_comodo_10min, "corredor_superior")
+                tooltip "Subir a escada"
 
-            xpos 180
-            ypos 450
+        # SETA PARA DESCER AO HALL
+        if comodo_atual == "corredor_superior":
 
-            action Function(trocar_comodo_10min, "corredor_superior")
-            tooltip "Subir a escada"
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(140, 140),
+                    fit="contain"
+                )
 
-    # SETA PARA DESCER AO HALL
-    if comodo_atual == "corredor_superior":
+                hover Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(155, 155),
+                    fit="contain"
+                )
 
-        imagebutton:
-            idle Transform(
-                "images/ui/hud/seta_sul.png",
-                xysize=(140, 140),
-                fit="contain"
-            )
+                xalign 0.5
+                yalign 0.98
 
-            hover Transform(
-                "images/ui/hud/seta_sul.png",
-                xysize=(155, 155),
-                fit="contain"
-            )
+                action Function(trocar_comodo_10min, "salao")
+                tooltip "Descer ao Hall"
 
-            xalign 0.5
-            yalign 0.98
+        # ==========================================
+        # SETA PARA ENTRAR NO SUBSOLO
+        # ==========================================
 
-            action Function(trocar_comodo_10min, "salao")
-            tooltip "Descer ao Hall"
+        if comodo_atual == "salao":
 
-    # ==========================================
-    # SETA PARA ENTRAR NO SUBSOLO
-    # ==========================================
+            imagebutton:
 
-    if comodo_atual == "salao":
+                idle Transform(
+                    "images/ui/hud/seta_leste.png",
+                    xysize=(110, 110),
+                    fit="contain"
+                )
 
-        imagebutton:
+                hover Transform(
+                    "images/ui/hud/seta_leste.png",
+                    xysize=(120, 120),
+                    fit="contain"
+                )
 
-            idle Transform(
-                "images/ui/hud/seta_leste.png",
-                xysize=(110, 110),
-                fit="contain"
-            )
+                # Proximo a armadura do salao
+                xpos 720
+                ypos 570
 
-            hover Transform(
-                "images/ui/hud/seta_leste.png",
-                xysize=(120, 120),
-                fit="contain"
-            )
+                action Function(
+                    trocar_comodo_10min,
+                    "subsolo"
+                )
 
-            # Proximo a armadura do salao
-            xpos 720
-            ypos 570
+                tooltip ("Subsolo bloqueado - comprar acesso" if not negocio_ativo_md("escravos") else "Descer ao Subsolo")
 
-            action Function(
-                trocar_comodo_10min,
-                "subsolo"
-            )
+            if not negocio_ativo_md("escravos"):
+                fixed:
+                    xpos 755
+                    ypos 560
+                    xysize (65, 65)
+                    use cadeado_negocio_md(58)
 
-            tooltip ("Subsolo bloqueado - comprar acesso" if not negocio_ativo_md("escravos") else "Descer ao Subsolo")
+        # ACESSO AO SISTEMA DE ALQUIMIA
+        if comodo_atual == "alquimia":
 
-        if not negocio_ativo_md("escravos"):
-            fixed:
-                xpos 755
-                ypos 560
-                xysize (65, 65)
-                use cadeado_negocio_md(58)
+            use botao_alquimia_md
 
-    # ACESSO AO SISTEMA DE ALQUIMIA
-    if comodo_atual == "alquimia":
+        # ACESSO AO SISTEMA DE FORJA
+        if comodo_atual == "ferreiro":
 
-        use botao_alquimia_md
+            use botao_blacksmith_md  
 
-    # ACESSO AO SISTEMA DE FORJA
-    if comodo_atual == "ferreiro":
+        # ACESSO AO SISTEMA DA DESTILARIA
 
-        use botao_blacksmith_md  
+        if comodo_atual == "destilaria":
 
-    # ACESSO AO SISTEMA DA DESTILARIA
+            use botao_destilaria_md
 
-    if comodo_atual == "destilaria":
+        # O treinamento e iniciado conversando com o personagem no quarto.
 
-        use botao_destilaria_md
+        # ACESSO AO RELATORIO FINANCEIRO
 
-    # O treinamento e iniciado conversando com o personagem no quarto.
+        if comodo_atual == "escritorio":
 
-    # ACESSO AO RELATORIO FINANCEIRO
-
-    if comodo_atual == "escritorio":
-
-        use botao_relatorio_financeiro_md    
+            use botao_relatorio_financeiro_md    
             
-    if comodo_atual == "quarto_escravo":
-        use personagem_no_quarto_md
+        if comodo_atual == "quarto_escravo":
+            use personagem_no_quarto_md
 
-    # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
-    use npc_rotina_mansao_md
+        # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
+        use npc_rotina_mansao_md
 
-    # Navegação do salão: substitui o menu textual antigo.
-    
+        # Navegação do salão: substitui o menu textual antigo.
+
 
 screen conversa_silas(em_master=False):
 
@@ -270,9 +273,18 @@ screen conversa_silas(em_master=False):
     zorder 100
     default fala = "Em que posso ajudá-lo, senhor Alaric?"
 
+    # Escurece apenas o fundo. Este retrato na camada screens
+    # vem DEPOIS do escurecimento e, portanto, fica iluminado.
+    # A mesma imagem tambem esta na master para permanecer com H.
     add Solid("#00000088")
 
-    # O retrato de Silas e exibido na camada master, inclusive com H.
+    add Transform(
+        SILAS_VISUAL_CONVERSA_MD["imagem"],
+        xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
+        fit="contain"
+    ):
+        xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
+        ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
 
     frame:
         xpos 650
