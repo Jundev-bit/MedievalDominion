@@ -21,6 +21,7 @@ label after_load:
     hide screen painel_quartos_subsolo_md
     hide screen conversa_personagem_quarto_md
     hide screen painel_intimidade_quarto_md
+    hide screen visualizador_cena_quarto_md
 
     # Adicionar Nami e Robin a saves antigos sem perder progresso.
     $ subsolo_sincronizar_personagens_md()
