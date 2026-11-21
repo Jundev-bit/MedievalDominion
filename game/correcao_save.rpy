@@ -49,6 +49,9 @@ label after_load:
     # FECHAR MODAL DO BANHEIRO
 
     hide screen painel_confirmar_banheiro_md
+    hide screen painel_interacao_banheiro_md
+    hide screen painel_cenas_banheiro_md
+    hide screen visualizador_cena_banheiro_md
 
     # FECHAR EVENTOS E MENU DA DIVIDA
 
