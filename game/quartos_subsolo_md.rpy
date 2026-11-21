@@ -144,6 +144,14 @@ init python:
     def subsolo_arquivos_cena_md(personagem_id, categoria):
         """Devolve so as imagens da categoria que existem no disco."""
         bases = ARQUIVOS_CENAS_QUARTO_MD.get(personagem_id, {}).get(categoria, ())
+        # Personagens novos seguem convencao categoria_id e
+        # categoria_climax_id, sem precisar editar este arquivo.
+        if not bases:
+            bases = (
+                "{}_{}".format(categoria, personagem_id),
+                "{}_climax_{}".format(categoria, personagem_id),
+                "{}_{}_climax".format(categoria, personagem_id),
+            )
         arquivos = []
         for base in bases:
             for ext in (".jfif", ".png", ".jpg", ".jpeg", ".webp"):
