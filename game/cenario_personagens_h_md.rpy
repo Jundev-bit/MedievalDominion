@@ -30,11 +30,11 @@ screen cenario_personagens_h_md(comodo=None):
             if retrato_quarto:
                 add Transform(
                     retrato_quarto,
-                    xysize=(500, 800),
+                    xysize=(450, 750),
                     fit="contain"
                 ):
                     xpos 675
-                    ypos 160
+                    ypos 370
 
     # A rotina da mansao ja decide onde cada personagem aparece.
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():

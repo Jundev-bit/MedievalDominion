@@ -154,10 +154,10 @@ screen personagem_no_quarto_md():
                 imagebutton:
                     # Area interativa invisivel sobre o retrato da camada master.
                     # A tecla H oculta apenas esta interface, nao a personagem.
-                    idle Solid("#00000000", xysize=(570, 820))
-                    hover Solid("#00000000", xysize=(570, 820))
+                    idle Solid("#00000000", xysize=(500, 800))
+                    hover Solid("#00000000", xysize=(500, 800))
                     xpos 675
-                    ypos 160
+                    ypos 200
                     action Show("conversa_personagem_quarto_md")
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
