@@ -150,7 +150,7 @@ screen menu_navegacao_mansao():
     elif comodo_atual in ("subsolo"):
 
         # O quarto abre primeiro a selecao de personagens cadastrados.
-        use barra_acao_master("Quarto do Escravo", "painel_quartos_subsolo_md", 0)
+        use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
         use barra_navegacao("Voltar ao Salão", "salao", 2)
 
@@ -163,3 +163,27 @@ screen menu_navegacao_mansao():
         use barra_acao_master("Treinamentos", "painel_treinamentos_md", 0)
 
         use barra_navegacao("Voltar ao Subsolo", "subsolo", 1)
+
+
+# O cadastro de personagens e sincronizado antes de abrir o painel.
+screen barra_abrir_quartos_subsolo_md(posicao):
+    button:
+        xpos 35
+        ypos (800 + posicao * 65)
+        xsize 420
+        ysize 90
+        background None
+        action Function(subsolo_abrir_quartos_md)
+        fixed:
+            xsize 420
+            ysize 90
+            add Transform("images/ui/hud/painel_viagem.png", xysize=(420, 90))
+            text "Quarto do Escravo":
+                xalign 0.5
+                yalign 0.5
+                xsize 360
+                text_align 0.5
+                size 30
+                bold True
+                color "#F4D9A0"
+                outlines [(2, "#29130F", 0, 0)]
