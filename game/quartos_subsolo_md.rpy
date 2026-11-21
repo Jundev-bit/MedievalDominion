@@ -43,6 +43,15 @@ init python:
         return None
 
 
+    def subsolo_visual_personagem_md(personagem):
+        """Posicao e tamanho individuais, compartilhados por sprite e clique."""
+        if personagem is None:
+            return (675, 370, 450, 750)
+        x, y = personagem.get("posicao_md", (675, 370))
+        largura, altura = personagem.get("tamanho_md", (450, 750))
+        return (int(x), int(y), int(largura), int(altura))
+
+
     def subsolo_abrir_quartos_md():
         subsolo_sincronizar_personagens_md()
         renpy.show_screen("painel_quartos_subsolo_md")
@@ -52,7 +61,7 @@ init python:
     def subsolo_entrar_quarto_md(personagem_id):
         """Fecha a lista e entra no quarto associado ao personagem."""
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
 
@@ -68,7 +77,7 @@ init python:
 
     def subsolo_conversar_quarto_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
 
@@ -84,7 +93,7 @@ init python:
 
     def subsolo_treinar_do_quarto_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
         renpy.store.personagem_treinamento_id_md = personagem_id
@@ -105,8 +114,24 @@ init python:
 
 
 
-    # Catalogo de nomes: identifica arquivos ja enviados e nomes futuros.
-    # A extensao pode ser .jfif, .png, .jpg, .jpeg ou .webp.
+    # ==========================================================
+    # GALERIA AUTOMATICA DE CENAS
+    # ==========================================================
+    # Basta adicionar arquivos em game/images/cenas/ com nome da
+    # personagem e da pose. Formatos aceitos:
+    #
+    #   cowgirl_nami.png
+    #   cowgirl_climax_nami.png
+    #   nami_cowgirl_inicio.png
+    #   nami_cowgirl_climax.png
+    #   lotus_kaela.png
+    #   lotus_kaela_climax.png
+    #
+    # O menu descobre novas poses e as adiciona automaticamente.
+    # A ordem e sempre inicio primeiro, climax por ultimo.
+    # Os nomes das imagens existentes continuam funcionando.
+    # ==========================================================
+
     CATEGORIAS_CENAS_QUARTO_MD = (
         ("cowgirl", "Cowgirl"),
         ("missionary", "Missionary"),
@@ -114,50 +139,141 @@ init python:
         ("boobjob", "Boob Job"),
     )
 
-    ARQUIVOS_CENAS_QUARTO_MD = {
-        "nami": {
-            "cowgirl": ("cowgirl_nami", "cowgirl_climax_nami"),
-            "missionary": (
-                "missionary_perna_levantada_nami",
-                "missionary_perna_levantada_climax_nami",
-            ),
-            "doggystyle": ("doggystyle_nami", "doggy_style_nami"),
-            "boobjob": ("boobjob_Nami", "boobjob_Nami_climax"),
-        },
-        "robin": {
-            "cowgirl": ("cowgirl_robin", "cowgirl_climax_robin"),
-            "missionary": ("missionary_robin", "missionary_perna_levantada_robin"),
-            "doggystyle": ("doggystyle_robin", "doggy_style_robin"),
-            "boobjob": ("boobjob_robin", "boobjob_Robin"),
-        },
-    }
+    EXTENSOES_CENAS_QUARTO_MD = (".png", ".webp", ".jpg", ".jpeg", ".jfif")
+
+    def subsolo_normalizar_nome_cena_md(nome):
+        """Padroniza letras e separadores sem modificar arquivos."""
+        resultado = str(nome or "").strip().lower()
+        for separador in (" ", "-", "."):
+            resultado = resultado.replace(separador, "_")
+        while "__" in resultado:
+            resultado = resultado.replace("__", "_")
+        return resultado.strip("_")
+
+
+    def subsolo_categoria_arquivo_md(nome_pose):
+        """Preserva nomes dos menus antigos e deixa novas poses livres."""
+        apelidos = {
+            "missionary_perna_levantada": "missionary",
+            "doggy_style": "doggystyle",
+            "boob_job": "boobjob",
+        }
+        return apelidos.get(nome_pose, nome_pose)
+
+
+    def subsolo_catalogo_cenas_md(personagem_id):
+        """Descobre cenas ja existentes para uma personagem cadastrada.
+
+        Retorna: {pose: [caminho_inicio, caminho_climax, ...]}.
+        Funciona com imagens soltas ou empacotadas pelo Ren'Py.
+        """
+        pessoa = subsolo_buscar_personagem_md(personagem_id)
+        if pessoa is None:
+            return {}
+
+        nomes = (
+            subsolo_normalizar_nome_cena_md(pessoa.get("id", "")),
+            subsolo_normalizar_nome_cena_md(pessoa.get("nome", "")),
+        )
+        nomes = sorted(set(nome for nome in nomes if nome), key=len, reverse=True)
+        if not nomes:
+            return {}
+
+        grupos = {}
+        prioridades = {ext: i for i, ext in enumerate(EXTENSOES_CENAS_QUARTO_MD)}
+        marcadores_etapa = ("inicio", "start", "intro", "climax", "final")
+        prefixo = "images/cenas/"
+
+        for caminho in renpy.list_files():
+            if not caminho.lower().startswith(prefixo):
+                continue
+
+            arquivo = caminho[len(prefixo):]
+            if "/" in arquivo or "." not in arquivo:
+                continue
+
+            base, extensao = arquivo.rsplit(".", 1)
+            extensao = "." + extensao.lower()
+            if extensao not in prioridades:
+                continue
+
+            base_normalizada = subsolo_normalizar_nome_cena_md(base)
+            partes = base_normalizada.split("_")
+            etapa = "climax" if ("climax" in partes or "final" in partes) else "inicio"
+
+            # Aceita tanto pose_nome_climax quanto nome_pose_climax.
+            sem_etapa = "_".join(p for p in partes if p not in marcadores_etapa)
+            pose = None
+
+            for nome in nomes:
+                if sem_etapa.startswith(nome + "_"):
+                    pose = sem_etapa[len(nome) + 1:]
+                    break
+                if sem_etapa.endswith("_" + nome):
+                    pose = sem_etapa[:-(len(nome) + 1)]
+                    break
+
+            if not pose:
+                continue
+
+            categoria = subsolo_categoria_arquivo_md(pose)
+            # Duas extensoes do mesmo nome nao criam cenas duplicadas.
+            chave = base_normalizada
+            dado = (
+                0 if etapa == "inicio" else 1,
+                base_normalizada,
+                prioridades[extensao],
+                caminho,
+            )
+            grupo = grupos.setdefault(categoria, {})
+            if chave not in grupo or dado[2] < grupo[chave][2]:
+                grupo[chave] = dado
+
+        return {
+            categoria: [
+                item[3]
+                for item in sorted(grupo.values(), key=lambda item: (item[0], item[1], item[2]))
+            ]
+            for categoria, grupo in grupos.items()
+        }
+
+
+    def subsolo_categorias_cenas_md(personagem_id):
+        """Lista categorias antigas e todas as poses novas descobertas."""
+        catalogo = subsolo_catalogo_cenas_md(personagem_id)
+        resultado = [
+            (categoria, titulo, catalogo.get(categoria, []))
+            for categoria, titulo in CATEGORIAS_CENAS_QUARTO_MD
+        ]
+        fixas = set(categoria for categoria, titulo in CATEGORIAS_CENAS_QUARTO_MD)
+
+        for categoria in sorted(catalogo):
+            if categoria not in fixas:
+                titulo = categoria.replace("_", " ").title()
+                resultado.append((categoria, titulo, catalogo[categoria]))
+
+        return resultado
+
 
     def subsolo_arquivos_cena_md(personagem_id, categoria):
-        """Devolve so as imagens da categoria que existem no disco."""
-        bases = ARQUIVOS_CENAS_QUARTO_MD.get(personagem_id, {}).get(categoria, ())
-        arquivos = []
-        for base in bases:
-            for ext in (".jfif", ".png", ".jpg", ".jpeg", ".webp"):
-                caminho = "images/cenas/" + base + ext
-                if renpy.loadable(caminho):
-                    arquivos.append(caminho)
-                    break
-        return arquivos
+        """Retorna as imagens da pose selecionada na ordem correta."""
+        return subsolo_catalogo_cenas_md(personagem_id).get(categoria, [])
+
 
 screen personagem_no_quarto_md():
     # Personagem aparece sobre o mapa do quarto e e clicavel.
     if comodo_atual == "quarto_escravo":
         $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
-        if pessoa is not None:
+        if subsolo_personagem_adquirido_md(pessoa):
             $ imagem = subsolo_imagem_quarto_md(pessoa)
             if imagem:
+                $ sx, sy, sw, sh = subsolo_visual_personagem_md(pessoa)
                 imagebutton:
-                    # Area interativa invisivel sobre o retrato da camada master.
-                    # A tecla H oculta apenas esta interface, nao a personagem.
-                    idle Solid("#00000000", xysize=(500, 800))
-                    hover Solid("#00000000", xysize=(500, 800))
-                    xpos 675
-                    ypos 200
+                    # Hitbox usa a mesma posicao e escala do sprite.
+                    idle Solid("#00000000", xysize=(sw, sh))
+                    hover Solid("#00000000", xysize=(sw, sh))
+                    xpos sx
+                    ypos sy
                     action Show("conversa_personagem_quarto_md")
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
@@ -262,8 +378,9 @@ screen painel_intimidade_quarto_md():
                     size 25
                     color "#E9C477"
 
-                for categoria_id, nome_categoria in CATEGORIAS_CENAS_QUARTO_MD:
-                    $ arquivos = subsolo_arquivos_cena_md(pessoa["id"], categoria_id)
+                $ categorias_disponiveis = subsolo_categorias_cenas_md(pessoa["id"])
+
+                for categoria_id, nome_categoria, arquivos in categorias_disponiveis:
 
                     textbutton "{}  {}".format(
                         nome_categoria,
@@ -422,7 +539,7 @@ screen painel_quartos_subsolo_md():
                 size 26
                 color "#F1E8D8"
 
-            if not personagens_subsolo_md:
+            if not subsolo_personagens_disponiveis_md():
                 text "Nenhum personagem disponivel.":
                     xalign 0.5
                     size 29
@@ -439,7 +556,7 @@ screen painel_quartos_subsolo_md():
                     vbox:
                         spacing 15
 
-                        for personagem in personagens_subsolo_md:
+                        for personagem in subsolo_personagens_disponiveis_md():
                             $ imagem = subsolo_imagem_quarto_md(personagem)
                             $ obediencia = personagem.get("obediencia", 0)
                             $ disponivel_treino = subsolo_pode_treinar_md(personagem)
@@ -494,9 +611,103 @@ screen painel_quartos_subsolo_md():
                                                 personagem["id"]
                                             )
 
-            textbutton "Voltar ao Subsolo":
+            hbox:
                 xalign 0.5
-                text_size 27
-                action Hide("painel_quartos_subsolo_md")
+                spacing 25
+                textbutton "Catalogo de personagens":
+                    text_size 27
+                    action Show("painel_catalogo_subsolo_md")
+
+                textbutton "Voltar ao Subsolo":
+                    text_size 27
+                    action Hide("painel_quartos_subsolo_md")
 
     key "K_ESCAPE" action Hide("painel_quartos_subsolo_md")
+
+
+# Catalogo automatico de novos personagens com quarto bloqueado.
+screen painel_catalogo_subsolo_md():
+    modal True
+    zorder 240
+
+    add Solid("#000000D9")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1130
+        padding (40, 32)
+        background Solid("#251018F7")
+
+        vbox:
+            spacing 20
+
+            text "CATALOGO DO SUBSOLO":
+                xalign 0.5
+                size 42
+                bold True
+                color "#E9C477"
+
+            text "Retratos encontrados em game/images/slaves/.":
+                xalign 0.5
+                size 25
+                color "#F1E8D8"
+
+            if not subsolo_personagens_catalogo_md():
+                text "Nenhuma personagem aguardando aquisicao.":
+                    xalign 0.5
+                    size 27
+                    color "#FFFFFF"
+
+            else:
+                viewport:
+                    xsize 1040
+                    ysize 610
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+
+                    vbox:
+                        spacing 15
+
+                        for pessoa in subsolo_personagens_catalogo_md():
+                            $ retrato = subsolo_imagem_quarto_md(pessoa)
+                            $ preco = pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
+
+                            frame:
+                                xsize 980
+                                background Solid("#3B2933")
+                                padding (15, 15)
+
+                                hbox:
+                                    spacing 24
+
+                                    if retrato:
+                                        add Transform(retrato, xysize=(165, 205), fit="contain")
+                                    else:
+                                        text "Sem retrato":
+                                            size 23
+
+                                    vbox:
+                                        spacing 12
+
+                                        text pessoa.get("nome", "Sem nome"):
+                                            size 31
+                                            bold True
+                                            color "#FFFFFF"
+
+                                        text "Custo: {} ouro".format(formatar_ouro(preco)):
+                                            size 26
+                                            color "#E9C477"
+
+                                        textbutton "Adquirir e liberar quarto":
+                                            text_size 25
+                                            sensitive ouro >= preco
+                                            action Function(subsolo_adquirir_personagem_md, pessoa["id"])
+
+            textbutton "Voltar":
+                xalign 0.5
+                text_size 28
+                action Hide("painel_catalogo_subsolo_md")
+
+    key "K_ESCAPE" action Hide("painel_catalogo_subsolo_md")

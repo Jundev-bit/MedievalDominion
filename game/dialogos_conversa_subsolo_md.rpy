@@ -48,6 +48,13 @@ init python:
         if personagem is None:
             return "Personagem indisponivel."
         faixa = subsolo_faixa_obediencia_md(personagem.get("obediencia", 0))
-        return DIALOGOS_CONVERSA_SUBSOLO_MD.get(
-            personagem.get("id"), {}
-        ).get(faixa, "Hoje esta tudo tranquilo por aqui.")
+        falas_padrao = {
+            0: "Ainda estou conhecendo este lugar. Prefiro conversar com calma.",
+            30: "Estou mais a vontade para conversar. Como foi seu dia?",
+            60: "E bom poder conversar sem pressa. Gosto da sua companhia.",
+            90: "Nossa amizade se fortaleceu muito. Sua presenca e especial para mim.",
+        }
+        falas_personagem = DIALOGOS_CONVERSA_SUBSOLO_MD.get(
+            personagem.get("id"), falas_padrao
+        )
+        return falas_personagem.get(faixa, falas_padrao[faixa])
