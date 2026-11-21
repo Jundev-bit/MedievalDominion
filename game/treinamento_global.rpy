@@ -612,6 +612,6 @@ screen painel_treinamentos_md():
             textbutton "Voltar aos personagens":
                 xalign 0.5
                 text_size 27
-                action [Hide("painel_treinamentos_md"), Show("painel_personagens_subsolo_md")]
+                action Function(subsolo_retornar_treino_md)
 
-    key "K_ESCAPE" action [Hide("painel_treinamentos_md"), Show("painel_personagens_subsolo_md")]
+    key "K_ESCAPE" action Function(subsolo_retornar_treino_md)
