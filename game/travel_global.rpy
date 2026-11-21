@@ -54,7 +54,7 @@ screen barra_navegacao(nome, destino, posicao):
                 xysize=(420, 90)
             )
 
-            text nome:
+            text __(nome):
                 xalign 0.5
                 yalign 0.5
                 xsize 360
@@ -183,7 +183,7 @@ screen barra_abrir_quartos_subsolo_md(posicao):
             xsize 420
             ysize 90
             add Transform("images/ui/hud/painel_viagem.png", xysize=(420, 90))
-            text "Quarto do Escravo":
+            text _("Quarto do Escravo"):
                 xalign 0.5
                 yalign 0.5
                 xsize 360
