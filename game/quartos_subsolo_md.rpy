@@ -390,7 +390,13 @@ screen painel_intimidade_quarto_md():
                         xalign 0.5
                         text_size 28
                         sensitive bool(arquivos)
-                        action Show("visualizador_cena_quarto_md", categoria=categoria_id, indice=0)
+                        # Fecha os paineis escuros enquanto a imagem aparece.
+                        action [
+                            Hide("painel_intimidade_quarto_md"),
+                            Hide("conversa_personagem_quarto_md"),
+                            Show("visualizador_cena_quarto_md",
+                                 categoria=categoria_id, indice=0, dialogo_indice=0)
+                        ]
 
             textbutton "Voltar a conversa":
                 xalign 0.5
@@ -416,10 +422,18 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
     $ tem_mais_fala = bool(falas) and passo + 1 < len(falas)
     $ tem_proxima_imagem = bool(arquivos) and posicao + 1 < len(arquivos)
 
-    add Solid("#09080D")
-
+    # Nao pinta o fundo de preto: a area fora da imagem e transparente
+    # e deixa o cenario do quarto visivel por baixo.
+    # fit="contain" preserva a proporcao, e o alinhamento centraliza
+    # imagens verticais, quadradas ou horizontais.
     if arquivos:
-        add Transform(arquivos[posicao], xysize=(1920, 1080), fit="contain")
+        add Transform(
+            arquivos[posicao],
+            xysize=(1920, 1080),
+            fit="contain",
+            xalign=0.5,
+            yalign=0.5
+        )
     else:
         text "Nenhuma imagem cadastrada nesta categoria.":
             xalign 0.5
@@ -438,7 +452,11 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
 
             textbutton "Voltar ao menu":
                 text_size 25
-                action Hide("visualizador_cena_quarto_md")
+                action [
+                    Hide("visualizador_cena_quarto_md"),
+                    Show("conversa_personagem_quarto_md"),
+                    Show("painel_intimidade_quarto_md")
+                ]
 
             if arquivos:
                 text "Imagem {} / {}  |  Fala {} / {}".format(
@@ -505,10 +523,22 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                     else:
                         textbutton "Finalizar":
                             text_size 25
-                            action Hide("visualizador_cena_quarto_md")
+                            action [
+                    Hide("visualizador_cena_quarto_md"),
+                    Show("conversa_personagem_quarto_md"),
+                    Show("painel_intimidade_quarto_md")
+                ]
 
-    key "K_ESCAPE" action Hide("visualizador_cena_quarto_md")
-    key "game_menu" action Hide("visualizador_cena_quarto_md")
+    key "K_ESCAPE" action [
+        Hide("visualizador_cena_quarto_md"),
+        Show("conversa_personagem_quarto_md"),
+        Show("painel_intimidade_quarto_md")
+    ]
+    key "game_menu" action [
+        Hide("visualizador_cena_quarto_md"),
+        Show("conversa_personagem_quarto_md"),
+        Show("painel_intimidade_quarto_md")
+    ]
 
 
 screen painel_quartos_subsolo_md():
