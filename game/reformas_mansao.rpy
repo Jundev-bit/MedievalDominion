@@ -315,7 +315,18 @@ init python:
 
         proximo_nivel = nivel + 1
 
-        
+        # A reputacao da familia Valerius libera o acesso a cada nivel.
+        # Verificar ANTES de gastar ouro para evitar qualquer cobranca.
+        if not reputacao_atende_reforma_md(proximo_nivel):
+            renpy.notify(
+                "Reforma bloqueada: reputacao da familia {} nivel {} necessaria (atual: {}).".format(
+                    reputacao_nome_familia_md(),
+                    proximo_nivel,
+                    reputacao_nivel_familia_md()
+                )
+            )
+            return
+
         custo = CUSTOS_REFORMA[proximo_nivel]
 
         # Só inicia a obra se conseguir pagar.
@@ -377,6 +388,14 @@ screen painel_reformas_mansao():
             text "Selecione um ambiente para restaurar.":
                 size 25
                 color "#FFFFFF"
+                xalign 0.5
+
+            text "Familia {}  |  Reputacao: nivel {}".format(
+                reputacao_nome_familia_md(),
+                reputacao_nivel_familia_md()
+            ):
+                size 24
+                color "#E9C477"
                 xalign 0.5
 
             hbox:
@@ -464,40 +483,40 @@ screen painel_reformas_mansao():
                         $ proximo = nivel + 1
                         $ custo = CUSTOS_REFORMA[proximo]
                         $ dias = DIAS_REFORMA[proximo]
+                        $ reputacao_atual = reputacao_nivel_familia_md()
+                        $ reputacao_suficiente = reputacao_atende_reforma_md(proximo)
+                        $ saldo_suficiente = ouro >= custo
 
-
-                        # SALDO E CUSTO DA REFORMA
-                        text "Saldo disponível: {} moedas".format(
-                            formatar_ouro(ouro)
+                        text "Saldo: {} moedas  |  Custo: {} moedas".format(
+                            formatar_ouro(ouro), formatar_ouro(custo)
                         ):
-                            size 24
+                            size 23
                             color "#E9C477"
 
-                        text "Custo da reforma: {} moedas".format(
-                            formatar_ouro(custo)
+                        text "Reputacao Valerius: nivel {}  |  Exigido: nivel {}".format(
+                            reputacao_atual, proximo
                         ):
-                            size 24
-                            color "#FFFFFF"
+                            size 23
+                            color ("#92D28C" if reputacao_suficiente else "#FF9292")
 
-
-                        text "Custo: {} moedas de ouro".format(custo):
-                            size 24
-                            color "#FFFFFF"
+                        if not reputacao_suficiente:
+                            text "Reforma bloqueada: aumente a reputacao familiar.":
+                                size 22
+                                color "#FF9292"
+                        elif not saldo_suficiente:
+                            text "Reforma bloqueada: ouro insuficiente.":
+                                size 22
+                                color "#FF9292"
 
                         text "Duracao: {} dia(s)".format(dias):
-                            size 24
+                            size 23
                             color "#FFFFFF"
 
-                        textbutton "Iniciar reforma - Nivel {}".format(
-                            proximo
-                        ):
-                            text_size 28
+                        textbutton "Iniciar reforma - Nivel {}".format(proximo):
+                            text_size 27
                             text_color "#F4D9A0"
-
-                            action Function(
-                                iniciar_reforma,
-                                local_escolhido
-                            )
+                            sensitive reputacao_suficiente and saldo_suficiente
+                            action Function(iniciar_reforma, local_escolhido)
 
             hbox:
                 spacing 30
@@ -513,13 +532,18 @@ screen painel_reformas_mansao():
                     ]
 
                 
-                # BOTAO TEMPORARIO PARA TESTAR ECONOMIA
+                # Botoes de desenvolvimento para testar requisitos.
                 if config.developer:
 
                     textbutton "TESTE: +20.000 moedas":
                         text_size 25
                         text_color "#92D28C"
                         action Function(ganhar_ouro, 20000)
+
+                    textbutton "TESTE: +1 reputacao":
+                        text_size 25
+                        text_color "#92D28C"
+                        action Function(reputacao_adicionar_nivel_md, 1)
     
 
                 textbutton "Voltar ao Escritorio":
