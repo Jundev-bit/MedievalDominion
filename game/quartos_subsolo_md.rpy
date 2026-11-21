@@ -478,51 +478,53 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                                 indice=posicao - 1, dialogo_indice=0)
                         )
 
-    # Caixa inferior exibe nome e uma fala por vez.
+    # CAIXA DE DIALOGO DA GALERIA: edite ypos, xsize, ysize e a cor.
+    # Na cor #25101899, os ultimos dois digitos (99) definem a opacidade.
+    # 00 = invisivel, FF = opaco; por exemplo 66 e mais transparente.
     if arquivo_atual and pessoa is not None:
         frame:
             xalign 0.5
-            ypos 812
-            xsize 1640
-            ysize 220
-            padding (30, 17)
-            background Solid("#251018E8")
+            ypos 870
+            xsize 1320
+            ysize 165
+            padding (22, 12)
+            background Solid("#25101899")
 
             vbox:
-                spacing 13
+                spacing 7
 
                 if falas:
                     text falas[passo][0]:
-                        size 31
+                        size 25
                         bold True
                         color "#E9C477"
 
                     text falas[passo][1]:
-                        size 29
+                        size 23
                         color "#FFFFFF"
-                        xmaximum 1530
+                        xmaximum 1250
                 else:
                     text "Nenhum dialogo cadastrado.":
-                        size 29
+                        size 23
                         color "#F1E8D8"
 
                 hbox:
                     spacing 18
                     if tem_mais_fala:
                         textbutton "Continuar":
-                            text_size 25
+                            text_size 21
                             action Show("visualizador_cena_quarto_md",
                                         categoria=categoria, indice=posicao,
                                         dialogo_indice=passo + 1)
                     elif tem_proxima_imagem:
                         textbutton "Proxima imagem":
-                            text_size 25
+                            text_size 21
                             action Show("visualizador_cena_quarto_md",
                                         categoria=categoria, indice=posicao + 1,
                                         dialogo_indice=0)
                     else:
                         textbutton "Finalizar":
-                            text_size 25
+                            text_size 21
                             action [
                                 Hide("visualizador_cena_quarto_md"),
                                 Show("conversa_personagem_quarto_md"),
