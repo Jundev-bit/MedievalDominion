@@ -400,10 +400,10 @@ screen painel_intimidade_quarto_md():
                             Hide("painel_intimidade_quarto_md"),
                             Hide("conversa_personagem_quarto_md"),
                             Show("visualizador_cena_quarto_md",
-                                 categoria=categoria_id,
-                                 indice=0,
-                                 dialogo_indice=0,
-                                 aguardando_escolha=False),
+                                categoria=categoria_id,
+                                indice=0,
+                                dialogo_indice=0,
+                                aguardando_escolha=False),
                             With(Fade(0.3, 0.12, 0.35))
                         ]
 
@@ -417,7 +417,7 @@ screen painel_intimidade_quarto_md():
 
 
 screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
-                                   aguardando_escolha=False):
+                                aguardando_escolha=False):
     # Dialogo avanca com clique esquerdo, Espaco ou Enter (key "dismiss").
     # A imagem de climax so aparece depois de escolher uma opcao.
     modal True
@@ -490,10 +490,10 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                     action [
                         SetVariable("desfecho_cena_subsolo_md", "inside"),
                         Show("visualizador_cena_quarto_md",
-                             categoria=categoria,
-                             indice=indice_climax,
-                             dialogo_indice=0,
-                             aguardando_escolha=False),
+                            categoria=categoria,
+                            indice=indice_climax,
+                            dialogo_indice=0,
+                            aguardando_escolha=False),
                         With(Fade(0.3, 0.12, 0.35))
                     ]
 
@@ -503,10 +503,10 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                     action [
                         SetVariable("desfecho_cena_subsolo_md", "outside"),
                         Show("visualizador_cena_quarto_md",
-                             categoria=categoria,
-                             indice=indice_climax,
-                             dialogo_indice=0,
-                             aguardando_escolha=False),
+                            categoria=categoria,
+                            indice=indice_climax,
+                            dialogo_indice=0,
+                            aguardando_escolha=False),
                         With(Fade(0.3, 0.12, 0.35))
                     ]
 
@@ -554,10 +554,10 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
         elif etapa_atual == "inicio" and proxima_inicial is not None:
             key "dismiss" action [
                 Show("visualizador_cena_quarto_md",
-                     categoria=categoria,
-                     indice=proxima_inicial,
-                     dialogo_indice=0,
-                     aguardando_escolha=False),
+                    categoria=categoria,
+                    indice=proxima_inicial,
+                    dialogo_indice=0,
+                    aguardando_escolha=False),
                 With(Fade(0.2, 0.08, 0.25))
             ]
         elif etapa_atual == "inicio" and indice_climax is not None:

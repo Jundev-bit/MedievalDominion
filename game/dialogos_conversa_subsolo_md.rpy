@@ -32,13 +32,13 @@ init python:
             0: "Prefiro ficar sozinha por enquanto. Ainda nao conheco voce direito.",
             30: "Acho que podemos conversar um pouco. Estou comecando a entender voce.",
             60: "Gosto quando voce vem conversar. E bom ter alguem para ouvir minhas historias.",
-            90: "Voce se tornou alguem muito especial para mim. Eu gosto muito de estar ao seu lado.",
+            90: "Ola mestre. Oque irei fazer para voce hoje? Fico feliz com sua companhia.",
         },
         "robin": {
             0: "Ainda estou conhecendo este lugar. Talvez possamos conversar depois.",
             30: "Uma conversa tranquila seria agradavel. Posso contar sobre um livro que li.",
             60: "Nossas conversas se tornaram uma parte especial do meu dia.",
-            90: "Meu carinho por voce cresceu de maneira sincera. Fico feliz com sua companhia.",
+            90: "Ola mestre. Oque irei fazer para voce hoje? Fico feliz com sua companhia.",
         },
     }
 
@@ -52,7 +52,7 @@ init python:
             0: "Ainda estou conhecendo este lugar. Prefiro conversar com calma.",
             30: "Estou mais a vontade para conversar. Como foi seu dia?",
             60: "E bom poder conversar sem pressa. Gosto da sua companhia.",
-            90: "Nossa amizade se fortaleceu muito. Sua presenca e especial para mim.",
+            90: "Ola mestre. Oque irei fazer para voce hoje? Fico feliz com sua companhia.",
         }
         falas_personagem = DIALOGOS_CONVERSA_SUBSOLO_MD.get(
             personagem.get("id"), falas_padrao
