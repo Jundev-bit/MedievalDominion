@@ -149,7 +149,8 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual in ("subsolo"):
 
-        use barra_navegacao("Quarto do Escravo", "quarto_escravo", 0)
+        # O quarto abre primeiro a selecao de personagens cadastrados.
+        use barra_acao_master("Quarto do Escravo", "painel_quartos_subsolo_md", 0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
         use barra_navegacao("Voltar ao Salão", "salao", 2)
 
