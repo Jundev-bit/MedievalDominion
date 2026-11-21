@@ -13,33 +13,40 @@ default quarto_escravo_selecionado_md = None
 init python:
 
     def subsolo_imagem_quarto_md(personagem):
-        """Retorna a foto existente, sem gerar erros se ela ainda nao existir."""
-        imagem = personagem.get("imagem")
+        """Procura retratos em images/slaves, com fallback entre nomes."""
+        nome = personagem.get("imagem", "")
+        ident = str(personagem.get("id", ""))
+        candidatos = []
 
-        if imagem:
-            # Aceita "retrato.png", "slave/retrato.png" ou
-            # "images/slave/retrato.png" no cadastro.
-            if imagem.startswith("images/"):
-                caminho = imagem
-            elif imagem.startswith("slave/"):
-                caminho = "images/" + imagem
+        if nome:
+            if nome.startswith("images/"):
+                candidatos.append(nome)
+            elif nome.startswith("slaves/") or nome.startswith("slave/"):
+                candidatos.append("images/" + nome)
             else:
-                caminho = "images/slave/" + imagem
+                candidatos.append("images/slaves/" + nome)
 
+        # A Nami foi renomeada de download.jfif para Nami.jfif.
+        if ident == "nami":
+            candidatos.extend((
+                "images/slaves/Nami.jfif",
+                "images/slaves/download.jfif",
+            ))
+
+        for extensao in (".png", ".jpg", ".jpeg", ".webp", ".jfif"):
+            candidatos.append("images/slaves/" + ident + extensao)
+            candidatos.append("images/slaves/" + ident.capitalize() + extensao)
+
+        for caminho in candidatos:
             if renpy.loadable(caminho):
                 return caminho
-
-        # Procurar por id, tambem util em saves anteriores.
-        personagem_id = str(personagem.get("id", ""))
-        if not personagem_id:
-            return None
-
-        for extensao in (".png", ".jpg", ".jpeg", ".webp"):
-            caminho = "images/slave/" + personagem_id + extensao
-            if renpy.loadable(caminho):
-                return caminho
-
         return None
+
+
+    def subsolo_abrir_quartos_md():
+        subsolo_sincronizar_personagens_md()
+        renpy.show_screen("painel_quartos_subsolo_md")
+        renpy.restart_interaction()
 
 
     def subsolo_entrar_quarto_md(personagem_id):
