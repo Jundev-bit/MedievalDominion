@@ -36,6 +36,12 @@ init python:
         # Atualiza as reformas concluidas.
         concluir_reformas()
 
+        # A camada master precisa receber o novo comodo explicitamente.
+        # Caso contrario, ela mantem o cenario anterior mesmo quando
+        # as barras de navegacao ja mostram o novo local.
+        if renpy.get_screen("cenario_personagens_h_md", layer="master"):
+            renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo=destino)
+
         renpy.restart_interaction()
 
 
