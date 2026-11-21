@@ -233,7 +233,7 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
 
                 else:
 
-                    text dados.get("nome", "Equipado"):
+                    text __(dados.get("nome", "Equipado")):
                         size 16
                         xalign 0.5
                         yalign 0.5
@@ -255,7 +255,7 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
 
                 else:
 
-                    text NOMES_SLOTS.get(tipo, tipo):
+                    text __(NOMES_SLOTS.get(tipo, tipo)):
                         size 18
                         color "#F4D28A"
                         xalign 0.5

@@ -356,7 +356,7 @@ screen armazem_deposito():
 
         for indice, item_id in enumerate(materiais_visiveis):
 
-            textbutton ITENS_INVENTARIO[item_id]["nome"]:
+            textbutton __(ITENS_INVENTARIO[item_id]["nome"]):
 
                 xpos 65
                 ypos (176 + indice * 44)
@@ -583,18 +583,18 @@ screen armazem_deposito():
                 spacing 5
                 xsize 790
 
-                text dados["nome"]:
+                text __(dados["nome"]):
 
                     size 30
                     bold True
                     color "#F4D9A0"
 
-                text "Inventário pessoal: {}    |    Armazém: {}".format(pessoal, armazenado):
+                text __("Inventário pessoal: {}    |    Armazém: {}").format(pessoal, armazenado):
 
                     size 23
                     color "#FFFFFF"
 
-                text dados["utilidade"]:
+                text __(dados["utilidade"]):
 
                     size 20
                     color "#D9C7AD"

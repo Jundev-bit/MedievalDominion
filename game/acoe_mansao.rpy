@@ -97,7 +97,7 @@ screen barra_acao_master(nome, tela, posicao):
                 xysize=(420, 90)
             )
 
-            text nome:
+            text __(nome):
                 xalign 0.5
                 yalign 0.5
                 xsize 360

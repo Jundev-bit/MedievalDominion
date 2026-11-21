@@ -85,7 +85,7 @@ screen hud_fixo():
                 xysize (85, 85)
                 at hud_hover
                 action Show("quest_log_mc") or renpy.get_screen("quest_log_mc")
-                tooltip "Missões"
+                tooltip _("Missões")
 
             # INVENTÁRIO
             fixed:
@@ -105,7 +105,7 @@ screen hud_fixo():
                     ypos -7
                     at hud_hover
                     action Show("inventario_hud")
-                    tooltip "Inventário"
+                    tooltip _("Inventário")
 
             # STATUS DO JOGADOR
             imagebutton:

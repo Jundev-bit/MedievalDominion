@@ -537,7 +537,7 @@ screen quest_log_mc():
 
                         yalign 0.5
 
-                        text dados["nome"]:
+                        text __(dados["nome"]):
 
                             size 25
                             bold True
@@ -546,7 +546,7 @@ screen quest_log_mc():
 
                             xmaximum 435
 
-                        text quest_nome_estado_mc(quest_id):
+                        text __(quest_nome_estado_mc(quest_id)):
 
                             size 19
 
@@ -580,7 +580,7 @@ screen quest_log_mc():
         # CONTADOR DE MISSOES ACEITAS
         # ==========================================
 
-        text "Missões aceitas: {}/{}".format(quest_total_ativas_mc(), LIMITE_QUESTS_MC):
+        text __("Missões aceitas: {}/{}").format(quest_total_ativas_mc(), LIMITE_QUESTS_MC):
 
             xpos 300
             ypos 746
@@ -626,7 +626,7 @@ screen quest_log_mc():
 
                     # NOME DA MISSAO
 
-                    text quest["nome"]:
+                    text __(quest["nome"]):
 
                         size 36
                         bold True
@@ -635,7 +635,7 @@ screen quest_log_mc():
 
                     # CATEGORIA
 
-                    text "Categoria: {}".format(quest["categoria"]):
+                    text __("Categoria: {}").format(quest["categoria"]):
 
                         size 22
 
@@ -643,7 +643,7 @@ screen quest_log_mc():
 
                     # ESTADO ATUAL
 
-                    text quest_nome_estado_mc(quest_selecionada):
+                    text __(quest_nome_estado_mc(quest_selecionada)):
 
                         size 22
                         bold True
@@ -657,7 +657,7 @@ screen quest_log_mc():
 
                     # DESCRICAO
 
-                    text quest["descricao"]:
+                    text __(quest["descricao"]):
 
                         size 26
 
@@ -674,7 +674,7 @@ screen quest_log_mc():
 
                         color "#671C22"
 
-                    text quest["objetivo"]:
+                    text __(quest["objetivo"]):
 
                         size 24
 
@@ -684,7 +684,7 @@ screen quest_log_mc():
 
                     # PROGRESSO
 
-                    text "Progresso: {}/{}".format(progresso, quantidade):
+                    text __("Progresso: {}/{}").format(progresso, quantidade):
 
                         size 23
 
@@ -724,7 +724,7 @@ screen quest_log_mc():
 
                     else:
 
-                        text "Recompensa: {} moedas de ouro".format(formatar_ouro(quest["recompensa_ouro"])):
+                        text __("Recompensa: {} moedas de ouro").format(formatar_ouro(quest["recompensa_ouro"])):
 
                             size 25
                             bold True

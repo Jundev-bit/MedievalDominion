@@ -313,7 +313,7 @@ screen arvore_habilidades_alaric():
             xsize 1000
             ysize 80
 
-        text "Nível: {}".format(nivel_alaric):
+        text __("Nível: {}").format(nivel_alaric):
 
             xpos 25
             ypos 908
@@ -321,7 +321,7 @@ screen arvore_habilidades_alaric():
             size 24
             color "#F4D28A"
 
-        text "Pontos disponíveis: {}".format(pontos_disponiveis_habilidades_mc()):
+        text __("Pontos disponíveis: {}").format(pontos_disponiveis_habilidades_mc()):
 
             xpos 25
             ypos 942
@@ -329,7 +329,7 @@ screen arvore_habilidades_alaric():
             size 22
             color "#E9C477"
 
-        text "Pontos gastos: {}/10".format(pontos_gastos_habilidades_mc()):
+        text __("Pontos gastos: {}/10").format(pontos_gastos_habilidades_mc()):
 
             xpos 310
             ypos 930
@@ -343,7 +343,7 @@ screen arvore_habilidades_alaric():
 
         if config.developer:
 
-            textbutton "+1 NÍVEL":
+            textbutton _("+1 NÍVEL"):
 
                 xpos 550
                 ypos 915
@@ -364,7 +364,7 @@ screen arvore_habilidades_alaric():
         # BOTAO VOLTAR
         # ==========================================
 
-        textbutton "← VOLTAR":
+        textbutton _("← VOLTAR"):
 
             xpos 740
             ypos 910
@@ -422,7 +422,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 # CLASSE
 
-                text classe:
+                text __(classe):
 
                     size 25
                     color "#E9C477"
@@ -430,7 +430,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 # NOME DA HABILIDADE
 
-                text dados[1]:
+                text __(dados[1]):
 
                     size 36
                     bold True
@@ -439,7 +439,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 # DESCRICAO
 
-                text dados[3]:
+                text __(dados[3]):
 
                     size 26
                     color "#FFFFFF"
@@ -448,17 +448,17 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 # REQUISITOS
 
-                text "Nível necessário: {}".format(dados[2]):
+                text __("Nível necessário: {}").format(dados[2]):
 
                     size 24
                     color "#E9C477"
 
-                text "Custo: 1 ponto de habilidade":
+                text _("Custo: 1 ponto de habilidade"):
 
                     size 24
                     color "#E9C477"
 
-                text "Pontos disponíveis: {}".format(pontos_disponiveis_habilidades_mc()):
+                text __("Pontos disponíveis: {}").format(pontos_disponiveis_habilidades_mc()):
 
                     size 24
                     color "#F4D28A"
@@ -469,7 +469,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 if aprendida:
 
-                    text "HABILIDADE APRENDIDA":
+                    text _("HABILIDADE APRENDIDA"):
 
                         size 25
                         bold True
@@ -478,7 +478,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 elif nivel_alaric < dados[2]:
 
-                    text "Nível insuficiente.":
+                    text _("Nível insuficiente."):
 
                         size 24
                         color "#DF7777"
@@ -486,7 +486,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 elif pontos_disponiveis_habilidades_mc() < 1:
 
-                    text "Pontos de habilidade insuficientes.":
+                    text _("Pontos de habilidade insuficientes."):
 
                         size 23
                         color "#DF7777"
@@ -505,7 +505,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
 
                 if disponivel:
 
-                    textbutton "DESBLOQUEAR":
+                    textbutton _("DESBLOQUEAR"):
 
                         xsize 300
                         ysize 60
@@ -520,7 +520,7 @@ screen detalhe_habilidade_mc(classe, habilidade):
                             habilidade
                         )
 
-                textbutton "← VOLTAR":
+                textbutton _("← VOLTAR"):
 
                     xsize 220
                     ysize 60

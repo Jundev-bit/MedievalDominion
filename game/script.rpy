@@ -1329,7 +1329,7 @@ screen status_personagens(via_hud=False):
         size 35
         color "#F4D9A0"
 
-    text descricao:
+    text __(descricao):
         xpos 950
         ypos 605
         xsize 740

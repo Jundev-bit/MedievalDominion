@@ -306,12 +306,12 @@ screen conversa_personagem_quarto_md():
         vbox:
             spacing 18
             if pessoa is not None:
-                text pessoa.get("nome", "Personagem"):
+                text __(pessoa.get("nome", "Personagem")):
                     xalign 0.5
                     size 38
                     bold True
                     color "#E9C477"
-                text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
+                text __("Obediencia: {}/100").format(pessoa.get("obediencia", 0)):
                     xalign 0.5
                     size 25
 
@@ -377,7 +377,7 @@ screen painel_intimidade_quarto_md():
                     xalign 0.5
                     size 25
             else:
-                text pessoa.get("nome", "Personagem"):
+                text __(pessoa.get("nome", "Personagem")):
                     xalign 0.5
                     size 30
                     color "#F1E8D8"
@@ -680,7 +680,7 @@ screen painel_quartos_subsolo_md():
                                             bold True
                                             color "#FFFFFF"
 
-                                        text "Obediencia: {}/100".format(obediencia):
+                                        text __("Obediencia: {}/100").format(obediencia):
                                             size 26
                                             color "#E9C477"
 
@@ -782,7 +782,7 @@ screen painel_catalogo_subsolo_md():
                                             bold True
                                             color "#FFFFFF"
 
-                                        text "Custo: {} ouro".format(formatar_ouro(preco)):
+                                        text __("Custo: {} ouro").format(formatar_ouro(preco)):
                                             size 26
                                             color "#E9C477"
 
