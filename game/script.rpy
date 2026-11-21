@@ -348,7 +348,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/alquimia nv 1.png" with dissolve
+    scene expression "images/backgrounds/alquimia_01_abandonada.png" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve

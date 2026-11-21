@@ -57,9 +57,9 @@ screen cenario_personagens_h_md(comodo=None):
     # visivel quando H esconde a caixa de dialogo.
     if renpy.get_screen("conversa_silas"):
         add Transform(
-            "images/npcs/Silas_normal.png",
+            "images/npcs/Silas_normal_half.png",
             xysize=(620, 900),
             fit="contain"
         ):
-            xpos 5
-            ypos 140
+            xpos 100
+            ypos 300
