@@ -402,7 +402,7 @@ screen minigame_treinamento_md(jogo):
                 color "#EBC784"
             $ pessoa = subsolo_buscar_personagem_md()
             if pessoa is not None:
-                text "Personagem: {}".format(pessoa["nome"]):
+                text __("Personagem: {}").format(pessoa["nome"]):
                     size 22
                     color "#EBC784"
             text "Vermelho +10     Preto -10     Arraste para cortar":
@@ -579,7 +579,7 @@ screen painel_treinamentos_md():
 
             $ pessoa = subsolo_buscar_personagem_md()
             if pessoa is not None:
-                text "Personagem: {}".format(pessoa["nome"]):
+                text __("Personagem: {}").format(pessoa["nome"]):
                     xalign 0.5
                     size 28
                 text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
