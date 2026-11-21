@@ -162,82 +162,95 @@ init python:
 
 
     
-    def imagem_cenario_mansao(comodo):
+    # Os novos arquivos usam diferentes convencoes de nomes.
+    # O modelo abaixo permite conservar as imagens originais de
+    # cada nivel e usar automaticamente a variacao por horario.
+    #
+    # Periodos:
+    #   06:00 - 11:59 = manha (original, salvo variantes _manha)
+    #   12:00 - 16:59 = tarde
+    #   17:00 - 18:59 = evening
+    #   19:00 - 05:59 = noite
+    PADROES_CENARIOS_HORARIO_MD = {
+        "salao": "salao_principal_nivel_{nivel}_{periodo}.png",
+        "escritorio": "escritorio_nivel_{nivel}_{periodo}.png",
+        "cozinha": "cozinha_nv{nivel}_{periodo}.png",
+        "master_room": "master_room_nivel_{nivel}_{periodo}.png",
+        "hospedes": "quarto_hospedes_nivel_{nivel}_{periodo}.png",
+        "ferreiro": "ferreiro_nivel_{nivel}_{periodo}.png",
+        "corredor_superior": "corredor_nivel_{nivel}_{periodo}.png",
+        "banheiro": "banheiro_nivel_{nivel}_{periodo}.png",
+        "destilaria": "destilaria_nivel_{nivel}_{periodo}.png",
+    }
 
+
+    def periodo_cenario_mansao_md():
+        """Retorna o sufixo correspondente ao horario atual do jogo."""
+        hora = renpy.store.hora_atual
+        if 6 <= hora < 12:
+            return "manha"
+        if 12 <= hora < 17:
+            return "tarde"
+        if 17 <= hora < 19:
+            return "evening"
+        return "noite"
+
+
+    def variante_cenario_por_horario_md(comodo, nivel, imagem_original):
+        """Seleciona a arte por hora, com fallback seguro para a original."""
+        periodo = periodo_cenario_mansao_md()
+        candidatos = []
+
+        # Primeiro tenta a convencao usada nas novas artes enviadas.
+        padrao = PADROES_CENARIOS_HORARIO_MD.get(comodo)
+        if padrao:
+            candidatos.append(
+                "images/backgrounds/" + padrao.format(
+                    nivel=nivel, periodo=periodo
+                )
+            )
+
+        # Algumas areas (Alquimia e Armazem) mantem o nome original
+        # e acrescentam somente o sufixo de horario.
+        if imagem_original.lower().endswith(".png"):
+            candidatos.append(
+                imagem_original[:-4] + "_" + periodo + ".png"
+            )
+
+        # Compatibilidade com nomes alternativos para fim da tarde.
+        if periodo == "evening":
+            candidatos += [
+                nome[:-12] + "_fim_da_tarde.png"
+                for nome in candidatos
+                if nome.endswith("_evening.png")
+            ]
+
+        for candidato in candidatos:
+            if renpy.loadable(candidato):
+                return candidato
+
+        # Ex.: Sala de Refeicao ainda nao tem artes por horario.
+        return imagem_original
+
+
+    def imagem_cenario_mansao(comodo):
+        """Retorna a imagem do comodo pelo nivel de reforma e horario."""
         comodo_reforma = normalizar_comodo_reforma(comodo)
 
         if comodo_reforma in CENARIOS_REFORMA:
-
             nivel = nivel_atual_reforma(comodo_reforma)
 
+            # Destilaria inicia na reforma de nivel 2.
             if comodo_reforma == "destilaria":
+                imagem_original = CENARIOS_REFORMA[comodo_reforma][nivel - 2]
+            else:
+                imagem_original = CENARIOS_REFORMA[comodo_reforma][nivel - 1]
 
-                return CENARIOS_REFORMA[comodo_reforma][nivel - 2]
+            return variante_cenario_por_horario_md(
+                comodo_reforma, nivel, imagem_original
+            )
 
-            imagem = CENARIOS_REFORMA[comodo_reforma][nivel - 1]
-
-            # ==========================================
-            # ILUMINACAO DINAMICA DOS COMODOS
-            # ==========================================
-
-            if comodo_reforma in (
-                "salao",
-                "alquimia",
-                "armazem"
-            ):
-
-                hora = hora_atual
-
-                # MANHA
-
-                if 6 <= hora < 12:
-
-                    if comodo_reforma == "alquimia":
-
-                        sufixo = "_manha"
-
-                    else:
-
-                        sufixo = ""
-
-                # TARDE
-
-                elif 12 <= hora < 17:
-
-                    sufixo = "_tarde"
-
-                # FIM DA TARDE
-
-                elif 17 <= hora < 19:
-
-                    if comodo_reforma == "salao":
-
-                        sufixo = "_fim_da_tarde"
-
-                    else:
-
-                        sufixo = "_evening"
-
-                # NOITE
-
-                else:
-
-                    sufixo = "_noite"
-
-                # CARREGAR IMAGEM DO HORARIO
-
-                if sufixo:
-
-                    variante = imagem[:-4] + sufixo + ".png"
-
-                    if renpy.loadable(variante):
-
-                        return variante
-
-            return imagem
-
-        # CENARIOS SEM SISTEMA DE REFORMAS
-
+        # Cenarios sem etapas de reforma permanecem como estavam.
         return CENARIOS_MANSAO[comodo]
 
     def minuto_total_jogo():
