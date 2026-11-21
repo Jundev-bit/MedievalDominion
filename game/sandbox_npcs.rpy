@@ -321,7 +321,7 @@ screen conversa_silas(em_master=False):
         vbox:
             spacing 12
 
-            text "Silas Kaede - {}/5 corações".format(silas_coracoes):
+            text __("Silas Kaede - {}/5 corações").format(silas_coracoes):
                 size 38
                 color "#E9C477"
 
