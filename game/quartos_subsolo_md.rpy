@@ -282,8 +282,8 @@ screen painel_intimidade_quarto_md():
     key "game_menu" action Hide("painel_intimidade_quarto_md")
 
 
-screen visualizador_cena_quarto_md(categoria, indice=0):
-    # Exibe exclusivamente a imagem escolhida que ja esta no projeto.
+screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
+    # Cada imagem tem um roteiro com varias falas de Alaric e da personagem.
     modal True
     zorder 300
 
@@ -291,8 +291,11 @@ screen visualizador_cena_quarto_md(categoria, indice=0):
     $ posicao = max(0, min(indice, len(arquivos) - 1)) if arquivos else 0
     $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
     $ arquivo_atual = arquivos[posicao] if arquivos else None
-    $ fala_atual = subsolo_fala_cena_md(quarto_escravo_selecionado_md, categoria, arquivo_atual) if arquivo_atual else ""
+    $ falas = subsolo_dialogos_cena_md(quarto_escravo_selecionado_md, categoria, arquivo_atual)
+    $ passo = max(0, min(dialogo_indice, len(falas) - 1)) if falas else 0
     $ etapa_atual = subsolo_etapa_cena_md(arquivo_atual) if arquivo_atual else ""
+    $ tem_mais_fala = bool(falas) and passo + 1 < len(falas)
+    $ tem_proxima_imagem = bool(arquivos) and posicao + 1 < len(arquivos)
 
     add Solid("#09080D")
 
@@ -314,51 +317,76 @@ screen visualizador_cena_quarto_md(categoria, indice=0):
         hbox:
             spacing 25
 
-            textbutton "Voltar":
+            textbutton "Voltar ao menu":
                 text_size 25
                 action Hide("visualizador_cena_quarto_md")
 
             if arquivos:
-                text "{} / {}".format(posicao + 1, len(arquivos)):
+                text "Imagem {} / {}  |  Fala {} / {}".format(
+                    posicao + 1, len(arquivos),
+                    passo + 1 if falas else 0, len(falas)
+                ):
                     yalign 0.5
-                    size 26
+                    size 24
                     color "#F1E8D8"
 
-                if len(arquivos) > 1:
+                if posicao > 0 or passo > 0:
                     textbutton "Anterior":
                         text_size 25
-                        sensitive posicao > 0
-                        action Show("visualizador_cena_quarto_md", categoria=categoria, indice=posicao - 1)
+                        action If(
+                            passo > 0,
+                            Show("visualizador_cena_quarto_md", categoria=categoria,
+                                 indice=posicao, dialogo_indice=passo - 1),
+                            Show("visualizador_cena_quarto_md", categoria=categoria,
+                                 indice=posicao - 1, dialogo_indice=0)
+                        )
 
-                    textbutton "Proxima":
-                        text_size 25
-                        sensitive posicao + 1 < len(arquivos)
-                        action Show("visualizador_cena_quarto_md", categoria=categoria, indice=posicao + 1)
-
-    # Caixa de fala editavel na parte inferior da imagem.
+    # Caixa inferior exibe nome e uma fala por vez.
     if arquivo_atual and pessoa is not None:
         frame:
             xalign 0.5
-            ypos 828
+            ypos 812
             xsize 1640
-            ysize 190
+            ysize 220
             padding (30, 17)
             background Solid("#251018E8")
 
             vbox:
-                spacing 10
-                text "{}  -  {}".format(
-                    pessoa.get("nome", "Personagem"),
-                    "Inicio" if etapa_atual == "inicio" else "Climax"
-                ):
-                    size 29
-                    bold True
-                    color "#E9C477"
+                spacing 13
 
-                text fala_atual:
-                    size 29
-                    color "#FFFFFF"
-                    xmaximum 1530
+                if falas:
+                    text falas[passo][0]:
+                        size 31
+                        bold True
+                        color "#E9C477"
+
+                    text falas[passo][1]:
+                        size 29
+                        color "#FFFFFF"
+                        xmaximum 1530
+                else:
+                    text "Nenhum dialogo cadastrado.":
+                        size 29
+                        color "#F1E8D8"
+
+                hbox:
+                    spacing 18
+                    if tem_mais_fala:
+                        textbutton "Continuar":
+                            text_size 25
+                            action Show("visualizador_cena_quarto_md",
+                                        categoria=categoria, indice=posicao,
+                                        dialogo_indice=passo + 1)
+                    elif tem_proxima_imagem:
+                        textbutton "Proxima imagem":
+                            text_size 25
+                            action Show("visualizador_cena_quarto_md",
+                                        categoria=categoria, indice=posicao + 1,
+                                        dialogo_indice=0)
+                    else:
+                        textbutton "Finalizar":
+                            text_size 25
+                            action Hide("visualizador_cena_quarto_md")
 
     key "K_ESCAPE" action Hide("visualizador_cena_quarto_md")
     key "game_menu" action Hide("visualizador_cena_quarto_md")
