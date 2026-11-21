@@ -164,19 +164,15 @@ init python:
         return apelidos.get(nome_pose, nome_pose)
 
 
-    def subsolo_catalogo_cenas_md(personagem_id):
-        """Descobre cenas ja existentes para uma personagem cadastrada.
+    def catalogo_cenas_por_personagem_md(personagem_id, nome_personagem):
+        """Descobre poses por ID ou nome, sem exigir cadastro no Subsolo.
 
-        Retorna: {pose: [caminho_inicio, caminho_climax, ...]}.
-        Funciona com imagens soltas ou empacotadas pelo Ren'Py.
+        Aceita: pose_silas.png, silas_pose.png, pose_silas_climax.png.
+        Retorna: {pose: [imagens iniciais, imagens de climax]}.
         """
-        pessoa = subsolo_buscar_personagem_md(personagem_id)
-        if pessoa is None:
-            return {}
-
         nomes = (
-            subsolo_normalizar_nome_cena_md(pessoa.get("id", "")),
-            subsolo_normalizar_nome_cena_md(pessoa.get("nome", "")),
+            subsolo_normalizar_nome_cena_md(personagem_id),
+            subsolo_normalizar_nome_cena_md(nome_personagem),
         )
         nomes = sorted(set(nome for nome in nomes if nome), key=len, reverse=True)
         if not nomes:
@@ -240,6 +236,16 @@ init python:
             for categoria, grupo in grupos.items()
         }
 
+
+
+    def subsolo_catalogo_cenas_md(personagem_id):
+        """Mantem o catalogo antigo dos quartos do Subsolo."""
+        pessoa = subsolo_buscar_personagem_md(personagem_id)
+        if pessoa is None:
+            return {}
+        return catalogo_cenas_por_personagem_md(
+            pessoa.get("id", ""), pessoa.get("nome", "")
+        )
 
     def subsolo_categorias_cenas_md(personagem_id):
         """Lista categorias antigas e todas as poses novas descobertas."""
