@@ -395,7 +395,7 @@ screen painel_intimidade_quarto_md():
                             Hide("painel_intimidade_quarto_md"),
                             Hide("conversa_personagem_quarto_md"),
                             Show("visualizador_cena_quarto_md",
-                                 categoria=categoria_id, indice=0, dialogo_indice=0)
+                                categoria=categoria_id, indice=0, dialogo_indice=0)
                         ]
 
             textbutton "Voltar a conversa":
