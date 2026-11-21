@@ -109,17 +109,10 @@ screen npc_rotina_mansao_md():
 
             imagebutton:
 
-                idle Transform(
-                    dados_npc["imagem"],
-                    xysize=dados_npc["tamanho"],
-                    fit="contain"
-                )
+                # Area clicavel invisivel. O sprite aparece na master.
+                idle Solid("#00000000", xysize=dados_npc["tamanho"])
 
-                hover Transform(
-                    dados_npc["imagem"],
-                    xysize=dados_npc["tamanho"],
-                    fit="contain"
-                )
+                hover Solid("#00000000", xysize=dados_npc["tamanho"])
 
                 xpos posicao[0]
                 ypos posicao[1]
