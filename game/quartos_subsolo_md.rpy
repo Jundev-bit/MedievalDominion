@@ -524,10 +524,10 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                         textbutton "Finalizar":
                             text_size 25
                             action [
-                    Hide("visualizador_cena_quarto_md"),
-                    Show("conversa_personagem_quarto_md"),
-                    Show("painel_intimidade_quarto_md")
-                ]
+                                Hide("visualizador_cena_quarto_md"),
+                                Show("conversa_personagem_quarto_md"),
+                                Show("painel_intimidade_quarto_md")
+                            ]
 
     key "K_ESCAPE" action [
         Hide("visualizador_cena_quarto_md"),
