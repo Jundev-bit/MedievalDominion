@@ -1,0 +1,63 @@
+# -*- coding: utf-8 -*-
+# ==============================================================
+# MEDIEVAL DOMINION - CENARIO E PERSONAGENS VISIVEIS COM H
+# ==============================================================
+# O Ren'Py esconde a camada de interface quando o jogador usa H.
+# Este screen e mostrado na camada "master" pelo menu_mansao.
+# Assim o cenario e os sprites continuam visiveis, enquanto os
+# botoes, menus e as caixas de dialogo desaparecem normalmente.
+#
+# Os cliques continuam na tela exploracao_salao (camada screens).
+# ==============================================================
+
+screen cenario_personagens_h_md():
+
+    # A camada master permanece visivel ao ocultar a interface.
+    zorder 20
+
+    # Cenario atual da mansao, inclusive reformas concluidas.
+    add imagem_cenario_mansao(comodo_atual) xysize (1920, 1080)
+
+    # Personagem escolhido no quarto do subsolo.
+    if comodo_atual == "quarto_escravo":
+        $ pessoa_quarto = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
+
+        if pessoa_quarto is not None:
+            $ retrato_quarto = subsolo_imagem_quarto_md(pessoa_quarto)
+
+            if retrato_quarto:
+                add Transform(
+                    retrato_quarto,
+                    xysize=(570, 820),
+                    fit="contain"
+                ):
+                    xpos 675
+                    ypos 160
+
+    # A rotina da mansao ja decide onde cada personagem aparece.
+    for npc_id, dados_npc in NPCS_ROTINA_MD.items():
+
+        if (
+            npc_presente_md(npc_id, comodo_atual)
+            and not renpy.get_screen(dados_npc["tela_conversa"])
+        ):
+            $ posicao_npc = dados_npc["posicoes"].get(comodo_atual, (925, 360))
+
+            add Transform(
+                dados_npc["imagem"],
+                xysize=dados_npc["tamanho"],
+                fit="contain"
+            ):
+                xpos posicao_npc[0]
+                ypos posicao_npc[1]
+
+    # Durante a conversa com Silas, o retrato maior tambem continua
+    # visivel quando H esconde a caixa de dialogo.
+    if renpy.get_screen("conversa_silas"):
+        add Transform(
+            "images/npcs/Silas_normal.png",
+            xysize=(620, 900),
+            fit="contain"
+        ):
+            xpos 5
+            ypos 140
