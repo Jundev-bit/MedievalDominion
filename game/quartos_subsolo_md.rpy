@@ -78,7 +78,8 @@ init python:
 
         renpy.retain_after_load()
         personagem["ultimo_dialogo_dia_md"] = renpy.store.dia_atual
-        renpy.notify("{}: Hoje esta tudo tranquilo por aqui.".format(personagem["nome"]))
+        personagem["ultima_fala_md"] = subsolo_fala_conversa_md(personagem)
+        renpy.restart_interaction()
 
 
     def subsolo_treinar_do_quarto_md(personagem_id):
@@ -186,6 +187,17 @@ screen conversa_personagem_quarto_md():
                 text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
                     xalign 0.5
                     size 25
+
+                if pessoa.get("ultimo_dialogo_dia_md", -1) == dia_atual:
+                    frame:
+                        xfill True
+                        background Solid("#3B2933")
+                        padding (18, 12)
+                        text pessoa.get("ultima_fala_md", subsolo_fala_conversa_md(pessoa)):
+                            size 25
+                            color "#F1E8D8"
+                            xmaximum 940
+
                 hbox:
                     xalign 0.5
                     spacing 22
