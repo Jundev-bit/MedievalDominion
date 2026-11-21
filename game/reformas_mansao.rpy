@@ -397,18 +397,18 @@ screen painel_reformas_mansao():
         vbox:
             spacing 16
 
-            text "REFORMAS DA MANSAO VALERIUS":
+            text _("REFORMAS DA MANSAO VALERIUS"):
                 size 43
                 bold True
                 color "#F4D9A0"
                 xalign 0.5
 
-            text "Selecione um ambiente para restaurar.":
+            text _("Selecione um ambiente para restaurar."):
                 size 25
                 color "#FFFFFF"
                 xalign 0.5
 
-            text "Familia {}  |  Reputacao: nivel {}".format(
+            text __("Familia {}  |  Reputacao: nivel {}").format(
                 reputacao_nome_familia_md(),
                 reputacao_nivel_familia_md()
             ):
@@ -438,9 +438,9 @@ screen painel_reformas_mansao():
                             $ nivel = nivel_atual_reforma(chave)
 
                             if chave == "destilaria":
-                                $ texto_local = "{} - Etapa {}/2 (Nível {})".format(nome, nivel - 1, nivel)
+                                $ texto_local = __("{} - Etapa {}/2 (Nível {})").format(nome, nivel - 1, nivel)
                             else:
-                                $ texto_local = "{} - Nível {}/3".format(nome, nivel)
+                                $ texto_local = __("{} - Nível {}/3").format(nome, nivel)
 
                             textbutton texto_local:
                                 xsize 405
@@ -460,7 +460,7 @@ screen painel_reformas_mansao():
 
                     $ nivel = nivel_atual_reforma(local_escolhido)
 
-                    text "Nivel atual: {}/3".format(nivel):
+                    text __("Nivel atual: {}/3").format(nivel):
                         size 32
                         color "#E9C477"
 
@@ -476,23 +476,23 @@ screen painel_reformas_mansao():
 
                         $ obra = obras_reforma[local_escolhido]
 
-                        text "REFORMA EM ANDAMENTO":
+                        text _("REFORMA EM ANDAMENTO"):
                             size 28
                             color "#E9C477"
 
-                        text "Proximo nivel: {}".format(
+                        text __("Proximo nivel: {}").format(
                             obra["nivel"]
                         ):
                             size 24
 
-                        text "Conclusao: {}".format(
+                        text __("Conclusao: {}").format(
                             prazo_obra_formatado(local_escolhido)
                         ):
                             size 24
 
                     elif nivel >= 3:
 
-                        text "AMBIENTE COMPLETAMENTE RESTAURADO":
+                        text _("AMBIENTE COMPLETAMENTE RESTAURADO"):
                             size 26
                             color "#92D28C"
 
@@ -505,32 +505,32 @@ screen painel_reformas_mansao():
                         $ reputacao_suficiente = reputacao_atende_reforma_md(proximo)
                         $ saldo_suficiente = ouro >= custo
 
-                        text "Saldo: {} moedas  |  Custo: {} moedas".format(
+                        text __("Saldo: {} moedas  |  Custo: {} moedas").format(
                             formatar_ouro(ouro), formatar_ouro(custo)
                         ):
                             size 23
                             color "#E9C477"
 
-                        text "Reputacao Valerius: nivel {}  |  Exigido: nivel {}".format(
+                        text __("Reputacao Valerius: nivel {}  |  Exigido: nivel {}").format(
                             reputacao_atual, proximo
                         ):
                             size 23
                             color ("#92D28C" if reputacao_suficiente else "#FF9292")
 
                         if not reputacao_suficiente:
-                            text "Reforma bloqueada: aumente a reputacao familiar.":
+                            text _("Reforma bloqueada: aumente a reputacao familiar."):
                                 size 22
                                 color "#FF9292"
                         elif not saldo_suficiente:
-                            text "Reforma bloqueada: ouro insuficiente.":
+                            text _("Reforma bloqueada: ouro insuficiente."):
                                 size 22
                                 color "#FF9292"
 
-                        text "Duracao: {} dia(s)".format(dias):
+                        text __("Duracao: {} dia(s)").format(dias):
                             size 23
                             color "#FFFFFF"
 
-                        textbutton "Iniciar reforma - Nivel {}".format(proximo):
+                        textbutton __("Iniciar reforma - Nivel {}").format(proximo):
                             text_size 27
                             text_color "#F4D9A0"
                             sensitive reputacao_suficiente and saldo_suficiente
