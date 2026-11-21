@@ -144,7 +144,7 @@ screen painel_cenas_banheiro_md(npc_id):
         vbox:
             spacing 22
 
-            text "CENAS - {}".format(nome_npc):
+            text __("CENAS - {}").format(nome_npc):
                 xalign 0.5
                 size 37
                 bold True
