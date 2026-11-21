@@ -141,7 +141,7 @@ screen painel_alquimia_md():
     add Solid("#000000BB")
 
     add Transform(
-        "images/ui/menu/menu_alquimia.png",
+        ("images/ui/menu/menu_alquimia_eng.png" if _preferences.language == "english" else "images/ui/menu/menu_alquimia.png"),
         xysize=(1600, 900),
         fit="contain"
     ):
@@ -1395,7 +1395,7 @@ screen painel_blacksmith_md():
     add Solid("#000000BB")
 
     add Transform(
-        "images/ui/menu/menu_smith.png",
+        ("images/ui/menu/menu_smith_eng.png" if _preferences.language == "english" else "images/ui/menu/menu_smith.png"),
         xysize=(1600, 900),
         fit="contain"
     ):
