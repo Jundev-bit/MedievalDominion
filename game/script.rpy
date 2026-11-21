@@ -1055,6 +1055,9 @@ label menu_mansao:
 
     $ renpy.retain_after_load()
 
+    # Cenario e personagens ficam na camada master, visiveis com H.
+    show screen cenario_personagens_h_md onlayer master
+
     call screen exploracao_salao
 
     jump menu_mansao
