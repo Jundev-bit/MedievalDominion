@@ -152,8 +152,10 @@ screen personagem_no_quarto_md():
             $ imagem = subsolo_imagem_quarto_md(pessoa)
             if imagem:
                 imagebutton:
-                    idle Transform(imagem, xysize=(570, 820), fit="contain")
-                    hover Transform(imagem, xysize=(590, 840), fit="contain")
+                    # Area interativa invisivel sobre o retrato da camada master.
+                    # A tecla H oculta apenas esta interface, nao a personagem.
+                    idle Solid("#00000000", xysize=(570, 820))
+                    hover Solid("#00000000", xysize=(570, 820))
                     xpos 675
                     ypos 160
                     action Show("conversa_personagem_quarto_md")
