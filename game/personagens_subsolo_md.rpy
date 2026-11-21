@@ -40,7 +40,7 @@ init python:
     def subsolo_catalogo_retratos_md():
         """Descobre automaticamente arquivos game/images/slaves/Nome.png."""
         extensoes = {".png": 0, ".webp": 1, ".jpg": 2,
-                     ".jpeg": 3, ".jfif": 4}
+                    ".jpeg": 3, ".jfif": 4}
         encontrados = {}
         prefixo = "images/slaves/"
 
