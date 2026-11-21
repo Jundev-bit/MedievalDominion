@@ -117,12 +117,20 @@ screen npc_rotina_mansao_md():
                 xpos posicao[0]
                 ypos posicao[1]
 
-                action [
-                    SetVariable(
-                        dados_npc["variavel_conhecida"],
-                        True
-                    ),
-                    Show(dados_npc["tela_conversa"])
-                ]
+                # No banheiro, a interacao possui apenas Sex e Sair.
+                # Em outros comodos permanece a conversa habitual do NPC.
+                if comodo_atual == "banheiro":
+                    action [
+                        SetVariable(dados_npc["variavel_conhecida"], True),
+                        Show("painel_interacao_banheiro_md", npc_id=npc_id)
+                    ]
+                else:
+                    action [
+                        SetVariable(
+                            dados_npc["variavel_conhecida"],
+                            True
+                        ),
+                        Show(dados_npc["tela_conversa"])
+                    ]
 
                 tooltip "Conversar com {}".format(dados_npc["nome"])
