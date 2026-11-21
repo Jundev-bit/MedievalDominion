@@ -393,13 +393,18 @@ screen painel_intimidade_quarto_md():
                         xalign 0.5
                         text_size 28
                         sensitive bool(arquivos)
-                        # Fecha os paineis escuros enquanto a imagem aparece.
+                        # Abre a imagem inicial com fade out/in.
+                        # A etapa de climax so aparece depois da escolha.
                         action [
                             SetVariable("desfecho_cena_subsolo_md", None),
                             Hide("painel_intimidade_quarto_md"),
                             Hide("conversa_personagem_quarto_md"),
                             Show("visualizador_cena_quarto_md",
-                                categoria=categoria_id, indice=0, dialogo_indice=0)
+                                 categoria=categoria_id,
+                                 indice=0,
+                                 dialogo_indice=0,
+                                 aguardando_escolha=False),
+                            With(Fade(0.3, 0.12, 0.35))
                         ]
 
             textbutton "Voltar a conversa":
@@ -411,8 +416,10 @@ screen painel_intimidade_quarto_md():
     key "game_menu" action Hide("painel_intimidade_quarto_md")
 
 
-screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
-    # Cada imagem tem um roteiro com varias falas de Alaric e da personagem.
+screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
+                                   aguardando_escolha=False):
+    # Dialogo avanca com clique esquerdo, Espaco ou Enter (key "dismiss").
+    # A imagem de climax so aparece depois de escolher uma opcao.
     modal True
     zorder 300
 
@@ -424,34 +431,42 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
     $ passo = max(0, min(dialogo_indice, len(falas) - 1)) if falas else 0
     $ etapa_atual = subsolo_etapa_cena_md(arquivo_atual) if arquivo_atual else ""
     $ tem_mais_fala = bool(falas) and passo + 1 < len(falas)
-    $ tem_proxima_imagem = bool(arquivos) and posicao + 1 < len(arquivos)
+    $ proximas_iniciais = [
+        i for i, caminho in enumerate(arquivos)
+        if i > posicao and subsolo_etapa_cena_md(caminho) == "inicio"
+    ]
+    $ proxima_inicial = proximas_iniciais[0] if proximas_iniciais else None
+    $ indices_climax = [
+        i for i, caminho in enumerate(arquivos)
+        if subsolo_etapa_cena_md(caminho) == "climax"
+    ]
+    $ indice_climax = indices_climax[0] if indices_climax else None
+    $ menu_desfecho = bool(aguardando_escolha or (
+        etapa_atual == "climax" and desfecho_cena_subsolo_md is None
+    ))
 
-    # Nao pinta o fundo de preto: a area fora da imagem e transparente
-    # e deixa o cenario do quarto visivel por baixo.
-    # fit="contain" preserva a proporcao, e o alinhamento centraliza
-    # imagens verticais, quadradas ou horizontais.
-    if arquivos:
+    # Imagens continuam centralizadas e com fundo da tela transparente.
+    # Se so existir imagem de climax, ela nao aparece antes da escolha.
+    if arquivo_atual and not (
+        etapa_atual == "climax" and desfecho_cena_subsolo_md is None
+    ):
         add Transform(
-            arquivos[posicao],
+            arquivo_atual,
             xysize=(1920, 1080),
             fit="contain",
             xalign=0.5,
             yalign=0.5
         )
-    else:
+    elif not arquivo_atual:
         text "Nenhuma imagem cadastrada nesta categoria.":
             xalign 0.5
             yalign 0.5
-            size 32
+            size 30
             color "#FFFFFF"
 
-    # Sem barra de navegacao no topo: a arte permanece livre.
-    # Esc fecha a cena; os controles de progressao ficam no dialogo.
-
-    # Ao alcancar a imagem de climax, exibe a escolha de desfecho.
-    # Nao ha conteudo novo nesta escolha: o visualizador continua
-    # usando as imagens e os roteiros ja cadastrados.
-    if arquivo_atual and etapa_atual == "climax" and desfecho_cena_subsolo_md is None:
+    # Menu aparece somente apos terminar TODAS as falas do inicio.
+    # Os botoes sao as unicas acoes que mudam a arte para o climax.
+    if menu_desfecho and indice_climax is not None:
         frame:
             xalign 0.5
             yalign 0.67
@@ -472,19 +487,32 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                 textbutton "Cum inside":
                     xalign 0.5
                     text_size 26
-                    action SetVariable("desfecho_cena_subsolo_md", "inside")
+                    action [
+                        SetVariable("desfecho_cena_subsolo_md", "inside"),
+                        Show("visualizador_cena_quarto_md",
+                             categoria=categoria,
+                             indice=indice_climax,
+                             dialogo_indice=0,
+                             aguardando_escolha=False),
+                        With(Fade(0.3, 0.12, 0.35))
+                    ]
 
                 textbutton "Cum outside":
                     xalign 0.5
                     text_size 26
-                    action SetVariable("desfecho_cena_subsolo_md", "outside")
+                    action [
+                        SetVariable("desfecho_cena_subsolo_md", "outside"),
+                        Show("visualizador_cena_quarto_md",
+                             categoria=categoria,
+                             indice=indice_climax,
+                             dialogo_indice=0,
+                             aguardando_escolha=False),
+                        With(Fade(0.3, 0.12, 0.35))
+                    ]
 
-    # CAIXA DE DIALOGO DA GALERIA: edite ypos, xsize, ysize e a cor.
-    # Na cor #25101899, os ultimos dois digitos (99) definem a opacidade.
-    # 00 = invisivel, FF = opaco; por exemplo 66 e mais transparente.
-    if arquivo_atual and pessoa is not None and (
-        etapa_atual != "climax" or desfecho_cena_subsolo_md is not None
-    ):
+    # Caixa de dialogo existente: sem botoes Continuar/Anterior.
+    # Ajuste transparencia, tamanho e posicao aqui.
+    elif arquivo_atual and pessoa is not None:
         frame:
             xalign 0.5
             ypos 870
@@ -511,50 +539,45 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                         size 23
                         color "#F1E8D8"
 
-                hbox:
-                    spacing 18
+    # Mesmo atalho de avancar dialogo usado pelo Ren'Py padrao.
+    # Com o menu aberto nao existe key dismiss, portanto nao
+    # ha como passar automaticamente para a imagem de climax.
+    if not menu_desfecho:
+        if tem_mais_fala:
+            key "dismiss" action Show(
+                "visualizador_cena_quarto_md",
+                categoria=categoria,
+                indice=posicao,
+                dialogo_indice=passo + 1,
+                aguardando_escolha=False
+            )
+        elif etapa_atual == "inicio" and proxima_inicial is not None:
+            key "dismiss" action [
+                Show("visualizador_cena_quarto_md",
+                     categoria=categoria,
+                     indice=proxima_inicial,
+                     dialogo_indice=0,
+                     aguardando_escolha=False),
+                With(Fade(0.2, 0.08, 0.25))
+            ]
+        elif etapa_atual == "inicio" and indice_climax is not None:
+            key "dismiss" action Show(
+                "visualizador_cena_quarto_md",
+                categoria=categoria,
+                indice=posicao,
+                dialogo_indice=passo,
+                aguardando_escolha=True
+            )
+        else:
+            # Nao ha climax cadastrado ou acabaram as falas finais.
+            key "dismiss" action [
+                SetVariable("desfecho_cena_subsolo_md", None),
+                Hide("visualizador_cena_quarto_md"),
+                Show("conversa_personagem_quarto_md"),
+                Show("painel_intimidade_quarto_md")
+            ]
 
-                    if passo > 0:
-                        textbutton "Anterior":
-                            text_size 21
-                            action Show(
-                                "visualizador_cena_quarto_md",
-                                categoria=categoria,
-                                indice=posicao,
-                                dialogo_indice=passo - 1
-                            )
-
-                    if tem_mais_fala:
-                        textbutton "Continuar":
-                            text_size 21
-                            action Show(
-                                "visualizador_cena_quarto_md",
-                                categoria=categoria,
-                                indice=posicao,
-                                dialogo_indice=passo + 1
-                            )
-                    elif tem_proxima_imagem:
-                        textbutton "Proxima imagem":
-                            text_size 21
-                            action [
-                                SetVariable("desfecho_cena_subsolo_md", None),
-                                Show(
-                                    "visualizador_cena_quarto_md",
-                                    categoria=categoria,
-                                    indice=posicao + 1,
-                                    dialogo_indice=0
-                                )
-                            ]
-                    else:
-                        textbutton "Finalizar":
-                            text_size 21
-                            action [
-                                SetVariable("desfecho_cena_subsolo_md", None),
-                                Hide("visualizador_cena_quarto_md"),
-                                Show("conversa_personagem_quarto_md"),
-                                Show("painel_intimidade_quarto_md")
-                            ]
-
+    # Esc ainda permite sair da cena, sem controles sobre a imagem.
     key "K_ESCAPE" action [
         SetVariable("desfecho_cena_subsolo_md", None),
         Hide("visualizador_cena_quarto_md"),
@@ -567,7 +590,6 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
         Show("conversa_personagem_quarto_md"),
         Show("painel_intimidade_quarto_md")
     ]
-
 
 screen painel_quartos_subsolo_md():
 
