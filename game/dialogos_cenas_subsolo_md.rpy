@@ -4,7 +4,7 @@
 # Adicione/retire linhas para criar quantos dialogos quiser.
 # 0 = 0-29; 30 = 30-59; 60 = 60-89; 90 = 90-100.
 # As imagens inicio e climax possuem roteiros independentes.
-# Cada roteiro abaixo tem 15 falas: 5 Alaric e 10 da personagem.
+# Roteiros originais possuem 15 falas, mas o climax exibe apenas 4.
 # A obediencia so seleciona textos; nao representa consentimento.
 
 init python:
@@ -1208,15 +1208,24 @@ init python:
         )
         nome = pessoa.get("nome", "Personagem") if pessoa else "Personagem"
         if isinstance(roteiro, str):
-            return [(nome, roteiro)]
-        if not roteiro:
-            # Roteiro padrao editavel para novos personagens.
-            return [
+            falas = [(nome, roteiro)]
+        elif not roteiro:
+            # Dialogos genericos tambem seguem o limite de 4 falas.
+            falas = [
                 ("Alaric", "Escreva aqui a primeira fala de Alaric."),
                 (nome, "Escreva aqui a resposta de {}.".format(nome)),
             ]
-        return [(item[0], item[1]) for item in roteiro
-                if isinstance(item, (tuple, list)) and len(item) >= 2]
+            if etapa == "climax":
+                falas.extend([
+                    ("Alaric", "Escreva aqui a segunda fala de Alaric."),
+                    (nome, "Escreva aqui a segunda resposta de {}.".format(nome)),
+                ])
+        else:
+            falas = [(item[0], item[1]) for item in roteiro
+                     if isinstance(item, (tuple, list)) and len(item) >= 2]
+
+        # Inicio mantem todas as falas. Climax mostra no maximo 4.
+        return falas[:4] if etapa == "climax" else falas
 
 
     def subsolo_fala_cena_md(personagem_id, categoria, arquivo):
