@@ -103,6 +103,46 @@ init python:
         renpy.restart_interaction()
 
 
+
+    # Catalogo de nomes: identifica arquivos ja enviados e nomes futuros.
+    # A extensao pode ser .jfif, .png, .jpg, .jpeg ou .webp.
+    CATEGORIAS_CENAS_QUARTO_MD = (
+        ("cowgirl", "Cowgirl"),
+        ("missionary", "Missionary"),
+        ("doggystyle", "Doggystyle"),
+        ("boobjob", "Boob Job"),
+    )
+
+    ARQUIVOS_CENAS_QUARTO_MD = {
+        "nami": {
+            "cowgirl": ("cowgirl_nami", "cowgirl_climax_nami"),
+            "missionary": (
+                "missionary_perna_levantada_nami",
+                "missionary_perna_levantada_climax_nami",
+            ),
+            "doggystyle": ("doggystyle_nami", "doggy_style_nami"),
+            "boobjob": ("boobjob_Nami", "boobjob_Nami_climax"),
+        },
+        "robin": {
+            "cowgirl": ("cowgirl_robin", "cowgirl_climax_robin"),
+            "missionary": ("missionary_robin", "missionary_perna_levantada_robin"),
+            "doggystyle": ("doggystyle_robin", "doggy_style_robin"),
+            "boobjob": ("boobjob_robin", "boobjob_Robin"),
+        },
+    }
+
+    def subsolo_arquivos_cena_md(personagem_id, categoria):
+        """Devolve so as imagens da categoria que existem no disco."""
+        bases = ARQUIVOS_CENAS_QUARTO_MD.get(personagem_id, {}).get(categoria, ())
+        arquivos = []
+        for base in bases:
+            for ext in (".jfif", ".png", ".jpg", ".jpeg", ".webp"):
+                caminho = "images/cenas/" + base + ext
+                if renpy.loadable(caminho):
+                    arquivos.append(caminho)
+                    break
+        return arquivos
+
 screen personagem_no_quarto_md():
     # Personagem aparece sobre o mapa do quarto e e clicavel.
     if comodo_atual == "quarto_escravo":
@@ -168,32 +208,119 @@ screen conversa_personagem_quarto_md():
 
 
 screen painel_intimidade_quarto_md():
-    # Nao vincula intimidade a obediencia ou coercoes.
+    # Galeria de arquivos locais; nenhuma imagem e criada pelo Ren'Py.
+    # Desvinculada das estatisticas de obediencia.
     modal True
     zorder 280
-    add Solid("#000000B9")
+
+    $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
+
+    add Solid("#000000C7")
+
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 780
-        padding (40, 34)
+        xsize 900
+        padding (42, 36)
         background Solid("#281C29FA")
+
         vbox:
             spacing 22
-            text "INTIMIDADE":
+
+            text "CENAS":
                 xalign 0.5
-                size 41
+                size 43
+                bold True
                 color "#E9C477"
-            text "Interacoes intimas so ficam disponiveis com consentimento livre. A obediencia nao desbloqueia cenas.":
+
+            if pessoa is None:
+                text "Nenhum personagem selecionado.":
+                    xalign 0.5
+                    size 25
+            else:
+                text pessoa.get("nome", "Personagem"):
+                    xalign 0.5
+                    size 30
+                    color "#F1E8D8"
+
+                text "Escolha uma categoria:":
+                    xalign 0.5
+                    size 25
+                    color "#E9C477"
+
+                for categoria_id, nome_categoria in CATEGORIAS_CENAS_QUARTO_MD:
+                    $ arquivos = subsolo_arquivos_cena_md(pessoa["id"], categoria_id)
+
+                    textbutton "{}  {}".format(
+                        nome_categoria,
+                        "({} imagem{})".format(len(arquivos), "" if len(arquivos) == 1 else "s")
+                        if arquivos else "(sem arquivo)"
+                    ):
+                        xalign 0.5
+                        text_size 28
+                        sensitive bool(arquivos)
+                        action Show("visualizador_cena_quarto_md", categoria=categoria_id, indice=0)
+
+            textbutton "Voltar a conversa":
                 xalign 0.5
-                xmaximum 690
-                text_align 0.5
-                size 25
-            textbutton "Voltar":
-                xalign 0.5
-                text_size 28
+                text_size 27
                 action Hide("painel_intimidade_quarto_md")
+
     key "K_ESCAPE" action Hide("painel_intimidade_quarto_md")
+    key "game_menu" action Hide("painel_intimidade_quarto_md")
+
+
+screen visualizador_cena_quarto_md(categoria, indice=0):
+    # Exibe exclusivamente a imagem escolhida que ja esta no projeto.
+    modal True
+    zorder 300
+
+    $ arquivos = subsolo_arquivos_cena_md(quarto_escravo_selecionado_md, categoria)
+    $ posicao = max(0, min(indice, len(arquivos) - 1)) if arquivos else 0
+
+    add Solid("#09080D")
+
+    if arquivos:
+        add Transform(arquivos[posicao], xysize=(1920, 1080), fit="contain")
+    else:
+        text "Nenhuma imagem cadastrada nesta categoria.":
+            xalign 0.5
+            yalign 0.5
+            size 32
+            color "#FFFFFF"
+
+    frame:
+        xpos 40
+        ypos 30
+        background Solid("#251018E8")
+        padding (20, 12)
+
+        hbox:
+            spacing 25
+
+            textbutton "Voltar":
+                text_size 25
+                action Hide("visualizador_cena_quarto_md")
+
+            if arquivos:
+                text "{} / {}".format(posicao + 1, len(arquivos)):
+                    yalign 0.5
+                    size 26
+                    color "#F1E8D8"
+
+                if len(arquivos) > 1:
+                    textbutton "Anterior":
+                        text_size 25
+                        sensitive posicao > 0
+                        action Show("visualizador_cena_quarto_md", categoria=categoria, indice=posicao - 1)
+
+                    textbutton "Proxima":
+                        text_size 25
+                        sensitive posicao + 1 < len(arquivos)
+                        action Show("visualizador_cena_quarto_md", categoria=categoria, indice=posicao + 1)
+
+    key "K_ESCAPE" action Hide("visualizador_cena_quarto_md")
+    key "game_menu" action Hide("visualizador_cena_quarto_md")
 
 
 screen painel_quartos_subsolo_md():
