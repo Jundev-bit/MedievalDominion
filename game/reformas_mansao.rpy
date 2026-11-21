@@ -406,7 +406,7 @@ screen painel_reformas_mansao():
                 viewport:
 
                     xsize 440
-                    ysize 630
+                    ysize 580
 
                     scrollbars "vertical"
                     mousewheel True
