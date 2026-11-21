@@ -28,23 +28,23 @@ init python:
         "nami": {
 
             "cowgirl": {
-                "inicio": "[Escreva aqui a fala inicial da Nami: Cowgirl]",
-                "climax": "[Escreva aqui a fala final da Nami: Cowgirl]",
+                "inicio": "Escreva aqui a fala inicial da Nami: Cowgirl",
+                "climax": "Escreva aqui a fala final da Nami: Cowgirl",
             },
 
             "missionary": {
-                "inicio": "[Escreva aqui a fala inicial da Nami: Missionary]",
-                "climax": "[Escreva aqui a fala final da Nami: Missionary]",
+                "inicio": "Escreva aqui a fala inicial da Nami: Missionary",
+                "climax": "Escreva aqui a fala final da Nami: Missionary",
             },
 
             "doggystyle": {
-                "inicio": "[Escreva aqui a fala inicial da Nami: Doggystyle]",
-                "climax": "[Escreva aqui a fala final da Nami: Doggystyle]",
+                "inicio": "Escreva aqui a fala inicial da Nami: Doggystyle",
+                "climax": "Escreva aqui a fala final da Nami: Doggystyle",
             },
 
             "boobjob": {
-                "inicio": "[Escreva aqui a fala inicial da Nami: Boob Job]",
-                "climax": "[Escreva aqui a fala final da Nami: Boob Job]",
+                "inicio": "Escreva aqui a fala inicial da Nami: Boob Job",
+                "climax": "Escreva aqui a fala final da Nami: Boob Job",
             },
         },
 
@@ -52,23 +52,23 @@ init python:
         "robin": {
 
             "cowgirl": {
-                "inicio": "[Escreva aqui a fala inicial da Robin: Cowgirl]",
-                "climax": "[Escreva aqui a fala final da Robin: Cowgirl]",
+                "inicio": "Escreva aqui a fala inicial da Robin: Cowgirl",
+                "climax": "Escreva aqui a fala final da Robin: Cowgirl",
             },
 
             "missionary": {
-                "inicio": "[Escreva aqui a fala inicial da Robin: Missionary]",
-                "climax": "[Escreva aqui a fala final da Robin: Missionary]",
+                "inicio": "Escreva aqui a fala inicial da Robin: Missionary",
+                "climax": "Escreva aqui a fala final da Robin: Missionary",
             },
 
             "doggystyle": {
-                "inicio": "[Escreva aqui a fala inicial da Robin: Doggystyle]",
-                "climax": "[Escreva aqui a fala final da Robin: Doggystyle]",
+                "inicio": "Escreva aqui a fala inicial da Robin: Doggystyle",
+                "climax": "Escreva aqui a fala final da Robin: Doggystyle",
             },
 
             "boobjob": {
-                "inicio": "[Escreva aqui a fala inicial da Robin: Boob Job]",
-                "climax": "[Escreva aqui a fala final da Robin: Boob Job]",
+                "inicio": "Escreva aqui a fala inicial da Robin: Boob Job",
+                "climax": "Escreva aqui a fala final da Robin: Boob Job",
             },
         },
     }
@@ -87,5 +87,5 @@ init python:
             DIALOGOS_CENAS_SUBSOLO_MD
             .get(personagem_id, {})
             .get(categoria, {})
-            .get(etapa, "[Escreva a fala desta cena em dialogos_cenas_subsolo_md.rpy]")
+            .get(etapa, "Escreva a fala desta cena em dialogos_cenas_subsolo_md.rpy")
         )
