@@ -108,20 +108,10 @@ init python:
                     # Nami - Cowgirl - climax - nivel 30
                     30: [
                         ("Nami", "Escreva fala 1 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Alaric", "Escreva fala 1 de Alaric: Cowgirl, climax, faixa 30."),
+                        ("Nami", "Escreva fala 1 de Alaric: Cowgirl, climax, faixa 30."),
                         ("Nami", "Escreva fala 2 de Nami: Cowgirl, climax, faixa 30."),
                         ("Nami", "Escreva fala 3 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Alaric", "Escreva fala 2 de Alaric: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 4 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 5 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Alaric", "Escreva fala 3 de Alaric: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 6 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 7 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Alaric", "Escreva fala 4 de Alaric: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 8 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 9 de Nami: Cowgirl, climax, faixa 30."),
-                        ("Alaric", "Escreva fala 5 de Alaric: Cowgirl, climax, faixa 30."),
-                        ("Nami", "Escreva fala 10 de Nami: Cowgirl, climax, faixa 30."),
+                       
                     ],
                     # Nami - Cowgirl - climax - nivel 60
                     60: [

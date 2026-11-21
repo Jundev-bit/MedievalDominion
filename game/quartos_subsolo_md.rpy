@@ -338,9 +338,9 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
                         action If(
                             passo > 0,
                             Show("visualizador_cena_quarto_md", categoria=categoria,
-                                 indice=posicao, dialogo_indice=passo - 1),
+                                indice=posicao, dialogo_indice=passo - 1),
                             Show("visualizador_cena_quarto_md", categoria=categoria,
-                                 indice=posicao - 1, dialogo_indice=0)
+                                indice=posicao - 1, dialogo_indice=0)
                         )
 
     # Caixa inferior exibe nome e uma fala por vez.

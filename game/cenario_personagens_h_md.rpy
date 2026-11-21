@@ -28,7 +28,7 @@ screen cenario_personagens_h_md():
             if retrato_quarto:
                 add Transform(
                     retrato_quarto,
-                    xysize=(570, 820),
+                    xysize=(500, 800),
                     fit="contain"
                 ):
                     xpos 675
