@@ -208,14 +208,7 @@ screen exploracao_salao():
 
         use botao_destilaria_md
 
-    # BOTAO DE TREINAMENTO NO SUBSOLO
-    if comodo_atual == "subsolo":
-
-        use barra_acao_master(
-            "Treinar",
-            "painel_personagens_subsolo_md",
-            0
-        )   
+    # O treinamento e iniciado conversando com o personagem no quarto.
 
     # ACESSO AO RELATORIO FINANCEIRO
 
@@ -223,9 +216,8 @@ screen exploracao_salao():
 
         use botao_relatorio_financeiro_md    
             
-    # TREINAMENTO OFICIAL DO SUBSOLO
-    if comodo_atual == "subsolo":
-        use barra_acao_master("Treinar", "painel_personagens_subsolo_md", 0)
+    if comodo_atual == "quarto_escravo":
+        use personagem_no_quarto_md
 
     # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
     use npc_rotina_mansao_md
