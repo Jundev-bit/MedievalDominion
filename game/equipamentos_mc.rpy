@@ -486,7 +486,7 @@ screen janela_equipamentos_mc(tipo):
                                         spacing 8
                                         yalign 0.5
 
-                                        text dados["nome"]:
+                                        text __(dados["nome"]):
 
                                             size 28
                                             color "#F4D28A"
