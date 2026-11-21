@@ -10,6 +10,17 @@
 # Os cliques continuam na tela exploracao_salao (camada screens).
 # ==============================================================
 
+# Posicao e zoom do retrato quando o jogador conversa com Silas.
+# Edite APENAS estes valores para ajustar a apresentacao.
+init python:
+    SILAS_VISUAL_CONVERSA_MD = {
+        "imagem": "images/npcs/Silas_normal.png",
+        "tamanho": (620, 900),
+        "xpos": 5,
+        "ypos": 140,
+    }
+
+
 screen cenario_personagens_h_md(comodo=None):
 
     # Cada troca de comodo recebe um parametro novo. Isso evita que
@@ -57,9 +68,9 @@ screen cenario_personagens_h_md(comodo=None):
     # visivel quando H esconde a caixa de dialogo.
     if renpy.get_screen("conversa_silas"):
         add Transform(
-            "images/npcs/Silas_normal.png",
-            xysize=(620, 900),
+            SILAS_VISUAL_CONVERSA_MD["imagem"],
+            xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
             fit="contain"
         ):
-            xpos 5
-            ypos 140
+            xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
+            ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
