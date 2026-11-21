@@ -114,8 +114,24 @@ init python:
 
 
 
-    # Catalogo de nomes: identifica arquivos ja enviados e nomes futuros.
-    # A extensao pode ser .jfif, .png, .jpg, .jpeg ou .webp.
+    # ==========================================================
+    # GALERIA AUTOMATICA DE CENAS
+    # ==========================================================
+    # Basta adicionar arquivos em game/images/cenas/ com nome da
+    # personagem e da pose. Formatos aceitos:
+    #
+    #   cowgirl_nami.png
+    #   cowgirl_climax_nami.png
+    #   nami_cowgirl_inicio.png
+    #   nami_cowgirl_climax.png
+    #   lotus_kaela.png
+    #   lotus_kaela_climax.png
+    #
+    # O menu descobre novas poses e as adiciona automaticamente.
+    # A ordem e sempre inicio primeiro, climax por ultimo.
+    # Os nomes das imagens existentes continuam funcionando.
+    # ==========================================================
+
     CATEGORIAS_CENAS_QUARTO_MD = (
         ("cowgirl", "Cowgirl"),
         ("missionary", "Missionary"),
@@ -123,43 +139,126 @@ init python:
         ("boobjob", "Boob Job"),
     )
 
-    ARQUIVOS_CENAS_QUARTO_MD = {
-        "nami": {
-            "cowgirl": ("cowgirl_nami", "cowgirl_climax_nami"),
-            "missionary": (
-                "missionary_perna_levantada_nami",
-                "missionary_perna_levantada_climax_nami",
-            ),
-            "doggystyle": ("doggystyle_nami", "doggy_style_nami"),
-            "boobjob": ("boobjob_Nami", "boobjob_Nami_climax"),
-        },
-        "robin": {
-            "cowgirl": ("cowgirl_robin", "cowgirl_climax_robin"),
-            "missionary": ("missionary_robin", "missionary_perna_levantada_robin"),
-            "doggystyle": ("doggystyle_robin", "doggy_style_robin"),
-            "boobjob": ("boobjob_robin", "boobjob_Robin"),
-        },
-    }
+    EXTENSOES_CENAS_QUARTO_MD = (".png", ".webp", ".jpg", ".jpeg", ".jfif")
+
+    def subsolo_normalizar_nome_cena_md(nome):
+        """Padroniza letras e separadores sem modificar arquivos."""
+        resultado = str(nome or "").strip().lower()
+        for separador in (" ", "-", "."):
+            resultado = resultado.replace(separador, "_")
+        while "__" in resultado:
+            resultado = resultado.replace("__", "_")
+        return resultado.strip("_")
+
+
+    def subsolo_categoria_arquivo_md(nome_pose):
+        """Preserva nomes dos menus antigos e deixa novas poses livres."""
+        apelidos = {
+            "missionary_perna_levantada": "missionary",
+            "doggy_style": "doggystyle",
+            "boob_job": "boobjob",
+        }
+        return apelidos.get(nome_pose, nome_pose)
+
+
+    def subsolo_catalogo_cenas_md(personagem_id):
+        """Descobre cenas ja existentes para uma personagem cadastrada.
+
+        Retorna: {pose: [caminho_inicio, caminho_climax, ...]}.
+        Funciona com imagens soltas ou empacotadas pelo Ren'Py.
+        """
+        pessoa = subsolo_buscar_personagem_md(personagem_id)
+        if pessoa is None:
+            return {}
+
+        nomes = (
+            subsolo_normalizar_nome_cena_md(pessoa.get("id", "")),
+            subsolo_normalizar_nome_cena_md(pessoa.get("nome", "")),
+        )
+        nomes = sorted(set(nome for nome in nomes if nome), key=len, reverse=True)
+        if not nomes:
+            return {}
+
+        grupos = {}
+        prioridades = {ext: i for i, ext in enumerate(EXTENSOES_CENAS_QUARTO_MD)}
+        marcadores_etapa = ("inicio", "start", "intro", "climax", "final")
+        prefixo = "images/cenas/"
+
+        for caminho in renpy.list_files():
+            if not caminho.lower().startswith(prefixo):
+                continue
+
+            arquivo = caminho[len(prefixo):]
+            if "/" in arquivo or "." not in arquivo:
+                continue
+
+            base, extensao = arquivo.rsplit(".", 1)
+            extensao = "." + extensao.lower()
+            if extensao not in prioridades:
+                continue
+
+            base_normalizada = subsolo_normalizar_nome_cena_md(base)
+            partes = base_normalizada.split("_")
+            etapa = "climax" if ("climax" in partes or "final" in partes) else "inicio"
+
+            # Aceita tanto pose_nome_climax quanto nome_pose_climax.
+            sem_etapa = "_".join(p for p in partes if p not in marcadores_etapa)
+            pose = None
+
+            for nome in nomes:
+                if sem_etapa.startswith(nome + "_"):
+                    pose = sem_etapa[len(nome) + 1:]
+                    break
+                if sem_etapa.endswith("_" + nome):
+                    pose = sem_etapa[:-(len(nome) + 1)]
+                    break
+
+            if not pose:
+                continue
+
+            categoria = subsolo_categoria_arquivo_md(pose)
+            # Duas extensoes do mesmo nome nao criam cenas duplicadas.
+            chave = base_normalizada
+            dado = (
+                0 if etapa == "inicio" else 1,
+                base_normalizada,
+                prioridades[extensao],
+                caminho,
+            )
+            grupo = grupos.setdefault(categoria, {})
+            if chave not in grupo or dado[2] < grupo[chave][2]:
+                grupo[chave] = dado
+
+        return {
+            categoria: [
+                item[3]
+                for item in sorted(grupo.values(), key=lambda item: (item[0], item[1], item[2]))
+            ]
+            for categoria, grupo in grupos.items()
+        }
+
+
+    def subsolo_categorias_cenas_md(personagem_id):
+        """Lista categorias antigas e todas as poses novas descobertas."""
+        catalogo = subsolo_catalogo_cenas_md(personagem_id)
+        resultado = [
+            (categoria, titulo, catalogo.get(categoria, []))
+            for categoria, titulo in CATEGORIAS_CENAS_QUARTO_MD
+        ]
+        fixas = set(categoria for categoria, titulo in CATEGORIAS_CENAS_QUARTO_MD)
+
+        for categoria in sorted(catalogo):
+            if categoria not in fixas:
+                titulo = categoria.replace("_", " ").title()
+                resultado.append((categoria, titulo, catalogo[categoria]))
+
+        return resultado
+
 
     def subsolo_arquivos_cena_md(personagem_id, categoria):
-        """Devolve so as imagens da categoria que existem no disco."""
-        bases = ARQUIVOS_CENAS_QUARTO_MD.get(personagem_id, {}).get(categoria, ())
-        # Personagens novos seguem convencao categoria_id e
-        # categoria_climax_id, sem precisar editar este arquivo.
-        if not bases:
-            bases = (
-                "{}_{}".format(categoria, personagem_id),
-                "{}_climax_{}".format(categoria, personagem_id),
-                "{}_{}_climax".format(categoria, personagem_id),
-            )
-        arquivos = []
-        for base in bases:
-            for ext in (".jfif", ".png", ".jpg", ".jpeg", ".webp"):
-                caminho = "images/cenas/" + base + ext
-                if renpy.loadable(caminho):
-                    arquivos.append(caminho)
-                    break
-        return arquivos
+        """Retorna as imagens da pose selecionada na ordem correta."""
+        return subsolo_catalogo_cenas_md(personagem_id).get(categoria, [])
+
 
 screen personagem_no_quarto_md():
     # Personagem aparece sobre o mapa do quarto e e clicavel.
@@ -279,8 +378,9 @@ screen painel_intimidade_quarto_md():
                     size 25
                     color "#E9C477"
 
-                for categoria_id, nome_categoria in CATEGORIAS_CENAS_QUARTO_MD:
-                    $ arquivos = subsolo_arquivos_cena_md(pessoa["id"], categoria_id)
+                $ categorias_disponiveis = subsolo_categorias_cenas_md(pessoa["id"])
+
+                for categoria_id, nome_categoria, arquivos in categorias_disponiveis:
 
                     textbutton "{}  {}".format(
                         nome_categoria,
