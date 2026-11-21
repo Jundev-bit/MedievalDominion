@@ -411,8 +411,8 @@ screen painel_quartos_subsolo_md():
                                             color "#E9C477"
 
                                         text ("Treinamento disponivel hoje"
-                                              if disponivel_treino else
-                                              "Treinamento realizado hoje"):
+                                            if disponivel_treino else
+                                            "Treinamento realizado hoje"):
                                             size 22
                                             color "#D6C7BB"
 
