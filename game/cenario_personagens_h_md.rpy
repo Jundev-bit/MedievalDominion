@@ -10,16 +10,18 @@
 # Os cliques continuam na tela exploracao_salao (camada screens).
 # ==============================================================
 
-screen cenario_personagens_h_md():
+screen cenario_personagens_h_md(comodo=None):
 
-    # A camada master permanece visivel ao ocultar a interface.
+    # Cada troca de comodo recebe um parametro novo. Isso evita que
+    # uma imagem antiga permaneça em cache na camada master.
     zorder 20
+    $ local_cenario = comodo if comodo is not None else comodo_atual
 
     # Cenario atual da mansao, inclusive reformas concluidas.
-    add imagem_cenario_mansao(comodo_atual) xysize (1920, 1080)
+    add imagem_cenario_mansao(local_cenario) xysize (1920, 1080)
 
     # Personagem escolhido no quarto do subsolo.
-    if comodo_atual == "quarto_escravo":
+    if local_cenario == "quarto_escravo":
         $ pessoa_quarto = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
 
         if pessoa_quarto is not None:
@@ -38,10 +40,10 @@ screen cenario_personagens_h_md():
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():
 
         if (
-            npc_presente_md(npc_id, comodo_atual)
+            npc_presente_md(npc_id, local_cenario)
             and not renpy.get_screen(dados_npc["tela_conversa"])
         ):
-            $ posicao_npc = dados_npc["posicoes"].get(comodo_atual, (925, 360))
+            $ posicao_npc = dados_npc["posicoes"].get(local_cenario, (925, 360))
 
             add Transform(
                 dados_npc["imagem"],
