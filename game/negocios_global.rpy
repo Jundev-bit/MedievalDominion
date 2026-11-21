@@ -176,7 +176,7 @@ screen painel_alquimia_md():
                         SetScreenVariable("ingredientes_selecionados", ())
                     ]
 
-                    tooltip ITENS_INVENTARIO[pocao_id]["nome"]
+                    tooltip __(ITENS_INVENTARIO[pocao_id]["nome"])
 
                     hbox:
 
@@ -189,7 +189,7 @@ screen painel_alquimia_md():
                             fit="contain"
                         )
 
-                        text ITENS_INVENTARIO[pocao_id]["nome"]:
+                        text __(ITENS_INVENTARIO[pocao_id]["nome"]):
 
                             yalign 0.5
                             xmaximum 260
@@ -228,7 +228,7 @@ screen painel_alquimia_md():
                     alquimia_remover_selecao_md(ingredientes_selecionados, item_id)
                 )
 
-                tooltip ITENS_INVENTARIO[item_id]["nome"]
+                tooltip __(ITENS_INVENTARIO[item_id]["nome"])
 
                 add Transform(
                     IMAGENS_ITENS[item_id],
@@ -286,7 +286,7 @@ screen painel_alquimia_md():
                     ingredientes_selecionados + (item_id,)
                 )
 
-                tooltip ITENS_INVENTARIO[item_id]["nome"]
+                tooltip __(ITENS_INVENTARIO[item_id]["nome"])
 
                 fixed:
 
@@ -1201,7 +1201,7 @@ screen minigame_forja_md(jogo):
                     bold True
                     color "#E9C477"
 
-                text CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]:
+                text __(CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]):
 
                     xalign 0.5
                     size 32
@@ -1478,7 +1478,7 @@ screen painel_blacksmith_md():
                                 size 14
                                 color "#D9C7AD"
 
-                    text dados["nome"]:
+                    text __(dados["nome"]):
 
                         yalign 0.5
                         xmaximum 260
@@ -1526,7 +1526,7 @@ screen painel_blacksmith_md():
 
                 )
 
-                tooltip ITENS_INVENTARIO[item_id]["nome"]
+                tooltip __(ITENS_INVENTARIO[item_id]["nome"])
 
                 add Transform(
 
@@ -1574,7 +1574,7 @@ screen painel_blacksmith_md():
 
             else:
 
-                text equipamento["nome"]:
+                text __(equipamento["nome"]):
 
                     xalign 0.5
                     yalign 0.5
@@ -1625,7 +1625,7 @@ screen painel_blacksmith_md():
 
                 )
 
-                tooltip ITENS_INVENTARIO[item_id]["nome"]
+                tooltip __(ITENS_INVENTARIO[item_id]["nome"])
 
                 fixed:
 
@@ -2044,7 +2044,7 @@ screen painel_destilaria_md():
 
                                 xysize (380, 49)
 
-                            text RECEITAS_DESTILARIA_MD[bebida_id]["nome"]:
+                            text __(RECEITAS_DESTILARIA_MD[bebida_id]["nome"]):
 
                                 xpos 24
                                 ypos 24
@@ -2148,7 +2148,7 @@ screen painel_destilaria_md():
         # INFORMACOES DA BEBIDA
         # ==========================================
 
-        text receita["nome"]:
+        text __(receita["nome"]):
 
             xpos 510
             ypos 193
@@ -2867,7 +2867,7 @@ screen minigame_destilaria_md(jogo):
                     bold True
                     color "#E9C477"
 
-                text RECEITAS_DESTILARIA_MD[jogo.bebida_id]["nome"]:
+                text __(RECEITAS_DESTILARIA_MD[jogo.bebida_id]["nome"]):
 
                     xalign 0.5
                     size 32
