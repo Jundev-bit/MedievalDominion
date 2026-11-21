@@ -1228,9 +1228,15 @@ init python:
             .get(etapa, {})
             .get(faixa, [])
         )
+        nome = pessoa.get("nome", "Personagem") if pessoa else "Personagem"
         if isinstance(roteiro, str):
-            nome = pessoa.get("nome", "Personagem") if pessoa else "Personagem"
             return [(nome, roteiro)]
+        if not roteiro:
+            # Roteiro padrao editavel para novos personagens.
+            return [
+                ("Alaric", "Escreva aqui a primeira fala de Alaric."),
+                (nome, "Escreva aqui a resposta de {}.".format(nome)),
+            ]
         return [(item[0], item[1]) for item in roteiro
                 if isinstance(item, (tuple, list)) and len(item) >= 2]
 
