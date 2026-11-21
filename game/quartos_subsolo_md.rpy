@@ -10,6 +10,9 @@
 # Qual personagem o jogador escolheu ao entrar no quarto.
 default quarto_escravo_selecionado_md = None
 
+# Desfecho escolhido na galeria; reinicia ao abrir uma nova pose.
+default desfecho_cena_subsolo_md = None
+
 init python:
 
     def subsolo_imagem_quarto_md(personagem):
@@ -392,6 +395,7 @@ screen painel_intimidade_quarto_md():
                         sensitive bool(arquivos)
                         # Fecha os paineis escuros enquanto a imagem aparece.
                         action [
+                            SetVariable("desfecho_cena_subsolo_md", None),
                             Hide("painel_intimidade_quarto_md"),
                             Hide("conversa_personagem_quarto_md"),
                             Show("visualizador_cena_quarto_md",
@@ -441,47 +445,46 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
             size 32
             color "#FFFFFF"
 
-    frame:
-        xpos 40
-        ypos 30
-        background Solid("#251018E8")
-        padding (20, 12)
+    # Sem barra de navegacao no topo: a arte permanece livre.
+    # Esc fecha a cena; os controles de progressao ficam no dialogo.
 
-        hbox:
-            spacing 25
+    # Ao alcancar a imagem de climax, exibe a escolha de desfecho.
+    # Nao ha conteudo novo nesta escolha: o visualizador continua
+    # usando as imagens e os roteiros ja cadastrados.
+    if arquivo_atual and etapa_atual == "climax" and desfecho_cena_subsolo_md is None:
+        frame:
+            xalign 0.5
+            yalign 0.67
+            xsize 600
+            padding (32, 28)
+            background Solid("#251018CC")
 
-            textbutton "Voltar ao menu":
-                text_size 25
-                action [
-                    Hide("visualizador_cena_quarto_md"),
-                    Show("conversa_personagem_quarto_md"),
-                    Show("painel_intimidade_quarto_md")
-                ]
+            vbox:
+                xalign 0.5
+                spacing 22
 
-            if arquivos:
-                text "Imagem {} / {}  |  Fala {} / {}".format(
-                    posicao + 1, len(arquivos),
-                    passo + 1 if falas else 0, len(falas)
-                ):
-                    yalign 0.5
-                    size 24
-                    color "#F1E8D8"
+                text "Escolha o desfecho":
+                    xalign 0.5
+                    size 29
+                    bold True
+                    color "#E9C477"
 
-                if posicao > 0 or passo > 0:
-                    textbutton "Anterior":
-                        text_size 25
-                        action If(
-                            passo > 0,
-                            Show("visualizador_cena_quarto_md", categoria=categoria,
-                                indice=posicao, dialogo_indice=passo - 1),
-                            Show("visualizador_cena_quarto_md", categoria=categoria,
-                                indice=posicao - 1, dialogo_indice=0)
-                        )
+                textbutton "Cum inside":
+                    xalign 0.5
+                    text_size 26
+                    action SetVariable("desfecho_cena_subsolo_md", "inside")
+
+                textbutton "Cum outside":
+                    xalign 0.5
+                    text_size 26
+                    action SetVariable("desfecho_cena_subsolo_md", "outside")
 
     # CAIXA DE DIALOGO DA GALERIA: edite ypos, xsize, ysize e a cor.
     # Na cor #25101899, os ultimos dois digitos (99) definem a opacidade.
     # 00 = invisivel, FF = opaco; por exemplo 66 e mais transparente.
-    if arquivo_atual and pessoa is not None:
+    if arquivo_atual and pessoa is not None and (
+        etapa_atual != "climax" or desfecho_cena_subsolo_md is not None
+    ):
         frame:
             xalign 0.5
             ypos 870
@@ -510,33 +513,56 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0):
 
                 hbox:
                     spacing 18
+
+                    if passo > 0:
+                        textbutton "Anterior":
+                            text_size 21
+                            action Show(
+                                "visualizador_cena_quarto_md",
+                                categoria=categoria,
+                                indice=posicao,
+                                dialogo_indice=passo - 1
+                            )
+
                     if tem_mais_fala:
                         textbutton "Continuar":
                             text_size 21
-                            action Show("visualizador_cena_quarto_md",
-                                        categoria=categoria, indice=posicao,
-                                        dialogo_indice=passo + 1)
+                            action Show(
+                                "visualizador_cena_quarto_md",
+                                categoria=categoria,
+                                indice=posicao,
+                                dialogo_indice=passo + 1
+                            )
                     elif tem_proxima_imagem:
                         textbutton "Proxima imagem":
                             text_size 21
-                            action Show("visualizador_cena_quarto_md",
-                                        categoria=categoria, indice=posicao + 1,
-                                        dialogo_indice=0)
+                            action [
+                                SetVariable("desfecho_cena_subsolo_md", None),
+                                Show(
+                                    "visualizador_cena_quarto_md",
+                                    categoria=categoria,
+                                    indice=posicao + 1,
+                                    dialogo_indice=0
+                                )
+                            ]
                     else:
                         textbutton "Finalizar":
                             text_size 21
                             action [
+                                SetVariable("desfecho_cena_subsolo_md", None),
                                 Hide("visualizador_cena_quarto_md"),
                                 Show("conversa_personagem_quarto_md"),
                                 Show("painel_intimidade_quarto_md")
                             ]
 
     key "K_ESCAPE" action [
+        SetVariable("desfecho_cena_subsolo_md", None),
         Hide("visualizador_cena_quarto_md"),
         Show("conversa_personagem_quarto_md"),
         Show("painel_intimidade_quarto_md")
     ]
     key "game_menu" action [
+        SetVariable("desfecho_cena_subsolo_md", None),
         Hide("visualizador_cena_quarto_md"),
         Show("conversa_personagem_quarto_md"),
         Show("painel_intimidade_quarto_md")
