@@ -174,21 +174,3 @@ screen botao_avancar_periodo_md():
             if periodo_noturno_md()
             else "Avançar período"
         )
-
-
-    # EXIBIR TEXTO DURANTE A NOITE
-
-    if periodo_noturno_md():
-
-        textbutton "Dormir":
-
-            xpos 735
-            ypos 62
-
-            background None
-
-            text_size 30
-            text_color "#E9C477"
-            text_hover_color "#FFFFFF"
-
-            action Function(avancar_periodo_md)

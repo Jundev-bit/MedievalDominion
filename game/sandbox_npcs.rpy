@@ -168,8 +168,8 @@ screen exploracao_salao():
                     xysize=(125, 125),
                     fit="contain"
                 )
-                xpos 986
-                ypos 445
+                xpos 1190
+                ypos 580
                 action Function(trocar_comodo_10min, "mapa_mundo")
                 tooltip "Sair da Mansao - Highbridge"
 
