@@ -52,7 +52,7 @@ init python:
     def subsolo_entrar_quarto_md(personagem_id):
         """Fecha a lista e entra no quarto associado ao personagem."""
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
 
@@ -68,7 +68,7 @@ init python:
 
     def subsolo_conversar_quarto_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
 
@@ -84,7 +84,7 @@ init python:
 
     def subsolo_treinar_do_quarto_md(personagem_id):
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None:
+        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
             renpy.notify("Personagem indisponivel.")
             return
         renpy.store.personagem_treinamento_id_md = personagem_id
@@ -148,7 +148,7 @@ screen personagem_no_quarto_md():
     # Personagem aparece sobre o mapa do quarto e e clicavel.
     if comodo_atual == "quarto_escravo":
         $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
-        if pessoa is not None:
+        if subsolo_personagem_adquirido_md(pessoa):
             $ imagem = subsolo_imagem_quarto_md(pessoa)
             if imagem:
                 imagebutton:
@@ -422,7 +422,7 @@ screen painel_quartos_subsolo_md():
                 size 26
                 color "#F1E8D8"
 
-            if not personagens_subsolo_md:
+            if not subsolo_personagens_disponiveis_md():
                 text "Nenhum personagem disponivel.":
                     xalign 0.5
                     size 29
@@ -439,7 +439,7 @@ screen painel_quartos_subsolo_md():
                     vbox:
                         spacing 15
 
-                        for personagem in personagens_subsolo_md:
+                        for personagem in subsolo_personagens_disponiveis_md():
                             $ imagem = subsolo_imagem_quarto_md(personagem)
                             $ obediencia = personagem.get("obediencia", 0)
                             $ disponivel_treino = subsolo_pode_treinar_md(personagem)
@@ -494,9 +494,103 @@ screen painel_quartos_subsolo_md():
                                                 personagem["id"]
                                             )
 
-            textbutton "Voltar ao Subsolo":
+            hbox:
                 xalign 0.5
-                text_size 27
-                action Hide("painel_quartos_subsolo_md")
+                spacing 25
+                textbutton "Catalogo de personagens":
+                    text_size 27
+                    action Show("painel_catalogo_subsolo_md")
+
+                textbutton "Voltar ao Subsolo":
+                    text_size 27
+                    action Hide("painel_quartos_subsolo_md")
 
     key "K_ESCAPE" action Hide("painel_quartos_subsolo_md")
+
+
+# Catalogo automatico de novos personagens com quarto bloqueado.
+screen painel_catalogo_subsolo_md():
+    modal True
+    zorder 240
+
+    add Solid("#000000D9")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1130
+        padding (40, 32)
+        background Solid("#251018F7")
+
+        vbox:
+            spacing 20
+
+            text "CATALOGO DO SUBSOLO":
+                xalign 0.5
+                size 42
+                bold True
+                color "#E9C477"
+
+            text "Retratos encontrados em game/images/slaves/.":
+                xalign 0.5
+                size 25
+                color "#F1E8D8"
+
+            if not subsolo_personagens_catalogo_md():
+                text "Nenhuma personagem aguardando aquisicao.":
+                    xalign 0.5
+                    size 27
+                    color "#FFFFFF"
+
+            else:
+                viewport:
+                    xsize 1040
+                    ysize 610
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+
+                    vbox:
+                        spacing 15
+
+                        for pessoa in subsolo_personagens_catalogo_md():
+                            $ retrato = subsolo_imagem_quarto_md(pessoa)
+                            $ preco = pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
+
+                            frame:
+                                xsize 980
+                                background Solid("#3B2933")
+                                padding (15, 15)
+
+                                hbox:
+                                    spacing 24
+
+                                    if retrato:
+                                        add Transform(retrato, xysize=(165, 205), fit="contain")
+                                    else:
+                                        text "Sem retrato":
+                                            size 23
+
+                                    vbox:
+                                        spacing 12
+
+                                        text pessoa.get("nome", "Sem nome"):
+                                            size 31
+                                            bold True
+                                            color "#FFFFFF"
+
+                                        text "Custo: {} ouro".format(formatar_ouro(preco)):
+                                            size 26
+                                            color "#E9C477"
+
+                                        textbutton "Adquirir e liberar quarto":
+                                            text_size 25
+                                            sensitive ouro >= preco
+                                            action Function(subsolo_adquirir_personagem_md, pessoa["id"])
+
+            textbutton "Voltar":
+                xalign 0.5
+                text_size 28
+                action Hide("painel_catalogo_subsolo_md")
+
+    key "K_ESCAPE" action Hide("painel_catalogo_subsolo_md")
