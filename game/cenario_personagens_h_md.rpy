@@ -10,6 +10,17 @@
 # Os cliques continuam na tela exploracao_salao (camada screens).
 # ==============================================================
 
+# Posicao e zoom do retrato quando o jogador conversa com Silas.
+# Edite APENAS estes valores para ajustar a apresentacao.
+init python:
+    SILAS_VISUAL_CONVERSA_MD = {
+        "imagem": "images/npcs/Silas_normal_half.png",
+        "tamanho": (620, 900),
+        "xpos": 100,
+        "ypos": 300,
+    }
+
+
 screen cenario_personagens_h_md(comodo=None):
 
     # Cada troca de comodo recebe um parametro novo. Isso evita que
