@@ -19,6 +19,7 @@ label after_load:
 
     # FECHAR SELECAO DE QUARTOS DO SUBSOLO (saves antigos incluidos)
     hide screen painel_quartos_subsolo_md
+    hide screen painel_catalogo_subsolo_md
     hide screen conversa_personagem_quarto_md
     hide screen painel_intimidade_quarto_md
     hide screen visualizador_cena_quarto_md
