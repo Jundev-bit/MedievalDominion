@@ -1,26 +1,79 @@
 # ==========================================
 # MEDIEVAL DOMINION - PERSONAGENS DO SUBSOLO
 # ==========================================
-# Cadastro de teste e progresso persistente.
-# Este arquivo NAO substitui treinamento_global.rpy.
-
-# Substituir o personagem de teste por personagens reais quando
-# o cadastro/aquisicao estiver implementado.
+# Cadastro persistente de personagens do subsolo.
+# Retratos carregados de game/images/slaves/ (plural).
 default personagens_subsolo_md = [
     {
-        "id": "teste_01",
-        "nome": "Personagem de teste",
+        "id": "nami",
+        "nome": "Nami",
+        "imagem": "Nami.jfif",
         "habilidades": {"chicote": 0},
         "obediencia": 0,
         "ultimo_treino_dia_md": -1,
+        "ultimo_dialogo_dia_md": -1,
+        "treinos_concluidos": 0,
+        "treinos_falhos": 0,
+    },
+    {
+        "id": "robin",
+        "nome": "Robin",
+        "imagem": "Robin.jfif",
+        "habilidades": {"chicote": 0},
+        "obediencia": 0,
+        "ultimo_treino_dia_md": -1,
+        "ultimo_dialogo_dia_md": -1,
         "treinos_concluidos": 0,
         "treinos_falhos": 0,
     },
 ]
 
 default personagem_treinamento_id_md = None
+default origem_treino_subsolo_md = "lista"
 
 init python:
+
+    def subsolo_sincronizar_personagens_md():
+        """Migra saves antigos sem sobrescrever obediencia nem treinos."""
+        modelos = (
+            ("nami", "Nami", "Nami.jfif"),
+            ("robin", "Robin", "Robin.jfif"),
+        )
+        personagens = renpy.store.personagens_subsolo_md
+        por_id = {p.get("id"): p for p in personagens}
+
+        for ident, nome, imagem in modelos:
+            if ident not in por_id:
+                personagens.append({
+                    "id": ident,
+                    "nome": nome,
+                    "imagem": imagem,
+                    "habilidades": {"chicote": 0},
+                    "obediencia": 0,
+                    "ultimo_treino_dia_md": -1,
+                    "ultimo_dialogo_dia_md": -1,
+                    "treinos_concluidos": 0,
+                    "treinos_falhos": 0,
+                })
+            else:
+                p = por_id[ident]
+                p.setdefault("nome", nome)
+                p["imagem"] = imagem
+                p.setdefault("obediencia", 0)
+                p.setdefault("ultimo_treino_dia_md", -1)
+                p.setdefault("ultimo_dialogo_dia_md", -1)
+
+        # Conserva qualquer personagem de teste ja treinado no save.
+        personagens[:] = [
+            p for p in personagens
+            if not (
+                p.get("id") == "teste_01"
+                and p.get("obediencia", 0) == 0
+                and p.get("treinos_concluidos", 0) == 0
+                and p.get("treinos_falhos", 0) == 0
+                and p.get("ultimo_treino_dia_md", -1) == -1
+            )
+        ]
 
     def subsolo_buscar_personagem_md(personagem_id=None):
         if personagem_id is None:
