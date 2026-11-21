@@ -76,7 +76,8 @@ screen exploracao_salao():
 
         key "console" action Function(abrir_console_sandbox_md)
 
-    add imagem_cenario_mansao(comodo_atual) xysize (1920, 1080)
+    # O cenario e desenhado em cenario_personagens_h_md (camada master).
+    # Assim permanece visivel quando o jogador pressiona H.
 
     # Verifica automaticamente as obras concluidas
     if obras_reforma:
@@ -233,10 +234,7 @@ screen conversa_silas(em_master=False):
 
     add Solid("#00000088")
 
-        # Sprite da Silas sempre visivel com diferentes resolucoes de imagem.
-    add Transform("images/npcs/Silas_normal.png", xysize=(620, 900), fit="contain"):
-        xpos 5
-        ypos 140
+    # O retrato de Silas e exibido na camada master, inclusive com H.
 
     frame:
         xpos 650
