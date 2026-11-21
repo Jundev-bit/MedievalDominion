@@ -153,6 +153,30 @@ screen exploracao_salao():
                     ypos 190
                     action Show("armazem_deposito")
 
+        # SETA NORTE NA PORTA PRINCIPAL: acesso ao mundo aberto.
+        # Ajuste xpos/ypos se quiser mover a seta sobre a porta.
+        if comodo_atual == "salao":
+
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(115, 115),
+                    fit="contain"
+                )
+                hover Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(125, 125),
+                    fit="contain"
+                )
+                xpos 986
+                ypos 445
+                action Function(trocar_comodo_10min, "mapa_mundo")
+                tooltip "Sair da Mansao - Highbridge"
+
+        # Clique nos nomes do mapa; HUD segue a mesma de sempre.
+        if comodo_atual == "mapa_mundo":
+            use pontos_mapa_highbridge_md
+
         # SETA PARA SUBIR A ESCADA DO HALL
         if comodo_atual == "salao":
 
