@@ -67,10 +67,48 @@ init python:
         renpy.restart_interaction()
 
 
+    def sincronizar_cenario_autoreload_md():
+        """
+        Corrige o cenario antigo ao salvar .rpy com o autoreload ligado.
+
+        A exploracao fica na camada screens, mas o fundo e os sprites
+        ficam na master para continuar visiveis ao pressionar H.
+        O autoreload pode restaurar o parametro "comodo" antigo do
+        screen na master (ex.: salao), mesmo com comodo_atual=subsolo.
+        """
+        atual = renpy.store.comodo_atual
+        tela = renpy.get_screen("cenario_personagens_h_md", layer="master")
+        anterior = None
+
+        if tela is not None:
+            try:
+                anterior = renpy.get_screen_variable(
+                    "comodo",
+                    screen="cenario_personagens_h_md",
+                    layer="master"
+                )
+            except (KeyError, NameError, AttributeError):
+                anterior = None
+
+        if tela is None or anterior != atual:
+            renpy.show_screen(
+                "cenario_personagens_h_md",
+                _layer="master",
+                comodo=atual
+            )
+            renpy.restart_interaction()
+
+
 screen exploracao_salao():
 
     zorder 0
     modal False
+
+    # Sincroniza o fundo apos autoreload sem sair do comodo atual.
+    # A checagem so recria o screen quando o parametro estiver errado,
+    # preservando a posicao das personagens e o funcionamento da tecla H.
+    on "show" action Function(sincronizar_cenario_autoreload_md)
+    timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
 
     if config.developer or config.console:
 
