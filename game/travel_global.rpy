@@ -143,10 +143,12 @@ screen menu_navegacao_mansao():
     elif comodo_atual in ("ferreiro"):
 
         use barra_navegacao("Voltar ao Salão", "salao", 0)
+        use barra_navegacao("Armazém", "armazem", 1)
     
     elif comodo_atual in ("destilaria"):
 
         use barra_navegacao("Armazém", "armazem", 0)
+        
     elif comodo_atual in ("sala_refeicao"):
 
         use barra_navegacao("Cozinha", "cozinha", 0)
