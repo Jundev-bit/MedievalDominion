@@ -99,8 +99,9 @@ screen menu_navegacao_mansao():
         # Os quatro estabelecimentos retornam diretamente a Praca.
         use barra_navegacao("Voltar à Praça", "mercado", 0)
 
-    elif comodo_atual == "igreja":
+    elif comodo_atual in ("igreja", "coliseu", "casa_aristocrata", "guilda_assassinos", "floresta", "mina"):
 
+        # Locais independentes de Highbridge: retorno ao mapa.
         use barra_navegacao("Voltar ao Mapa", "mapa_mundo", 0)
 
     elif comodo_atual == "salao":
