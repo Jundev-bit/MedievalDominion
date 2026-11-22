@@ -182,13 +182,9 @@ screen painel_alquimia_md():
 
                     $ nome_exibido = __(ITENS_INVENTARIO[pocao_id]["nome"])
                     $ velocidade_exibida = alquimia_multiplicador_velocidade_md(pocao_id)
-                    tooltip (
-                        nome_exibido + "  (+{}% {})".format(
-                            int(round((velocidade_exibida - 1.0) * 100)),
-                            __("velocidade")
-                        )
-                        if velocidade_exibida > 1.0 else nome_exibido
-                    )
+                    $ bonus_velocidade = int(round((velocidade_exibida - 1.0) * 100))
+                    $ dica_pocao = nome_exibido + (" (+{}% {})".format(bonus_velocidade, __("velocidade")) if bonus_velocidade > 0 else "")
+                    tooltip dica_pocao
 
                     hbox:
 
