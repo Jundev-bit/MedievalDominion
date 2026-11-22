@@ -84,6 +84,24 @@ screen menu_navegacao_mansao():
         # O HUD principal continua controlado por game/hud.rpy.
         use barra_navegacao("Voltar ao Mapa", "mapa_mundo", 0)
 
+    elif comodo_atual == "mercado":
+
+        # Mercado no mapa abre a Praca (Plaza), central comercial.
+        use barra_navegacao("Mercado de Escravos", "mercado_escravos", 0)
+        use barra_navegacao("Loja de Poções", "loja_pocoes", 1)
+        use barra_navegacao("Ferreiro", "ferreiro_cidade", 2)
+        use barra_navegacao("Loja de Mercadorias", "loja_mercadorias", 3)
+        use barra_navegacao("Voltar ao Mapa", "mapa_mundo", 4)
+
+    elif comodo_atual in ("mercado_escravos", "loja_pocoes", "ferreiro_cidade", "loja_mercadorias"):
+
+        # Os quatro estabelecimentos retornam diretamente a Praca.
+        use barra_navegacao("Voltar à Praça", "mercado", 0)
+
+    elif comodo_atual == "igreja":
+
+        use barra_navegacao("Voltar ao Mapa", "mapa_mundo", 0)
+
     elif comodo_atual == "salao":
 
         use barra_navegacao("Escritório", "escritorio", 0)
