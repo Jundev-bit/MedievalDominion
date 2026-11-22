@@ -167,6 +167,13 @@ screen painel_alquimia_md():
 
             if pocao_id in ITENS_INVENTARIO and pocao_id in IMAGENS_ITENS:
 
+                # Calcular o texto antes do button: screen properties nao
+                # podem vir depois de instrucoes Python dentro do button.
+                $ nome_exibido = __(ITENS_INVENTARIO[pocao_id]["nome"])
+                $ velocidade_exibida = alquimia_multiplicador_velocidade_md(pocao_id)
+                $ bonus_velocidade = int(round((velocidade_exibida - 1.0) * 100))
+                $ dica_pocao = nome_exibido + (" (+{}% {})".format(bonus_velocidade, __("velocidade")) if bonus_velocidade > 0 else "")
+
                 button:
 
                     xsize 375
@@ -180,10 +187,6 @@ screen painel_alquimia_md():
                         SetScreenVariable("ingredientes_selecionados", ())
                     ]
 
-                    $ nome_exibido = __(ITENS_INVENTARIO[pocao_id]["nome"])
-                    $ velocidade_exibida = alquimia_multiplicador_velocidade_md(pocao_id)
-                    $ bonus_velocidade = int(round((velocidade_exibida - 1.0) * 100))
-                    $ dica_pocao = nome_exibido + (" (+{}% {})".format(bonus_velocidade, __("velocidade")) if bonus_velocidade > 0 else "")
                     tooltip dica_pocao
 
                     hbox:
