@@ -40,6 +40,10 @@ init python:
         "pocao_mana": ("erva_azul", "erva_verde"),
         "pocao_ataque": ("erva_vermelha", "erva_azul"),
         "pocao_defesa": ("erva_verde", "erva_verde"),
+
+        # Receitas temporárias para testar novas raridades.
+        "pocao_teste_rara": ("erva_vermelha", "erva_vermelha"),
+        "pocao_teste_epica": ("erva_azul", "erva_azul"),
     }
 
 
@@ -157,7 +161,7 @@ screen painel_alquimia_md():
 
         xpos 420
         ypos 212
-        spacing 8
+        spacing 6
 
         for pocao_id in RECEITAS_ALQUIMIA_MD:
 
@@ -166,7 +170,7 @@ screen painel_alquimia_md():
                 button:
 
                     xsize 375
-                    ysize 79
+                    ysize 71
 
                     background (Solid("#D9B66A44") if pocao_selecionada == pocao_id else None)
                     hover_background Solid("#D9B66A33")
@@ -176,7 +180,15 @@ screen painel_alquimia_md():
                         SetScreenVariable("ingredientes_selecionados", ())
                     ]
 
-                    tooltip __(ITENS_INVENTARIO[pocao_id]["nome"])
+                    $ nome_exibido = __(ITENS_INVENTARIO[pocao_id]["nome"])
+                    $ velocidade_exibida = alquimia_multiplicador_velocidade_md(pocao_id)
+                    tooltip (
+                        nome_exibido + "  (+{}% {})".format(
+                            int(round((velocidade_exibida - 1.0) * 100)),
+                            __("velocidade")
+                        )
+                        if velocidade_exibida > 1.0 else nome_exibido
+                    )
 
                     hbox:
 
@@ -185,7 +197,7 @@ screen painel_alquimia_md():
 
                         add Transform(
                             IMAGENS_ITENS[pocao_id],
-                            xysize=(75, 75),
+                            xysize=(65, 65),
                             fit="contain"
                         )
 
