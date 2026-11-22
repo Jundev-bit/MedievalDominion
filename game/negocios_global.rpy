@@ -40,6 +40,10 @@ init python:
         "pocao_mana": ("erva_azul", "erva_verde"),
         "pocao_ataque": ("erva_vermelha", "erva_azul"),
         "pocao_defesa": ("erva_verde", "erva_verde"),
+
+        # Receitas temporárias para testar novas raridades.
+        "pocao_teste_rara": ("erva_vermelha", "erva_vermelha"),
+        "pocao_teste_epica": ("erva_azul", "erva_azul"),
     }
 
 
@@ -157,7 +161,7 @@ screen painel_alquimia_md():
 
         xpos 420
         ypos 212
-        spacing 8
+        spacing 6
 
         for pocao_id in RECEITAS_ALQUIMIA_MD:
 
@@ -166,7 +170,7 @@ screen painel_alquimia_md():
                 button:
 
                     xsize 375
-                    ysize 79
+                    ysize 71
 
                     background (Solid("#D9B66A44") if pocao_selecionada == pocao_id else None)
                     hover_background Solid("#D9B66A33")
@@ -176,7 +180,15 @@ screen painel_alquimia_md():
                         SetScreenVariable("ingredientes_selecionados", ())
                     ]
 
-                    tooltip __(ITENS_INVENTARIO[pocao_id]["nome"])
+                    $ nome_exibido = __(ITENS_INVENTARIO[pocao_id]["nome"])
+                    $ velocidade_exibida = alquimia_multiplicador_velocidade_md(pocao_id)
+                    tooltip (
+                        nome_exibido + "  (+{}% {})".format(
+                            int(round((velocidade_exibida - 1.0) * 100)),
+                            __("velocidade")
+                        )
+                        if velocidade_exibida > 1.0 else nome_exibido
+                    )
 
                     hbox:
 
@@ -185,7 +197,7 @@ screen painel_alquimia_md():
 
                         add Transform(
                             IMAGENS_ITENS[pocao_id],
-                            xysize=(75, 75),
+                            xysize=(65, 65),
                             fit="contain"
                         )
 
@@ -330,10 +342,13 @@ screen painel_alquimia_md():
 
         sensitive pode_criar
 
-        action [
-            Function(iniciar_qte_alquimia_md, pocao_selecionada, ingredientes_selecionados),
-            SetScreenVariable("ingredientes_selecionados", ())
-        ]
+        # O desafio ritmico substitui a antiga sequencia de setas.
+        # O proprio inicializador desconta os ingredientes e abre a tela.
+        action Function(
+            iniciar_osu_alquimia_md,
+            pocao_selecionada,
+            ingredientes_selecionados
+        )
 
         tooltip "Criar poção"
 
@@ -353,461 +368,9 @@ screen painel_alquimia_md():
     key "K_ESCAPE" action Hide("painel_alquimia_md")
 
 
-# ==========================================
-# MEDIEVAL DOMINION - MINIGAME DE ALQUIMIA
-# ==========================================
-
-init python:
-
-    import time as tempo_qte_alquimia_md
-    import math as math_qte_alquimia_md
-
-    SETAS_QTE_ALQUIMIA_MD = {
-
-        "K_UP": "images/ui/hud/seta_norte.png",
-        "K_DOWN": "images/ui/hud/seta_sul.png",
-        "K_LEFT": "images/ui/hud/seta_leste.png",
-        "K_RIGHT": "images/ui/hud/seta_oeste.png",
-
-    }
-
-
-    class AlquimiaQTEMD(object):
-
-        def __init__(self, pocao_id):
-
-            self.pocao_id = pocao_id
-
-            # CONFIGURACAO DO MINIGAME
-
-            self.quantidades = (5, 6, 7)
-
-            self.rodada = 0
-            self.posicao = 0
-            self.fase = "preparar"
-            self.mensagem = ""
-
-            # GERAR SEQUENCIAS ALEATORIAS
-
-            self.sequencias = [
-
-                tuple(
-                    renpy.random.choice(
-                        tuple(SETAS_QTE_ALQUIMIA_MD)
-                    )
-                    for i in range(quantidade)
-                )
-
-                for quantidade in self.quantidades
-
-            ]
-
-            # CONTAGEM REGRESSIVA INICIAL
-
-            self.restante = 3.0
-
-            self.prazo = (
-                tempo_qte_alquimia_md.monotonic() + 3.0
-            )
-
-
-        # ==========================================
-        # INICIAR ETAPA
-        # ==========================================
-
-        def iniciar_rodada(self):
-
-            self.fase = "jogar"
-            self.posicao = 0
-            self.restante = 3.0
-
-            self.prazo = (
-                tempo_qte_alquimia_md.monotonic() + 3.0
-            )
-
-
-        # ==========================================
-        # ATUALIZAR TEMPORIZADOR
-        # ==========================================
-
-        def atualizar(self):
-
-            if self.fase not in ("preparar", "jogar"):
-                return
-
-            self.restante = max(
-                0.0,
-                self.prazo -
-                tempo_qte_alquimia_md.monotonic()
-            )
-
-            if self.restante <= 0:
-
-                if self.fase == "preparar":
-
-                    self.iniciar_rodada()
-
-                elif self.fase == "jogar":
-
-                    self.falhar("O tempo acabou!")
-
-
-        # ==========================================
-        # VERIFICAR TECLA PRESSIONADA
-        # ==========================================
-
-        def pressionar(self, tecla):
-
-            if self.fase != "jogar":
-                return
-
-            self.atualizar()
-
-            if self.fase != "jogar":
-                return
-
-            sequencia = self.sequencias[self.rodada]
-
-            # TECLA INCORRETA
-
-            if tecla != sequencia[self.posicao]:
-
-                self.falhar("Sequência incorreta!")
-
-                return
-
-            # TECLA CORRETA
-
-            self.posicao += 1
-
-            # ETAPA CONCLUIDA
-
-            if self.posicao >= len(sequencia):
-
-                if self.rodada == 2:
-
-                    if alquimia_finalizar_md(self.pocao_id):
-
-                        self.fase = "sucesso"
-
-                        self.mensagem = (
-                            ITENS_INVENTARIO[self.pocao_id]["nome"]
-                            + " criada com sucesso!"
-                            + "\nIngredientes consumidos."
-                            + "\nPoção enviada ao inventário pessoal."
-                        )
-
-                    else:
-
-                        self.falhar("Não foi possível fabricar a poção.")
-
-                else:
-
-                    self.rodada += 1
-
-                    self.iniciar_rodada()
-
-
-        # ==========================================
-        # FALHA NO MINIGAME
-        # ==========================================
-
-        def falhar(self, motivo):
-
-            self.fase = "falha"
-
-            self.mensagem = (
-                motivo
-                + "\nNenhuma poção foi criada."
-                + "\nOs ingredientes foram perdidos."
-            )
-
-            self.restante = 0.0
-
-
-    # ABRIR MINIGAME
-
-    def iniciar_qte_alquimia_md(pocao_id, selecionados):
-
-        if renpy.get_screen("qte_alquimia_md"):
-            return
-
-        if not alquimia_pode_iniciar_md(
-            pocao_id,
-            selecionados
-        ):
-            return
-
-        # PREPARAR MINIGAME
-
-        jogo = AlquimiaQTEMD(pocao_id)
-
-        # CONSUMIR INGREDIENTES DO ARMAZEM
-
-        ingredientes = alquimia_quantidades_md(pocao_id)
-
-        if not consumir_armazem(ingredientes):
-            return
-
-        # INICIAR MINIGAME
-
-        renpy.show_screen(
-            "qte_alquimia_md",
-            jogo=jogo
-        )
-
-        renpy.restart_interaction()
-
-
-# ==========================================
-# INTERFACE DO MINIGAME
-# ==========================================
-
-screen qte_alquimia_md(jogo):
-
-    modal True
-    zorder 300
-
-    add Solid("#000000CC")
-
-    # TEMPORIZADOR EM TEMPO REAL
-
-    if jogo.fase in ("preparar", "jogar"):
-
-        timer 0.05 repeat True modal True action Function(
-            jogo.atualizar
-        )
-
-
-    # ==========================================
-    # CONTAGEM REGRESSIVA
-    # ==========================================
-
-    if jogo.fase == "preparar":
-
-        vbox:
-
-            xalign 0.5
-            yalign 0.5
-            spacing 25
-
-            text "PREPARE-SE":
-
-                xalign 0.5
-                size 55
-                bold True
-                color "#E9C477"
-
-            text str(
-                int(math_qte_alquimia_md.ceil(jogo.restante))
-            ):
-
-                xalign 0.5
-                size 150
-                bold True
-                color "#F4D9A0"
-
-            text "Pressione as setas na ordem correta":
-
-                xalign 0.5
-                size 30
-                color "#FFFFFF"
-
-
-    # ==========================================
-    # MINIGAME ATIVO
-    # ==========================================
-
-    elif jogo.fase == "jogar":
-
-        key "K_UP" action Function(
-            jogo.pressionar, "K_UP"
-        )
-
-        key "K_DOWN" action Function(
-            jogo.pressionar, "K_DOWN"
-        )
-
-        key "K_LEFT" action Function(
-            jogo.pressionar, "K_LEFT"
-        )
-
-        key "K_RIGHT" action Function(
-            jogo.pressionar, "K_RIGHT"
-        )
-
-
-        frame:
-
-            xalign 0.5
-            yalign 0.5
-
-            xsize 1100
-
-            padding (45, 40)
-
-            background Solid("#251018F5")
-
-            vbox:
-
-                spacing 35
-                xalign 0.5
-
-                text "ALQUIMIA":
-
-                    xalign 0.5
-                    size 45
-                    bold True
-                    color "#E9C477"
-
-
-                text "Etapa {}/3".format(jogo.rodada + 1):
-
-                    xalign 0.5
-                    size 32
-                    color "#F4D9A0"
-
-
-                # TEMPO RESTANTE
-
-                text "{:.1f} segundos".format(jogo.restante):
-
-                    xalign 0.5
-                    size 38
-
-                    color (
-                        "#FF5555"
-                        if jogo.restante <= 1
-                        else "#F4D9A0"
-                    )
-
-
-                # BARRA DE TEMPO
-
-                bar:
-
-                    value StaticValue(
-                        jogo.restante, 3.0
-                    )
-
-                    xalign 0.5
-                    xsize 850
-                    ysize 20
-
-                    left_bar Solid("#D6AD54")
-                    right_bar Solid("#4A2525")
-
-
-                # SEQUENCIA DE SETAS
-
-                hbox:
-
-                    xalign 0.5
-                    spacing 15
-
-                    for i, tecla in enumerate(
-                        jogo.sequencias[jogo.rodada]
-                    ):
-
-                        frame:
-
-                            xsize 110
-                            ysize 110
-
-                            padding (10, 10)
-
-                            background Solid(
-                                "#285A39"
-                                if i < jogo.posicao
-                                else "#765326"
-                                if i == jogo.posicao
-                                else "#35251D"
-                            )
-
-                            add Transform(
-                                SETAS_QTE_ALQUIMIA_MD[tecla],
-                                xysize=(80, 80),
-                                fit="contain"
-                            ):
-
-                                xalign 0.5
-                                yalign 0.5
-
-
-                text "Pressione as setas na ordem apresentada":
-
-                    xalign 0.5
-                    size 26
-                    color "#FFFFFF"
-
-
-    # ==========================================
-    # RESULTADO FINAL
-    # ==========================================
-
-    else:
-
-        frame:
-
-            xalign 0.5
-            yalign 0.5
-
-            xsize 850
-
-            padding (45, 40)
-
-            background Solid("#251018F5")
-
-            vbox:
-
-                xalign 0.5
-                spacing 30
-
-                text (
-                    "SUCESSO!"
-                    if jogo.fase == "sucesso"
-                    else "FALHA!"
-                ):
-
-                    xalign 0.5
-                    size 60
-                    bold True
-
-                    color (
-                        "#69D68B"
-                        if jogo.fase == "sucesso"
-                        else "#FF5555"
-                    )
-
-
-                text jogo.mensagem:
-
-                    xalign 0.5
-                    xmaximum 760
-                    text_align 0.5
-                    size 34
-                    color "#F4D9A0"
-
-
-                textbutton "Voltar":
-
-                    xalign 0.5
-                    text_size 30
-
-                    action Hide("qte_alquimia_md")
-
-
-    # CANCELAR MINIGAME
-
-    key "game_menu" action If(
-        jogo.fase in ("preparar", "jogar"),
-        Function(jogo.falhar, "Tentativa cancelada."),
-        Hide("qte_alquimia_md")
-    )
-
-    key "rollback" action NullAction()
-    key "rollforward" action NullAction()
-
+# O antigo QTE de setas foi substituido pelo desafio de circulos
+# definido em game/alquimia_ritmo_md.rpy. Ingredientes e receita
+# permanecem gerenciados pelas funcoes acima.
 
 
 # ==========================================

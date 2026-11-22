@@ -132,6 +132,27 @@ init python:
             "descricao": "Uma poção que fortalece a resistência física.",
             "utilidade": "Aumenta temporariamente a defesa.",
             "categoria": "Poção"
+        },
+
+        # Poções temporárias para testar a velocidade do minigame.
+        # O atributo raridade é apenas informativo; a velocidade
+        # é definida pelo ID em alquimia_ritmo_md.rpy.
+        "pocao_teste_rara": {
+            "nome": "Poção Rara (Teste)",
+            "curto": "Rara",
+            "descricao": "Poção de teste da raridade rara.",
+            "utilidade": "Teste do desafio de alquimia com velocidade 20% maior.",
+            "categoria": "Poção",
+            "raridade": "rara"
+        },
+
+        "pocao_teste_epica": {
+            "nome": "Poção Épica (Teste)",
+            "curto": "Épica",
+            "descricao": "Poção de teste da raridade épica.",
+            "utilidade": "Teste do desafio de alquimia com velocidade 30% maior.",
+            "categoria": "Poção",
+            "raridade": "epica"
         }
 
     })
@@ -140,7 +161,11 @@ init python:
         "pocao_vida": "images/items/potions/pot_vid.png",
         "pocao_mana": "images/items/potions/pot_man.png",
         "pocao_ataque": "images/items/potions/pot_ata.png",
-        "pocao_defesa": "images/items/potions/pot_def.png"
+        "pocao_defesa": "images/items/potions/pot_def.png",
+
+        # Reutiliza ícones existentes até as artes definitivas.
+        "pocao_teste_rara": "images/items/potions/pot_ata.png",
+        "pocao_teste_epica": "images/items/potions/pot_def.png"
     })
 
 
