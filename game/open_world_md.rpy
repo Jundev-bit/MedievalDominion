@@ -82,6 +82,38 @@ init python:
             "evening": "loja_mercadorias_gerais_evening_1920x1080.png",
             "noite": "loja_mercadorias_gerais_noite_1920x1080.png",
         },
+        # Novos cenarios do push "mais cenas" (22/11/2026).
+        "coliseu": {
+            "manha": "coliseu_manha.png",
+            "tarde": "coliseu_tarde.png",
+            "evening": "coliseu_entardecer.png",
+            "noite": "coliseu_noite.png",
+        },
+        "casa_aristocrata": {
+            "manha": "Aristocrata_house_manha.png",
+            "tarde": "Aristocrata_house_tarde.png",
+            "evening": "Aristocrata_house_evening.png",
+            "noite": "Aristocrata_house_noite.png",
+        },
+        "guilda_assassinos": {
+            "manha": "guilda_assassinos_manha.png",
+            "tarde": "guilda_assassinos_tarde.png",
+            "evening": "guilda_assassinos_entardecer.png",
+            "noite": "guilda_assassinos_noite.png",
+        },
+        "floresta": {
+            "manha": "floresta_manha.png",
+            "tarde": "floresta_tarde.png",
+            "evening": "floresta_evening.png",
+            "noite": "floresta_noite.png",
+        },
+        # Ainda existe somente mina.png: usa a mesma arte em todos os horarios.
+        "mina": {
+            "manha": "mina.png",
+            "tarde": "mina.png",
+            "evening": "mina.png",
+            "noite": "mina.png",
+        },
     }
 
     def imagem_open_world_md(local):
@@ -135,7 +167,7 @@ screen pontos_mapa_highbridge_md():
                 if local_id == "mansao_valerius":
                     action Function(trocar_comodo_10min, "salao")
                 elif local_id in ARQUIVOS_OPEN_WORLD_MD:
-                    # Mercado leva a Plaza; a Igreja e a Taverna tambem abrem.
+                    # Cada destino com imagem cadastrada abre seu proprio cenario.
                     action Function(trocar_comodo_10min, local_id)
                 else:
                     action Show("painel_local_em_breve_md", nome_local=nome)
