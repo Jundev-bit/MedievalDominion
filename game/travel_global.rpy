@@ -35,7 +35,8 @@ screen barra_navegacao(nome, destino, posicao):
 
     button:
         xpos 35
-        ypos (800 + posicao * 65)
+        # Cinco escolhas da Praca devem caber em 1920x1080.
+        ypos (600 + posicao * 90 if comodo_atual == "mercado" else 800 + posicao * 65)
 
         xsize 420
         ysize 90
