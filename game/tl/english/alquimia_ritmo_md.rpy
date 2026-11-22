@@ -42,3 +42,33 @@ translate english strings:
 
     old "Tentativa cancelada. Ingredientes consumidos."
     new "Attempt canceled. Ingredients consumed."
+
+    old "velocidade"
+    new "speed"
+
+    old "Velocidade: {}%"
+    new "Speed: {}%"
+
+    old "Poção Rara (Teste)"
+    new "Rare Potion (Test)"
+
+    old "Poção Épica (Teste)"
+    new "Epic Potion (Test)"
+
+    old "Poção de teste da raridade rara."
+    new "A test potion of rare rarity."
+
+    old "Poção de teste da raridade épica."
+    new "A test potion of epic rarity."
+
+    old "Teste do desafio de alquimia com velocidade 20% maior."
+    new "Tests the alchemy rhythm challenge at 20% higher speed."
+
+    old "Teste do desafio de alquimia com velocidade 30% maior."
+    new "Tests the alchemy rhythm challenge at 30% higher speed."
+
+    old "Rara"
+    new "Rare"
+
+    old "Épica"
+    new "Epic"
