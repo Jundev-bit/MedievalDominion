@@ -27,30 +27,91 @@ init python:
         ("mina", "Mina", 1305, 870, 200, 78),
     )
 
-    # Os quatro arquivos para cada local ja existem no repositorio.
-    # Manha    06:00-11:59
-    # Tarde    12:00-16:59
-    # Evening  17:00-18:59
-    # Noite    19:00-05:59
+    # Arquivos EXATOS confirmados em images/backgrounds/exterior/.
+    # Cada local recebe a variante correta segundo o relogio do jogo.
+    # Manha 06-11h | Tarde 12-16h | Evening 17-18h | Noite 19-05h.
     ARQUIVOS_OPEN_WORLD_MD = {
-        "mapa_mundo": "world_map",
-        "taverna": "taverna",
+        "mapa_mundo": {
+            "manha": "world_map_manha.png",
+            "tarde": "world_map_tarde.png",
+            "evening": "world_map_evening.png",
+            "noite": "world_map_noite.png",
+        },
+        "taverna": {
+            "manha": "taverna_manha.png",
+            "tarde": "taverna_tarde.png",
+            "evening": "taverna_evening.png",
+            "noite": "taverna_noite.png",
+        },
+        # O ponto 'Mercado' do mapa abre a Praca (Plaza).
+        "mercado": {
+            "manha": "Plaza.png",
+            "tarde": "Plaza_tarde.png",
+            "evening": "Plaza_entardecer.png",
+            "noite": "Plaza_noite.png",
+        },
+        "igreja": {
+            "manha": "igreja_salvacao.png",
+            "tarde": "igreja_salvacao_tarde.png",
+            "evening": "igreja_salvacao_evening.png",
+            "noite": "igreja_salvacao_noite.png",
+        },
+        # Estabelecimentos acessiveis pelo menu lateral da Praca.
+        "mercado_escravos": {
+            "manha": "slave_market.png",
+            "tarde": "slave_market.png",
+            "evening": "slave_market.png",
+            "noite": "slave_market.png",
+        },
+        "loja_pocoes": {
+            "manha": "loja_pocoes_manha_1920x1080.png",
+            "tarde": "loja_pocoes_tarde_1920x1080.png",
+            "evening": "loja_pocoes_evening_1920x1080.png",
+            "noite": "loja_pocoes_noite_1920x1080.png",
+        },
+        "ferreiro_cidade": {
+            "manha": "ferreiro_manha.png",
+            "tarde": "ferreiro_tarde.png",
+            "evening": "ferreiro_evening.png",
+            # Ainda nao existe ferreiro_noite.png no repositorio.
+            "noite": "ferreiro_evening.png",
+        },
+        "loja_mercadorias": {
+            "manha": "loja_mercadorias_gerais_manha_1920x1080.png",
+            "tarde": "loja_mercadorias_gerais_tarde_1920x1080.png",
+            "evening": "loja_mercadorias_gerais_evening_1920x1080.png",
+            "noite": "loja_mercadorias_gerais_noite_1920x1080.png",
+        },
     }
 
     def imagem_open_world_md(local):
-        """Retorna a variante de iluminacao correspondente ao horario."""
-        nome = ARQUIVOS_OPEN_WORLD_MD.get(local)
-        if not nome:
-            return None
+        """Resolve a iluminacao de cada cenario exterior."""
+        opcoes = ARQUIVOS_OPEN_WORLD_MD.get(local)
+        if not opcoes:
+            return "images/backgrounds/exterior/world_map_manha.png"
 
         periodo = periodo_cenario_mansao_md()
-        caminho = "images/backgrounds/exterior/{}_{}.png".format(nome, periodo)
-        if renpy.loadable(caminho):
-            return caminho
 
-        # Mantem uma imagem valida se faltar alguma variacao futura.
-        return "images/backgrounds/exterior/{}_manha.png".format(nome)
+        # Em ingles, utilizar a arte traduzida do mapa quando disponivel.
+        if local == "mapa_mundo" and _preferences.language == "english":
+            ingles = {
+                "manha": "world_map_manha_eng.png",
+                "tarde": "world_map_tarde_eng.png",
+                "noite": "world_map_night_eng.png",
+            }
+            arquivo = ingles.get(periodo)
+            if arquivo:
+                caminho = "images/backgrounds/exterior/" + arquivo
+                if renpy.loadable(caminho):
+                    return caminho
 
+        for arquivo in (opcoes.get(periodo), opcoes.get("manha")):
+            if arquivo:
+                caminho = "images/backgrounds/exterior/" + arquivo
+                if renpy.loadable(caminho):
+                    return caminho
+
+        return "images/backgrounds/exterior/world_map_manha.png"
 
 # Hotspots invisiveis por cima dos nomes ja desenhados na arte.
 # Nao cria uma segunda HUD nem substitui a navegação existente.
@@ -71,10 +132,11 @@ screen pontos_mapa_highbridge_md():
                 background Solid("#00000000")
                 hover_background Solid("#E9C47722")
 
-                if local_id == "taverna":
-                    action Function(trocar_comodo_10min, "taverna")
-                elif local_id == "mansao_valerius":
+                if local_id == "mansao_valerius":
                     action Function(trocar_comodo_10min, "salao")
+                elif local_id in ARQUIVOS_OPEN_WORLD_MD:
+                    # Mercado leva a Plaza; a Igreja e a Taverna tambem abrem.
+                    action Function(trocar_comodo_10min, local_id)
                 else:
                     action Show("painel_local_em_breve_md", nome_local=nome)
 
