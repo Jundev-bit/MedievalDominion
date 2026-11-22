@@ -237,9 +237,9 @@ init python:
         """Retorna a imagem do comodo pelo nivel de reforma e horario."""
         comodo_reforma = normalizar_comodo_reforma(comodo)
 
-        # Highbridge e a Taverna nao possuem niveis de reforma.
-        # O visual muda junto com o relogio sem afetar a HUD.
-        if comodo_reforma in ("mapa_mundo", "taverna"):
+        # Mundo aberto e estabelecimentos comerciais nao usam reformas.
+        # Todos acompanham o periodo do dia sem alterar a HUD principal.
+        if comodo_reforma in ARQUIVOS_OPEN_WORLD_MD:
             return imagem_open_world_md(comodo_reforma)
 
         if comodo_reforma in CENARIOS_REFORMA:
