@@ -9,7 +9,7 @@ init python:
         "silas": {
 
             "nome": "Silas Kaede",
-            "imagem": "images/npcs/Silas_normal.png",
+            "imagem": "silas_respirando",
             "tela_conversa": "conversa_silas",
             "variavel_conhecida": "silas_conhecida",
             "tamanho": (420, 680),

@@ -20,6 +20,15 @@ init python:
         "ypos": 300,
     }
 
+image silas_respirando = Movie(
+    play="videos/Silas_respirando.webm",
+    side_mask=True,
+    size=(704, 1056),
+    start_image="images/npcs/Silas_normal.png",
+    image="images/npcs/Silas_normal.png",
+    loop=True
+)
+
 
 screen cenario_personagens_h_md(comodo=None):
 
