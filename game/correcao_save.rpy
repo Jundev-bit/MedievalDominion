@@ -12,6 +12,7 @@ label after_load:
 
     # FECHAR MINIGAME E MENU DE ALQUIMIA
     hide screen qte_alquimia_md
+    hide screen osu_alquimia_md
     hide screen painel_alquimia_md
 
     # FECHAR MENU DO ARMAZEM
