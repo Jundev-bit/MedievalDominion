@@ -22,6 +22,16 @@ init python:
     ALQUIMIA_RITMO_NOTA_MAXIMA_MD = 100
     ALQUIMIA_RITMO_APROVACAO_MD = 60.0
 
+    # Raridades temporarias: aumenta em 20% e 30% a velocidade.
+    # Multiplicador 1.20 significa tempos originais divididos por 1.20.
+    VELOCIDADE_POCOES_ALQUIMIA_MD = {
+        "pocao_teste_rara": 1.20,
+        "pocao_teste_epica": 1.30,
+    }
+
+    def alquimia_multiplicador_velocidade_md(pocao_id):
+        return VELOCIDADE_POCOES_ALQUIMIA_MD.get(pocao_id, 1.0)
+
     PONTOS_ALQUIMIA_RITMO_MD = {
         "PERFECT": 100,
         "NICE": 75,
@@ -59,7 +69,7 @@ init python:
                 restante = self.jogo.tempo_ideal - agora
                 proporcao = max(
                     0.0,
-                    min(1.0, restante / ALQUIMIA_RITMO_APROXIMAR_MD)
+                    min(1.0, restante / self.jogo.tempo_aproximacao)
                 )
 
                 raio_centro = 54
@@ -101,6 +111,10 @@ init python:
 
         def __init__(self, pocao_id):
             self.pocao_id = pocao_id
+            self.velocidade = alquimia_multiplicador_velocidade_md(pocao_id)
+            self.tempo_aproximacao = ALQUIMIA_RITMO_APROXIMAR_MD / self.velocidade
+            self.janela_acerto = ALQUIMIA_RITMO_JANELA_MD / self.velocidade
+            self.intervalo_alvos = ALQUIMIA_RITMO_INTERVALO_MD / self.velocidade
             self.fase = "preparar"
             self.inicio = tempo_ritmo_alquimia_md.monotonic()
             self.preparar_ate = self.inicio + ALQUIMIA_RITMO_PREPARAR_MD
@@ -137,7 +151,7 @@ init python:
 
             self.alvo_x = x
             self.alvo_y = y
-            self.tempo_ideal = agora + ALQUIMIA_RITMO_APROXIMAR_MD
+            self.tempo_ideal = agora + self.tempo_aproximacao
             self.alvo_ativo = True
 
         def atualizar(self):
@@ -153,7 +167,7 @@ init python:
                 return
 
             if self.alvo_ativo:
-                if agora > self.tempo_ideal + ALQUIMIA_RITMO_JANELA_MD:
+                if agora > self.tempo_ideal + self.janela_acerto:
                     self.registrar("MISS", agora)
             elif agora >= self.proximo_alvo:
                 self.iniciar_alvo(agora)
@@ -175,13 +189,13 @@ init python:
                 return
 
             desvio = abs(agora - self.tempo_ideal)
-            if desvio <= 0.055:
+            if desvio <= 0.055 / self.velocidade:
                 nota = "PERFECT"
-            elif desvio <= 0.115:
+            elif desvio <= 0.115 / self.velocidade:
                 nota = "NICE"
-            elif desvio <= 0.190:
+            elif desvio <= 0.190 / self.velocidade:
                 nota = "OK"
-            elif desvio <= ALQUIMIA_RITMO_JANELA_MD:
+            elif desvio <= self.janela_acerto:
                 nota = "BAD"
             else:
                 nota = "MISS"
@@ -214,7 +228,7 @@ init python:
             if self.indice >= ALQUIMIA_RITMO_TOTAL_MD:
                 self.finalizar()
             else:
-                self.proximo_alvo = agora + ALQUIMIA_RITMO_INTERVALO_MD
+                self.proximo_alvo = agora + self.intervalo_alvos
 
         def finalizar(self):
             if self.fase != "jogar":
@@ -311,6 +325,10 @@ screen osu_alquimia_md(jogo):
 
             hbox:
                 spacing 48
+
+                text __("Velocidade: {}%").format(int(round(jogo.velocidade * 100))):
+                    size 24
+                    color ("#E9C477" if jogo.velocidade > 1.0 else "#FFFFFF")
 
                 text __("Alvos: {}/{}").format(jogo.indice, ALQUIMIA_RITMO_TOTAL_MD):
                     size 26
