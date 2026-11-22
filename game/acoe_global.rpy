@@ -7,16 +7,6 @@ init python:
 
     CATEGORIAS_ACOES_SILAS = {
 
-        "intimo": {
-            "nome": "Íntimo",
-            "coracoes": 2,
-            "acoes": (
-                "Beijo",
-                "Apertar peito",
-                "Apertar bunda"
-            )
-        },
-
         "servicos": {
             "nome": "Serviços",
             "coracoes": 3,
@@ -121,7 +111,6 @@ screen painel_acoes_silas():
                     xalign 0.5
 
                 for categoria_id in (
-                    "intimo",
                     "servicos",
                     "sexo"
                 ):
