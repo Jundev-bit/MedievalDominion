@@ -178,10 +178,7 @@ screen exploracao_salao():
             use pontos_mapa_highbridge_md
 
         if comodo_atual == "floresta":
-            use md_pontos_coleta_floresta   
-
-        if comodo_atual == "mina":
-            use md_pontos_coleta_mina     
+            use md_pontos_coleta_floresta    
 
         # SETA PARA SUBIR A ESCADA DO HALL
         if comodo_atual == "salao":
