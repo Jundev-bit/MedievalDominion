@@ -140,7 +140,7 @@ screen md_highbridge_hotspots(local):
                 xsize dados["w"]
                 ysize dados["h"]
                 background None
-                hover_background Solid("#FFFFFF11")
+                hover_background None
                 action [SetDict(md_highbridge_conhecidas, npc, True), Show("md_highbridge_conversa", npc=npc)]
                 tooltip "Conversar com {}".format(dados["nome"])
 
