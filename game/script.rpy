@@ -1253,7 +1253,7 @@ screen status_personagens(via_hud=False):
         $ coracoes = freya_coracoes
         $ descricao = "Ferreira de Aethelgard. Forte, competitiva e determinada."
 
-        add "images/npcs/freya_fullbody.jpg":
+        add "images/npcs/freya_normal.jpg":
             xpos 365
             ypos 140
             xysize (455, 700)
