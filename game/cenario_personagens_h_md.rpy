@@ -62,7 +62,9 @@ screen cenario_personagens_h_md(comodo=None):
 
         if (
             npc_presente_md(npc_id, local_cenario)
-            and not renpy.get_screen(dados_npc["tela_conversa"])
+            # Silas usa retrato maior enquanto conversa; outros NPCs
+            # continuam na camada master mesmo com dialogo aberto.
+            and not (npc_id == "silas" and renpy.get_screen("conversa_silas"))
         ):
             $ posicao_npc = dados_npc["posicoes"].get(local_cenario, (925, 360))
 
@@ -84,3 +86,15 @@ screen cenario_personagens_h_md(comodo=None):
         ):
             xpos 100
             ypos 300
+
+    # Mira na loja: a imagem fica na camada master e nao some com H.
+    # O botao de clique fica separado em md_mira_loja_personagem_global.
+    if local_cenario in ("loja_mercadorias", "loja_mercadoria"):
+        if renpy.loadable("images/npcs/mira_normal.png"):
+            add Transform(
+                "images/npcs/mira_normal.png",
+                xysize=(550, 730),
+                fit="contain"
+            ):
+                xpos 1040
+                ypos 220
