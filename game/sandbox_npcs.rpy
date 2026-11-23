@@ -434,11 +434,14 @@ screen conversa_silas(em_master=False):
 # Compatibilidade: saves antigos podem conter "mina_fundo".
 # Este identificador utiliza as mesmas conexoes do nivel 2.
 init python:
-    MD_ROTAS_PROFUNDIDADE = {
+    MD_ROTAS_PROFUNDIDADE_FLORESTA = {
         "floresta": ("floresta_fundo", None),
         "floresta_fundo": ("floresta_fundo_deep", "floresta"),
         "floresta_fundo_deep": ("floresta_fundo_abyss", "floresta_fundo"),
         "floresta_fundo_abyss": (None, "floresta_fundo_deep"),
+    }
+
+    MD_ROTAS_PROFUNDIDADE_MINA = {
         "mina": ("mina_deeper_2", None),
         "mina_fundo": ("mina_more_deeper_3", "mina"),
         "mina_deeper_2": ("mina_more_deeper_3", "mina"),
@@ -448,7 +451,7 @@ init python:
 
 
 screen md_navegacao_profundidade_global(local):
-    $ proximo, anterior = MD_ROTAS_PROFUNDIDADE.get(local, (None, None))
+    $ proximo, anterior = MD_ROTAS_PROFUNDIDADE_FLORESTA.get(local, (None, None))
 
     if proximo is not None:
         imagebutton:
@@ -462,7 +465,7 @@ screen md_navegacao_profundidade_global(local):
                 xysize=(155, 155),
                 fit="contain"
             )
-            xalign (0.3 if local == "floresta" else 0.4)
+            xalign (0.3 if local == "floresta" else 0.7)
             yalign 0.60
             action Function(trocar_comodo_10min, proximo)
             tooltip "Avancar para a proxima area"
@@ -483,3 +486,39 @@ screen md_navegacao_profundidade_global(local):
             yalign 0.93
             action Function(trocar_comodo_10min, anterior)
             tooltip "Voltar para a area anterior"
+
+    $ proximo, anterior = MD_ROTAS_PROFUNDIDADE_MINA.get(local, (None, None))
+
+    if proximo is not None:
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_norte.png",
+                xysize=(140, 140),
+                fit="contain"
+            )
+            hover Transform(
+                "images/ui/hud/seta_norte.png",
+                xysize=(155, 155),
+                fit="contain"
+            )
+            xalign (0.36 if local == "mina" else 0.4)
+            yalign 0.63
+            action Function(trocar_comodo_10min, proximo)
+            tooltip "Avancar para a proxima area"
+
+    if anterior is not None:
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(140, 140),
+                fit="contain"
+            )
+            hover Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(155, 155),
+                fit="contain"
+            )
+            xalign 0.5
+            yalign 0.93
+            action Function(trocar_comodo_10min, anterior)
+            tooltip "Voltar para a area anterior"        
