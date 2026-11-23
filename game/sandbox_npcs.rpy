@@ -183,86 +183,15 @@ screen exploracao_salao():
         if comodo_atual == "mina":
             use md_pontos_coleta_mina
 
-        if comodo_atual == "floresta":
-
-            imagebutton:
-                idle Transform(
-                    "images/ui/hud/seta_norte.png",
-                    xysize=(140, 140),
-                    fit="contain"
-                )
-
-                hover Transform(
-                    "images/ui/hud/seta_norte.png",
-                    xysize=(155, 155),
-                    fit="contain"
-                )
-
-                xalign 0.3
-                yalign 0.60
-
-                action Function(trocar_comodo_10min, "floresta_fundo")
-                tooltip "Ir mais fundo na floresta"    
-
-        # SETA PARA IR MAS FUNDO NA MINA
-        if comodo_atual == "mina":
-
-            imagebutton:
-                idle Transform(
-                    "images/ui/hud/seta_norte.png",
-                    xysize=(140, 140),
-                    fit="contain"
-                )
-
-                hover Transform(
-                    "images/ui/hud/seta_norte.png",
-                    xysize=(155, 155),
-                    fit="contain"
-                )
-
-                xalign 0.4
-                yalign 0.60
-
-                action Function(trocar_comodo_10min, "mina_fundo")
-                tooltip "Ir mais fundo na mina"       
-
-        # RETORNAR DA FLORESTA FUNDA PARA A ENTRADA
-        if comodo_atual == "floresta_fundo":
-
-            imagebutton:
-                idle Transform(
-                    "images/ui/hud/seta_sul.png",
-                    xysize=(140, 140),
-                    fit="contain"
-                )
-                hover Transform(
-                    "images/ui/hud/seta_sul.png",
-                    xysize=(155, 155),
-                    fit="contain"
-                )
-                xalign 0.5
-                yalign 0.93
-                action Function(trocar_comodo_10min, "floresta")
-                tooltip "Voltar ao inicio da floresta"
-
-        # RETORNAR DA MINA FUNDA PARA A ENTRADA
-        if comodo_atual == "mina_fundo":
-
-            imagebutton:
-                idle Transform(
-                    "images/ui/hud/seta_sul.png",
-                    xysize=(140, 140),
-                    fit="contain"
-                )
-                hover Transform(
-                    "images/ui/hud/seta_sul.png",
-                    xysize=(155, 155),
-                    fit="contain"
-                )
-                xalign 0.5
-                yalign 0.93
-                action Function(trocar_comodo_10min, "mina")
-                tooltip "Voltar ao inicio da mina"
+        # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
+        # A coleta permanece nas entradas; os niveis seguintes usam
+        # botoes de ida e volta e consomem 10 minutos por deslocamento.
+        if comodo_atual in (
+            "floresta", "floresta_fundo", "floresta_fundo_deep",
+            "floresta_fundo_abyss", "mina", "mina_fundo",
+            "mina_deeper_2", "mina_more_deeper_3", "mina_abyss_4"
+        ):
+            use md_navegacao_profundidade_global(comodo_atual)
 
         # SETA PARA SUBIR A ESCADA DO HALL
         if comodo_atual == "salao":
@@ -498,3 +427,59 @@ screen conversa_silas(em_master=False):
     key "K_ESCAPE" action Hide("conversa_silas")
 
 
+
+# ============================================================
+# SETAS DE EXPLORACAO - FLORESTA E MINA (4 NIVEIS)
+# ============================================================
+# Compatibilidade: saves antigos podem conter "mina_fundo".
+# Este identificador utiliza as mesmas conexoes do nivel 2.
+init python:
+    MD_ROTAS_PROFUNDIDADE = {
+        "floresta": ("floresta_fundo", None),
+        "floresta_fundo": ("floresta_fundo_deep", "floresta"),
+        "floresta_fundo_deep": ("floresta_fundo_abyss", "floresta_fundo"),
+        "floresta_fundo_abyss": (None, "floresta_fundo_deep"),
+        "mina": ("mina_deeper_2", None),
+        "mina_fundo": ("mina_more_deeper_3", "mina"),
+        "mina_deeper_2": ("mina_more_deeper_3", "mina"),
+        "mina_more_deeper_3": ("mina_abyss_4", "mina_deeper_2"),
+        "mina_abyss_4": (None, "mina_more_deeper_3"),
+    }
+
+
+screen md_navegacao_profundidade_global(local):
+    $ proximo, anterior = MD_ROTAS_PROFUNDIDADE.get(local, (None, None))
+
+    if proximo is not None:
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_norte.png",
+                xysize=(140, 140),
+                fit="contain"
+            )
+            hover Transform(
+                "images/ui/hud/seta_norte.png",
+                xysize=(155, 155),
+                fit="contain"
+            )
+            xalign (0.3 if local == "floresta" else 0.4)
+            yalign 0.60
+            action Function(trocar_comodo_10min, proximo)
+            tooltip "Avancar para a proxima area"
+
+    if anterior is not None:
+        imagebutton:
+            idle Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(140, 140),
+                fit="contain"
+            )
+            hover Transform(
+                "images/ui/hud/seta_sul.png",
+                xysize=(155, 155),
+                fit="contain"
+            )
+            xalign 0.5
+            yalign 0.93
+            action Function(trocar_comodo_10min, anterior)
+            tooltip "Voltar para a area anterior"
