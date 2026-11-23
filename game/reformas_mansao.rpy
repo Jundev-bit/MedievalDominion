@@ -255,19 +255,39 @@ init python:
                 comodo_reforma, nivel, imagem_original
             )
 
-        # Areas profundas: preferir arte propria quando disponivel,
-        # mas nunca falhar se a imagem ainda nao estiver cadastrada.
-        if comodo_reforma in ("mina_fundo", "floresta_fundo"):
-            base = "mina" if comodo_reforma == "mina_fundo" else "floresta"
+        # Mapa de artes da exploracao profunda (quatro niveis).
+        # A entrada continua usando o sistema open world ja existente.
+        # "mina_fundo" e um alias legado para o segundo nivel.
+        cenarios_profundos_md = {
+            "floresta_fundo": "floresta_fundo",
+            "floresta_fundo_deep": "floresta_fundo_deep",
+            "floresta_fundo_abyss": "floresta_fundo_abyss",
+            "mina_fundo": "mina_deeper_2",
+            "mina_deeper_2": "mina_deeper_2",
+            "mina_more_deeper_3": "mina_more_deeper_3",
+            "mina_abyss_4": "mina_abyss_4",
+        }
+
+        if comodo_reforma in cenarios_profundos_md:
+            nome = cenarios_profundos_md[comodo_reforma]
             periodo = periodo_cenario_mansao_md()
-            candidatos = (
-                "images/backgrounds/{}_{}.png".format(comodo_reforma, periodo),
-                "images/backgrounds/{}.png".format(comodo_reforma),
-            )
-            for candidato in candidatos:
+            # Aceitar tanto PNG quanto JPG/JPEG nas artes novas.
+            for candidato in (
+                "images/backgrounds/{}_{}.png".format(nome, periodo),
+                "images/backgrounds/{}_{}.jpg".format(nome, periodo),
+                "images/backgrounds/{}_{}.jpeg".format(nome, periodo),
+                "images/backgrounds/{}.png".format(nome),
+                "images/backgrounds/{}.jpg".format(nome),
+                "images/backgrounds/{}.jpeg".format(nome),
+            ):
                 if renpy.loadable(candidato):
                     return candidato
-            return imagem_open_world_md(base)
+
+            # A imagem da entrada evita KeyError e arquivo ausente,
+            # sem interferir em coleta, horario e HUD.
+            return imagem_open_world_md(
+                "mina" if comodo_reforma.startswith("mina") else "floresta"
+            )
 
         # Cenarios sem etapas de reforma permanecem como estavam.
         return CENARIOS_MANSAO[comodo]
