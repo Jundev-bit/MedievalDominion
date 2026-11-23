@@ -2928,3 +2928,184 @@ screen md_mira_loja_comercio_global(modo="comprar"):
             textbutton "Voltar":
                 action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
     key "K_ESCAPE" action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
+
+
+# ==============================================================
+# MEDIEVAL DOMINION - LOJAS ESPECIALIZADAS: LYRA E FREYA
+# ==============================================================
+# Lyra compra ervas e vende pocoes a precos elevados.
+# Freya compra minerios e vende armas a precos elevados.
+# Armas usam inventario_equipamentos; demais usam inventario_quantidades.
+
+init python:
+    MD_LOJAS_ESPECIALIZADAS = {
+        "lyra": {
+            "nome": "Lyra - Loja de Pocoes",
+            "compra": {
+                "erva_vermelha": 18,
+                "erva_azul": 22,
+                "erva_verde": 16,
+            },
+            "venda": {
+                "pocao_vida": 320,
+                "pocao_mana": 360,
+                "pocao_ataque": 580,
+                "pocao_defesa": 580,
+            },
+        },
+        "freya": {
+            "nome": "Freya - Ferraria",
+            "compra": {
+                "ferro": 35,
+                "cobre": 28,
+                "bronze": 45,
+            },
+            "venda": {
+                "espada_cobre": 850,
+                "espada_ferro": 1400,
+                "espada_aco": 2600,
+            },
+        },
+    }
+
+    def md_loja_especializada_itens(loja, modo):
+        dados = MD_LOJAS_ESPECIALIZADAS.get(loja, {})
+        tabela = dados.get("venda" if modo == "comprar" else "compra", {})
+        catalogo = CATALOGO_EQUIPAMENTOS if loja == "freya" and modo == "comprar" else ITENS_INVENTARIO
+        return [item_id for item_id in tabela if item_id in catalogo]
+
+    def md_loja_especializada_nome(loja, modo, item_id):
+        if loja == "freya" and modo == "comprar":
+            return CATALOGO_EQUIPAMENTOS[item_id]["nome"]
+        return ITENS_INVENTARIO[item_id]["nome"]
+
+    def md_loja_especializada_quantidade(loja, modo, item_id):
+        if loja == "freya" and modo == "comprar":
+            return inventario_equipamentos.get(item_id, 0)
+        return inventario_quantidades.get(item_id, 0)
+
+    def md_loja_especializada_transacao(loja, modo, item_id):
+        dados = MD_LOJAS_ESPECIALIZADAS.get(loja)
+        if not dados or modo not in ("comprar", "vender"):
+            return False
+        tabela = dados["venda" if modo == "comprar" else "compra"]
+        if item_id not in tabela:
+            return False
+        preco = tabela[item_id]
+        nome = md_loja_especializada_nome(loja, modo, item_id)
+        if modo == "comprar":
+            if renpy.store.ouro < preco:
+                renpy.notify("Ouro insuficiente.")
+                return False
+            if loja == "freya":
+                if inventario_equipamentos.get(item_id, 0) >= LIMITE_PESSOAL:
+                    renpy.notify("Limite de equipamentos atingido.")
+                    return False
+                if not gastar_ouro(preco, "Compra na ferraria de Freya"):
+                    return False
+                inventario_equipamentos[item_id] = inventario_equipamentos.get(item_id, 0) + 1
+            else:
+                if inventario_quantidades.get(item_id, 0) >= LIMITE_PESSOAL:
+                    renpy.notify("Inventario cheio para este item.")
+                    return False
+                if not gastar_ouro(preco, "Compra na loja de Lyra"):
+                    return False
+                if not adicionar_item(item_id, 1):
+                    ganhar_ouro(preco, "Estorno de compra na loja de Lyra")
+                    renpy.notify("Compra estornada: sem espaco.")
+                    return False
+            renpy.notify("Comprou 1 {}.".format(nome))
+        else:
+            if inventario_quantidades.get(item_id, 0) < 1:
+                renpy.notify("Voce nao possui esse material.")
+                return False
+            if not remover_item(item_id, 1):
+                renpy.notify("Nao foi possivel vender este material.")
+                return False
+            ganhar_ouro(preco, "Venda de material para {}".format(loja.capitalize()))
+            renpy.notify("Vendeu 1 {}.".format(nome))
+        renpy.restart_interaction()
+        return True
+
+
+# Somente a area de clique: os sprites sao desenhados na camada
+# master por cenario_personagens_h_md e permanecem visiveis com H.
+screen md_loja_npc_especializada(loja):
+    zorder 30
+    button:
+        xpos 1040
+        ypos 220
+        xsize 550
+        ysize 730
+        background None
+        hover_background Solid("#FFFFFF11")
+        action [
+            SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
+            Show("md_loja_especializada_menu", loja=loja)
+        ]
+        tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
+
+
+screen md_loja_especializada_menu(loja):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1050
+        background Solid("#211923F5")
+        padding (45, 35)
+        hbox:
+            spacing 40
+            $ imagem_npc = "images/npcs/lyra_normal_half.png" if loja == "lyra" else "images/npcs/freya_normal_half.png"
+            if renpy.loadable(imagem_npc):
+                add Transform(imagem_npc, xysize=(390, 570), fit="contain")
+            vbox:
+                spacing 24
+                text MD_LOJAS_ESPECIALIZADAS[loja]["nome"]:
+                    size 35
+                    color "#F1D296"
+                text "Ouro: {}".format(formatar_ouro(ouro)):
+                    size 28
+                    color "#F1D296"
+                text ("Pocoes especiais e ingredientes raros." if loja == "lyra" else "Armas e minerios para a forja."):
+                    size 24
+                    color "#FFFFFF"
+                textbutton "Comprar":
+                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
+                textbutton "Vender materiais":
+                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
+                textbutton "Sair":
+                    action Hide("md_loja_especializada_menu")
+    key "K_ESCAPE" action Hide("md_loja_especializada_menu")
+
+
+screen md_loja_especializada_comercio(loja, modo="comprar"):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1040
+        background Solid("#211923F5")
+        padding (40, 30)
+        vbox:
+            spacing 18
+            text ("Comprar - " if modo == "comprar" else "Vender - ") + MD_LOJAS_ESPECIALIZADAS[loja]["nome"]:
+                size 35
+                color "#F1D296"
+            text "Ouro: {}".format(formatar_ouro(ouro)):
+                size 27
+                color "#F1D296"
+            for item_id in md_loja_especializada_itens(loja, modo):
+                $ preco = MD_LOJAS_ESPECIALIZADAS[loja]["venda" if modo == "comprar" else "compra"][item_id]
+                $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
+                $ nome = md_loja_especializada_nome(loja, modo, item_id)
+                textbutton "{} | {} ouro | Possui: {}".format(nome, preco, qtd):
+                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
+                    action Function(md_loja_especializada_transacao, loja, modo, item_id)
+            textbutton "Voltar":
+                action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
+    key "K_ESCAPE" action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
