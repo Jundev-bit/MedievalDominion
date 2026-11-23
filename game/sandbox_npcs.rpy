@@ -314,6 +314,12 @@ screen exploracao_salao():
         if comodo_atual in ("loja_mercadorias", "loja_mercadoria"):
             use md_mira_loja_personagem_global
 
+        # NPCS COMERCIANTES DA PRACA
+        if comodo_atual == "loja_pocoes":
+            use md_loja_npc_especializada("lyra")
+        if comodo_atual == "ferreiro_cidade":
+            use md_loja_npc_especializada("freya")
+
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
 
