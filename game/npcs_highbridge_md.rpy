@@ -10,12 +10,15 @@ default md_highbridge_interacoes = {}
 default md_highbridge_missoes_concluidas = {"laura": [], "rona": []}
 
 init python:
+    # Hitboxes em coordenadas 1920x1080. As tres mulheres ja estao
+    # desenhadas no cenario da taverna; nao inserir sprites em pe.
+    # x/y/w/h determinam SOMENTE a area invisivel de clique.
     MD_HIGHBRIDGE_NPCS = {
-        "laura": {"nome": "Laura", "local": "taverna", "x": 1000, "y": 270, "w": 450, "h": 720,
+        "laura": {"nome": "Laura", "local": "taverna", "x": 1550, "y": 350, "w": 240, "h": 300,
                   "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
-        "sasha": {"nome": "Sasha", "local": "taverna", "x": 300, "y": 400, "w": 390, "h": 600,
+        "sasha": {"nome": "Sasha", "local": "taverna", "x": 355, "y": 510, "w": 510, "h": 535,
                   "fala": "Esta mesa ja tem dona... mas pode sentar."},
-        "thokash": {"nome": "Thokash", "local": "taverna", "x": 1480, "y": 390, "w": 390, "h": 610,
+        "thokash": {"nome": "Thokash", "local": "taverna", "x": 1235, "y": 425, "w": 295, "h": 455,
                     "fala": "Um humano corajoso! Gosto disso."},
         "rona": {"nome": "Rona", "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 530, "h": 720,
                  "fala": "Organizacao e a base de uma boa casa aristocratica."},
@@ -128,7 +131,8 @@ init python:
 # para permanecerem visiveis ao ocultar a interface com H.
 screen md_highbridge_hotspots(local):
     for npc, dados in MD_HIGHBRIDGE_NPCS.items():
-        if dados["local"] == local and md_highbridge_retrato(npc):
+        # Na taverna o sprite ja faz parte do fundo; clique sempre ativo.
+        if dados["local"] == local and (local == "taverna" or md_highbridge_retrato(npc)):
             button:
                 xpos dados["x"]
                 ypos dados["y"]
