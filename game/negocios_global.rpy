@@ -3105,6 +3105,8 @@ init python:
 
 # Somente a area de clique: os sprites sao desenhados na camada
 # master por cenario_personagens_h_md e permanecem visiveis com H.
+default md_loja_conversa_ativa = False
+
 screen md_loja_npc_especializada(loja):
     zorder 30
     button:
@@ -3116,6 +3118,7 @@ screen md_loja_npc_especializada(loja):
         hover_background Solid("#FFFFFF11")
         action [
             SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
+            SetVariable("md_loja_conversa_ativa", True),
             Show("md_loja_especializada_menu", loja=loja)
         ]
         tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
@@ -3124,6 +3127,12 @@ screen md_loja_npc_especializada(loja):
 screen md_loja_especializada_menu(loja):
     modal True
     zorder 220
+    # Fechar uma tela antiga que o autoreload tenha restaurado.
+    timer 0.1 repeat True action If(
+        not md_loja_conversa_ativa,
+        Hide("md_loja_especializada_menu"),
+        NullAction()
+    )
     default fala = ("Bem-vindo a minha loja. O que deseja?" if loja == "lyra" else "Precisa de uma boa arma?")
 
     # Mesmo estilo da conversa de Silas: retrato a esquerda,
@@ -3170,9 +3179,15 @@ screen md_loja_especializada_menu(loja):
                 textbutton "Vender":
                     action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
                 textbutton "Sair":
-                    action Hide("md_loja_especializada_menu")
+                    action [
+                        SetVariable("md_loja_conversa_ativa", False),
+                        Hide("md_loja_especializada_menu")
+                    ]
 
-    key "K_ESCAPE" action Hide("md_loja_especializada_menu")
+    key "K_ESCAPE" action [
+        SetVariable("md_loja_conversa_ativa", False),
+        Hide("md_loja_especializada_menu")
+    ]
 
 
 screen md_loja_especializada_presentes(loja):
