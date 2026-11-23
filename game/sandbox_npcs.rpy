@@ -183,6 +183,15 @@ screen exploracao_salao():
         if comodo_atual == "mina":
             use md_pontos_coleta_mina
 
+        # Pontos apenas visuais nos niveis profundos.
+        # Nao alteram inventario, tempo nem coleta das entradas.
+        if comodo_atual in (
+            "floresta_fundo", "floresta_fundo_deep",
+            "floresta_fundo_abyss", "mina_fundo",
+            "mina_deeper_2", "mina_more_deeper_3", "mina_abyss_4"
+        ):
+            use md_pontos_coleta_profundidade_md(comodo_atual)
+
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
         # A coleta permanece nas entradas; os niveis seguintes usam
         # botoes de ida e volta e consomem 10 minutos por deslocamento.
