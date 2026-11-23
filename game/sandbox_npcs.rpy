@@ -320,6 +320,10 @@ screen exploracao_salao():
         if comodo_atual == "ferreiro_cidade":
             use md_loja_npc_especializada("freya")
 
+        # Laura, Sasha e Thokash na taverna; Rona na casa aristocrata.
+        if comodo_atual in ("taverna", "casa_aristocrata"):
+            use md_highbridge_hotspots(comodo_atual)
+
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
 
