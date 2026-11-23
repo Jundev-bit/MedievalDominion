@@ -226,6 +226,44 @@ screen exploracao_salao():
                 action Function(trocar_comodo_10min, "mina_fundo")
                 tooltip "Ir mais fundo na mina"       
 
+        # RETORNAR DA FLORESTA FUNDA PARA A ENTRADA
+        if comodo_atual == "floresta_fundo":
+
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(140, 140),
+                    fit="contain"
+                )
+                hover Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(155, 155),
+                    fit="contain"
+                )
+                xalign 0.5
+                yalign 0.93
+                action Function(trocar_comodo_10min, "floresta")
+                tooltip "Voltar ao inicio da floresta"
+
+        # RETORNAR DA MINA FUNDA PARA A ENTRADA
+        if comodo_atual == "mina_fundo":
+
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(140, 140),
+                    fit="contain"
+                )
+                hover Transform(
+                    "images/ui/hud/seta_sul.png",
+                    xysize=(155, 155),
+                    fit="contain"
+                )
+                xalign 0.5
+                yalign 0.93
+                action Function(trocar_comodo_10min, "mina")
+                tooltip "Voltar ao inicio da mina"
+
         # SETA PARA SUBIR A ESCADA DO HALL
         if comodo_atual == "salao":
 
