@@ -2698,3 +2698,235 @@ init python:
                     "Venda de bebidas",
                     dia=dia
                 )
+
+
+# =============================================================
+# MEDIEVAL DOMINION - LOJA DE MERCADORIAS DA MIRA
+# Integra com inventario_global, economia_global e relacionamentos
+# =============================================================
+
+init python:
+
+    # Precos de teste, em moedas de ouro. Os itens nao cadastrados
+    # em ITENS_INVENTARIO nao aparecem nos menus.
+    MIRA_MERCADORIAS_MD = {
+        "erva_vermelha": (18, 8),
+        "erva_azul": (18, 8),
+        "erva_verde": (18, 8),
+        "ferro": (45, 22),
+        "cobre": (35, 17),
+        "bronze": (60, 30),
+        "rosa": (25, 12),
+        "chocolate": (40, 20),
+        "buque": (75, 37),
+    }
+
+    MIRA_PRESENTES_MD = {
+        "rosa": 8,
+        "chocolate": 12,
+        "buque": 20,
+    }
+
+    def mira_itens_mercado_md():
+        return [
+            item_id for item_id in MIRA_MERCADORIAS_MD
+            if item_id in ITENS_INVENTARIO
+        ]
+
+    def mira_mercado_comprar_md(item_id):
+        if item_id not in mira_itens_mercado_md():
+            renpy.notify("Mercadoria indisponivel.")
+            return False
+
+        preco = MIRA_MERCADORIAS_MD[item_id][0]
+        if renpy.store.ouro < preco:
+            renpy.notify("Ouro insuficiente.")
+            return False
+        if renpy.store.inventario_quantidades.get(item_id, 0) >= LIMITE_PESSOAL:
+            renpy.notify("Limite deste item no inventario.")
+            return False
+
+        if not gastar_ouro(preco, "Compra na loja da Mira"):
+            return False
+
+        if not adicionar_item(item_id, 1):
+            # Reembolso em caso de falha para nao perder ouro.
+            ganhar_ouro(preco, "Estorno - Loja da Mira")
+            renpy.notify("Sem espaco para a mercadoria; compra estornada.")
+            return False
+
+        renpy.notify("Comprou 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
+        renpy.restart_interaction()
+        return True
+
+    def mira_mercado_vender_md(item_id):
+        if item_id not in mira_itens_mercado_md():
+            renpy.notify("A loja nao compra essa mercadoria.")
+            return False
+        if renpy.store.inventario_quantidades.get(item_id, 0) < 1:
+            renpy.notify("Voce nao possui este item.")
+            return False
+        if not remover_item(item_id, 1):
+            renpy.notify("Nao foi possivel remover o item.")
+            return False
+
+        preco = MIRA_MERCADORIAS_MD[item_id][1]
+        ganhar_ouro(preco, "Venda na loja da Mira")
+        renpy.notify("Vendeu 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
+        renpy.restart_interaction()
+        return True
+
+    def mira_interacao_loja_md(tipo, item_id=None):
+        s = renpy.store
+        dia = s.dia_atual
+        chave = ("mira", tipo)
+        if s.romance_interacoes_diarias.get(chave, -1) == dia:
+            renpy.notify("Voce ja realizou esta interacao com Mira hoje.")
+            return False
+
+        ganho = 0
+        if tipo == "conversar":
+            ganho = 2
+            s.mira_confianca = min(100, s.mira_confianca + 1)
+            mensagem = "Mira: E sempre bom conversar com voce."
+        elif tipo == "flertar":
+            if s.mira_coracoes * 100 + s.mira_afinidade < 30:
+                renpy.notify("Voce precisa de 30 pontos de afinidade para flertar.")
+                return False
+            ganho = 5
+            mensagem = "Mira sorri, um pouco envergonhada."
+        elif tipo == "presentear":
+            if item_id not in MIRA_PRESENTES_MD or item_id not in ITENS_INVENTARIO:
+                renpy.notify("Presente indisponivel.")
+                return False
+            if s.inventario_quantidades.get(item_id, 0) < 1:
+                renpy.notify("Voce nao possui esse presente.")
+                return False
+            if not remover_item(item_id, 1):
+                renpy.notify("Nao foi possivel entregar o presente.")
+                return False
+            ganho = MIRA_PRESENTES_MD[item_id]
+            mensagem = "Mira agradece pelo presente."
+        else:
+            return False
+
+        renpy.retain_after_load()
+        s.mira_conhecida = True
+        s.mira_afinidade = min(100, s.mira_afinidade + ganho)
+        s.romance_interacoes_diarias[chave] = dia
+        renpy.notify("{} Afinidade +{}.".format(mensagem, ganho))
+        renpy.restart_interaction()
+        return True
+
+
+# Clique na personagem presente no cenario da loja.
+screen md_mira_loja_personagem_global():
+    zorder 30
+    if renpy.loadable("images/npcs/mira_normal_half.png"):
+        imagebutton:
+            idle Transform("images/npcs/mira_normal_half.png", xysize=(550, 730), fit="contain")
+            hover Transform("images/npcs/mira_normal_half.png", xysize=(570, 755), fit="contain")
+            xpos 1040
+            ypos 220
+            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+            tooltip "Conversar com Mira"
+    else:
+        textbutton "Conversar com Mira":
+            xpos 1120
+            ypos 500
+            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+
+
+screen md_mira_loja_menu_global():
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1010
+        background Solid("#211923F5")
+        padding (45, 35)
+        hbox:
+            spacing 45
+            if renpy.loadable("images/npcs/mira_normal_half.png"):
+                add Transform("images/npcs/mira_normal_half.png", xysize=(370, 560), fit="contain")
+            vbox:
+                spacing 21
+                text "Mira - Loja de Mercadorias":
+                    size 35
+                    color "#F1D296"
+                text "Ouro: {}".format(formatar_ouro(ouro)):
+                    size 26
+                    color "#F1D296"
+                textbutton "Conversar":
+                    action Function(mira_interacao_loja_md, "conversar")
+                textbutton "Flertar":
+                    action Function(mira_interacao_loja_md, "flertar")
+                textbutton "Presentear":
+                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
+                textbutton "Comprar":
+                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
+                textbutton "Vender":
+                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
+                textbutton "Sair":
+                    action Hide("md_mira_loja_menu_global")
+    key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
+
+
+screen md_mira_loja_presentes_global():
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 740
+        background Solid("#211923F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text "Presentear Mira":
+                size 38
+                color "#F1D296"
+            for item_id, ganho in MIRA_PRESENTES_MD.items():
+                if item_id in ITENS_INVENTARIO:
+                    textbutton "{} ({} no inventario)".format(
+                        ITENS_INVENTARIO[item_id]["nome"],
+                        inventario_quantidades.get(item_id, 0)
+                    ):
+                        action Function(mira_interacao_loja_md, "presentear", item_id)
+            textbutton "Voltar":
+                action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
+    key "K_ESCAPE" action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
+
+
+screen md_mira_loja_comercio_global(modo="comprar"):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1040
+        background Solid("#211923F5")
+        padding (35, 30)
+        vbox:
+            spacing 15
+            text ("Comprar mercadorias" if modo == "comprar" else "Vender mercadorias"):
+                size 38
+                color "#F1D296"
+            text "Ouro: {}".format(formatar_ouro(ouro)):
+                size 25
+                color "#F1D296"
+            for item_id in mira_itens_mercado_md():
+                $ dados = ITENS_INVENTARIO[item_id]
+                $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
+                $ qtd = inventario_quantidades.get(item_id, 0)
+                textbutton "{} | {} ouro | Possui: {}".format(dados["nome"], preco, qtd):
+                    sensitive (ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0)
+                    action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
+            textbutton "Voltar":
+                action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
+    key "K_ESCAPE" action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
