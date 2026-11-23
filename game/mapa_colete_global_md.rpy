@@ -198,7 +198,10 @@ init python:
 screen md_pontos_coleta_mina():
     zorder 25
     # Verifica o respawn enquanto o jogador permanece na mina.
-    timer 1.0 repeat True action Function(md_mina_atualizar_respawn)
+    timer 1.0 repeat True action [
+        Function(md_mina_atualizar_respawn),
+        Function(renpy.restart_interaction)
+    ]
 
     for chave, ponto in md_pontos_minerios.items():
         if ponto["ativa"]:
