@@ -271,13 +271,21 @@ init python:
         if comodo_reforma in cenarios_profundos_md:
             nome = cenarios_profundos_md[comodo_reforma]
             periodo = periodo_cenario_mansao_md()
-            # Aceitar tanto PNG quanto JPG/JPEG nas artes novas.
+            # As artes de exploracao podem ficar na pasta exterior
+            # (caso da mina) ou diretamente em backgrounds.
+            # Primeiro tenta a versao do horario, depois a imagem base.
             for candidato in (
+                "images/backgrounds/exterior/{}_{}.png".format(nome, periodo),
+                "images/backgrounds/exterior/{}.png".format(nome),
                 "images/backgrounds/{}_{}.png".format(nome, periodo),
-                "images/backgrounds/{}_{}.jpg".format(nome, periodo),
-                "images/backgrounds/{}_{}.jpeg".format(nome, periodo),
                 "images/backgrounds/{}.png".format(nome),
+                "images/backgrounds/exterior/{}_{}.jpg".format(nome, periodo),
+                "images/backgrounds/exterior/{}.jpg".format(nome),
+                "images/backgrounds/{}_{}.jpg".format(nome, periodo),
                 "images/backgrounds/{}.jpg".format(nome),
+                "images/backgrounds/exterior/{}_{}.jpeg".format(nome, periodo),
+                "images/backgrounds/exterior/{}.jpeg".format(nome),
+                "images/backgrounds/{}_{}.jpeg".format(nome, periodo),
                 "images/backgrounds/{}.jpeg".format(nome),
             ):
                 if renpy.loadable(candidato):
