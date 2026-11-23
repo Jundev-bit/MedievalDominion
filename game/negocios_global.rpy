@@ -2822,12 +2822,12 @@ init python:
 # Clique na personagem presente no cenario da loja.
 screen md_mira_loja_personagem_global():
     zorder 30
-    if renpy.loadable("images/npcs/mira_normal_half.png"):
+    if renpy.loadable("images/npcs/mira_normal.jpg"):
         imagebutton:
-            idle Transform("images/npcs/mira_normal_half.png", xysize=(550, 730), fit="contain")
-            hover Transform("images/npcs/mira_normal_half.png", xysize=(570, 755), fit="contain")
-            xpos 1040
-            ypos 220
+            idle Transform("images/npcs/mira_normal.jpg", xysize=(550, 730), fit="contain")
+            hover Transform("images/npcs/mira_normal.jpg", xysize=(570, 755), fit="contain")
+            xpos 940
+            ypos 290
             action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
             tooltip "Conversar com Mira"
     else:
@@ -2850,8 +2850,8 @@ screen md_mira_loja_menu_global():
         padding (45, 35)
         hbox:
             spacing 45
-            if renpy.loadable("images/npcs/mira_normal_half.png"):
-                add Transform("images/npcs/mira_normal_half.png", xysize=(370, 560), fit="contain")
+            if renpy.loadable("images/npcs/mira_normal.jpg"):
+                add Transform("images/npcs/mira_normal.jpg", xysize=(370, 560), fit="contain")
             vbox:
                 spacing 21
                 text "Mira - Loja de Mercadorias":
@@ -2925,7 +2925,7 @@ screen md_mira_loja_comercio_global(modo="comprar"):
                 $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
                 $ qtd = inventario_quantidades.get(item_id, 0)
                 textbutton "{} | {} ouro | Possui: {}".format(dados["nome"], preco, qtd):
-                    sensitive (ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0)
+                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
                     action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
             textbutton "Voltar":
                 action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]

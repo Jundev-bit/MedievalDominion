@@ -26,7 +26,7 @@ init python:
 
             "posicoes": {
                 "cozinha": (925, 360),
-                "salao": (925, 360),
+                "salao": (800, 360),
                 "armazem": (925, 360),
                 "banheiro": (925, 360),
                 "hospedes": (925, 360),
