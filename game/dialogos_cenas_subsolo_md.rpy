@@ -1222,7 +1222,7 @@ init python:
                 ])
         else:
             falas = [(item[0], item[1]) for item in roteiro
-                     if isinstance(item, (tuple, list)) and len(item) >= 2]
+                    if isinstance(item, (tuple, list)) and len(item) >= 2]
 
         # Inicio mantem todas as falas. Climax mostra no maximo 4.
         return falas[:4] if etapa == "climax" else falas

@@ -185,15 +185,21 @@ default inventario_quantidades = {
 
 init python:
 
+    
     def adicionar_item(item_id, quantidade=1):
+
         if item_id not in ITENS_INVENTARIO or quantidade <= 0:
             return False
 
-        inventario_quantidades[item_id] = (
-            inventario_quantidades.get(item_id, 0) + quantidade
-        )
-        return True
+        atual = inventario_quantidades.get(item_id, 0)
 
+        # Impedir ultrapassar 99 unidades.
+        if atual + quantidade > 99:
+            return False
+
+        inventario_quantidades[item_id] = atual + quantidade
+
+        return True
 
     def remover_item(item_id, quantidade=1):
         atual = inventario_quantidades.get(item_id, 0)
