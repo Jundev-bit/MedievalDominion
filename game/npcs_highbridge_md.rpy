@@ -1,0 +1,262 @@
+# -*- coding: utf-8 -*-
+# Medieval Dominion - NPCs de Highbridge: Laura, Rona, Sasha e Thokash.
+# Imagens opcionais em game/images/npcs/ (preferir PNG transparente).
+# Este arquivo nao altera as comerciantes nem as telas da mansao.
+
+default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0}
+default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0}
+default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False}
+default md_highbridge_interacoes = {}
+default md_highbridge_missoes_concluidas = {"laura": [], "rona": []}
+
+init python:
+    MD_HIGHBRIDGE_NPCS = {
+        "laura": {"nome": "Laura", "local": "taverna", "x": 1000, "y": 270, "w": 450, "h": 720,
+                  "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
+        "sasha": {"nome": "Sasha", "local": "taverna", "x": 300, "y": 400, "w": 390, "h": 600,
+                  "fala": "Esta mesa ja tem dona... mas pode sentar."},
+        "thokash": {"nome": "Thokash", "local": "taverna", "x": 1480, "y": 390, "w": 390, "h": 610,
+                    "fala": "Um humano corajoso! Gosto disso."},
+        "rona": {"nome": "Rona", "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 530, "h": 720,
+                 "fala": "Organizacao e a base de uma boa casa aristocratica."},
+    }
+    MD_HIGHBRIDGE_MISSOES = {
+        "laura": [
+            {"id": "ervas_taverna", "nome": "Ingredientes para a cozinha", "item": "erva_verde", "quantidade": 3, "ouro": 120, "afinidade": 15},
+            {"id": "ervas_bebidas", "nome": "Ervas para as bebidas", "item": "erva_vermelha", "quantidade": 2, "ouro": 150, "afinidade": 20},
+        ],
+        "rona": [
+            {"id": "decoracao_salao", "nome": "Materiais para o salao", "item": "cobre", "quantidade": 3, "ouro": 210, "afinidade": 15},
+            {"id": "preparar_reuniao", "nome": "Preparar reuniao aristocratica", "item": "ferro", "quantidade": 2, "ouro": 250, "afinidade": 20},
+        ],
+    }
+
+    def md_highbridge_retrato(npc):
+        # Sem falha se a imagem ainda nao tiver sido copiada para o projeto.
+        candidatos = (
+            "images/npcs/{}_normal.png".format(npc),
+            "images/npcs/{}.png".format(npc.capitalize()),
+            "images/npcs/{}.jfif".format(npc.capitalize()),
+            "images/npcs/{}.jpg".format(npc.capitalize()),
+            "images/npcs/{}_normal.jpg".format(npc),
+            "images/npcs/{}_normal.jfif".format(npc),
+        )
+        for arquivo in candidatos:
+            if renpy.loadable(arquivo):
+                return arquivo
+        return None
+
+    def md_highbridge_afinidade_adicionar(npc, pontos):
+        s = renpy.store
+        if npc not in MD_HIGHBRIDGE_NPCS or s.md_highbridge_coracoes[npc] >= 5:
+            return 0
+        antes = s.md_highbridge_afinidade[npc]
+        s.md_highbridge_afinidade[npc] = min(100, antes + max(0, pontos))
+        return s.md_highbridge_afinidade[npc] - antes
+
+    def md_highbridge_social(npc, tipo, item_id=None):
+        s = renpy.store
+        if npc not in MD_HIGHBRIDGE_NPCS:
+            return
+        chave = (npc, tipo)
+        if s.md_highbridge_interacoes.get(chave) == s.dia_atual:
+            fala = "Voce ja realizou esta interacao hoje."
+        elif tipo == "flertar" and s.md_highbridge_afinidade[npc] < 30 and s.md_highbridge_coracoes[npc] == 0:
+            fala = "Conquiste pelo menos 30 de afinidade antes de flertar."
+        elif tipo == "presentear" and (item_id not in ("rosa", "chocolate", "buque_flores") or s.inventario_quantidades.get(item_id, 0) < 1):
+            fala = "Voce nao possui esse presente."
+        elif tipo == "presentear" and not remover_item(item_id, 1):
+            fala = "Nao foi possivel entregar o presente."
+        elif tipo not in ("conversar", "flertar", "presentear"):
+            fala = "Interacao desconhecida."
+        else:
+            ganhos = {"conversar": 2, "flertar": 5, "presentear": {"rosa": 8, "chocolate": 12, "buque_flores": 20}.get(item_id, 0)}
+            ganho = md_highbridge_afinidade_adicionar(npc, ganhos[tipo])
+            s.md_highbridge_conhecidas[npc] = True
+            s.md_highbridge_interacoes[chave] = s.dia_atual
+            falas = {
+                "laura": {"conversar": "Laura comenta os negocios da taverna.", "flertar": "Laura sorri para voce.", "presentear": "Laura agradece o presente."},
+                "rona": {"conversar": "Rona fala de suas responsabilidades.", "flertar": "Rona demonstra interesse.", "presentear": "Rona recebe seu presente com elegancia."},
+                "sasha": {"conversar": "Sasha conta historias de suas viagens.", "flertar": "Sasha retribui seu sorriso.", "presentear": "Sasha adora a surpresa."},
+                "thokash": {"conversar": "Thokash conta uma historia de batalha.", "flertar": "Thokash ri e aceita sua ousadia.", "presentear": "Thokash agradece com entusiasmo."},
+            }
+            fala = "{} (+{} afinidade)".format(falas[npc][tipo], ganho)
+            if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
+                fala += " Um evento de coracao esta disponivel em Eventos!"
+        if renpy.get_screen("md_highbridge_conversa"):
+            renpy.set_screen_variable("fala", fala, screen="md_highbridge_conversa")
+        renpy.notify(fala)
+        renpy.restart_interaction()
+
+    def md_highbridge_avancar_coracao(npc):
+        s = renpy.store
+        if s.md_highbridge_afinidade[npc] < 100 or s.md_highbridge_coracoes[npc] >= 5:
+            renpy.notify("Atinga 100 de afinidade para liberar o proximo coracao.")
+            return
+        s.md_highbridge_afinidade[npc] = 0
+        s.md_highbridge_coracoes[npc] += 1
+        renpy.notify("{}: coracao {}/5 desbloqueado!".format(MD_HIGHBRIDGE_NPCS[npc]["nome"], s.md_highbridge_coracoes[npc]))
+        renpy.restart_interaction()
+
+    def md_highbridge_entregar_missao(npc, indice):
+        s = renpy.store
+        if npc not in MD_HIGHBRIDGE_MISSOES:
+            return
+        missoes = MD_HIGHBRIDGE_MISSOES[npc]
+        if indice < 0 or indice >= len(missoes):
+            return
+        missao = missoes[indice]
+        if missao["id"] in s.md_highbridge_missoes_concluidas[npc]:
+            renpy.notify("Missao ja concluida.")
+            return
+        item_id = missao["item"]
+        qtd = missao["quantidade"]
+        if s.inventario_quantidades.get(item_id, 0) < qtd:
+            renpy.notify("Materiais insuficientes para concluir esta missao.")
+            return
+        if not remover_item(item_id, qtd):
+            renpy.notify("Nao foi possivel entregar os materiais.")
+            return
+        s.md_highbridge_missoes_concluidas[npc].append(missao["id"])
+        ganhar_ouro(missao["ouro"], "Missao de {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]))
+        ganho = md_highbridge_afinidade_adicionar(npc, missao["afinidade"])
+        renpy.notify("Missao concluida! +{} ouro e +{} afinidade.".format(missao["ouro"], ganho))
+        renpy.restart_interaction()
+
+
+# Hotspots independentes; os retratos sao desenhados na camada master,
+# para permanecerem visiveis ao ocultar a interface com H.
+screen md_highbridge_hotspots(local):
+    for npc, dados in MD_HIGHBRIDGE_NPCS.items():
+        if dados["local"] == local and md_highbridge_retrato(npc):
+            button:
+                xpos dados["x"]
+                ypos dados["y"]
+                xsize dados["w"]
+                ysize dados["h"]
+                background None
+                hover_background Solid("#FFFFFF11")
+                action [SetDict(md_highbridge_conhecidas, npc, True), Show("md_highbridge_conversa", npc=npc)]
+                tooltip "Conversar com {}".format(dados["nome"])
+
+
+screen md_highbridge_conversa(npc):
+    modal True
+    zorder 220
+    default fala = MD_HIGHBRIDGE_NPCS[npc]["fala"]
+    add Solid("#00000088")
+    $ imagem = md_highbridge_retrato(npc)
+    if imagem:
+        add Transform(imagem, xysize=(620, 900), fit="contain"):
+            xpos 100
+            ypos 250
+
+    frame:
+        xpos 650
+        ypos 725
+        xsize 1170
+        ysize 320
+        background Solid("#251018EE")
+        padding (30, 20)
+        vbox:
+            spacing 12
+            text "{} - {}/5 coracoes".format(MD_HIGHBRIDGE_NPCS[npc]["nome"], md_highbridge_coracoes[npc]):
+                size 38
+                color "#E9C477"
+            text fala:
+                size 25
+                color "#FFFFFF"
+                xmaximum 1100
+            hbox:
+                spacing 16
+                textbutton "Eventos":
+                    action [Hide("md_highbridge_conversa"), Show("md_highbridge_eventos", npc=npc)]
+                textbutton "Conversar":
+                    action Function(md_highbridge_social, npc, "conversar")
+                textbutton "Flertar":
+                    action Function(md_highbridge_social, npc, "flertar")
+                textbutton "Presentear":
+                    action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
+                if npc in MD_HIGHBRIDGE_MISSOES:
+                    textbutton "Missoes":
+                        action [Hide("md_highbridge_conversa"), Show("md_highbridge_missoes", npc=npc)]
+                textbutton "Sair":
+                    action Hide("md_highbridge_conversa")
+    key "K_ESCAPE" action Hide("md_highbridge_conversa")
+
+
+screen md_highbridge_presentes(npc):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 760
+        background Solid("#251018F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text "Presentear {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
+            for item_id in ("rosa", "chocolate", "buque_flores"):
+                if item_id in ITENS_INVENTARIO:
+                    textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
+                        sensitive inventario_quantidades.get(item_id, 0) > 0
+                        action [Function(md_highbridge_social, npc, "presentear", item_id), Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
+            textbutton "Voltar":
+                action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
+    key "K_ESCAPE" action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
+
+
+screen md_highbridge_eventos(npc):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 850
+        background Solid("#251018F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text "Eventos - {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
+            text "Coracoes: {}/5 | Afinidade: {}/100".format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
+            if md_highbridge_coracoes[npc] >= 5:
+                text "Relacionamento no nivel maximo." size 25
+            elif md_highbridge_afinidade[npc] >= 100:
+                textbutton "Concluir evento do proximo coracao":
+                    action Function(md_highbridge_avancar_coracao, npc)
+            else:
+                text "Aumente a afinidade para desbloquear o proximo evento." size 24
+            textbutton "Voltar":
+                action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
+    key "K_ESCAPE" action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
+
+
+screen md_highbridge_missoes(npc):
+    modal True
+    zorder 220
+    add Solid("#000000BB")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1010
+        background Solid("#251018F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text "Missoes - {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
+            for indice, missao in enumerate(MD_HIGHBRIDGE_MISSOES[npc]):
+                $ concluida = missao["id"] in md_highbridge_missoes_concluidas[npc]
+                $ qtd_atual = inventario_quantidades.get(missao["item"], 0)
+                text "{} - {} / {} {} - {} ouro, +{} afinidade{}".format(missao["nome"], qtd_atual, missao["quantidade"], ITENS_INVENTARIO[missao["item"]]["nome"], missao["ouro"], missao["afinidade"], " (Concluida)" if concluida else ""):
+                    size 23
+                    color "#FFFFFF"
+                if not concluida:
+                    textbutton "Entregar materiais":
+                        sensitive qtd_atual >= missao["quantidade"]
+                        action Function(md_highbridge_entregar_missao, npc, indice)
+            textbutton "Voltar":
+                action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
+    key "K_ESCAPE" action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
