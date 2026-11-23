@@ -3093,7 +3093,7 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
         padding (40, 30)
         vbox:
             spacing 18
-            text ("Comprar - " if modo == "comprar" else "Vender - ") + MD_LOJAS_ESPECIALIZADAS[loja]["nome"]:
+            text ("{} - {}".format("Comprar" if modo == "comprar" else "Vender", MD_LOJAS_ESPECIALIZADAS[loja]["nome"])):
                 size 35
                 color "#F1D296"
             text "Ouro: {}".format(formatar_ouro(ouro)):
