@@ -53,6 +53,12 @@ label after_load:
     hide screen md_mira_loja_comercio_global
     $ md_loja_conversa_ativa = False
 
+    # Fechar conversas de Highbridge restauradas pelo Shift+R.
+    hide screen md_highbridge_conversa
+    hide screen md_highbridge_presentes
+    hide screen md_highbridge_eventos
+    hide screen md_highbridge_missoes
+
     # FECHAR RELATORIO FINANCEIRO
 
     hide screen painel_relatorio_financeiro_md
