@@ -334,6 +334,10 @@ screen exploracao_salao():
         if comodo_atual == "quarto_escravo":
             use personagem_no_quarto_md
 
+        # NPC COMERCIANTE DA LOJA DE MERCADORIAS
+        if comodo_atual in ("loja_mercadorias", "loja_mercadoria"):
+            use md_mira_loja_personagem_global
+
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
 
