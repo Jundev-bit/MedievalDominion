@@ -255,6 +255,20 @@ init python:
                 comodo_reforma, nivel, imagem_original
             )
 
+        # Areas profundas: preferir arte propria quando disponivel,
+        # mas nunca falhar se a imagem ainda nao estiver cadastrada.
+        if comodo_reforma in ("mina_fundo", "floresta_fundo"):
+            base = "mina" if comodo_reforma == "mina_fundo" else "floresta"
+            periodo = periodo_cenario_mansao_md()
+            candidatos = (
+                "images/backgrounds/{}_{}.png".format(comodo_reforma, periodo),
+                "images/backgrounds/{}.png".format(comodo_reforma),
+            )
+            for candidato in candidatos:
+                if renpy.loadable(candidato):
+                    return candidato
+            return imagem_open_world_md(base)
+
         # Cenarios sem etapas de reforma permanecem como estavam.
         return CENARIOS_MANSAO[comodo]
 
