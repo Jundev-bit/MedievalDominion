@@ -229,3 +229,53 @@ screen md_pontos_coleta_mina():
 
 
 
+
+
+# ==============================================================
+# PONTOS VISUAIS NAS AREAS PROFUNDAS (SEM ITENS POR ENQUANTO)
+# ==============================================================
+# Entradas "floresta" e "mina" continuam com a coleta original.
+# Os niveis adicionais mostram tres brilhos clicaveis cada.
+# Nao geram itens, nao consomem tempo e nao modificam o inventario.
+
+init python:
+    MD_POSICOES_COLETA_PROFUNDA = {
+        "floresta_fundo": ((310, 470), (930, 430), (1500, 590)),
+        "floresta_fundo_deep": ((380, 550), (1020, 375), (1510, 520)),
+        "floresta_fundo_abyss": ((290, 575), (895, 435), (1505, 530)),
+        "mina_deeper_2": ((320, 500), (900, 400), (1480, 580)),
+        "mina_more_deeper_3": ((360, 570), (975, 400), (1500, 520)),
+        "mina_abyss_4": ((325, 520), (890, 370), (1475, 585)),
+    }
+    # Compatibilidade com saves que ainda usam o nome anterior.
+    MD_POSICOES_COLETA_PROFUNDA["mina_fundo"] = MD_POSICOES_COLETA_PROFUNDA["mina_deeper_2"]
+
+    def md_coleta_profunda_pendente_md(local, indice):
+        # Sem entrega de itens e sem respawn: apenas feedback visual.
+        renpy.notify("Ponto de coleta {}: item ainda nao definido.".format(indice + 1))
+
+
+screen md_pontos_coleta_profundidade_md(local):
+    zorder 25
+
+    for indice, posicao in enumerate(MD_POSICOES_COLETA_PROFUNDA.get(local, ())):
+        button:
+            xpos posicao[0]
+            ypos posicao[1]
+            xsize 140
+            ysize 140
+            background None
+            hover_background None
+            action Function(md_coleta_profunda_pendente_md, local, indice)
+            tooltip "Ponto de coleta - recurso ainda nao definido"
+
+            add Movie(
+                play="videos/brilho_estrela_coleta.webm",
+                side_mask=True,
+                loop=True
+            ):
+                xsize 140
+                ysize 140
+                fit "contain"
+                xalign 0.5
+                yalign 0.5
