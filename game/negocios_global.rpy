@@ -3127,12 +3127,6 @@ screen md_loja_npc_especializada(loja):
 screen md_loja_especializada_menu(loja):
     modal True
     zorder 220
-    # Fechar uma tela antiga que o autoreload tenha restaurado.
-    timer 0.1 repeat True action If(
-        not md_loja_conversa_ativa,
-        Hide("md_loja_especializada_menu"),
-        NullAction()
-    )
     default fala = ("Bem-vindo a minha loja. O que deseja?" if loja == "lyra" else "Precisa de uma boa arma?")
 
     # Mesmo estilo da conversa de Silas: retrato a esquerda,
