@@ -2838,26 +2838,40 @@ screen md_mira_loja_personagem_global():
 screen md_mira_loja_menu_global():
     modal True
     zorder 220
-    add Solid("#000000BB")
+    default fala = "Bem-vindo a loja de mercadorias. Em que posso ajudar?"
+
+    # Layout igual ao de conversa da Silas: retrato a esquerda
+    # e caixa de dialogo no canto inferior direito.
+    add Solid("#00000088")
+
+    $ imagem_mira = ("images/npcs/mira_normal.png" if renpy.loadable("images/npcs/mira_normal.png") else ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None))
+    if imagem_mira:
+        add Transform(imagem_mira, xysize=(620, 900), fit="contain"):
+            xpos 100
+            ypos 300
 
     frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 1010
-        background Solid("#211923F5")
-        padding (45, 35)
-        hbox:
-            spacing 45
-            if renpy.loadable("images/npcs/mira_normal.jpg"):
-                add Transform("images/npcs/mira_normal.jpg", xysize=(370, 560), fit="contain")
-            vbox:
-                spacing 21
-                text "Mira - Loja de Mercadorias":
-                    size 35
-                    color "#F1D296"
-                text "Ouro: {}".format(formatar_ouro(ouro)):
-                    size 26
-                    color "#F1D296"
+        xpos 650
+        ypos 725
+        xsize 1170
+        ysize 320
+        background Solid("#251018EE")
+        padding (30, 20)
+
+        vbox:
+            spacing 12
+            text "Mira - {}/5 coracoes".format(mira_coracoes):
+                size 38
+                color "#E9C477"
+            text fala:
+                size 26
+                color "#FFFFFF"
+                xmaximum 1100
+
+            hbox:
+                spacing 18
+                textbutton "Eventos":
+                    action Show("painel_eventos_relacionamento_md", npc_id="mira")
                 textbutton "Conversar":
                     action Function(mira_interacao_loja_md, "conversar")
                 textbutton "Flertar":
@@ -2870,6 +2884,7 @@ screen md_mira_loja_menu_global():
                     action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
                 textbutton "Sair":
                     action Hide("md_mira_loja_menu_global")
+
     key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
 
 
