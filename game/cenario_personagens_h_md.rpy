@@ -90,14 +90,14 @@ screen cenario_personagens_h_md(comodo=None):
     # Mira na loja: a imagem fica na camada master e nao some com H.
     # O botao de clique fica separado em md_mira_loja_personagem_global.
     if local_cenario in ("loja_mercadorias", "loja_mercadoria"):
-        if renpy.loadable("images/npcs/mira_normal.png"):
+        if renpy.loadable("images/npcs/mira_normal.jpg"):
             add Transform(
-                "images/npcs/mira_normal.png",
+                "images/npcs/mira_normal.jpg",
                 xysize=(550, 730),
                 fit="contain"
             ):
                 xpos 1040
-                ypos 220
+                ypos 300
 
     # Comerciantes: a arte real JPG fica na camada master para que
     # permaneça visivel quando H oculta menus e controles.
@@ -111,4 +111,4 @@ screen cenario_personagens_h_md(comodo=None):
                 fit="contain"
             ):
                 xpos 1040
-                ypos 220
+                ypos 300

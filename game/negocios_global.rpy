@@ -2844,11 +2844,12 @@ screen md_mira_loja_menu_global():
     # e caixa de dialogo no canto inferior direito.
     add Solid("#00000088")
 
-    $ imagem_mira = ("images/npcs/mira_normal.png" if renpy.loadable("images/npcs/mira_normal.png") else ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None))
+    $ imagem_mira = ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None))
     if imagem_mira:
         add Transform(imagem_mira, xysize=(620, 900), fit="contain"):
-            xpos 100
+            xpos -180
             ypos 300
+            zoom 2.0
 
     frame:
         xpos 650
@@ -2860,7 +2861,7 @@ screen md_mira_loja_menu_global():
 
         vbox:
             spacing 12
-            text "Mira - {}/5 coracoes".format(mira_coracoes):
+            text "Mira - {}/5 coracões".format(mira_coracoes):
                 size 38
                 color "#E9C477"
             text fala:
@@ -3132,8 +3133,9 @@ screen md_loja_especializada_menu(loja):
     $ imagem_npc = md_retrato_loja_especializada(loja)
     if imagem_npc:
         add Transform(imagem_npc, xysize=(620, 900), fit="contain"):
-            xpos 100
+            xpos -180
             ypos 300
+            zoom 2.0
 
     frame:
         xpos 650
