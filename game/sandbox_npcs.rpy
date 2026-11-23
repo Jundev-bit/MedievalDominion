@@ -178,7 +178,53 @@ screen exploracao_salao():
             use pontos_mapa_highbridge_md
 
         if comodo_atual == "floresta":
-            use md_pontos_coleta_floresta    
+            use md_pontos_coleta_floresta   
+        
+        if comodo_atual == "mina":
+            use md_pontos_coleta_mina
+
+        if comodo_atual == "floresta":
+
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(140, 140),
+                    fit="contain"
+                )
+
+                hover Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(155, 155),
+                    fit="contain"
+                )
+
+                xalign 0.3
+                yalign 0.60
+
+                action Function(trocar_comodo_10min, "floresta_fundo")
+                tooltip "Ir mais fundo na floresta"    
+
+        # SETA PARA IR MAS FUNDO NA MINA
+        if comodo_atual == "mina":
+
+            imagebutton:
+                idle Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(140, 140),
+                    fit="contain"
+                )
+
+                hover Transform(
+                    "images/ui/hud/seta_norte.png",
+                    xysize=(155, 155),
+                    fit="contain"
+                )
+
+                xalign 0.4
+                yalign 0.60
+
+                action Function(trocar_comodo_10min, "mina_fundo")
+                tooltip "Ir mais fundo na mina"       
 
         # SETA PARA SUBIR A ESCADA DO HALL
         if comodo_atual == "salao":

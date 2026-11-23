@@ -62,7 +62,7 @@ label after_load:
 
     # COMPATIBILIDADE COM SAVES ANTIGOS
 
-    if hud_desbloqueada:
+    if getattr(renpy.store, "hud_desbloqueada", False):
 
         $ divida_inicializar_md()
 
