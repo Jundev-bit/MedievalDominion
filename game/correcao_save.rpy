@@ -43,6 +43,16 @@ label after_load:
 
     hide screen minigame_forja_md
 
+    # FECHAR CONVERSAS E LOJAS RESTAURADAS PELO LOAD/AUTORELOAD
+    # Abertura normal das telas por clique continua inalterada.
+    hide screen md_loja_especializada_menu
+    hide screen md_loja_especializada_presentes
+    hide screen md_loja_especializada_comercio
+    hide screen md_mira_loja_menu_global
+    hide screen md_mira_loja_presentes_global
+    hide screen md_mira_loja_comercio_global
+    $ md_loja_conversa_ativa = False
+
     # FECHAR RELATORIO FINANCEIRO
 
     hide screen painel_relatorio_financeiro_md
