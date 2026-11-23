@@ -2968,6 +2968,65 @@ init python:
         },
     }
 
+
+    # Seleciona a arte real que estiver disponivel no projeto.
+    # Imagens JPG sao aceitas e os PNGs half continuam como fallback.
+    def md_retrato_loja_especializada(loja):
+        base = "lyra" if loja == "lyra" else "freya"
+        for candidato in (
+            "images/npcs/{}_normal.png".format(base),
+            "images/npcs/{}_normal.jpg".format(base),
+            "images/npcs/{}_normal_half.png".format(base),
+            "images/npcs/{}_normal_half.jpg".format(base),
+            "images/npcs/{}_fullbody.jpg".format(base),
+        ):
+            if renpy.loadable(candidato):
+                return candidato
+        return None
+
+    def md_loja_social_interagir(loja, tipo, item_id=None):
+        s = renpy.store
+        chave = (loja, tipo)
+        nome = "Lyra" if loja == "lyra" else "Freya"
+        falas = {
+            "lyra": {
+                "conversar": "Lyra: Minhas pocoes exigem ingredientes de alta qualidade.",
+                "flertar": "Lyra sorri: Voce sabe como impressionar uma alquimista.",
+                "presentear": "Lyra: Que presente encantador! Obrigada.",
+            },
+            "freya": {
+                "conversar": "Freya: Uma boa espada comeca com um bom metal.",
+                "flertar": "Freya sorri: Voce e mais ousado do que parece.",
+                "presentear": "Freya: Eu nao esperava isso. Obrigada!",
+            },
+        }
+        fala = None
+        if s.romance_interacoes_diarias.get(chave, -1) == s.dia_atual:
+            fala = "Voce ja realizou esta interacao hoje."
+        elif tipo == "flertar" and (getattr(s, loja + "_afinidade") + 100 * getattr(s, loja + "_coracoes")) < 30:
+            fala = "Voce precisa de 30 de afinidade para flertar com {}.".format(nome)
+        elif tipo == "presentear":
+            if item_id not in ("rosa", "chocolate", "buque_flores"):
+                fala = "Escolha um presente valido."
+            elif s.inventario_quantidades.get(item_id, 0) < 1:
+                fala = "Voce nao possui esse presente."
+            elif not remover_item(item_id, 1):
+                fala = "Nao foi possivel entregar o presente."
+        if fala is None:
+            ganho = 2 if tipo == "conversar" else (5 if tipo == "flertar" else {"rosa": 8, "chocolate": 12, "buque_flores": 20}[item_id])
+            renpy.retain_after_load()
+            setattr(s, loja + "_conhecida", True)
+            setattr(s, loja + "_afinidade", min(100, getattr(s, loja + "_afinidade") + ganho))
+            if tipo == "conversar":
+                setattr(s, loja + "_confianca", min(100, getattr(s, loja + "_confianca") + 1))
+            s.romance_interacoes_diarias[chave] = s.dia_atual
+            fala = falas[loja][tipo] + " (+{} afinidade)".format(ganho)
+        if renpy.get_screen("md_loja_especializada_menu"):
+            renpy.set_screen_variable("fala", fala, screen="md_loja_especializada_menu")
+        renpy.notify(fala)
+        renpy.restart_interaction()
+        return fala
+
     def md_loja_especializada_itens(loja, modo):
         dados = MD_LOJAS_ESPECIALIZADAS.get(loja, {})
         tabela = dados.get("venda" if modo == "comprar" else "compra", {})
@@ -3049,36 +3108,83 @@ screen md_loja_npc_especializada(loja):
 screen md_loja_especializada_menu(loja):
     modal True
     zorder 220
+    default fala = ("Bem-vindo a minha loja. O que deseja?" if loja == "lyra" else "Precisa de uma boa arma?")
+
+    # Mesmo estilo da conversa de Silas: retrato a esquerda,
+    # caixa de dialogo na parte inferior direita.
+    add Solid("#00000088")
+
+    $ imagem_npc = md_retrato_loja_especializada(loja)
+    if imagem_npc:
+        add Transform(imagem_npc, xysize=(620, 900), fit="contain"):
+            xpos 100
+            ypos 300
+
+    frame:
+        xpos 650
+        ypos 725
+        xsize 1170
+        ysize 320
+        background Solid("#251018EE")
+        padding (30, 20)
+
+        vbox:
+            spacing 12
+            text ("{} - {}/5 coracoes".format("Lyra" if loja == "lyra" else "Freya", lyra_coracoes if loja == "lyra" else freya_coracoes)):
+                size 38
+                color "#E9C477"
+            text fala:
+                size 26
+                color "#FFFFFF"
+                xmaximum 1100
+
+            hbox:
+                spacing 18
+                textbutton "Eventos":
+                    action Show("painel_eventos_relacionamento_md", npc_id=loja)
+                textbutton "Conversar":
+                    action Function(md_loja_social_interagir, loja, "conversar")
+                textbutton "Flertar":
+                    action Function(md_loja_social_interagir, loja, "flertar")
+                textbutton "Presentear":
+                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
+                textbutton "Comprar":
+                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
+                textbutton "Vender":
+                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
+                textbutton "Sair":
+                    action Hide("md_loja_especializada_menu")
+
+    key "K_ESCAPE" action Hide("md_loja_especializada_menu")
+
+
+screen md_loja_especializada_presentes(loja):
+    modal True
+    zorder 220
     add Solid("#000000BB")
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1050
-        background Solid("#211923F5")
-        padding (45, 35)
-        hbox:
-            spacing 40
-            $ imagem_npc = "images/npcs/lyra_normal_half.png" if loja == "lyra" else "images/npcs/freya_normal_half.png"
-            if renpy.loadable(imagem_npc):
-                add Transform(imagem_npc, xysize=(390, 570), fit="contain")
-            vbox:
-                spacing 24
-                text MD_LOJAS_ESPECIALIZADAS[loja]["nome"]:
-                    size 35
-                    color "#F1D296"
-                text "Ouro: {}".format(formatar_ouro(ouro)):
-                    size 28
-                    color "#F1D296"
-                text ("Pocoes especiais e ingredientes raros." if loja == "lyra" else "Armas e minerios para a forja."):
-                    size 24
-                    color "#FFFFFF"
-                textbutton "Comprar":
-                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
-                textbutton "Vender materiais":
-                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
-                textbutton "Sair":
-                    action Hide("md_loja_especializada_menu")
-    key "K_ESCAPE" action Hide("md_loja_especializada_menu")
+        xsize 740
+        background Solid("#251018F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text ("Presentear Lyra" if loja == "lyra" else "Presentear Freya"):
+                size 38
+                color "#E9C477"
+            for item_id in ("rosa", "chocolate", "buque_flores"):
+                if item_id in ITENS_INVENTARIO:
+                    textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
+                        sensitive inventario_quantidades.get(item_id, 0) > 0
+                        action [
+                            Function(md_loja_social_interagir, loja, "presentear", item_id),
+                            Hide("md_loja_especializada_presentes"),
+                            Show("md_loja_especializada_menu", loja=loja)
+                        ]
+            textbutton "Voltar":
+                action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
+    key "K_ESCAPE" action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
 
 
 screen md_loja_especializada_comercio(loja, modo="comprar"):
