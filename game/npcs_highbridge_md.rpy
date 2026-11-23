@@ -11,14 +11,16 @@ default md_highbridge_missoes_concluidas = {"laura": [], "rona": []}
 
 init python:
     MD_HIGHBRIDGE_NPCS = {
-        "laura": {"nome": "Laura", "local": "taverna", "x": 1000, "y": 270, "w": 450, "h": 720,
-                  "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
+        "laura": {"nome": "Laura", 
+        "local": "taverna", "x": 1000, "y": 270, "w": 450, "h": 720,
+                "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
         "sasha": {"nome": "Sasha", "local": "taverna", "x": 300, "y": 400, "w": 390, "h": 600,
-                  "fala": "Esta mesa ja tem dona... mas pode sentar."},
+                "fala": "Esta mesa ja tem dona... mas pode sentar."},
         "thokash": {"nome": "Thokash", "local": "taverna", "x": 1480, "y": 390, "w": 390, "h": 610,
                     "fala": "Um humano corajoso! Gosto disso."},
-        "rona": {"nome": "Rona", "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 530, "h": 720,
-                 "fala": "Organizacao e a base de uma boa casa aristocratica."},
+        "rona": {"nome": "Rona", 
+        "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 530, "h": 800,
+                "fala": "Organizacao e a base de uma boa casa aristocratica."},
     }
     MD_HIGHBRIDGE_MISSOES = {
         "laura": [
@@ -148,8 +150,9 @@ screen md_highbridge_conversa(npc):
     $ imagem = md_highbridge_retrato(npc)
     if imagem:
         add Transform(imagem, xysize=(620, 900), fit="contain"):
-            xpos 100
+            xpos -180
             ypos 250
+            zoom 2.0
 
     frame:
         xpos 650
