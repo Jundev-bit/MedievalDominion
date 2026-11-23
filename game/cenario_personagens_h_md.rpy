@@ -98,3 +98,16 @@ screen cenario_personagens_h_md(comodo=None):
             ):
                 xpos 1040
                 ypos 220
+
+    # Comerciantes Lyra e Freya: sprites permanecem visiveis com H.
+    # O clique e tratado na tela de exploracao (camada screens).
+    if local_cenario in ("loja_pocoes", "ferreiro_cidade"):
+        $ retrato_comerciante = ("images/npcs/lyra_normal_half.png" if local_cenario == "loja_pocoes" else "images/npcs/freya_normal_half.png")
+        if renpy.loadable(retrato_comerciante):
+            add Transform(
+                retrato_comerciante,
+                xysize=(550, 730),
+                fit="contain"
+            ):
+                xpos 1040
+                ypos 220
