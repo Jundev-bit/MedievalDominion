@@ -2821,20 +2821,18 @@ init python:
 
 # Clique na personagem presente no cenario da loja.
 screen md_mira_loja_personagem_global():
+    # Somente a area clicavel: a imagem da Mira fica na camada master
+    # (cenario_personagens_h_md) para continuar visivel ao apertar H.
     zorder 30
-    if renpy.loadable("images/npcs/mira_normal_half.png"):
-        imagebutton:
-            idle Transform("images/npcs/mira_normal_half.png", xysize=(550, 730), fit="contain")
-            hover Transform("images/npcs/mira_normal_half.png", xysize=(570, 755), fit="contain")
-            xpos 1040
-            ypos 220
-            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
-            tooltip "Conversar com Mira"
-    else:
-        textbutton "Conversar com Mira":
-            xpos 1120
-            ypos 500
-            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+    button:
+        xpos 1040
+        ypos 220
+        xsize 550
+        ysize 730
+        background None
+        hover_background Solid("#FFFFFF11")
+        action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+        tooltip "Conversar com Mira"
 
 
 screen md_mira_loja_menu_global():
