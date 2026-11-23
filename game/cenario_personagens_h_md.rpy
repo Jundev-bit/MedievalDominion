@@ -87,6 +87,20 @@ screen cenario_personagens_h_md(comodo=None):
             xpos 100
             ypos 300
 
+    # Quatro NPCs do mundo aberto; o retrato aparece na camada master.
+    if local_cenario in ("taverna", "casa_aristocrata"):
+        for npc_id, dados in MD_HIGHBRIDGE_NPCS.items():
+            if dados["local"] == local_cenario:
+                $ retrato_highbridge = md_highbridge_retrato(npc_id)
+                if retrato_highbridge:
+                    add Transform(
+                        retrato_highbridge,
+                        xysize=(dados["w"], dados["h"]),
+                        fit="contain"
+                    ):
+                        xpos dados["x"]
+                        ypos dados["y"]
+
     # Mira na loja: a imagem fica na camada master e nao some com H.
     # O botao de clique fica separado em md_mira_loja_personagem_global.
     if local_cenario in ("loja_mercadorias", "loja_mercadoria"):
