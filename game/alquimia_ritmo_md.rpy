@@ -53,7 +53,7 @@ init python:
         """Desenha o alvo e o anel de aproximacao sem arquivos extras."""
 
         def __init__(self, jogo, **kwargs):
-            super(AlquimiaRitmoPalcoMD, self).__init__(**kwargs)
+            renpy.Displayable.__init__(self, **kwargs)
             self.jogo = jogo
 
         def render(self, width, height, st, at):
