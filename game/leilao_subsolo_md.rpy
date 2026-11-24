@@ -1,0 +1,266 @@
+# -*- coding: utf-8 -*-
+# ============================================================
+# MEDIEVAL DOMINION - LEILAO SEMANAL DE PERSONAGENS
+# ============================================================
+# Quatro retratos aparecem no palco do Mercado de Escravos.
+# Dia 1-7: primeiro lote; dia 8-14: segundo; etc.
+# Personagens comprados saem imediatamente do palco e ficam
+# disponiveis no seu quarto individual do Subsolo da mansao.
+
+default md_leilao_semana_md = -1
+default md_leilao_ofertas_md = []
+
+init python:
+
+    MD_LEILAO_MAX_OFERTAS_MD = 4
+
+    # Posicoes do palco em uma tela 1920 x 1080.
+    # O retangulo indicado pelo usuario fica aproximadamente
+    # entre x 525-1215 e y 335-500.
+    MD_LEILAO_POSICOES_MD = (
+        (542, 305),
+        (705, 305),
+        (868, 305),
+        (1031, 305),
+    )
+
+    def md_leilao_semana_atual_md():
+        return max(0, (int(renpy.store.dia_atual) - 1) // 7)
+
+    def md_leilao_proxima_renovacao_md():
+        return (md_leilao_semana_atual_md() + 1) * 7 + 1
+
+    def md_leilao_atualizar_md():
+        """Renova as ofertas somente quando muda a semana do jogo."""
+        s = renpy.store
+        semana = md_leilao_semana_atual_md()
+
+        if s.md_leilao_semana_md == semana:
+            return
+
+        subsolo_sincronizar_personagens_md()
+
+        candidatos = [
+            pessoa["id"]
+            for pessoa in s.personagens_subsolo_md
+            if not subsolo_personagem_adquirido_md(pessoa)
+            and subsolo_imagem_quarto_md(pessoa)
+        ]
+
+        # Embaralhamento registrado pelo sistema de RNG do Ren'Py.
+        renpy.random.shuffle(candidatos)
+
+        renpy.retain_after_load()
+        s.md_leilao_semana_md = semana
+        s.md_leilao_ofertas_md = candidatos[:MD_LEILAO_MAX_OFERTAS_MD]
+        renpy.restart_interaction()
+
+    def md_leilao_ofertas_visiveis_md():
+        """Nao mostra ofertas que ja foram compradas."""
+        resultado = []
+        for ident in renpy.store.md_leilao_ofertas_md:
+            pessoa = subsolo_buscar_personagem_md(ident)
+            if pessoa is not None and not subsolo_personagem_adquirido_md(pessoa):
+                resultado.append(pessoa)
+        return resultado
+
+    def md_leilao_total_cenas_md(personagem_id):
+        """Conta grupos de cenas disponiveis, nao imagens de cada etapa."""
+        catalogo = subsolo_catalogo_cenas_md(personagem_id)
+        return sum(1 for arquivos in catalogo.values() if arquivos)
+
+    def md_leilao_comprar_md(personagem_id):
+        """Compra e envia automaticamente ao quarto no Subsolo."""
+        s = renpy.store
+
+        if s.comodo_atual != "mercado_escravos":
+            return False
+
+        if personagem_id not in s.md_leilao_ofertas_md:
+            renpy.notify("Esta oferta ja nao esta disponivel.")
+            return False
+
+        pessoa = subsolo_buscar_personagem_md(personagem_id)
+        if pessoa is None or subsolo_personagem_adquirido_md(pessoa):
+            renpy.notify("Esta personagem ja foi adquirida.")
+            return False
+
+        if not subsolo_adquirir_personagem_md(personagem_id):
+            return False
+
+        renpy.retain_after_load()
+        s.md_leilao_ofertas_md = [
+            ident for ident in s.md_leilao_ofertas_md
+            if ident != personagem_id
+        ]
+        renpy.hide_screen("md_leilao_detalhe_md")
+        renpy.restart_interaction()
+        return True
+
+
+screen md_leilao_palco_md():
+    zorder 26
+
+    # So recalcula quando entrar no mercado em uma nova semana.
+    if md_leilao_semana_atual_md() != md_leilao_semana_md:
+        timer 0.05 action Function(md_leilao_atualizar_md)
+
+    $ ofertas_palco = md_leilao_ofertas_visiveis_md()
+
+    if ofertas_palco:
+        for indice, pessoa in enumerate(ofertas_palco[:4]):
+            $ retrato = subsolo_imagem_quarto_md(pessoa)
+            $ pos_x, pos_y = MD_LEILAO_POSICOES_MD[indice]
+
+            button:
+                xpos pos_x
+                ypos pos_y
+                xsize 148
+                ysize 196
+                padding (0, 0)
+                background None
+                hover_background Solid("#F1D29622")
+                action Show("md_leilao_detalhe_md", personagem_id=pessoa["id"])
+                tooltip "Inspecionar {}".format(pessoa["nome"])
+
+                fixed:
+                    xysize (148, 196)
+
+                    if retrato:
+                        add Transform(
+                            retrato,
+                            xysize=(148, 172),
+                            fit="contain"
+                        ):
+                            xalign 0.5
+                            ypos 0
+
+                    add Solid("#251018DD"):
+                        xpos 0
+                        ypos 174
+                        xysize (148, 22)
+
+                    text pessoa["nome"]:
+                        xpos 74
+                        ypos 184
+                        xanchor 0.5
+                        yanchor 0.5
+                        size 18
+                        color "#F4D9A0"
+                        outlines [(1, "#180A07", 0, 0)]
+
+    elif md_leilao_semana_atual_md() == md_leilao_semana_md:
+        text "Sem ofertas nesta semana":
+            xpos 855
+            ypos 365
+            xanchor 0.5
+            size 26
+            color "#F4D9A0"
+            outlines [(2, "#190C09", 0, 0)]
+
+    text "Novas ofertas no dia {}".format(md_leilao_proxima_renovacao_md()):
+        xpos 875
+        ypos 530
+        xanchor 0.5
+        size 22
+        color "#F4D9A0"
+        outlines [(2, "#190C09", 0, 0)]
+
+
+screen md_leilao_detalhe_md(personagem_id):
+    modal True
+    zorder 250
+
+    $ pessoa = subsolo_buscar_personagem_md(personagem_id)
+    $ ainda_ofertada = personagem_id in md_leilao_ofertas_md
+    $ retrato = subsolo_imagem_quarto_md(pessoa) if pessoa else None
+    $ preco = int(pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)) if pessoa else 0
+    $ quantidade_cenas = md_leilao_total_cenas_md(personagem_id) if pessoa else 0
+    $ pode_comprar = bool(pessoa and ainda_ofertada and not subsolo_personagem_adquirido_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
+
+    add Solid("#000000B9")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 960
+        background Solid("#251018F5")
+        padding (35, 28)
+
+        vbox:
+            spacing 20
+
+            text "LEILAO DE HIGHBRIDGE":
+                xalign 0.5
+                size 40
+                bold True
+                color "#E9C477"
+
+            if pessoa:
+                hbox:
+                    spacing 25
+
+                    if retrato:
+                        add Transform(
+                            retrato,
+                            xysize=(310, 410),
+                            fit="contain"
+                        )
+                    else:
+                        frame:
+                            xsize 310
+                            ysize 410
+                            text "Retrato indisponivel.":
+                                xalign 0.5
+                                yalign 0.5
+
+                    vbox:
+                        spacing 20
+
+                        text pessoa["nome"]:
+                            size 36
+                            bold True
+                            color "#FFFFFF"
+
+                        text "Custo: {} ouro".format(formatar_ouro(preco)):
+                            size 28
+                            color "#F4D9A0"
+
+                        text "Cenas disponiveis: {}".format(quantidade_cenas):
+                            size 27
+                            color "#F1E8D8"
+
+                        text "Seu ouro: {}".format(formatar_ouro(ouro)):
+                            size 25
+                            color "#E9C477"
+
+                        text "Proxima troca: dia {}".format(md_leilao_proxima_renovacao_md()):
+                            size 23
+                            color "#D6C7BB"
+
+                        if not negocio_ativo_md("escravos"):
+                            text "Desbloqueie o negocio do Subsolo para comprar.":
+                                size 23
+                                color "#FFAAAA"
+                                xmaximum 500
+                        elif not ainda_ofertada:
+                            text "Oferta encerrada.":
+                                size 25
+                                color "#FFAAAA"
+                        elif ouro < preco:
+                            text "Ouro insuficiente.":
+                                size 25
+                                color "#FFAAAA"
+
+                        textbutton "COMPRAR E ENVIAR AO SUBSOLO":
+                            text_size 24
+                            sensitive pode_comprar
+                            action Function(md_leilao_comprar_md, personagem_id)
+
+            textbutton "VOLTAR AO LEILAO":
+                xalign 0.5
+                text_size 27
+                action Hide("md_leilao_detalhe_md")
+
+    key "K_ESCAPE" action Hide("md_leilao_detalhe_md")
+    key "game_menu" action Hide("md_leilao_detalhe_md")
