@@ -251,11 +251,6 @@ init python:
         if estado not in ("disponivel", "nao_iniciada"):
             return False
 
-        if estado == "nao_iniciada":
-
-            if len(quest_slots_mc()) >= LIMITE_QUESTS_MC:
-                return False
-
         if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
             renpy.notify(
                 "Voce ja possui 5 missoes ativas. "
@@ -783,8 +778,7 @@ screen quest_log_mc():
 
                     style "md_quest_button"
 
-                    sensitive quest_total_ativas_mc() < LIMITE_QUESTS_MC
-
+                    # Mantenha clicavel para avisar por que nao pode aceitar.
                     action Function(
                         quest_iniciar_mc,
                         quest_selecionada
