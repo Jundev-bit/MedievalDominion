@@ -450,9 +450,19 @@ screen conversa_silas(em_master=False):
                     padding (16, 12)
                     background Solid("#482D37EE")
 
-                    text "Silas não possui loja de compra ou venda.":
-                        size 23
-                        color "#E9C477"
+                    hbox:
+                        spacing 35
+                        textbutton "Comprar":
+                            text_size 24
+                            sensitive False
+                            action NullAction()
+                        textbutton "Vender":
+                            text_size 24
+                            sensitive False
+                            action NullAction()
+                        text "Silas nao possui loja.":
+                            size 21
+                            color "#E9C477"
 
             # Mantem acesso as acoes da Master Room sem alterar a
             # estrutura de quatro botoes do menu principal.
