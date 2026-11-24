@@ -812,6 +812,14 @@ screen quest_log_mc():
 
                 color "#79502D"
 
+        # Acesso ao registro independente de seis missoes diarias.
+        textbutton "MISSOES DIARIAS":
+            xpos 1100
+            ypos 780
+            text_size 26
+            text_color "#79502D"
+            action Show("md_missoes_diario_md")
+
         # ==========================================
         # BOTAO VOLTAR SOBRE A IMAGEM
         # ==========================================
