@@ -2852,10 +2852,9 @@ init python:
         return True
 
 
-# Clique na personagem presente no cenario da loja.
+# Clique invisivel sobre a Mira ja desenhada no fundo da loja.
 screen md_mira_loja_personagem_global():
-    # Somente a area clicavel: a imagem da Mira fica na camada master
-    # (cenario_personagens_h_md) para continuar visivel ao apertar H.
+    # Sem sprite extra: o retrato aparece apenas na conversa.
     zorder 30
     button:
         xpos 1040
@@ -2863,7 +2862,7 @@ screen md_mira_loja_personagem_global():
         xsize 550
         ysize 730
         background None
-        hover_background Solid("#FFFFFF11")
+        hover_background None
         action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
         tooltip "Conversar com Mira"
 
@@ -3136,8 +3135,8 @@ init python:
         return True
 
 
-# Somente a area de clique: os sprites sao desenhados na camada
-# master por cenario_personagens_h_md e permanecem visiveis com H.
+# Hotspots invisiveis: Lyra e Freya ja aparecem nos fundos das lojas.
+# Os retratos grandes continuam aparecendo nas conversas.
 default md_loja_conversa_ativa = False
 
 screen md_loja_npc_especializada(loja):
@@ -3148,7 +3147,7 @@ screen md_loja_npc_especializada(loja):
         xsize 550
         ysize 730
         background None
-        hover_background Solid("#FFFFFF11")
+        hover_background None
         action [
             SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
             SetVariable("md_loja_conversa_ativa", True),
