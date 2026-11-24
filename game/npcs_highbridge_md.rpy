@@ -182,8 +182,11 @@ screen md_highbridge_conversa(npc):
                     action Function(md_highbridge_social, npc, "flertar")
                 textbutton "Presentear":
                     action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
+                if npc in MD_MISSOES_POR_NPC_MD:
+                    textbutton "Missão diária":
+                        action Show("md_missoes_npc_md", npc=npc)
                 if npc in MD_HIGHBRIDGE_MISSOES:
-                    textbutton "Missoes":
+                    textbutton "Outras missões":
                         action [Hide("md_highbridge_conversa"), Show("md_highbridge_missoes", npc=npc)]
                 textbutton "Sair":
                     action Hide("md_highbridge_conversa")
