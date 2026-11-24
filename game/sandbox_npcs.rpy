@@ -348,11 +348,11 @@ screen conversa_silas(em_master=False):
 
     add Transform(
         SILAS_VISUAL_CONVERSA_MD["imagem"],
-        xysize=(480, 690),
+        xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
         fit="contain"
     ):
-        xpos 95
-        ypos 245
+        xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
+        ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
 
     frame:
         xpos 650
