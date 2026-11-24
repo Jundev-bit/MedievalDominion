@@ -351,6 +351,88 @@ screen md_missoes_npc_md(npc):
                                         text_size 23
                                         action Function(md_missoes_entregar_md, missao_id)
 
+                    # Todas as missoes permanentes desse NPC ficam
+                    # no mesmo painel que os contratos diarios.
+                    if npc in MD_HIGHBRIDGE_MISSOES:
+                        text "OUTRAS MISSOES":
+                            size 27
+                            bold True
+                            color "#F4D9A0"
+
+                        for indice, missao in enumerate(MD_HIGHBRIDGE_MISSOES[npc]):
+                            $ concluida = missao["id"] in md_highbridge_missoes_concluidas.get(npc, [])
+                            $ qtd_atual = inventario_quantidades.get(missao["item"], 0)
+
+                            frame:
+                                xsize 930
+                                padding (20, 16)
+                                background Solid("#3B2933")
+
+                                vbox:
+                                    spacing 9
+
+                                    text missao["nome"]:
+                                        size 27
+                                        bold True
+                                        color "#E9C477"
+
+                                    text "{} / {} {} | +{} ouro | +{} afinidade{}".format(
+                                        qtd_atual, missao["quantidade"],
+                                        ITENS_INVENTARIO[missao["item"]]["nome"],
+                                        missao["ouro"], missao["afinidade"],
+                                        " | Concluida" if concluida else ""
+                                    ):
+                                        size 21
+                                        color "#FFFFFF"
+
+                                    if not concluida:
+                                        textbutton "Entregar materiais":
+                                            text_size 23
+                                            sensitive qtd_atual >= missao["quantidade"]
+                                            action Function(md_highbridge_entregar_missao, npc, indice)
+
+                    if npc == "silas":
+                        $ quest_coracao_id = quest_coracao_silas_id_mc()
+                        if quest_coracao_id is not None:
+                            $ estado_coracao = quest_estado_mc(quest_coracao_id)
+                            if estado_coracao in ("disponivel", "em_andamento", "pronta_entrega") or quest_requisito_coracao_silas_mc(quest_coracao_id):
+                                text "MISSAO DE RELACIONAMENTO":
+                                    size 27
+                                    bold True
+                                    color "#F4D9A0"
+
+                                frame:
+                                    xsize 930
+                                    padding (20, 16)
+                                    background Solid("#3B2933")
+
+                                    vbox:
+                                        spacing 9
+                                        text CATALOGO_QUESTS_MC[quest_coracao_id]["nome"]:
+                                            size 27
+                                            color "#E9C477"
+                                        text CATALOGO_QUESTS_MC[quest_coracao_id]["objetivo"]:
+                                            size 21
+                                            color "#FFFFFF"
+
+                                        if estado_coracao in ("nao_iniciada", "disponivel"):
+                                            textbutton "Aceitar missao de coracao":
+                                                text_size 22
+                                                action Function(quest_iniciar_mc, quest_coracao_id)
+                                        elif estado_coracao == "pronta_entrega":
+                                            textbutton "Concluir missao de coracao":
+                                                text_size 22
+                                                action Function(quest_entregar_mc, quest_coracao_id)
+                                        else:
+                                            text "Missao em andamento":
+                                                size 22
+                                                color "#E9C477"
+
+                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc != "silas":
+                        text "Nenhuma missao disponivel para este personagem no momento.":
+                            size 24
+                            color "#E9C477"
+
             textbutton "Voltar":
                 xalign 0.5
                 text_size 27
