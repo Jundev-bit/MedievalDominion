@@ -234,9 +234,19 @@ screen md_highbridge_conversa(npc):
                     padding (16, 12)
                     background Solid("#482D37EE")
 
-                    text "Este personagem nao possui loja de compra ou venda.":
-                        size 23
-                        color "#E9C477"
+                    hbox:
+                        spacing 35
+                        textbutton "Comprar":
+                            text_size 24
+                            sensitive False
+                            action NullAction()
+                        textbutton "Vender":
+                            text_size 24
+                            sensitive False
+                            action NullAction()
+                        text "Loja indisponivel para este personagem.":
+                            size 21
+                            color "#E9C477"
 
     key "K_ESCAPE" action Hide("md_highbridge_conversa")
 
