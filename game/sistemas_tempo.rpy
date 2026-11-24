@@ -57,6 +57,7 @@ init python:
         # PRODUCAO DA DESTILARIA AO INICIAR UM NOVO DIA
 
         if dia_atual > dia_anterior:
+            md_missoes_virada_dia_md()
 
             concluir_reformas()
 
