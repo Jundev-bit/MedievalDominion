@@ -177,6 +177,10 @@ screen exploracao_salao():
         if comodo_atual == "mapa_mundo":
             use pontos_mapa_highbridge_md
 
+        # Quatro ofertas semanais no palco do Mercado de Escravos.
+        if comodo_atual == "mercado_escravos":
+            use md_leilao_palco_md
+
         if comodo_atual == "floresta":
             use md_pontos_coleta_floresta   
         
