@@ -8,6 +8,8 @@ default personagens_subsolo_md = [
         "id": "nami",
         "nome": "Nami",
         "imagem": "Nami.jfif",
+        "adquirido_md": False,
+        "leilao_inicializado_md": True,
         "habilidades": {"chicote": 0},
         "obediencia": 0,
         "ultimo_treino_dia_md": -1,
@@ -19,6 +21,8 @@ default personagens_subsolo_md = [
         "id": "robin",
         "nome": "Robin",
         "imagem": "Robin.jfif",
+        "adquirido_md": False,
+        "leilao_inicializado_md": True,
         "habilidades": {"chicote": 0},
         "obediencia": 0,
         "ultimo_treino_dia_md": -1,
@@ -96,7 +100,8 @@ init python:
             ("robin", "Robin", "Robin.jfif"),
         ):
             if ident not in por_id:
-                novo = subsolo_criar_cadastro_md(ident, nome, imagem, True)
+                novo = subsolo_criar_cadastro_md(ident, nome, imagem, False)
+                novo["leilao_inicializado_md"] = True
                 personagens.append(novo)
                 por_id[ident] = novo
 
@@ -112,8 +117,17 @@ init python:
                 por_id[ident] = novo
 
         for pessoa in personagens:
-            # Personagens de saves anteriores continuam liberados.
-            pessoa.setdefault("adquirido_md", True)
+            # Migrar Nami e Robin de saves anteriores: eram entregues
+            # gratuitamente; agora aparecem no leilao ate a compra.
+            if (pessoa.get("id") in ("nami", "robin")
+                    and not pessoa.get("leilao_inicializado_md", False)):
+                pessoa["adquirido_md"] = bool(
+                    pessoa.get("comprado_no_leilao_md", False)
+                )
+                pessoa["leilao_inicializado_md"] = True
+
+            # Nao desbloquear automaticamente retratos em saves antigos.
+            pessoa.setdefault("adquirido_md", False)
             pessoa.setdefault("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
             pessoa.setdefault("obediencia", 0)
             pessoa.setdefault("ultimo_treino_dia_md", -1)
@@ -159,6 +173,12 @@ init python:
         if personagem is None or subsolo_personagem_adquirido_md(personagem):
             return False
 
+        # Compra apenas durante o leilao; catalogo do Subsolo e consulta.
+        if (renpy.store.comodo_atual != "mercado_escravos"
+                or personagem_id not in renpy.store.md_leilao_ofertas_md):
+            renpy.notify("Esta oferta esta disponivel apenas no leilao.")
+            return False
+
         if not negocio_ativo_md("escravos"):
             renpy.notify("Desbloqueie o negocio do Subsolo primeiro.")
             return False
@@ -171,7 +191,8 @@ init python:
 
         renpy.retain_after_load()
         personagem["adquirido_md"] = True
-        renpy.notify("{} agora tem um quarto disponivel.".format(personagem["nome"]))
+        personagem["comprado_no_leilao_md"] = True
+        renpy.notify("{} foi encaminhada ao quarto do Subsolo.".format(personagem["nome"]))
         renpy.restart_interaction()
         return True
 
