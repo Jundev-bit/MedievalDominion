@@ -148,50 +148,97 @@ screen md_highbridge_conversa(npc):
     modal True
     zorder 220
     default fala = MD_HIGHBRIDGE_NPCS[npc]["fala"]
+    default secao = ""
+
     add Solid("#00000088")
+
     $ imagem = md_highbridge_retrato(npc)
     if imagem:
-        add Transform(imagem, xysize=(620, 900), fit="contain"):
-            xpos -180
-            ypos 250
-            zoom 2.0
+        # Retrato reduzido e inteiramente dentro da area esquerda.
+        add Transform(imagem, xysize=(520, 700), fit="contain"):
+            xpos 65
+            ypos 235
 
     frame:
         xpos 650
-        ypos 725
+        ypos 675
         xsize 1170
-        ysize 320
+        ysize 365
         background Solid("#251018EE")
-        padding (30, 20)
+        padding (30, 24)
+
         vbox:
             spacing 12
+
             text "{} - {}/5 coracoes".format(MD_HIGHBRIDGE_NPCS[npc]["nome"], md_highbridge_coracoes[npc]):
-                size 38
+                size 36
                 color "#E9C477"
+
             text fala:
                 size 25
                 color "#FFFFFF"
-                xmaximum 1100
-            hbox:
-                spacing 16
-                textbutton "Eventos":
-                    action [Hide("md_highbridge_conversa"), Show("md_highbridge_eventos", npc=npc)]
-                textbutton "Conversar":
-                    action Function(md_highbridge_social, npc, "conversar")
-                textbutton "Flertar":
-                    action Function(md_highbridge_social, npc, "flertar")
-                textbutton "Presentear":
-                    action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
-                if npc in MD_MISSOES_POR_NPC_MD:
-                    textbutton "Missão diária":
-                        action Show("md_missoes_npc_md", npc=npc)
-                if npc in MD_HIGHBRIDGE_MISSOES:
-                    textbutton "Outras missões":
-                        action [Hide("md_highbridge_conversa"), Show("md_highbridge_missoes", npc=npc)]
-                textbutton "Sair":
-                    action Hide("md_highbridge_conversa")
-    key "K_ESCAPE" action Hide("md_highbridge_conversa")
+                xmaximum 1090
 
+            # Somente quatro entradas principais.
+            hbox:
+                spacing 22
+
+                textbutton "Conversa":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "conversa")
+
+                textbutton "Missao":
+                    xsize 240
+                    text_size 27
+                    action Show("md_missoes_npc_md", npc=npc)
+
+                textbutton "Loja":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "loja")
+
+                textbutton "Sair":
+                    xsize 180
+                    text_size 27
+                    action Hide("md_highbridge_conversa")
+
+            if secao == "conversa":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+
+                    hbox:
+                        spacing 24
+
+                        textbutton "Eventos":
+                            text_size 24
+                            action [Hide("md_highbridge_conversa"), Show("md_highbridge_eventos", npc=npc)]
+
+                        textbutton "Conversar":
+                            text_size 24
+                            action Function(md_highbridge_social, npc, "conversar")
+
+                        textbutton "Flertar":
+                            text_size 24
+                            action Function(md_highbridge_social, npc, "flertar")
+
+                        textbutton "Presentear":
+                            text_size 24
+                            action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
+
+            elif secao == "loja":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+
+                    text "Este personagem nao possui loja de compra ou venda.":
+                        size 23
+                        color "#E9C477"
+
+    key "K_ESCAPE" action Hide("md_highbridge_conversa")
 
 screen md_highbridge_presentes(npc):
     modal True
