@@ -2877,9 +2877,10 @@ screen md_mira_loja_menu_global():
 
     $ imagem_mira = "images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None
     if imagem_mira:
-        add Transform(imagem_mira, xysize=(520, 700), fit="contain"):
-            xpos 65
-            ypos 235
+        add Transform(imagem_mira, xysize=(620, 900), fit="contain"):
+            xpos -180
+            ypos 300
+            zoom 2.0
 
     frame:
         xpos 650
@@ -3201,9 +3202,10 @@ screen md_loja_especializada_menu(loja):
     add Solid("#00000088")
     $ imagem_npc = md_retrato_loja_especializada(loja)
     if imagem_npc:
-        add Transform(imagem_npc, xysize=(520, 700), fit="contain"):
-            xpos 65
-            ypos 235
+        add Transform(imagem_npc, xysize=(620, 900), fit="contain"):
+            xpos -180
+            ypos 300
+            zoom 2.0
 
     frame:
         xpos 650
