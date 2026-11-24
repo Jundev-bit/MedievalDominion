@@ -128,12 +128,11 @@ init python:
         renpy.restart_interaction()
 
 
-# Hotspots independentes; os retratos sao desenhados na camada master,
-# para permanecerem visiveis ao ocultar a interface com H.
+# Hotspots invisiveis sobre personagens ja desenhadas no fundo.
+# O clique funciona mesmo sem uma imagem de retrato separada.
 screen md_highbridge_hotspots(local):
     for npc, dados in MD_HIGHBRIDGE_NPCS.items():
-        # Na taverna o sprite ja faz parte do fundo; clique sempre ativo.
-        if dados["local"] == local and (local == "taverna" or md_highbridge_retrato(npc)):
+        if dados["local"] == local:
             button:
                 xpos dados["x"]
                 ypos dados["y"]
