@@ -339,125 +339,129 @@ screen exploracao_salao():
 
 
 screen conversa_silas(em_master=False):
-
     modal True
     zorder 100
     default fala = "Em que posso ajudá-lo, senhor Alaric?"
+    default secao = ""
 
-    # Escurece apenas o fundo. Este retrato na camada screens
-    # vem DEPOIS do escurecimento e, portanto, fica iluminado.
-    # A mesma imagem tambem esta na master para permanecer com H.
     add Solid("#00000088")
 
     add Transform(
         SILAS_VISUAL_CONVERSA_MD["imagem"],
-        xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
+        xysize=(480, 690),
         fit="contain"
     ):
-        xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
-        ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
+        xpos 95
+        ypos 245
 
     frame:
         xpos 650
-        ypos 725
+        ypos 675
         xsize 1170
-        ysize 320
+        ysize 365
         background Solid("#251018EE")
-        padding (30, 20)
+        padding (30, 24)
 
         vbox:
             spacing 12
 
             text __("Silas Kaede - {}/5 corações").format(silas_coracoes):
-                size 38
+                size 36
                 color "#E9C477"
 
             text fala:
-                size 26
+                size 25
                 color "#FFFFFF"
-                xmaximum 1100
+                xmaximum 1090
 
-            
             hbox:
-                spacing 18
+                spacing 22
 
-                # EVENTOS DE RELACIONAMENTO
-                textbutton "Eventos":
+                textbutton "Conversa":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "conversa")
 
-                    action Show(
-                        "painel_eventos_relacionamento_md",
-                        npc_id="silas"
-                    )
-
-                # CONVERSAR
-                textbutton "Conversar":
-                    action If(
-                        romance_pode_interagir("silas", "conversar", dia_atual),
-                        [
-                            Function(
-                                romance_registrar_interacao,
-                                "silas", "conversar", dia_atual
-                            ),
-                            SetScreenVariable(
-                                "fala",
-                                dialogo_relacionamento_silas_md()
-                            )
-                        ],
-                        Notify("Você já conversou com Silas hoje.")
-                    )
-
-                # FLERTAR
-                textbutton "Flertar":
-                    action If(
-                        (silas_coracoes * 100 + silas_afinidade) < 30,
-                        Notify("Você precisa de 30 de afinidade para flertar."),
-                        If(
-                            romance_pode_interagir("silas", "flertar", dia_atual),
-                            [
-                                Function(
-                                    romance_registrar_interacao,
-                                    "silas", "flertar", dia_atual
-                                ),
-                                SetScreenVariable(
-                                    "fala",
-                                    "Senhor Alaric... que comentário inesperado."
-                                )
-                            ],
-                            Notify("Você já flertou com Silas hoje.")
-                        )
-                    )
-                
-                # PRESENTEAR
-                textbutton "Presentear":
-                    action If(
-                        romance_pode_interagir(
-                            "silas", "presentear", dia_atual
-                        ),
-                        Show("painel_presentes_silas"),
-                        Notify("Você já presenteou Silas hoje.")
-                    )
-
-                # MISSÃO DIÁRIA
                 textbutton "Missão":
+                    xsize 240
+                    text_size 27
                     action Show("md_missoes_npc_md", npc="silas")
 
-                # SAIR
+                textbutton "Loja":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "loja")
+
                 textbutton "Sair":
+                    xsize 180
+                    text_size 27
                     action Hide("conversa_silas")
 
-            # ACOES DISPONIVEIS APENAS NO MASTER ROOM
-            if em_master and comodo_atual == "master_room":
+            if secao == "conversa":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
 
-                textbutton "Ações":
-                    text_size 28
-                    text_color "#E9C477"
+                    hbox:
+                        spacing 24
 
+                        textbutton "Eventos":
+                            text_size 24
+                            action Show("painel_eventos_relacionamento_md", npc_id="silas")
+
+                        textbutton "Conversar":
+                            text_size 24
+                            action If(
+                                romance_pode_interagir("silas", "conversar", dia_atual),
+                                [
+                                    Function(romance_registrar_interacao, "silas", "conversar", dia_atual),
+                                    SetScreenVariable("fala", dialogo_relacionamento_silas_md())
+                                ],
+                                Notify("Você já conversou com Silas hoje.")
+                            )
+
+                        textbutton "Flertar":
+                            text_size 24
+                            action If(
+                                (silas_coracoes * 100 + silas_afinidade) < 30,
+                                Notify("Você precisa de 30 de afinidade para flertar."),
+                                If(
+                                    romance_pode_interagir("silas", "flertar", dia_atual),
+                                    [
+                                        Function(romance_registrar_interacao, "silas", "flertar", dia_atual),
+                                        SetScreenVariable("fala", "Senhor Alaric... que comentário inesperado.")
+                                    ],
+                                    Notify("Você já flertou com Silas hoje.")
+                                )
+                            )
+
+                        textbutton "Presentear":
+                            text_size 24
+                            action If(
+                                romance_pode_interagir("silas", "presentear", dia_atual),
+                                Show("painel_presentes_silas"),
+                                Notify("Você já presenteou Silas hoje.")
+                            )
+
+            elif secao == "loja":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+
+                    text "Silas não possui loja de compra ou venda.":
+                        size 23
+                        color "#E9C477"
+
+            # Mantem acesso as acoes da Master Room sem alterar a
+            # estrutura de quatro botoes do menu principal.
+            if em_master and comodo_atual == "master_room" and secao == "conversa":
+                textbutton "Ações da Master Room":
+                    text_size 23
                     action Show("painel_acoes_silas")
 
-
     key "K_ESCAPE" action Hide("conversa_silas")
-
-
 
 # ============================================================
 # SETAS DE EXPLORACAO - FLORESTA E MINA (4 NIVEIS)
