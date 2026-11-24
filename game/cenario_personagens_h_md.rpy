@@ -87,42 +87,7 @@ screen cenario_personagens_h_md(comodo=None):
             xpos 100
             ypos 300
 
-    # As NPCs da taverna ja estao desenhadas no fundo.
-    # Apenas Rona recebe um sprite separado na casa aristocrata.
-    if local_cenario == "casa_aristocrata":
-        $ dados_rona = MD_HIGHBRIDGE_NPCS["rona"]
-        $ retrato_rona = md_highbridge_retrato("rona")
-        if retrato_rona:
-            add Transform(
-                retrato_rona,
-                xysize=(dados_rona["w"], dados_rona["h"]),
-                fit="contain"
-            ):
-                xpos dados_rona["x"]
-                ypos dados_rona["y"]
-
-    # Mira na loja: a imagem fica na camada master e nao some com H.
-    # O botao de clique fica separado em md_mira_loja_personagem_global.
-    if local_cenario in ("loja_mercadorias", "loja_mercadoria"):
-        if renpy.loadable("images/npcs/mira_normal.jpg"):
-            add Transform(
-                "images/npcs/mira_normal.jpg",
-                xysize=(550, 730),
-                fit="contain"
-            ):
-                xpos 1040
-                ypos 300
-
-    # Comerciantes: a arte real JPG fica na camada master para que
-    # permaneça visivel quando H oculta menus e controles.
-    if local_cenario in ("loja_pocoes", "ferreiro_cidade"):
-        $ comerciante_id = "lyra" if local_cenario == "loja_pocoes" else "freya"
-        $ retrato_comerciante = md_retrato_loja_especializada(comerciante_id)
-        if retrato_comerciante:
-            add Transform(
-                retrato_comerciante,
-                xysize=(550, 730),
-                fit="contain"
-            ):
-                xpos 1040
-                ypos 300
+    # Rona, Mira, Lyra e Freya ja estao desenhadas nas imagens
+    # dos seus respectivos cenarios, assim como as NPCs da taverna.
+    # Nao desenhar sprites extras aqui para evitar duplicacoes.
+    # Os retratos grandes sao exibidos somente nas telas de conversa.
