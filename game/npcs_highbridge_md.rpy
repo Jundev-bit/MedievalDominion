@@ -154,10 +154,11 @@ screen md_highbridge_conversa(npc):
 
     $ imagem = md_highbridge_retrato(npc)
     if imagem:
-        # Retrato reduzido e inteiramente dentro da area esquerda.
-        add Transform(imagem, xysize=(520, 700), fit="contain"):
-            xpos 65
-            ypos 235
+        # Restaurada a escala e a posicao originais do retrato.
+        add Transform(imagem, xysize=(620, 900), fit="contain"):
+            xpos -180
+            ypos 250
+            zoom 2.0
 
     frame:
         xpos 650
