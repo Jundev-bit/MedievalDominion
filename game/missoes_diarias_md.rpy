@@ -49,6 +49,21 @@ init 1 python:
             "ouro": 0, "afinidade": 10, "arena": True,
         },
     }
+    # O painel principal de Quests usa este mesmo catalogo.
+    # O progresso e as recompensas continuam controlados pelo NPC.
+    for missao_id, dados in MD_MISSOES_DIARIAS_CATALOGO_MD.items():
+        CATALOGO_QUESTS_MC[missao_id] = {
+            "nome": dados["nome"],
+            "categoria": "Diaria",
+            "descricao": dados["objetivo"],
+            "objetivo": dados["objetivo"],
+            "quantidade": 1,
+            "recompensa_ouro": dados.get("ouro", 0),
+            "missao_diaria_md": True,
+            "npc_missao_md": dados["npc"],
+            "teste": False,
+        }
+
     MD_MISSOES_POR_NPC_MD = {
         "silas": ("silas_pacote",),
         "laura": ("laura_lobo", "laura_javali", "laura_urso"),
@@ -116,6 +131,14 @@ init 1 python:
             pode = renpy.store.comodo_atual == "taverna"
         if not pode or md_missoes_estado_md(missao_id) != "disponivel":
             renpy.notify("Converse com o personagem para receber esta missao.")
+            return False
+
+        # Capacidade compartilhada com todas as demais quests do jogo.
+        if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
+            renpy.notify(
+                "Voce ja possui 5 missoes ativas. "
+                "Complete as missoes que tem antes de aceitar outras."
+            )
             return False
 
         renpy.retain_after_load()
@@ -287,6 +310,19 @@ screen md_missoes_npc_md(npc):
                 xalign 0.5
                 size 23
                 color "#F1E8D8"
+
+            text "Missoes ativas: {}/{}".format(
+                quest_total_ativas_mc(), LIMITE_QUESTS_MC
+            ):
+                xalign 0.5
+                size 24
+                color "#E9C477"
+
+            if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
+                text "Limite atingido. Complete uma missao antes de aceitar outra.":
+                    xalign 0.5
+                    size 22
+                    color "#FFAAAA"
 
             viewport:
                 xsize 990
@@ -472,6 +508,13 @@ screen md_missoes_diario_md():
             text "Dia {} - as tarefas se renovam diariamente.".format(dia_atual):
                 size 24
                 color "#F1E8D8"
+                xalign 0.5
+
+            text "Aceitas: {}/{} - tambem exibidas no diario principal.".format(
+                quest_total_ativas_mc(), LIMITE_QUESTS_MC
+            ):
+                size 23
+                color "#E9C477"
                 xalign 0.5
 
             viewport:
