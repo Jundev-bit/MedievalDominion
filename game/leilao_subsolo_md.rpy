@@ -18,10 +18,10 @@ init python:
     # O retangulo indicado pelo usuario fica aproximadamente
     # entre x 525-1215 e y 335-500.
     MD_LEILAO_POSICOES_MD = (
-        (542, 305),
-        (705, 305),
-        (868, 305),
-        (1031, 305),
+        (610, 310),
+        (790, 310),
+        (970, 310),
+        (1150, 310),
     )
 
     def md_leilao_semana_atual_md():
