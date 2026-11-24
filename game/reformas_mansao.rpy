@@ -408,6 +408,81 @@ init python:
 
         renpy.restart_interaction()
 
+    def resumo_reforma_geral_md(nivel_alvo):
+        """Calcula um lote completo sem alterar o save ou gastar ouro."""
+        nivel_alvo = int(nivel_alvo)
+        if nivel_alvo not in (2, 3):
+            return {"locais": [], "custo": 0, "pode": False,
+                    "motivo": "Nivel invalido."}
+
+        locais = [
+            comodo for comodo, nome in LOCAIS_REFORMA
+            if comodo in CENARIOS_REFORMA
+        ]
+        candidatos = [
+            comodo for comodo in locais
+            if nivel_atual_reforma(comodo) == nivel_alvo - 1
+        ]
+        custo_total = len(candidatos) * int(CUSTOS_REFORMA[nivel_alvo])
+
+        motivo = ""
+        if any(comodo in obras_reforma for comodo in locais):
+            motivo = "Aguarde a conclusao das obras em andamento."
+        elif nivel_alvo == 3 and any(
+                nivel_atual_reforma(comodo) < 2 for comodo in locais):
+            motivo = "Conclua o nivel 2 de todos os locais primeiro."
+        elif not candidatos:
+            motivo = "Todos os locais ja atingiram este nivel."
+        elif not reputacao_atende_reforma_md(nivel_alvo):
+            motivo = "Reputacao familiar nivel {} necessaria.".format(nivel_alvo)
+        elif renpy.store.ouro < custo_total:
+            motivo = "Ouro insuficiente para a reforma geral."
+
+        return {
+            "locais": candidatos,
+            "custo": custo_total,
+            "pode": not bool(motivo),
+            "motivo": motivo,
+        }
+
+
+    def iniciar_reforma_geral_md(nivel_alvo):
+        """Paga um unico lote e inicia todas as obras ao mesmo tempo."""
+        nivel_alvo = int(nivel_alvo)
+        concluir_reformas()
+        resumo = resumo_reforma_geral_md(nivel_alvo)
+        if not resumo["pode"]:
+            renpy.notify(resumo["motivo"])
+            return False
+
+        locais = resumo["locais"]
+        custo = resumo["custo"]
+
+        # Transacao unica: sem obras parcialmente pagas.
+        if not gastar_ouro(
+                custo, "Reforma geral da Mansao - nivel {}".format(nivel_alvo)):
+            return False
+
+        renpy.retain_after_load()
+        fim = minuto_total_jogo() + int(DIAS_REFORMA[nivel_alvo]) * 1440
+        for comodo in locais:
+            obras_reforma[comodo] = {
+                "nivel": nivel_alvo,
+                "fim": fim,
+            }
+
+        if int(DIAS_REFORMA[nivel_alvo]) == 0:
+            concluir_reformas()
+        else:
+            renpy.notify(
+                "Reforma geral iniciada: {} locais para o nivel {}.".format(
+                    len(locais), nivel_alvo
+                )
+            )
+
+        renpy.restart_interaction()
+        return True
+
     # ==========================================
 # PAINEL DE REFORMAS
 # ==========================================
@@ -431,7 +506,7 @@ screen painel_reformas_mansao():
         yalign 0.5
 
         xsize 1480
-        ysize 900
+        ysize 960
 
         background Solid("#251018F5")
         padding (30, 30)
@@ -466,7 +541,7 @@ screen painel_reformas_mansao():
                 viewport:
 
                     xsize 440
-                    ysize 580
+                    ysize 555
 
                     scrollbars "vertical"
                     mousewheel True
@@ -510,7 +585,7 @@ screen painel_reformas_mansao():
 
                     add Transform(
                         imagem_cenario_mansao(local_escolhido),
-                        xysize=(780, 440),
+                        xysize=(780, 390),
                         fit="contain"
                     )
 
@@ -577,6 +652,38 @@ screen painel_reformas_mansao():
                             text_color "#F4D9A0"
                             sensitive reputacao_suficiente and saldo_suficiente
                             action Function(iniciar_reforma, local_escolhido)
+
+            # Reforma geral: o jogador paga apenas pelos locais que
+            # ainda precisam atingir o nivel desejado.
+            $ resumo_geral_n2 = resumo_reforma_geral_md(2)
+            $ resumo_geral_n3 = resumo_reforma_geral_md(3)
+
+            hbox:
+                spacing 45
+                xalign 0.5
+
+                for nivel_geral, resumo_geral in (
+                    (2, resumo_geral_n2),
+                    (3, resumo_geral_n3)
+                ):
+                    vbox:
+                        spacing 4
+
+                        textbutton "REFORMAR TODOS - NIVEL {}".format(nivel_geral):
+                            xalign 0.5
+                            text_size 24
+                            text_color "#F4D9A0"
+                            sensitive resumo_geral["pode"]
+                            action Function(iniciar_reforma_geral_md, nivel_geral)
+                            tooltip resumo_geral["motivo"] if resumo_geral["motivo"] else "Iniciar reforma de todos os locais elegiveis"
+
+                        text "{} local(is)  |  {} moedas".format(
+                            len(resumo_geral["locais"]),
+                            formatar_ouro(resumo_geral["custo"])
+                        ):
+                            xalign 0.5
+                            size 20
+                            color ("#92D28C" if resumo_geral["pode"] else "#E1BB8A")
 
             hbox:
                 spacing 30
