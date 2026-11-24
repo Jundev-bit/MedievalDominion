@@ -675,7 +675,7 @@ screen painel_reformas_mansao():
                             text_color "#F4D9A0"
                             sensitive resumo_geral["pode"]
                             action Function(iniciar_reforma_geral_md, nivel_geral)
-                            tooltip resumo_geral["motivo"] if resumo_geral["motivo"] else "Iniciar reforma de todos os locais elegiveis"
+                            tooltip resumo_geral["motivo"] 
 
                         text "{} local(is)  |  {} moedas".format(
                             len(resumo_geral["locais"]),

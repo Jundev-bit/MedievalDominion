@@ -17,15 +17,15 @@ init python:
     # Retratos ampliados (~1,8x em altura), alinhados pela base
     # do palco. Valores no sistema 1920x1080 do Ren'Py.
     MD_LEILAO_POSICOES_MD = (
-        (585, 165),
-        (778, 165),
-        (971, 165),
-        (1164, 165),
+        (585, 235),
+        (778, 235),
+        (971, 235),
+        (1164, 235),
     )
 
     MD_LEILAO_LARGURA_RETRATO_MD = 180
-    MD_LEILAO_ALTURA_RETRATO_MD = 310
-    MD_LEILAO_ALTURA_LEGENDA_MD = 26
+    MD_LEILAO_ALTURA_RETRATO_MD = 270
+    MD_LEILAO_ALTURA_LEGENDA_MD = 10
 
     def md_leilao_semana_atual_md():
         return max(0, (int(renpy.store.dia_atual) - 1) // 7)
@@ -174,8 +174,8 @@ screen md_leilao_palco_md():
             outlines [(2, "#190C09", 0, 0)]
 
     text "Novas ofertas no dia {}".format(md_leilao_proxima_renovacao_md()):
-        xpos 875
-        ypos 530
+        xpos 950
+        ypos 50
         xanchor 0.5
         size 22
         color "#F4D9A0"
