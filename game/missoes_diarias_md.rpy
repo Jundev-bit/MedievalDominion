@@ -212,32 +212,8 @@ init 1 python:
         return True
 
     def md_missoes_iniciar_combate_md(missao_id):
-        s = renpy.store
-        md_missoes_virada_dia_md()
-        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
-        inimigo = MD_COMBATES_INIMIGOS_MD.get(missao_id)
-        if not quest or not inimigo or md_missoes_estado_md(missao_id) != "andamento":
-            renpy.notify("Aceite a missao primeiro.")
-            return False
-
-        local_exigido = "coliseu" if quest.get("arena") else "floresta"
-        if s.comodo_atual != local_exigido:
-            return False
-
-        item = quest.get("item")
-        if item and s.inventario_quantidades.get(item, 0) >= 99:
-            renpy.notify("Sem espaco no inventario para a carne.")
-            return False
-
-        renpy.retain_after_load()
-        s.md_combate_diario_md = {
-            "missao": missao_id, "jogador": 100, "inimigo": inimigo[0],
-            "inimigo_max": inimigo[0], "resultado": "lutando",
-            "mensagem": "A batalha comeca! Ataque ou defenda-se.",
-        }
-        renpy.show_screen("md_missoes_combate_md")
-        renpy.restart_interaction()
-        return True
+        """Encaminha os contratos diarios para o combate CTB."""
+        return md_ctb_iniciar_md(missao_id)
 
     def md_missoes_turno_combate_md(acao):
         s = renpy.store
