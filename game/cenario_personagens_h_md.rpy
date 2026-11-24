@@ -15,9 +15,9 @@
 init python:
     SILAS_VISUAL_CONVERSA_MD = {
         "imagem": "images/npcs/Silas_normal_half.png",
-        "tamanho": (480, 690),
-        "xpos": 95,
-        "ypos": 245,
+        "tamanho": (620, 900),
+        "xpos": 100,
+        "ypos": 300,
     }
 
 image silas_respirando = Movie(
