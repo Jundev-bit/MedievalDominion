@@ -2871,58 +2871,91 @@ screen md_mira_loja_menu_global():
     modal True
     zorder 220
     default fala = "Bem-vindo a loja de mercadorias. Em que posso ajudar?"
+    default secao = ""
 
-    # Layout igual ao de conversa da Silas: retrato a esquerda
-    # e caixa de dialogo no canto inferior direito.
     add Solid("#00000088")
 
-    $ imagem_mira = ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else ("images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None))
+    $ imagem_mira = "images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None
     if imagem_mira:
-        add Transform(imagem_mira, xysize=(620, 900), fit="contain"):
-            xpos -180
-            ypos 300
-            zoom 2.0
+        add Transform(imagem_mira, xysize=(520, 700), fit="contain"):
+            xpos 65
+            ypos 235
 
     frame:
         xpos 650
-        ypos 725
+        ypos 675
         xsize 1170
-        ysize 320
+        ysize 365
         background Solid("#251018EE")
-        padding (30, 20)
+        padding (30, 24)
 
         vbox:
             spacing 12
-            text "Mira - {}/5 coracões".format(mira_coracoes):
-                size 38
+            text "Mira - {}/5 coracoes".format(mira_coracoes):
+                size 36
                 color "#E9C477"
             text fala:
-                size 26
+                size 25
                 color "#FFFFFF"
-                xmaximum 1100
+                xmaximum 1090
 
             hbox:
-                spacing 18
-                textbutton "Eventos":
-                    action Show("painel_eventos_relacionamento_md", npc_id="mira")
-                textbutton "Conversar":
-                    action Function(mira_interacao_loja_md, "conversar")
-                textbutton "Flertar":
-                    action Function(mira_interacao_loja_md, "flertar")
-                textbutton "Presentear":
-                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
-                if md_missoes_estado_md("silas_pacote") == "andamento":
-                    textbutton "Pacote de Silas":
-                        action Function(md_missoes_pegar_pacote_md)
-                textbutton "Comprar":
-                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
-                textbutton "Vender":
-                    action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
+                spacing 22
+                textbutton "Conversa":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "conversa")
+                textbutton "Missão":
+                    xsize 240
+                    text_size 27
+                    action Show("md_missoes_npc_md", npc="mira")
+                textbutton "Loja":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "loja")
                 textbutton "Sair":
+                    xsize 180
+                    text_size 27
                     action Hide("md_mira_loja_menu_global")
 
-    key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
+            if secao == "conversa":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+                    hbox:
+                        spacing 24
+                        textbutton "Eventos":
+                            text_size 24
+                            action Show("painel_eventos_relacionamento_md", npc_id="mira")
+                        textbutton "Conversar":
+                            text_size 24
+                            action Function(mira_interacao_loja_md, "conversar")
+                        textbutton "Flertar":
+                            text_size 24
+                            action Function(mira_interacao_loja_md, "flertar")
+                        textbutton "Presentear":
+                            text_size 24
+                            action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
+            elif secao == "loja":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+                    hbox:
+                        spacing 45
+                        if md_missoes_estado_md("silas_pacote") == "andamento":
+                            textbutton "Pacote de Silas":
+                                text_size 23
+                                action Function(md_missoes_pegar_pacote_md)
+                        textbutton "Comprar":
+                            text_size 25
+                            action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
+                        textbutton "Vender":
+                            text_size 25
+                            action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
 
+    key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
 
 screen md_mira_loja_presentes_global():
     modal True
@@ -3163,61 +3196,97 @@ screen md_loja_especializada_menu(loja):
     modal True
     zorder 220
     default fala = ("Bem-vindo a minha loja. O que deseja?" if loja == "lyra" else "Precisa de uma boa arma?")
+    default secao = ""
 
-    # Mesmo estilo da conversa de Silas: retrato a esquerda,
-    # caixa de dialogo na parte inferior direita.
     add Solid("#00000088")
-
     $ imagem_npc = md_retrato_loja_especializada(loja)
     if imagem_npc:
-        add Transform(imagem_npc, xysize=(620, 900), fit="contain"):
-            xpos -180
-            ypos 300
-            zoom 2.0
+        add Transform(imagem_npc, xysize=(520, 700), fit="contain"):
+            xpos 65
+            ypos 235
 
     frame:
         xpos 650
-        ypos 725
+        ypos 675
         xsize 1170
-        ysize 320
+        ysize 365
         background Solid("#251018EE")
-        padding (30, 20)
+        padding (30, 24)
 
         vbox:
             spacing 12
-            text ("{} - {}/5 coracoes".format("Lyra" if loja == "lyra" else "Freya", lyra_coracoes if loja == "lyra" else freya_coracoes)):
-                size 38
+            text "{} - {}/5 coracoes".format(
+                "Lyra" if loja == "lyra" else "Freya",
+                lyra_coracoes if loja == "lyra" else freya_coracoes
+            ):
+                size 36
                 color "#E9C477"
+
             text fala:
-                size 26
+                size 25
                 color "#FFFFFF"
-                xmaximum 1100
+                xmaximum 1090
 
             hbox:
-                spacing 18
-                textbutton "Eventos":
-                    action Show("painel_eventos_relacionamento_md", npc_id=loja)
-                textbutton "Conversar":
-                    action Function(md_loja_social_interagir, loja, "conversar")
-                textbutton "Flertar":
-                    action Function(md_loja_social_interagir, loja, "flertar")
-                textbutton "Presentear":
-                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
-                textbutton "Comprar":
-                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
-                textbutton "Vender":
-                    action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
+                spacing 22
+                textbutton "Conversa":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "conversa")
+                textbutton "Missão":
+                    xsize 240
+                    text_size 27
+                    action Show("md_missoes_npc_md", npc=loja)
+                textbutton "Loja":
+                    xsize 240
+                    text_size 27
+                    action SetScreenVariable("secao", "loja")
                 textbutton "Sair":
+                    xsize 180
+                    text_size 27
                     action [
                         SetVariable("md_loja_conversa_ativa", False),
                         Hide("md_loja_especializada_menu")
                     ]
 
+            if secao == "conversa":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+                    hbox:
+                        spacing 24
+                        textbutton "Eventos":
+                            text_size 24
+                            action Show("painel_eventos_relacionamento_md", npc_id=loja)
+                        textbutton "Conversar":
+                            text_size 24
+                            action Function(md_loja_social_interagir, loja, "conversar")
+                        textbutton "Flertar":
+                            text_size 24
+                            action Function(md_loja_social_interagir, loja, "flertar")
+                        textbutton "Presentear":
+                            text_size 24
+                            action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
+
+            elif secao == "loja":
+                frame:
+                    xsize 1080
+                    padding (16, 12)
+                    background Solid("#482D37EE")
+                    hbox:
+                        spacing 45
+                        textbutton "Comprar":
+                            text_size 25
+                            action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
+                        textbutton "Vender":
+                            text_size 25
+                            action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
+
     key "K_ESCAPE" action [
         SetVariable("md_loja_conversa_ativa", False),
         Hide("md_loja_especializada_menu")
     ]
-
 
 screen md_loja_especializada_presentes(loja):
     modal True
