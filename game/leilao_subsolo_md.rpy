@@ -14,15 +14,18 @@ init python:
 
     MD_LEILAO_MAX_OFERTAS_MD = 4
 
-    # Posicoes do palco em uma tela 1920 x 1080.
-    # O retangulo indicado pelo usuario fica aproximadamente
-    # entre x 525-1215 e y 335-500.
+    # Retratos ampliados (~1,8x em altura), alinhados pela base
+    # do palco. Valores no sistema 1920x1080 do Ren'Py.
     MD_LEILAO_POSICOES_MD = (
-        (610, 310),
-        (790, 310),
-        (970, 310),
-        (1150, 310),
+        (585, 165),
+        (778, 165),
+        (971, 165),
+        (1164, 165),
     )
+
+    MD_LEILAO_LARGURA_RETRATO_MD = 180
+    MD_LEILAO_ALTURA_RETRATO_MD = 310
+    MD_LEILAO_ALTURA_LEGENDA_MD = 26
 
     def md_leilao_semana_atual_md():
         return max(0, (int(renpy.store.dia_atual) - 1) // 7)
@@ -115,8 +118,8 @@ screen md_leilao_palco_md():
             button:
                 xpos pos_x
                 ypos pos_y
-                xsize 148
-                ysize 196
+                xsize MD_LEILAO_LARGURA_RETRATO_MD
+                ysize (MD_LEILAO_ALTURA_RETRATO_MD + MD_LEILAO_ALTURA_LEGENDA_MD)
                 padding (0, 0)
                 background None
                 hover_background Solid("#F1D29622")
@@ -124,12 +127,18 @@ screen md_leilao_palco_md():
                 tooltip "Inspecionar {}".format(pessoa["nome"])
 
                 fixed:
-                    xysize (148, 196)
+                    xysize (
+                        MD_LEILAO_LARGURA_RETRATO_MD,
+                        MD_LEILAO_ALTURA_RETRATO_MD + MD_LEILAO_ALTURA_LEGENDA_MD
+                    )
 
                     if retrato:
                         add Transform(
                             retrato,
-                            xysize=(148, 172),
+                            xysize=(
+                                MD_LEILAO_LARGURA_RETRATO_MD,
+                                MD_LEILAO_ALTURA_RETRATO_MD
+                            ),
                             fit="contain"
                         ):
                             xalign 0.5
@@ -137,12 +146,18 @@ screen md_leilao_palco_md():
 
                     add Solid("#251018DD"):
                         xpos 0
-                        ypos 174
-                        xysize (148, 22)
+                        ypos MD_LEILAO_ALTURA_RETRATO_MD
+                        xysize (
+                            MD_LEILAO_LARGURA_RETRATO_MD,
+                            MD_LEILAO_ALTURA_LEGENDA_MD
+                        )
 
                     text pessoa["nome"]:
-                        xpos 74
-                        ypos 184
+                        xpos (MD_LEILAO_LARGURA_RETRATO_MD // 2)
+                        ypos (
+                            MD_LEILAO_ALTURA_RETRATO_MD
+                            + MD_LEILAO_ALTURA_LEGENDA_MD // 2
+                        )
                         xanchor 0.5
                         yanchor 0.5
                         size 18
