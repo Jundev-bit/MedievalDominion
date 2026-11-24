@@ -274,9 +274,9 @@ screen md_ctb_combate_md():
 
         # Personagens em lados opostos; nenhuma animacao por enquanto.
         if arte_alaric:
-            add Transform(arte_alaric, xysize=(700, 690), fit="contain"):
-                xpos 100
-                ypos 135
+            add Transform(arte_alaric, xysize=(440, 500), fit="contain"):
+                xpos 210
+                ypos 330
         else:
             text "ALARIC":
                 xpos 300
@@ -286,9 +286,9 @@ screen md_ctb_combate_md():
                 color "#FFF0C4"
 
         if arte_inimigo:
-            add Transform(arte_inimigo, xysize=(730, 570), fit="contain"):
-                xpos 1075
-                ypos 260
+            add Transform(arte_inimigo, xysize=(480, 360), fit="contain"):
+                xpos 1190
+                ypos 470
         else:
             text nome_inimigo:
                 xpos 1240
