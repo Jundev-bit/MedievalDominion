@@ -9,6 +9,10 @@ label after_load:
 
     # FECHAR MENU DE MISSOES
     hide screen quest_log_mc
+    hide screen md_missoes_npc_md
+    hide screen md_missoes_diario_md
+    hide screen md_missoes_combate_md
+    $ md_missoes_virada_dia_md()
 
     # FECHAR MINIGAME E MENU DE ALQUIMIA
     hide screen qte_alquimia_md
