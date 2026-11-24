@@ -1,0 +1,474 @@
+# -*- coding: utf-8 -*-
+# Medieval Dominion - Batalha CTB v0.1 (sprites estaticos).
+# Cenario e sprites usam a resolucao virtual 1920x1080.
+# Coloque as artes em game/images/battle/; ha fallback se ausentes.
+
+init 2 python:
+
+    MD_CTB_CUSTO_ESPECIAL_MD = 12
+
+    MD_CTB_SPRITES_MD = {
+        "alaric": "images/battle/alaric_estatico.png",
+        "laura_lobo": "images/battle/lobo_estatico.png",
+        "laura_javali": "images/battle/javali_estatico.png",
+        "laura_urso": "images/battle/urso_estatico.png",
+        "sasha_coliseu": "images/battle/gladiador_estatico.png",
+        "thokash_coliseu": "images/battle/gladiador_estatico.png",
+    }
+
+    def md_ctb_cenario_md(missao_id):
+        """Seleciona o mapa de batalha pela hora; fallback para o mundo aberto."""
+        periodo = periodo_cenario_mansao_md()
+        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id].get("arena") else "floresta"
+        nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
+        candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
+        if renpy.loadable(candidato):
+            return candidato
+        return imagem_open_world_md(local)
+
+
+    def md_ctb_sprite_md(identificador):
+        caminho = MD_CTB_SPRITES_MD.get(identificador)
+        if caminho and renpy.loadable(caminho):
+            return caminho
+        return None
+
+
+    def md_ctb_iniciar_md(missao_id):
+        s = renpy.store
+        md_missoes_virada_dia_md()
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
+        inimigo = MD_COMBATES_INIMIGOS_MD.get(missao_id)
+        if quest is None or inimigo is None or md_missoes_estado_md(missao_id) != "andamento":
+            renpy.notify("Aceite primeiro uma missao de combate.")
+            return False
+
+        local_exigido = "coliseu" if quest.get("arena") else "floresta"
+        if s.comodo_atual != local_exigido:
+            renpy.notify("Va ao local da missao antes de lutar.")
+            return False
+
+        if s.md_combate_diario_md and s.md_combate_diario_md.get("resultado") == "lutando":
+            renpy.notify("Ja existe um combate em andamento.")
+            return False
+
+        item = quest.get("item")
+        if item and s.inventario_quantidades.get(item, 0) >= 99:
+            renpy.notify("Sem espaco para recolher a carne.")
+            return False
+
+        if s.vida_alaric < 1:
+            renpy.notify("Alaric precisa recuperar Vida antes de lutar.")
+            return False
+
+        renpy.retain_after_load()
+        s.md_combate_diario_md = {
+            "missao": missao_id,
+            "jogador": max(1, int(s.vida_alaric)),
+            "jogador_max": max(1, int(s.vida_max_alaric)),
+            "mana": max(0, int(s.mana_alaric)),
+            "mana_max": max(1, int(s.mana_max_alaric)),
+            "inimigo": int(inimigo[0]),
+            "inimigo_max": int(inimigo[0]),
+            "ctb_jogador": 0.0,
+            "ctb_inimigo": 0.0,
+            "fase": "carregando",
+            "defendendo": False,
+            "submenu": "",
+            "resultado": "lutando",
+            "mensagem": "Aguarde a barra de acao. Quando encher, escolha um comando.",
+        }
+        renpy.show_screen("md_ctb_combate_md")
+        renpy.restart_interaction()
+        return True
+
+
+    def md_ctb_tick_md():
+        """Atualiza as duas barras sem atacar durante a escolha do jogador."""
+        s = renpy.store
+        c = s.md_combate_diario_md
+        if not c or c.get("resultado") != "lutando" or c.get("fase") != "carregando":
+            return
+
+        velocidade = 2.5 + min(1.2, max(0, int(s.nivel_alaric) - 1) * 0.12)
+        if habilidade_aprendida_mc("agilidade"):
+            velocidade += 0.7
+
+        inimigo_vel = {
+            "laura_lobo": 2.8,
+            "laura_javali": 2.0,
+            "laura_urso": 1.5,
+            "sasha_coliseu": 2.4,
+            "thokash_coliseu": 2.7,
+        }.get(c["missao"], 2.0)
+
+        c["ctb_jogador"] = min(100.0, c["ctb_jogador"] + velocidade)
+        c["ctb_inimigo"] = min(100.0, c["ctb_inimigo"] + inimigo_vel)
+
+        if c["ctb_jogador"] >= 100.0:
+            c["fase"] = "jogador"
+            c["mensagem"] = "Sua vez! Escolha uma acao."
+        elif c["ctb_inimigo"] >= 100.0:
+            md_ctb_ataque_inimigo_md()
+
+
+    def md_ctb_ataque_inimigo_md():
+        s = renpy.store
+        c = s.md_combate_diario_md
+        if not c or c["resultado"] != "lutando":
+            return False
+
+        inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
+        dano_bruto = renpy.random.randint(inimigo[1], inimigo[2])
+        defesa = max(0, int(s.defesa_base_alaric) // 4)
+        dano = max(1, dano_bruto - defesa)
+        if c.get("defendendo"):
+            dano = max(1, dano // 2)
+        c["defendendo"] = False
+        c["jogador"] = max(0, c["jogador"] - dano)
+        s.vida_alaric = c["jogador"]
+        c["ctb_inimigo"] = 0.0
+        c["mensagem"] = "O inimigo atacou e causou {} de dano!".format(dano)
+
+        if c["jogador"] <= 0:
+            c["resultado"] = "derrota"
+            c["fase"] = "fim"
+            # Evita que o jogador fique travado com zero vida na v0.1.
+            s.vida_alaric = 1
+            c["mensagem"] = "Derrota! A missao permanece em andamento. Recupere-se e tente novamente."
+        return True
+
+
+    def md_ctb_concluir_vitoria_md():
+        s = renpy.store
+        c = s.md_combate_diario_md
+        missao_id = c["missao"]
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
+        item = quest.get("item")
+
+        if item and not adicionar_item(item, 1):
+            c["resultado"] = "derrota"
+            c["fase"] = "fim"
+            c["mensagem"] = "Nao foi possivel recolher a carne. Libere espaco e tente novamente."
+            return
+
+        if md_missoes_estado_md(missao_id) == "andamento":
+            renpy.retain_after_load()
+            s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
+
+        c["resultado"] = "vitoria"
+        c["fase"] = "fim"
+        c["mensagem"] = (
+            "Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
+            if item else
+            "Vitoria no Coliseu! Volte a taverna e fale com a orc."
+        )
+
+
+    def md_ctb_acao_md(acao):
+        s = renpy.store
+        c = s.md_combate_diario_md
+        if not c or c.get("resultado") != "lutando" or c.get("fase") != "jogador":
+            return False
+
+        if acao == "ataque":
+            base = max(5, int(s.ataque_base_alaric))
+            dano = renpy.random.randint(base + 2, base + 12)
+            c["inimigo"] = max(0, c["inimigo"] - dano)
+            c["mensagem"] = "Alaric atacou: {} de dano.".format(dano)
+
+        elif acao == "especial":
+            if c["mana"] < MD_CTB_CUSTO_ESPECIAL_MD:
+                renpy.notify("Mana insuficiente para Ataque Especial.")
+                return False
+            base = max(5, int(s.ataque_base_alaric))
+            dano = renpy.random.randint(base + 16, base + 29)
+            c["mana"] -= MD_CTB_CUSTO_ESPECIAL_MD
+            s.mana_alaric = c["mana"]
+            c["inimigo"] = max(0, c["inimigo"] - dano)
+            c["mensagem"] = "Corte Poderoso! {} de dano (-{} MP).".format(
+                dano, MD_CTB_CUSTO_ESPECIAL_MD
+            )
+
+        elif acao == "defesa":
+            c["defendendo"] = True
+            c["mensagem"] = "Alaric assume postura defensiva: proximo dano reduzido."
+
+        else:
+            return False
+
+        c["ctb_jogador"] = 0.0
+        c["fase"] = "carregando"
+        c["submenu"] = ""
+
+        if c["inimigo"] <= 0:
+            md_ctb_concluir_vitoria_md()
+
+        renpy.restart_interaction()
+        return True
+
+
+    def md_ctb_usar_item_md(item_id):
+        s = renpy.store
+        c = s.md_combate_diario_md
+        if not c or c.get("resultado") != "lutando" or c.get("fase") != "jogador":
+            return False
+        if item_id not in ("pocao_vida", "pocao_mana"):
+            return False
+
+        if item_id == "pocao_vida":
+            if c["jogador"] >= c["jogador_max"]:
+                renpy.notify("A Vida ja esta cheia.")
+                return False
+        elif c["mana"] >= c["mana_max"]:
+            renpy.notify("A Mana ja esta cheia.")
+            return False
+
+        if not remover_item(item_id, 1):
+            renpy.notify("Voce nao possui esta pocao.")
+            return False
+
+        if item_id == "pocao_vida":
+            anterior = c["jogador"]
+            c["jogador"] = min(c["jogador_max"], anterior + 35)
+            s.vida_alaric = c["jogador"]
+            c["mensagem"] = "Pocao de Vida: +{} de Vida.".format(c["jogador"] - anterior)
+        else:
+            anterior = c["mana"]
+            c["mana"] = min(c["mana_max"], anterior + 25)
+            s.mana_alaric = c["mana"]
+            c["mensagem"] = "Pocao de Mana: +{} de Mana.".format(c["mana"] - anterior)
+
+        c["ctb_jogador"] = 0.0
+        c["fase"] = "carregando"
+        c["submenu"] = ""
+        renpy.restart_interaction()
+        return True
+
+
+    def md_ctb_sair_md():
+        """Fechar nao altera a missao; recompensas so apos vitoria."""
+        if renpy.store.md_combate_diario_md is not None:
+            renpy.retain_after_load()
+            renpy.store.md_combate_diario_md = None
+        renpy.hide_screen("md_ctb_combate_md")
+        renpy.restart_interaction()
+
+
+screen md_ctb_combate_md():
+    modal True
+    zorder 280
+
+    $ c = md_combate_diario_md
+
+    if c:
+        $ missao_id = c["missao"]
+        $ arte_alaric = md_ctb_sprite_md("alaric")
+        $ arte_inimigo = md_ctb_sprite_md(missao_id)
+        $ nome_inimigo = MD_COMBATES_INIMIGOS_MD[missao_id][3]
+
+        add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
+
+        # Camada leve para tornar barras e personagens mais legiveis.
+        add Solid("#06081025")
+
+        # Personagens em lados opostos; nenhuma animacao por enquanto.
+        if arte_alaric:
+            add Transform(arte_alaric, xysize=(700, 690), fit="contain"):
+                xpos 100
+                ypos 135
+        else:
+            text "ALARIC":
+                xpos 300
+                ypos 465
+                size 58
+                bold True
+                color "#FFF0C4"
+
+        if arte_inimigo:
+            add Transform(arte_inimigo, xysize=(730, 570), fit="contain"):
+                xpos 1075
+                ypos 260
+        else:
+            text nome_inimigo:
+                xpos 1240
+                ypos 450
+                size 58
+                bold True
+                color "#FFFFFF"
+
+        frame:
+            xpos 55
+            ypos 30
+            xsize 495
+            padding (18, 13)
+            background Solid("#21191BEF")
+
+            vbox:
+                spacing 6
+
+                text "ALARIC - NIVEL {}".format(nivel_alaric):
+                    size 26
+                    bold True
+                    color "#F4D9A0"
+
+                text "VIDA: {}/{}".format(c["jogador"], c["jogador_max"]):
+                    size 20
+                    color "#FFFFFF"
+
+                bar:
+                    value StaticValue(c["jogador"], c["jogador_max"])
+                    xsize 435
+                    ysize 14
+                    left_bar Solid("#6DC87C")
+                    right_bar Solid("#453737")
+
+                text "MANA: {}/{}".format(c["mana"], c["mana_max"]):
+                    size 20
+                    color "#FFFFFF"
+
+                bar:
+                    value StaticValue(c["mana"], c["mana_max"])
+                    xsize 435
+                    ysize 13
+                    left_bar Solid("#5799E0")
+                    right_bar Solid("#453737")
+
+                text "CTB: {}%".format(int(c["ctb_jogador"])):
+                    size 19
+                    color "#E9C477"
+
+                bar:
+                    value StaticValue(int(c["ctb_jogador"]), 100)
+                    xsize 435
+                    ysize 15
+                    left_bar Solid("#E6B34C")
+                    right_bar Solid("#453737")
+
+        frame:
+            xpos 1370
+            ypos 30
+            xsize 495
+            padding (18, 13)
+            background Solid("#21191BEF")
+
+            vbox:
+                spacing 6
+
+                text nome_inimigo.upper():
+                    size 26
+                    bold True
+                    color "#F4D9A0"
+
+                text "VIDA: {}/{}".format(c["inimigo"], c["inimigo_max"]):
+                    size 20
+                    color "#FFFFFF"
+
+                bar:
+                    value StaticValue(c["inimigo"], c["inimigo_max"])
+                    xsize 435
+                    ysize 14
+                    left_bar Solid("#C9605C")
+                    right_bar Solid("#453737")
+
+                text "CTB: {}%".format(int(c["ctb_inimigo"])):
+                    size 19
+                    color "#E9C477"
+
+                bar:
+                    value StaticValue(int(c["ctb_inimigo"]), 100)
+                    xsize 435
+                    ysize 15
+                    left_bar Solid("#E6B34C")
+                    right_bar Solid("#453737")
+
+        frame:
+            xpos 170
+            ypos 830
+            xsize 1580
+            ysize 225
+            padding (25, 18)
+            background Solid("#21191BF2")
+
+            vbox:
+                spacing 13
+
+                text c["mensagem"]:
+                    size 25
+                    color "#FFFFFF"
+                    xmaximum 1510
+
+                if c["resultado"] != "lutando":
+                    hbox:
+                        spacing 22
+
+                        textbutton "VITORIA" if c["resultado"] == "vitoria" else "DERROTA":
+                            text_size 28
+                            sensitive False
+
+                        textbutton "Voltar ao cenario":
+                            text_size 27
+                            action Function(md_ctb_sair_md)
+
+                elif c["fase"] == "jogador":
+                    if c.get("submenu") == "item":
+                        hbox:
+                            spacing 28
+
+                            textbutton "Vida (+35) - x{}".format(inventario_quantidades.get("pocao_vida", 0)):
+                                text_size 25
+                                sensitive inventario_quantidades.get("pocao_vida", 0) > 0
+                                action Function(md_ctb_usar_item_md, "pocao_vida")
+
+                            textbutton "Mana (+25) - x{}".format(inventario_quantidades.get("pocao_mana", 0)):
+                                text_size 25
+                                sensitive inventario_quantidades.get("pocao_mana", 0) > 0
+                                action Function(md_ctb_usar_item_md, "pocao_mana")
+
+                            textbutton "Voltar":
+                                text_size 25
+                                action SetDict(md_combate_diario_md, "submenu", "")
+
+                    else:
+                        hbox:
+                            spacing 25
+
+                            textbutton "ATAQUE":
+                                xsize 310
+                                text_xalign 0.5
+                                text_size 27
+                                action Function(md_ctb_acao_md, "ataque")
+
+                            textbutton "ATAQUE ESPECIAL":
+                                xsize 355
+                                text_xalign 0.5
+                                text_size 26
+                                sensitive c["mana"] >= MD_CTB_CUSTO_ESPECIAL_MD
+                                action Function(md_ctb_acao_md, "especial")
+
+                            textbutton "DEFESA":
+                                xsize 305
+                                text_xalign 0.5
+                                text_size 27
+                                action Function(md_ctb_acao_md, "defesa")
+
+                            textbutton "ITEM":
+                                xsize 290
+                                text_xalign 0.5
+                                text_size 27
+                                action SetDict(md_combate_diario_md, "submenu", "item")
+
+                else:
+                    text "Carregando barras CTB...":
+                        size 25
+                        color "#E9C477"
+
+                if c["resultado"] == "lutando":
+                    textbutton "Recuar":
+                        text_size 21
+                        action Function(md_ctb_sair_md)
+
+        if c["resultado"] == "lutando":
+            timer 0.1 repeat True action Function(md_ctb_tick_md)
+
+    key "K_ESCAPE" action Function(md_ctb_sair_md)
