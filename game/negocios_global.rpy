@@ -2911,6 +2911,9 @@ screen md_mira_loja_menu_global():
                     action Function(mira_interacao_loja_md, "flertar")
                 textbutton "Presentear":
                     action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
+                if md_missoes_estado_md("silas_pacote") == "andamento":
+                    textbutton "Pacote de Silas":
+                        action Function(md_missoes_pegar_pacote_md)
                 textbutton "Comprar":
                     action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
                 textbutton "Vender":
