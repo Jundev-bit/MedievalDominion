@@ -117,8 +117,19 @@ init python:
 
     def quest_estado_mc(quest_id):
 
-        dados = progresso_quests_mc.get(quest_id, {})
+        # As missoes diarias usam o dia do calendario e se renovam
+        # automaticamente, sem apagar as missoes permanentes.
+        catalogo = CATALOGO_QUESTS_MC.get(quest_id, {})
+        if catalogo.get("missao_diaria_md", False):
+            estados_diarios = {
+                "disponivel": "nao_iniciada",
+                "andamento": "em_andamento",
+                "pronta": "pronta_entrega",
+                "concluida": "concluida",
+            }
+            return estados_diarios.get(md_missoes_estado_md(quest_id), "nao_iniciada")
 
+        dados = progresso_quests_mc.get(quest_id, {})
         return dados.get("estado", "nao_iniciada")
 
 
@@ -128,8 +139,10 @@ init python:
 
     def quest_progresso_atual_mc(quest_id):
 
-        dados = progresso_quests_mc.get(quest_id, {})
+        if CATALOGO_QUESTS_MC.get(quest_id, {}).get("missao_diaria_md", False):
+            return 1 if quest_estado_mc(quest_id) in ("pronta_entrega", "concluida") else 0
 
+        dados = progresso_quests_mc.get(quest_id, {})
         return dados.get("progresso", 0)
 
 
@@ -139,23 +152,22 @@ init python:
 
     def quest_slots_mc():
 
-        lista = []
+        # As aceitas aparecem primeiro. Assim o diario de cinco slots
+        # nao esconde uma missao ativa por causa de outras disponiveis.
+        ativas = []
+        disponiveis = []
 
         for quest_id, dados in CATALOGO_QUESTS_MC.items():
-
             if dados.get("teste", False) and not config.developer:
                 continue
 
             estado = quest_estado_mc(quest_id)
+            if estado in ("em_andamento", "pronta_entrega"):
+                ativas.append(quest_id)
+            elif estado == "disponivel":
+                disponiveis.append(quest_id)
 
-            if estado in (
-                "disponivel",
-                "em_andamento",
-                "pronta_entrega"
-            ):
-                lista.append(quest_id)
-
-        return lista
+        return ativas + disponiveis[:max(0, LIMITE_QUESTS_MC - len(ativas))]
 
 
     # ==========================================
@@ -164,16 +176,14 @@ init python:
 
     def quest_total_ativas_mc():
 
+        # Conta todas as missoes aceitas, inclusive as diarias, mesmo
+        # quando a lista visual estiver limitada a cinco entradas.
         total = 0
-
-        for quest_id in quest_slots_mc():
-
-            if quest_estado_mc(quest_id) in (
-                "em_andamento",
-                "pronta_entrega"
-            ):
+        for quest_id, dados in CATALOGO_QUESTS_MC.items():
+            if dados.get("teste", False) and not config.developer:
+                continue
+            if quest_estado_mc(quest_id) in ("em_andamento", "pronta_entrega"):
                 total += 1
-
         return total
 
 
@@ -187,6 +197,9 @@ init python:
             return False
 
         dados = CATALOGO_QUESTS_MC[quest_id]
+
+        if dados.get("missao_diaria_md", False):
+            return False
 
         if not quest_requisito_coracao_silas_mc(quest_id):
             return False
@@ -223,6 +236,10 @@ init python:
 
         dados = CATALOGO_QUESTS_MC[quest_id]
 
+        if dados.get("missao_diaria_md", False):
+            renpy.notify("Aceite esta missao conversando com o NPC.")
+            return False
+
         if not quest_requisito_coracao_silas_mc(quest_id):
             return False
 
@@ -240,6 +257,10 @@ init python:
                 return False
 
         if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
+            renpy.notify(
+                "Voce ja possui 5 missoes ativas. "
+                "Complete as missoes que tem antes de aceitar outras."
+            )
             return False
 
         renpy.retain_after_load()
@@ -306,6 +327,10 @@ init python:
     def quest_entregar_mc(quest_id):
 
         if quest_id not in CATALOGO_QUESTS_MC:
+            return False
+
+        if CATALOGO_QUESTS_MC[quest_id].get("missao_diaria_md", False):
+            renpy.notify("Volte ao NPC que pediu a missao para receber a recompensa.")
             return False
 
         if quest_estado_mc(quest_id) != "pronta_entrega":
@@ -722,6 +747,17 @@ screen quest_log_mc():
 
                             color "#A52D46"
 
+                    elif quest.get("missao_diaria_md", False):
+
+                        text __("Recompensa: {} ouro, +{} afinidade{}").format(
+                            formatar_ouro(quest["recompensa_ouro"]),
+                            MD_MISSOES_DIARIAS_CATALOGO_MD[quest_selecionada]["afinidade"],
+                            ", +1 confianca" if quest_selecionada == "silas_pacote" else ""
+                        ):
+                            size 25
+                            bold True
+                            color "#80551F"
+
                     else:
 
                         text __("Recompensa: {} moedas de ouro").format(formatar_ouro(quest["recompensa_ouro"])):
@@ -773,6 +809,15 @@ screen quest_log_mc():
             # ==========================================
             # BOTAO ENTREGAR MISSAO
             # ==========================================
+
+            elif estado == "pronta_entrega" and quest.get("missao_diaria_md", False):
+
+                text "Volte ao NPC para entregar esta missao.":
+                    xpos 620
+                    ypos 725
+                    size 25
+                    bold True
+                    color "#79502D"
 
             elif estado == "pronta_entrega":
 
