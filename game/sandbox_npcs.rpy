@@ -182,7 +182,11 @@ screen exploracao_salao():
             use md_leilao_palco_md
 
         if comodo_atual == "floresta":
-            use md_pontos_coleta_floresta   
+            use md_pontos_coleta_floresta
+            use md_missoes_caca_floresta_md
+
+        if comodo_atual == "coliseu":
+            use md_missoes_coliseu_md   
         
         if comodo_atual == "mina":
             use md_pontos_coleta_mina
@@ -432,6 +436,10 @@ screen conversa_silas(em_master=False):
                         Show("painel_presentes_silas"),
                         Notify("Você já presenteou Silas hoje.")
                     )
+
+                # MISSÃO DIÁRIA
+                textbutton "Missão":
+                    action Show("md_missoes_npc_md", npc="silas")
 
                 # SAIR
                 textbutton "Sair":
