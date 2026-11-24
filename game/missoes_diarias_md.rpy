@@ -1,0 +1,511 @@
+# -*- coding: utf-8 -*-
+# ================================================================
+# MEDIEVAL DOMINION - MISSOES DIARIAS (v0.1)
+# Silas/Mira, Laura/cacadas e Sasha/Thokash/Coliseu.
+# Cada missao tem seu proprio estado diario e so paga ao entregar.
+# ================================================================
+
+default md_missoes_diarias_md = {}
+default md_missoes_ultimo_dia_md = 1
+default md_combate_diario_md = None
+
+init 1 python:
+
+    MD_MISSOES_DIARIAS_CATALOGO_MD = {
+        "silas_pacote": {
+            "nome": "Encomenda de Silas",
+            "npc": "silas",
+            "objetivo": "Fale com Mira na Loja de Mercadorias, pegue o pacote e entregue a Silas.",
+            "ouro": 0, "afinidade": 5, "confianca": 1,
+        },
+        "laura_lobo": {
+            "nome": "Cacar um lobo",
+            "npc": "laura",
+            "objetivo": "Cace um lobo na Floresta, recolha a carne e entregue a Laura.",
+            "ouro": 30, "afinidade": 3, "animal": "lobo", "item": "carne_lobo",
+        },
+        "laura_javali": {
+            "nome": "Cacar um javali",
+            "npc": "laura",
+            "objetivo": "Cace um javali na Floresta, recolha a carne e entregue a Laura.",
+            "ouro": 50, "afinidade": 5, "animal": "javali", "item": "carne_javali",
+        },
+        "laura_urso": {
+            "nome": "Cacar um urso",
+            "npc": "laura",
+            "objetivo": "Cace um urso na Floresta, recolha a carne e entregue a Laura.",
+            "ouro": 100, "afinidade": 10, "animal": "urso", "item": "carne_urso",
+        },
+        "sasha_coliseu": {
+            "nome": "Vitoria para Sasha",
+            "npc": "sasha",
+            "objetivo": "Va ao Coliseu, venca a luta de Sasha e depois conte a ela.",
+            "ouro": 0, "afinidade": 10, "arena": True,
+        },
+        "thokash_coliseu": {
+            "nome": "Vitoria para Thokash",
+            "npc": "thokash",
+            "objetivo": "Va ao Coliseu, venca a luta de Thokash e depois conte a ela.",
+            "ouro": 0, "afinidade": 10, "arena": True,
+        },
+    }
+    MD_MISSOES_POR_NPC_MD = {
+        "silas": ("silas_pacote",),
+        "laura": ("laura_lobo", "laura_javali", "laura_urso"),
+        "sasha": ("sasha_coliseu",),
+        "thokash": ("thokash_coliseu",),
+    }
+    MD_COMBATES_INIMIGOS_MD = {
+        "laura_lobo": (35, 4, 8, "Lobo"),
+        "laura_javali": (52, 6, 11, "Javali"),
+        "laura_urso": (78, 9, 15, "Urso"),
+        "sasha_coliseu": (55, 7, 12, "Combatente do Coliseu"),
+        "thokash_coliseu": (75, 9, 14, "Campeao do Coliseu"),
+    }
+
+    # Itens de missao nao exigem novas artes.
+    for chave, nome in (
+        ("pacote_silas_md", "Pacote de Silas"),
+        ("carne_lobo", "Carne de Lobo"),
+        ("carne_javali", "Carne de Javali"),
+        ("carne_urso", "Carne de Urso"),
+    ):
+        ITENS_INVENTARIO[chave] = {
+            "nome": nome,
+            "curto": nome,
+            "descricao": "Item temporario da missao diaria.",
+            "utilidade": "Entregar ao personagem que pediu a encomenda.",
+            "categoria": "Missao",
+        }
+
+    def md_missoes_estado_md(missao_id):
+        dado = renpy.store.md_missoes_diarias_md.get(missao_id, {})
+        if dado.get("dia") != renpy.store.dia_atual:
+            return "disponivel"
+        return dado.get("estado", "disponivel")
+
+    def md_missoes_estado_texto_md(missao_id):
+        return {
+            "disponivel": "Disponivel hoje",
+            "andamento": "Em andamento",
+            "pronta": "Pronta para entregar",
+            "concluida": "Concluida hoje",
+        }.get(md_missoes_estado_md(missao_id), "Disponivel")
+
+    def md_missoes_virada_dia_md():
+        """Limpa itens temporarios e reinicia as seis missoes por dia."""
+        s = renpy.store
+        if s.md_missoes_ultimo_dia_md == s.dia_atual:
+            return
+        renpy.retain_after_load()
+        s.md_missoes_ultimo_dia_md = s.dia_atual
+        s.md_missoes_diarias_md = {}
+        for ident in ("pacote_silas_md", "carne_lobo", "carne_javali", "carne_urso"):
+            s.inventario_quantidades.pop(ident, None)
+        s.md_combate_diario_md = None
+
+    def md_missoes_aceitar_md(missao_id):
+        if missao_id not in MD_MISSOES_DIARIAS_CATALOGO_MD:
+            return False
+        md_missoes_virada_dia_md()
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
+        npc = quest["npc"]
+        if npc == "silas":
+            pode = bool(renpy.get_screen("conversa_silas") or renpy.get_screen("md_missoes_npc_md"))
+        else:
+            pode = renpy.store.comodo_atual == "taverna"
+        if not pode or md_missoes_estado_md(missao_id) != "disponivel":
+            renpy.notify("Converse com o personagem para receber esta missao.")
+            return False
+
+        renpy.retain_after_load()
+        renpy.store.md_missoes_diarias_md[missao_id] = {
+            "dia": renpy.store.dia_atual, "estado": "andamento"
+        }
+        renpy.notify("Missao aceita: {}".format(quest["nome"]))
+        renpy.restart_interaction()
+        return True
+
+    def md_missoes_pegar_pacote_md():
+        s = renpy.store
+        md_missoes_virada_dia_md()
+        if s.comodo_atual != "loja_mercadorias":
+            return False
+        if md_missoes_estado_md("silas_pacote") != "andamento":
+            renpy.notify("Silas ainda nao pediu esta encomenda.")
+            return False
+        if not adicionar_item("pacote_silas_md", 1):
+            renpy.notify("Sem espaco para carregar a encomenda.")
+            return False
+        renpy.retain_after_load()
+        s.md_missoes_diarias_md["silas_pacote"]["estado"] = "pronta"
+        renpy.notify("Mira lhe entregou o pacote. Volte para Silas!")
+        renpy.restart_interaction()
+        return True
+
+    def md_missoes_entregar_md(missao_id):
+        s = renpy.store
+        md_missoes_virada_dia_md()
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
+        if quest is None or md_missoes_estado_md(missao_id) != "pronta":
+            renpy.notify("O objetivo desta missao ainda nao foi concluido.")
+            return False
+        if quest["npc"] == "silas":
+            if not renpy.get_screen("md_missoes_npc_md"):
+                return False
+            item = "pacote_silas_md"
+        else:
+            if s.comodo_atual != "taverna" or not renpy.get_screen("md_missoes_npc_md"):
+                return False
+            item = quest.get("item")
+
+        if item and not remover_item(item, 1):
+            renpy.notify("Voce precisa trazer o item da missao.")
+            return False
+
+        renpy.retain_after_load()
+        s.md_missoes_diarias_md[missao_id]["estado"] = "concluida"
+
+        afinidade = quest["afinidade"]
+        if quest["npc"] == "silas":
+            ganho, _ = ganhar_afinidade_silas(afinidade)
+            anterior = s.silas_confianca
+            s.silas_confianca = min(100, anterior + quest["confianca"])
+            renpy.notify(
+                "Encomenda entregue! Silas: +{} afinidade, +{} confianca.".format(
+                    ganho, s.silas_confianca - anterior
+                )
+            )
+        else:
+            ganho = md_highbridge_afinidade_adicionar(quest["npc"], afinidade)
+            s.md_highbridge_conhecidas[quest["npc"]] = True
+            ouro_premio = quest.get("ouro", 0)
+            if ouro_premio:
+                ganhar_ouro(ouro_premio, "Missao diaria - " + quest["nome"])
+            renpy.notify(
+                "Missao concluida: +{} afinidade e +{} ouro.".format(ganho, ouro_premio)
+            )
+        renpy.restart_interaction()
+        return True
+
+    def md_missoes_iniciar_combate_md(missao_id):
+        s = renpy.store
+        md_missoes_virada_dia_md()
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
+        inimigo = MD_COMBATES_INIMIGOS_MD.get(missao_id)
+        if not quest or not inimigo or md_missoes_estado_md(missao_id) != "andamento":
+            renpy.notify("Aceite a missao primeiro.")
+            return False
+
+        local_exigido = "coliseu" if quest.get("arena") else "floresta"
+        if s.comodo_atual != local_exigido:
+            return False
+
+        item = quest.get("item")
+        if item and s.inventario_quantidades.get(item, 0) >= 99:
+            renpy.notify("Sem espaco no inventario para a carne.")
+            return False
+
+        renpy.retain_after_load()
+        s.md_combate_diario_md = {
+            "missao": missao_id, "jogador": 100, "inimigo": inimigo[0],
+            "inimigo_max": inimigo[0], "resultado": "lutando",
+            "mensagem": "A batalha comeca! Ataque ou defenda-se.",
+        }
+        renpy.show_screen("md_missoes_combate_md")
+        renpy.restart_interaction()
+        return True
+
+    def md_missoes_turno_combate_md(acao):
+        s = renpy.store
+        jogo = s.md_combate_diario_md
+        if (not jogo or jogo["resultado"] != "lutando"
+                or md_missoes_estado_md(jogo["missao"]) != "andamento"):
+            return False
+        if s.comodo_atual not in ("floresta", "coliseu"):
+            return False
+
+        renpy.retain_after_load()
+        inimigo = MD_COMBATES_INIMIGOS_MD[jogo["missao"]]
+        if acao == "atacar":
+            dano = renpy.random.randint(11, 23)
+            jogo["inimigo"] = max(0, jogo["inimigo"] - dano)
+            mensagem = "Voce causou {} de dano.".format(dano)
+        elif acao == "defender":
+            mensagem = "Voce se protege para reduzir o proximo ataque."
+        else:
+            return False
+
+        if jogo["inimigo"] <= 0:
+            quest = MD_MISSOES_DIARIAS_CATALOGO_MD[jogo["missao"]]
+            item = quest.get("item")
+            if item and not adicionar_item(item, 1):
+                jogo["resultado"] = "derrota"
+                jogo["mensagem"] = "Sem espaco no inventario. A carne foi perdida."
+            else:
+                s.md_missoes_diarias_md[jogo["missao"]]["estado"] = "pronta"
+                jogo["resultado"] = "vitoria"
+                jogo["mensagem"] = "Vitoria! {} Agora volte para entregar a missao.".format(
+                    "Voce recebeu a carne." if item else "O publico aplaude."
+                )
+        else:
+            dano_inimigo = renpy.random.randint(inimigo[1], inimigo[2])
+            if acao == "defender":
+                dano_inimigo = max(1, dano_inimigo // 2)
+            jogo["jogador"] = max(0, jogo["jogador"] - dano_inimigo)
+            jogo["mensagem"] = mensagem + " O inimigo causou {} de dano.".format(dano_inimigo)
+            if jogo["jogador"] <= 0:
+                jogo["resultado"] = "derrota"
+                jogo["mensagem"] = "Voce perdeu a luta. Pode tentar novamente."
+
+        renpy.restart_interaction()
+        return True
+
+
+screen md_missoes_npc_md(npc):
+    modal True
+    zorder 250
+
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1080
+        padding (35, 28)
+        background Solid("#251018F7")
+
+        vbox:
+            spacing 18
+
+            text "MISSOES DIARIAS - {}".format(npc.capitalize()):
+                xalign 0.5
+                size 36
+                color "#E9C477"
+
+            text "Dia {} - cada missao so pode ser concluida uma vez por dia.".format(dia_atual):
+                xalign 0.5
+                size 23
+                color "#F1E8D8"
+
+            viewport:
+                xsize 990
+                ysize 580
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+
+                vbox:
+                    spacing 18
+
+                    for missao_id in MD_MISSOES_POR_NPC_MD.get(npc, ()):
+                        $ quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
+                        $ estado = md_missoes_estado_md(missao_id)
+
+                        frame:
+                            xsize 930
+                            padding (20, 16)
+                            background Solid("#3B2933")
+
+                            vbox:
+                                spacing 9
+
+                                text quest["nome"]:
+                                    size 28
+                                    bold True
+                                    color "#E9C477"
+
+                                text quest["objetivo"]:
+                                    size 23
+                                    color "#FFFFFF"
+                                    xmaximum 885
+
+                                text "{}  |  {} ouro  |  +{} afinidade{}".format(
+                                    md_missoes_estado_texto_md(missao_id),
+                                    quest["ouro"],
+                                    quest["afinidade"],
+                                    "  |  +1 confianca" if missao_id == "silas_pacote" else ""
+                                ):
+                                    size 21
+                                    color "#D8BE8A"
+
+                                if estado == "disponivel":
+                                    textbutton "Aceitar missao":
+                                        text_size 23
+                                        action Function(md_missoes_aceitar_md, missao_id)
+
+                                elif estado == "pronta":
+                                    textbutton "Entregar e receber recompensa":
+                                        text_size 23
+                                        action Function(md_missoes_entregar_md, missao_id)
+
+            textbutton "Voltar":
+                xalign 0.5
+                text_size 27
+                action Hide("md_missoes_npc_md")
+
+    key "K_ESCAPE" action Hide("md_missoes_npc_md")
+
+
+screen md_missoes_caca_floresta_md():
+    # A caca so aparece depois de aceitar cada contrato com Laura.
+    frame:
+        xpos 1430
+        ypos 245
+        padding (20, 16)
+        background Solid("#251018D9")
+        vbox:
+            spacing 12
+            text "CACADAS DA TAVERNA":
+                size 24
+                bold True
+                color "#F4D9A0"
+
+            for missao_id in ("laura_lobo", "laura_javali", "laura_urso"):
+                if md_missoes_estado_md(missao_id) == "andamento":
+                    textbutton "Cacar {}".format(
+                        MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["animal"].capitalize()
+                    ):
+                        text_size 23
+                        action Function(md_missoes_iniciar_combate_md, missao_id)
+
+
+screen md_missoes_coliseu_md():
+    # Cada orc tem seu proprio adversario e sua propria missao.
+    frame:
+        xpos 1405
+        ypos 245
+        padding (20, 16)
+        background Solid("#251018D9")
+        vbox:
+            spacing 12
+            text "DESAFIOS DO COLISEU":
+                size 25
+                bold True
+                color "#F4D9A0"
+            for missao_id in ("sasha_coliseu", "thokash_coliseu"):
+                if md_missoes_estado_md(missao_id) == "andamento":
+                    textbutton "Lutar por {}".format(
+                        MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["npc"].capitalize()
+                    ):
+                        text_size 23
+                        action Function(md_missoes_iniciar_combate_md, missao_id)
+
+
+screen md_missoes_combate_md():
+    modal True
+    zorder 280
+    $ jogo = md_combate_diario_md
+
+    add Solid("#000000A8")
+
+    if jogo:
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 870
+            padding (45, 38)
+            background Solid("#251018F8")
+
+            vbox:
+                spacing 23
+
+                text MD_COMBATES_INIMIGOS_MD[jogo["missao"]][3].upper():
+                    size 41
+                    bold True
+                    color "#E9C477"
+                    xalign 0.5
+
+                text "Sua vida: {}/100".format(jogo["jogador"]):
+                    size 30
+                    color "#FFFFFF"
+
+                text "Vida do adversario: {}/{}".format(jogo["inimigo"], jogo["inimigo_max"]):
+                    size 30
+                    color "#FFFFFF"
+
+                text jogo["mensagem"]:
+                    size 26
+                    color "#F1E8D8"
+                    xmaximum 770
+
+                if jogo["resultado"] == "lutando":
+                    hbox:
+                        spacing 28
+                        textbutton "Atacar":
+                            text_size 29
+                            action Function(md_missoes_turno_combate_md, "atacar")
+                        textbutton "Defender":
+                            text_size 29
+                            action Function(md_missoes_turno_combate_md, "defender")
+
+                else:
+                    textbutton "Voltar ao cenario":
+                        text_size 28
+                        action Hide("md_missoes_combate_md")
+
+                textbutton "Recuar":
+                    text_size 25
+                    action Hide("md_missoes_combate_md")
+
+    key "K_ESCAPE" action Hide("md_missoes_combate_md")
+
+
+screen md_missoes_diario_md():
+    modal True
+    zorder 255
+    add Solid("#000000CE")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1120
+        padding (35, 30)
+        background Solid("#251018F8")
+        vbox:
+            spacing 18
+            text "REGISTRO DE MISSOES DIARIAS":
+                size 38
+                bold True
+                color "#E9C477"
+                xalign 0.5
+
+            text "Dia {} - as tarefas se renovam diariamente.".format(dia_atual):
+                size 24
+                color "#F1E8D8"
+                xalign 0.5
+
+            viewport:
+                xsize 1030
+                ysize 685
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+
+                vbox:
+                    spacing 14
+
+                    for missao_id, quest in MD_MISSOES_DIARIAS_CATALOGO_MD.items():
+                        frame:
+                            xsize 975
+                            padding (18, 12)
+                            background Solid("#3B2933")
+                            vbox:
+                                spacing 6
+                                text "{} - {}".format(quest["npc"].capitalize(), quest["nome"]):
+                                    size 26
+                                    bold True
+                                    color "#E9C477"
+                                text quest["objetivo"]:
+                                    size 21
+                                    xmaximum 945
+                                    color "#FFFFFF"
+                                text md_missoes_estado_texto_md(missao_id):
+                                    size 21
+                                    color "#D8BE8A"
+
+            textbutton "Voltar ao diario":
+                xalign 0.5
+                text_size 27
+                action Hide("md_missoes_diario_md")
+
+    key "K_ESCAPE" action Hide("md_missoes_diario_md")
