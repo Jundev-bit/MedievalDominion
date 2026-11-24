@@ -402,9 +402,10 @@ screen md_ctb_combate_md():
                     hbox:
                         spacing 22
 
-                        textbutton "VITORIA" if c["resultado"] == "vitoria" else "DERROTA":
-                            text_size 28
-                            sensitive False
+                        text ("VITORIA" if c["resultado"] == "vitoria" else "DERROTA"):
+                            size 28
+                            bold True
+                            color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
 
                         textbutton "Voltar ao cenario":
                             text_size 27
@@ -437,12 +438,18 @@ screen md_ctb_combate_md():
                                 xsize 310
                                 text_xalign 0.5
                                 text_size 27
+                                background Solid("#423039")
+                                hover_background Solid("#7A4D40")
+                                padding (12, 12)
                                 action Function(md_ctb_acao_md, "ataque")
 
                             textbutton "ATAQUE ESPECIAL":
                                 xsize 355
                                 text_xalign 0.5
                                 text_size 26
+                                background Solid("#423039")
+                                hover_background Solid("#7A4D40")
+                                padding (12, 12)
                                 sensitive c["mana"] >= MD_CTB_CUSTO_ESPECIAL_MD
                                 action Function(md_ctb_acao_md, "especial")
 
@@ -450,12 +457,18 @@ screen md_ctb_combate_md():
                                 xsize 305
                                 text_xalign 0.5
                                 text_size 27
+                                background Solid("#423039")
+                                hover_background Solid("#7A4D40")
+                                padding (12, 12)
                                 action Function(md_ctb_acao_md, "defesa")
 
                             textbutton "ITEM":
                                 xsize 290
                                 text_xalign 0.5
                                 text_size 27
+                                background Solid("#423039")
+                                hover_background Solid("#7A4D40")
+                                padding (12, 12)
                                 action SetDict(md_combate_diario_md, "submenu", "item")
 
                 else:
