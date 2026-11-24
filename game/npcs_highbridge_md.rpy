@@ -188,7 +188,7 @@ screen md_highbridge_conversa(npc):
                     text_size 27
                     action SetScreenVariable("secao", "conversa")
 
-                textbutton "Missao":
+                textbutton "Missão":
                     xsize 240
                     text_size 27
                     action Show("md_missoes_npc_md", npc=npc)
