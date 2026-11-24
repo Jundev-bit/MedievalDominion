@@ -501,7 +501,10 @@ init python:
 
     def fabricar_equipamento_forja_md(projeto_id, selecionados):
 
-        if renpy.get_screen("minigame_forja_md"):
+        if (
+            renpy.get_screen("minigame_forja_md")
+            or renpy.get_screen("minigame_forja_espada_md")
+        ):
             return
 
         if not forja_pode_fabricar_md(projeto_id, selecionados):
@@ -531,7 +534,9 @@ init python:
         # ABRIR MINIGAME
 
         renpy.show_screen(
-            "minigame_forja_md",
+            "minigame_forja_espada_md"
+            if projeto_id == "espada_ferro"
+            else "minigame_forja_md",
             jogo=jogo
         )
 
@@ -575,6 +580,7 @@ init python:
             )
 
             self.acertos = 0
+            self.total_marteladas = 12 if projeto_id == "espada_ferro" else 7
             self.erros = 0
             self.posicao = 0.0
 
@@ -585,6 +591,14 @@ init python:
 
             self.contagem = 3
             self.proxima_martelada = 0.0
+
+            # VELOCIDADE PROGRESSIVA DA BARRA
+            self.tempo_travessia = 1.20
+            self.tempo_minimo = 0.45
+
+            # CONTROLE DO MOVIMENTO SEM SALTOS
+            self.ciclo_marcador = 0.0
+            self.ultimo_update = self.inicio
 
 
         # MOVIMENTAR MARCADOR
@@ -598,7 +612,6 @@ init python:
                 agora = tempo_forja_md.monotonic()
 
             if self.fase == "preparar":
-
                 self.contagem = max(
                     0,
                     int(math_forja_md.ceil(self.inicio - agora))
@@ -608,10 +621,21 @@ init python:
                     return
 
                 self.fase = "jogar"
+                self.ultimo_update = agora
+                return
 
-            ciclo = ((agora - self.inicio) / 1.2) % 2.0
+            # Continua se movendo em TODOS os frames da fase "jogar".
+            # Limitar o delta evita saltos apos minimizar a janela.
+            delta = min(0.10, max(0.0, agora - self.ultimo_update))
+            self.ultimo_update = agora
 
-            self.posicao = 1.0 - abs(1.0 - ciclo)
+            # Velocidade aumenta a cada martelada correta.
+            self.ciclo_marcador = (
+                self.ciclo_marcador + delta / self.tempo_travessia
+            ) % 2.0
+
+            # Vai e volta entre 0 e 1.
+            self.posicao = 1.0 - abs(1.0 - self.ciclo_marcador)
 
 
         # REALIZAR MARTELADA
@@ -619,7 +643,6 @@ init python:
         def martelar(self):
 
             agora = tempo_forja_md.monotonic()
-
             self.atualizar(agora)
 
             if self.fase != "jogar" or agora < self.proxima_martelada:
@@ -628,51 +651,61 @@ init python:
             self.proxima_martelada = agora + 0.35
 
             # ACERTO
-
             if abs(self.posicao - 0.5) <= self.area_verde / 2.0:
 
                 self.acertos += 1
 
+                # AUMENTAR A VELOCIDADE EM 7% POR ACERTO
+                self.tempo_travessia = max(
+                    self.tempo_minimo,
+                    self.tempo_travessia * 0.93
+                )
+
                 self.mensagem = "Martelada correta!"
 
-                # VITORIA
+                # VITORIA APOS COMPLETAR TODAS AS MARTELADAS
+                if self.acertos >= self.total_marteladas:
 
-                if self.acertos == 7:
+                    item_resultado = self.projeto_id
 
-                    if inventario_equipamentos.get(self.projeto_id, 0) >= LIMITE_PESSOAL:
+                    # ESPADA DE FERRO: QUALIDADE DEFINIDA PELOS ERROS
+                    if self.projeto_id == "espada_ferro":
+                        qualidade = md_forja_qualidade_por_erros_md(self.erros)
+                        item_resultado = "espada_ferro_" + qualidade
 
+                    if inventario_equipamentos.get(item_resultado, 0) >= LIMITE_PESSOAL:
                         self.falhar("Inventário de equipamentos cheio.")
-
                         return
 
-                    inventario_equipamentos[self.projeto_id] = (
+                    renpy.retain_after_load()
 
-                        inventario_equipamentos.get(self.projeto_id, 0) + 1
-
+                    inventario_equipamentos[item_resultado] = (
+                        inventario_equipamentos.get(item_resultado, 0) + 1
                     )
 
                     self.fase = "sucesso"
-
                     self.mensagem = (
-
-                        CATALOGO_EQUIPAMENTOS[self.projeto_id]["nome"]
-
-                        + " fabricado com sucesso!"
-
+                        CATALOGO_EQUIPAMENTOS[item_resultado]["nome"]
+                        + " fabricada com sucesso!"
                     )
 
             # ERRO
-
             else:
 
                 self.erros += 1
 
-                self.mensagem = "Martelada incorreta!"
-
-                if self.erros == 3:
-
-                    self.falhar("Você atingiu o limite de erros.")
-
+                if self.projeto_id == "espada_ferro":
+                    # NAO FALHA POR ERRAR: SO REDUZ A QUALIDADE
+                    qualidade = md_forja_qualidade_por_erros_md(self.erros)
+                    self.mensagem = (
+                        "Martelada incorreta! Qualidade atual: "
+                        + FORJA_NOMES_QUALIDADE_MD[qualidade]
+                    )
+                else:
+                    # OUTROS EQUIPAMENTOS MANTEM O LIMITE ANTIGO
+                    self.mensagem = "Martelada incorreta!"
+                    if self.erros >= 3:
+                        self.falhar("Você atingiu o limite de erros.")
 
         # FALHA NA FABRICACAO
 

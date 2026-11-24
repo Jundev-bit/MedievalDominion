@@ -96,4 +96,6 @@ label after_load:
 
     hide screen painel_personagens_subsolo_md
 
+    hide screen minigame_forja_espada_md
+
     return
