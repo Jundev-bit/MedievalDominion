@@ -700,10 +700,6 @@ screen painel_quartos_subsolo_md():
             hbox:
                 xalign 0.5
                 spacing 25
-                textbutton "Catalogo de personagens":
-                    text_size 27
-                    action Show("painel_catalogo_subsolo_md")
-
                 textbutton "Voltar ao Subsolo":
                     text_size 27
                     action Hide("painel_quartos_subsolo_md")
@@ -786,10 +782,9 @@ screen painel_catalogo_subsolo_md():
                                             size 26
                                             color "#E9C477"
 
-                                        textbutton "Adquirir e liberar quarto":
-                                            text_size 25
-                                            sensitive ouro >= preco
-                                            action Function(subsolo_adquirir_personagem_md, pessoa["id"])
+                                        text "Disponivel no leilao semanal de Highbridge.":
+                                            size 22
+                                            color "#D6C7BB"
 
             textbutton "Voltar":
                 xalign 0.5
