@@ -3,12 +3,9 @@
 # Imagens opcionais em game/images/npcs/ (preferir PNG transparente).
 # Este arquivo nao altera as comerciantes nem as telas da mansao.
 
-default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0,
-    "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
-default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0,
-    "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
-default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False,
-    "valeria": False, "scarlett": False, "nocturna": False, "eris": False, "sword_maiden": False}
+default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0, "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
+default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0, "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
+default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False, "valeria": False, "scarlett": False, "nocturna": False, "eris": False, "sword_maiden": False}
 default md_highbridge_interacoes = {}
 default md_highbridge_missoes_concluidas = {"laura": [], "rona": []}
 
