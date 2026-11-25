@@ -95,6 +95,22 @@ init 2 python:
         if combate.get("medo_turnos_md", 0) > 0:
             combate["medo_turnos_md"] -= 1
 
+        # Mordida: 10% da vida MAXIMA a cada turno valido do jogador.
+        # Nao acumula ao receber outras mordidas, mas continua ate ser curado.
+        if combate.get("sangramento_md"):
+            s = renpy.store
+            perda = max(1, (int(combate["jogador_max"]) + 9) // 10)
+            combate["jogador"] = max(0, combate["jogador"] - perda)
+            s.vida_alaric = combate["jogador"]
+            combate["mensagem"] += " | Sangramento: -{} HP.".format(perda)
+            if combate["jogador"] <= 0:
+                combate["resultado"] = "derrota"
+                combate["fase"] = "fim"
+                s.vida_alaric = 1
+                combate["mensagem"] += " Alaric foi derrotado."
+                renpy.restart_interaction()
+                return
+
         # Efeitos nos monstros ocorrem ao terminar cada turno de Alaric.
         efeitos = md_ctb_efeitos_md(combate)
         detalhes = []
