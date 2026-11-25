@@ -162,6 +162,8 @@ init python:
                 "x": melhor[0],
                 "y": melhor[1],
                 "tempo_ideal": instante + self.tempo_aproximacao,
+                # Cor fixa por alvo para alternar azul, verde e vermelho.
+                "ordem": self.alvos_criados,
             })
             self.alvos_criados += 1
 
