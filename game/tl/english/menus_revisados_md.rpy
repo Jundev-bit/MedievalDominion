@@ -139,3 +139,18 @@ translate english strings:
 
     old "A utilidade do item aparecera aqui."
     new "The item's purpose will appear here."
+
+    old "Próxima página de poções"
+    new "Next potion page"
+
+    old "Página anterior de ingredientes"
+    new "Previous ingredient page"
+
+    old "Próxima página de ingredientes"
+    new "Next ingredient page"
+
+    old "Próxima página de projetos"
+    new "Next blueprint page"
+
+    old "Página anterior de materiais"
+    new "Previous materials page"
