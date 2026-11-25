@@ -4,11 +4,17 @@
 # Os IDs separados permitem guardar e equipar espadas com qualidades distintas.
 
 init 1 python:
-    FORJA_QUALIDADES_ESPADA_FERRO_MD = {
+    FORJA_QUALIDADES_ESPADA_COBRE_MD = {
         "comum": 1,
         "incomum": 2,
         "raro": 3,
         "epico": 5,
+    }
+    FORJA_QUALIDADES_ESPADA_FERRO_MD = {
+        "comum": 2,
+        "incomum": 3,
+        "raro": 5,
+        "epico": 7,
     }
 
     FORJA_NOMES_QUALIDADE_MD = {

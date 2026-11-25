@@ -39,7 +39,7 @@ translate english strings:
     old "ETAPA {} / 5"
     new "STAGE {} / 5"
 
-    old "PREPARE-SE"
+    old "PREPARESE"
     new "GET READY"
 
     old "Acerte 3 marteladas em cada etapa."
