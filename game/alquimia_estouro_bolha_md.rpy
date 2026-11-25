@@ -29,26 +29,33 @@ init 2 python:
             self.estouros_bolhas_md = []
 
         def event(self, ev, x, y, st):
-            # O clique continua sendo julgado pelo metodo original.
-            # Apenas registramos um estouro quando o mouse toca a bolha.
+            # Encontrar o orbe clicado entre todos os alvos ativos.
+            # A pontuacao continua sendo calculada pelo palco original.
             if (
                 self.jogo.fase == "jogar"
-                and self.jogo.alvo_ativo
                 and renpy.map_event(ev, "mousedown_1")
                 and 210 <= x <= 1710
                 and 205 <= y <= 890
             ):
-                dx = x - self.jogo.alvo_x
-                dy = y - self.jogo.alvo_y
-
-                if dx * dx + dy * dy <= 67 * 67:
+                agora = tempo_ritmo_alquimia_md.monotonic()
+                candidatos = [
+                    alvo for alvo in self.jogo.alvos_ativos
+                    if (x - alvo["x"]) ** 2 + (y - alvo["y"]) ** 2 <= 67 ** 2
+                ]
+                if candidatos:
+                    alvo = min(
+                        candidatos,
+                        key=lambda a: (
+                            abs(agora - a["tempo_ideal"]),
+                            (x - a["x"]) ** 2 + (y - a["y"]) ** 2,
+                        )
+                    )
                     self.estouros_bolhas_md.append((
-                        int(self.jogo.alvo_x),
-                        int(self.jogo.alvo_y),
-                        tempo_ritmo_alquimia_md.monotonic(),
-                        self.jogo.indice % 3,
+                        int(alvo["x"]),
+                        int(alvo["y"]),
+                        agora,
+                        alvo.get("ordem", 0) % 3,
                     ))
-                    # Evita acumular efeitos sem limite em partidas longas.
                     self.estouros_bolhas_md = self.estouros_bolhas_md[-8:]
                     renpy.redraw(self, 0)
 
