@@ -230,12 +230,12 @@ screen md_highbridge_conversa(npc):
             hbox:
                 spacing 22
 
-                textbutton "Conversa":
+                textbutton __("Conversa"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "conversa")
 
-                textbutton "Missão":
+                textbutton __("Missão"):
                     xsize 240
                     text_size 27
                     if npc == "sword_maiden":
@@ -243,12 +243,12 @@ screen md_highbridge_conversa(npc):
                     else:
                         action Show("md_missoes_npc_md", npc=npc)
 
-                textbutton "Loja":
+                textbutton __("Loja"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "loja")
 
-                textbutton "Sair":
+                textbutton __("Sair"):
                     xsize 180
                     text_size 27
                     action Hide("md_highbridge_conversa")
@@ -262,19 +262,19 @@ screen md_highbridge_conversa(npc):
                     hbox:
                         spacing 24
 
-                        textbutton "Eventos":
+                        textbutton __("Eventos"):
                             text_size 24
                             action [Hide("md_highbridge_conversa"), Show("md_highbridge_eventos", npc=npc)]
 
-                        textbutton "Conversar":
+                        textbutton __("Conversar"):
                             text_size 24
                             action Function(md_highbridge_social, npc, "conversar")
 
-                        textbutton "Flertar":
+                        textbutton __("Flertar"):
                             text_size 24
                             action Function(md_highbridge_social, npc, "flertar")
 
-                        textbutton "Presentear":
+                        textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
 
@@ -286,11 +286,11 @@ screen md_highbridge_conversa(npc):
 
                     hbox:
                         spacing 35
-                        textbutton "Comprar":
+                        textbutton __("Comprar"):
                             text_size 24
                             sensitive False
                             action NullAction()
-                        textbutton "Vender":
+                        textbutton __("Vender"):
                             text_size 24
                             sensitive False
                             action NullAction()
@@ -318,7 +318,7 @@ screen md_highbridge_presentes(npc):
                     textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
                         sensitive inventario_quantidades.get(item_id, 0) > 0
                         action [Function(md_highbridge_social, npc, "presentear", item_id), Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
 
@@ -344,7 +344,7 @@ screen md_highbridge_eventos(npc):
                     action Function(md_highbridge_avancar_coracao, npc)
             else:
                 text "Aumente a afinidade para desbloquear o proximo evento." size 24
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
 
@@ -369,10 +369,10 @@ screen md_highbridge_missoes(npc):
                     size 23
                     color "#FFFFFF"
                 if not concluida:
-                    textbutton "Entregar materiais":
+                    textbutton __("Entregar materiais"):
                         sensitive qtd_atual >= missao["quantidade"]
                         action Function(md_highbridge_entregar_missao, npc, indice)
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
 
@@ -421,7 +421,7 @@ screen md_coliseu_atendente_missoes_md():
                             color "#E9C477"
 
                         if estado == "andamento":
-                            textbutton "Iniciar combate":
+                            textbutton __("Iniciar combate"):
                                 text_size 24
                                 action [
                                     Hide("md_coliseu_atendente_missoes_md"),
@@ -441,7 +441,7 @@ screen md_coliseu_atendente_missoes_md():
                                 size 22
                                 color "#FFFFFF"
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 text_size 26
                 xalign 0.5
                 action Hide("md_coliseu_atendente_missoes_md")
