@@ -363,23 +363,23 @@ screen main_menu():
         spacing -15
 
         imagebutton:
-            idle Transform("images/ui/menu/iniciar_normal.png", xysize=(420, 140))
-            hover Transform("images/ui/menu/iniciar_hover.png", xysize=(420, 140))
+            idle Transform(("images/ui/menu/iniciar_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/iniciar_normal.png"), xysize=(420, 140))
+            hover Transform(("images/ui/menu/iniciar_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/iniciar_hover.png"), xysize=(420, 140))
             action Start()
 
         imagebutton:
-            idle Transform("images/ui/menu/carregar_normal.png", xysize=(420, 140))
-            hover Transform("images/ui/menu/carregar_hover.png", xysize=(420, 140))
+            idle Transform(("images/ui/menu/carregar_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/carregar_normal.png"), xysize=(420, 140))
+            hover Transform(("images/ui/menu/carregar_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/carregar_hover.png"), xysize=(420, 140))
             action ShowMenu("load")
 
         imagebutton:
-            idle Transform("images/ui/menu/opcoes_normal.png", xysize=(420, 140))
-            hover Transform("images/ui/menu/opcoes_hover.png", xysize=(420, 140))
+            idle Transform(("images/ui/menu/opcoes_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/opcoes_normal.png"), xysize=(420, 140))
+            hover Transform(("images/ui/menu/opcoes_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/opcoes_hover.png"), xysize=(420, 140))
             action ShowMenu("preferences")
 
         imagebutton:
-            idle Transform("images/ui/menu/sair_normal.png", xysize=(420, 140))
-            hover Transform("images/ui/menu/sair_hover.png", xysize=(420, 140))
+            idle Transform(("images/ui/menu/sair_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/sair_normal.png"), xysize=(420, 140))
+            hover Transform(("images/ui/menu/sair_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/sair_hover.png"), xysize=(420, 140))
             action Quit(confirm=True)
 
 
