@@ -214,7 +214,7 @@ screen status_alaric():
 
 screen slot_equipamento_mc(tipo, x, y, tamanho):
 
-    $ _ = md_normalizar_equipamentos_mc()
+    $ migracao_equipamentos = md_normalizar_equipamentos_mc()
     $ bloqueado = md_mao_bloqueada_mc(tipo)
     $ equipado = equipamentos_equipados.get("mao_direita" if bloqueado else tipo)
     $ dados = CATALOGO_EQUIPAMENTOS.get(equipado, {})
