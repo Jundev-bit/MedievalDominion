@@ -72,6 +72,9 @@ init python:
                 dia_atual
             )
 
+        # Expira a estadia de Kaela quando o relogio avancar.
+        md_kaela_verificar_visita_md()
+
 
     # =========================================
     # PERIODOS DO DIA
