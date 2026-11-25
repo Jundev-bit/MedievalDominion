@@ -160,7 +160,7 @@ screen painel_alquimia_md():
 
         xpos (465 if _preferences.language == "english" else 420)
         ypos 212
-        spacing 6
+        spacing 16
 
         for pocao_id in RECEITAS_ALQUIMIA_MD:
 
@@ -270,7 +270,7 @@ screen painel_alquimia_md():
 
     hbox:
 
-        xpos 470
+        xpos 450
         ypos 785
         spacing 16
 
@@ -335,8 +335,8 @@ screen painel_alquimia_md():
         ysize 84
 
         background None
-        hover_background Solid("#FFD70022")
-        insensitive_background Solid("#00000066")
+        hover_background Solid("#ffd90000")
+        insensitive_background Solid("#00000000")
 
         sensitive pode_criar
 
@@ -1005,10 +1005,10 @@ screen painel_blacksmith_md():
     # Janela das receitas dentro dos cartoes impressos na arte.
     # Sem scrollbar nativa: ela ficava verde e cobria os textos.
     viewport:
-        xpos 452
-        ypos 232
-        xsize 325
-        ysize 522
+        xpos 390
+        ypos 220
+        xsize 300
+        ysize 500
         mousewheel True
         draggable True
 
@@ -1054,7 +1054,7 @@ screen painel_blacksmith_md():
     
                     hbox:
     
-                        spacing 7
+                        spacing 8
                         yalign 0.5
     
                         fixed:
