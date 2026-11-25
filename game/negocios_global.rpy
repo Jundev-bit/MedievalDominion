@@ -535,7 +535,7 @@ init python:
 
         renpy.show_screen(
             "minigame_forja_espada_md"
-            if projeto_id == "espada_ferro"
+            if md_forja_imagens_etapas_md(projeto_id)
             else "minigame_forja_md",
             jogo=jogo
         )
@@ -580,7 +580,7 @@ init python:
             )
 
             self.acertos = 0
-            self.total_marteladas = 12 if projeto_id == "espada_ferro" else 7
+            self.total_marteladas = 12 if md_forja_imagens_etapas_md(projeto_id) else 7
             self.erros = 0
             self.posicao = 0.0
 
@@ -1284,7 +1284,7 @@ screen painel_blacksmith_md():
 
         )
 
-        tooltip "Forjar equipamento"
+        tooltip __("Forjar equipamento")
 
 
     # ==========================================
@@ -1313,7 +1313,7 @@ screen painel_blacksmith_md():
     # FECHAR MENU
     # ==========================================
 
-    textbutton "Voltar":
+    textbutton __("Voltar"):
 
         xpos 1700
         ypos 950
