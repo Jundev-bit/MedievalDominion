@@ -221,7 +221,7 @@ screen md_highbridge_conversa(npc):
                 size 36
                 color "#E9C477"
 
-            text fala:
+            text __(fala):
                 size 25
                 color "#FFFFFF"
                 xmaximum 1090
@@ -294,7 +294,7 @@ screen md_highbridge_conversa(npc):
                             text_size 24
                             sensitive False
                             action NullAction()
-                        text "Loja indisponivel para este personagem.":
+                        text __("Loja indisponivel para este personagem."):
                             size 21
                             color "#E9C477"
 
@@ -399,7 +399,7 @@ screen md_coliseu_atendente_missoes_md():
                 color "#E9C477"
                 xalign 0.5
 
-            text "Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar.":
+            text __("Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar."):
                 size 24
                 color "#FFFFFF"
                 xmaximum 800
@@ -433,7 +433,7 @@ screen md_coliseu_atendente_missoes_md():
                                 size 22
                                 color "#92D28C"
                         elif estado == "concluida":
-                            text "Missao concluida hoje.":
+                            text __("Missao concluida hoje."):
                                 size 22
                                 color "#92D28C"
                         else:
