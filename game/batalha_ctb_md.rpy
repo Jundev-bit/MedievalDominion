@@ -181,7 +181,9 @@ init 2 python:
         if c.get("tipo") == "encontro":
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
-            c["mensagem"] = "Victory! Return to exploration to complete your interrupted action."
+            ganho, niveis = md_xp_recompensa_combate_md(c)
+            c["mensagem"] = ("Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
+                            + " Return to exploration to complete your interrupted action.")
             return
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
         item = quest.get("item")
@@ -198,10 +200,11 @@ init 2 python:
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
+        ganho, niveis = md_xp_recompensa_combate_md(c)
         c["mensagem"] = (
-            "Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
-            if item else
-            "Vitoria no Coliseu! Volte a taverna e fale com a orc."
+            ("Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
+             if item else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
+            + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
         )
 
 
