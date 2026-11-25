@@ -92,8 +92,9 @@ init python:
         nome = ponto.get("nome", "Erva")
         item_id = ponto.get("item_id", chave)
 
-        # Entrega 1 unidade da erva.
-        md_entregar_item_coleta(item_id, 1)
+        # Apenas consome o ponto quando a entrega ao inventario funcionar.
+        if not md_entregar_item_coleta(item_id, 1):
+            return
 
         # Some do mapa e agenda o respawn.
         ponto["ativa"] = False
@@ -132,7 +133,7 @@ screen md_pontos_coleta_floresta():
                 background None
                 hover_background None
 
-                action Function(md_coletar_erva, chave)
+                action Function(md_encontro_acao_erva_md, chave)
 
                 add Movie(
                     play="videos/brilho_estrela_coleta.webm",
@@ -213,7 +214,7 @@ screen md_pontos_coleta_mina():
                 background None
                 hover_background None
                 tooltip "Minerar 1 {}".format(ponto["nome"])
-                action Function(md_mina_coletar, chave)
+                action Function(md_encontro_acao_minerio_md, chave)
 
                 add Movie(
                     play="videos/brilho_estrela_coleta.webm",
@@ -258,24 +259,27 @@ init python:
 screen md_pontos_coleta_profundidade_md(local):
     zorder 25
 
+    # Os tres brilhos de cada nivel profundo agora entregam recursos reais.
+    # Cada ponto reaparece apos 120 minutos do tempo do jogo.
     for indice, posicao in enumerate(MD_POSICOES_COLETA_PROFUNDA.get(local, ())):
-        button:
-            xpos posicao[0]
-            ypos posicao[1]
-            xsize 140
-            ysize 140
-            background None
-            hover_background None
-            action Function(md_coleta_profunda_pendente_md, local, indice)
-            tooltip "Ponto de coleta - recurso ainda nao definido"
-
-            add Movie(
-                play="videos/brilho_estrela_coleta.webm",
-                side_mask=True,
-                loop=True
-            ):
+        if md_ponto_profundo_ativo_md(local, indice):
+            button:
+                xpos posicao[0]
+                ypos posicao[1]
                 xsize 140
                 ysize 140
-                fit "contain"
-                xalign 0.5
-                yalign 0.5
+                background None
+                hover_background None
+                action Function(md_encontro_acao_profunda_md, local, indice)
+                tooltip "Collect resource (random encounter possible)"
+
+                add Movie(
+                    play="videos/brilho_estrela_coleta.webm",
+                    side_mask=True,
+                    loop=True
+                ):
+                    xsize 140
+                    ysize 140
+                    fit "contain"
+                    xalign 0.5
+                    yalign 0.5
