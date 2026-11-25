@@ -1557,7 +1557,7 @@ screen painel_destilaria_md():
         # IMAGEM PRINCIPAL DO MENU
 
         add Transform(
-            "images/ui/menu/panel_distillery.png",
+            ("images/ui/menu/distillery_EN.png" if _preferences.language == "english" else "images/ui/menu/panel_distillery.png"),
             xysize=(1600, 960)
         )
 
