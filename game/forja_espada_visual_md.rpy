@@ -3,23 +3,20 @@
 # Esta tela usa a classe ForjaPrecisaoMD em negocios_global.rpy.
 # Consumo de materiais e recompensa permanecem no sistema original.
 
-init python:
-    FORJA_ESPADA_ETAPAS_MD = (
-        "images/minigame_forja/espada_ferro_01_metal_bruto.png",
-        "images/minigame_forja/espada_ferro_02_metal_aquecido.png",
-        "images/minigame_forja/espada_ferro_03_lamina_moldada.png",
-        "images/minigame_forja/espada_ferro_04_lamina_refinada.png",
-        "images/minigame_forja/espada_ferro_05_finalizada.png",
-    )
+init 2 python:
+    def forja_blend_espada_md(jogo):
+        # Cinco etapas para TODAS as receitas com artes cadastradas.
+        # O motor usa 12 acertos: uma transicao por cada 3 marteladas.
+        etapas = md_forja_imagens_etapas_md(jogo.projeto_id)
+        if not etapas:
+            return None, None, 0.0
 
-    def forja_blend_espada_md(acertos):
-        # 12 acertos = 4 transicoes de 3 marteladas, entre 5 imagens.
-        etapas = FORJA_ESPADA_ETAPAS_MD
+        acertos = min(12, max(0, jogo.acertos))
         if acertos >= 12:
             return etapas[4], None, 0.0
 
-        bloco = max(0, acertos) // 3
-        progresso = (max(0, acertos) % 3) / 3.0
+        bloco = acertos // 3
+        progresso = (acertos % 3) / 3.0
         return etapas[bloco], etapas[bloco + 1], progresso
 
 
@@ -32,7 +29,7 @@ screen minigame_forja_espada_md(jogo):
     )
 
     $ etapa_visual = min(4, jogo.acertos // 3)
-    $ img_atual, img_proxima, alpha_proxima = forja_blend_espada_md(jogo.acertos)
+    $ img_atual, img_proxima, alpha_proxima = forja_blend_espada_md(jogo)
     $ acertos_na_etapa = min(3, jogo.acertos % 3)
     $ idade_golpe = md_forja_tempo_fx.monotonic() - getattr(jogo, "md_forja_golpe_tempo", -999.0)
     $ golpe_certo = getattr(jogo, "md_forja_golpe_acerto", False)
@@ -55,15 +52,16 @@ screen minigame_forja_espada_md(jogo):
         xsize 500
         ysize 500
 
-        add Transform(
-            img_atual,
-            xysize=(175, 490),
-            fit="contain",
-            rotate=90,
-            zoom=0.90
-        ):
-            xalign 0.5
-            yalign 0.5
+        if img_atual:
+            add Transform(
+                img_atual,
+                xysize=(175, 490),
+                fit="contain",
+                rotate=90,
+                zoom=0.90
+            ):
+                xalign 0.5
+                yalign 0.5
 
         if img_proxima and alpha_proxima > 0.0:
             add Transform(
@@ -110,7 +108,7 @@ screen minigame_forja_espada_md(jogo):
                 xanchor 0.5
                 yanchor 0.5            
 
-    text "FORJAMENTO - ESPADA DE FERRO":
+    text __("FORJAMENTO - {}").format(__(CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]).upper()):
         xpos 50
         ypos 34
         size 37
@@ -118,7 +116,7 @@ screen minigame_forja_espada_md(jogo):
         color "#E9C477"
         outlines [(2, "#180A07", 0, 0)]
 
-    text "ETAPA {} / 5".format(etapa_visual + 1):
+    text __("ETAPA {} / 5").format(etapa_visual + 1):
         xpos 1590
         ypos 82
         size 32
@@ -142,7 +140,7 @@ screen minigame_forja_espada_md(jogo):
             vbox:
                 xalign 0.5
                 spacing 14
-                text "PREPARE-SE":
+                text __("PREPARE-SE"):
                     xalign 0.5
                     size 48
                     bold True
@@ -151,7 +149,7 @@ screen minigame_forja_espada_md(jogo):
                     xalign 0.5
                     size 106
                     color "#FFFFFF"
-                text "Acerte 3 marteladas em cada etapa.":
+                text __("Acerte 3 marteladas em cada etapa."):
                     xalign 0.5
                     size 26
                     color "#F4D9A0"
@@ -169,7 +167,7 @@ screen minigame_forja_espada_md(jogo):
                 spacing 12
                 xalign 0.5
 
-                text "Etapa {} / 5  |  Marteladas: {} / {}  |  Nesta etapa: {} / 3  |  Erros: {} / 3".format(
+                text __("Etapa {} / 5  |  Marteladas: {} / {}  |  Nesta etapa: {} / 3  |  Erros: {} / 3").format(
                     etapa_visual + 1,
                     jogo.acertos,
                     jogo.total_marteladas,
@@ -201,11 +199,11 @@ screen minigame_forja_espada_md(jogo):
                 hbox:
                     xalign 0.5
                     spacing 30
-                    text "Pressione ESPACO na zona verde":
+                    text __("Pressione ESPACO na zona verde"):
                         yalign 0.5
                         size 26
                         color "#FFFFFF"
-                    textbutton "MARTELAR":
+                    textbutton __("MARTELAR"):
                         text_size 26
                         action Function(md_forja_espada_golpe_md, jogo)
 
@@ -224,7 +222,7 @@ screen minigame_forja_espada_md(jogo):
             vbox:
                 xalign 0.5
                 spacing 20
-                text ("ESPADA DE FERRO CONCLUIDA!" if jogo.fase == "sucesso" else "FORJAMENTO FALHOU"):
+                text (__("EQUIPAMENTO CONCLUIDO!") if jogo.fase == "sucesso" else __("FORJAMENTO FALHOU")):
                     xalign 0.5
                     size 40
                     bold True
@@ -235,7 +233,7 @@ screen minigame_forja_espada_md(jogo):
                     text_align 0.5
                     size 27
                     color "#F4D9A0"
-                textbutton "Voltar a forja":
+                textbutton __("Voltar a forja"):
                     xalign 0.5
                     text_size 27
                     action Hide("minigame_forja_espada_md")
