@@ -283,13 +283,19 @@ screen personagem_no_quarto_md():
                     hover Solid("#00000000", xysize=(sw, sh))
                     xpos sx
                     ypos sy
-                    action Show("conversa_personagem_quarto_md")
+                    action [
+                        Function(md_relacionamentos_registrar_subsolo_md, pessoa["id"]),
+                        Show("conversa_personagem_quarto_md")
+                    ]
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
                 textbutton "Conversar com {}".format(pessoa.get("nome", "Personagem")):
                     xpos 815
                     ypos 600
-                    action Show("conversa_personagem_quarto_md")
+                    action [
+                        Function(md_relacionamentos_registrar_subsolo_md, pessoa["id"]),
+                        Show("conversa_personagem_quarto_md")
+                    ]
 
 
 screen conversa_personagem_quarto_md():
