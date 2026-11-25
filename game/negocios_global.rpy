@@ -1003,15 +1003,15 @@ screen painel_blacksmith_md():
     # LISTA DE PROJETOS DE FORJA
     # ==========================================
 
-    # Catalogo rolavel: as receitas novas nao ultrapassam o painel.
+    # Janela das receitas dentro dos cartoes impressos na arte.
+    # Sem scrollbar nativa: ela ficava verde e cobria os textos.
     viewport:
-        xpos 350
-        ypos 205
-        xsize 455
-        ysize 550
+        xpos 452
+        ypos 232
+        xsize 325
+        ysize 522
         mousewheel True
         draggable True
-        scrollbars "vertical"
 
         vbox:
             spacing 8
@@ -1022,8 +1022,8 @@ screen painel_blacksmith_md():
     
                 button:
     
-                    xsize 375
-                    ysize 79
+                    xsize 317
+                    ysize 70
     
                     background (
                         Solid("#D9B66A44")
@@ -1032,6 +1032,7 @@ screen painel_blacksmith_md():
                     )
     
                     hover_background Solid("#D9B66A33")
+                    tooltip __(dados["nome"])
     
                     action [
     
@@ -1054,19 +1055,19 @@ screen painel_blacksmith_md():
     
                     hbox:
     
-                        spacing 12
+                        spacing 7
                         yalign 0.5
     
                         fixed:
     
-                            xsize 75
-                            ysize 75
+                            xsize 51
+                            ysize 65
     
                             if dados.get("imagem") and renpy.loadable(dados["imagem"]):
     
                                 add Transform(
                                     dados["imagem"],
-                                    xysize=(75, 75),
+                                    xysize=(48, 62),
                                     fit="contain"
                                 )
     
@@ -1079,11 +1080,11 @@ screen painel_blacksmith_md():
                                     size 14
                                     color "#D9C7AD"
     
-                        text __(dados["nome"]):
+                        text (md_nome_projeto_forja_md(projeto_id, True) if _preferences.language == "english" else __(dados["nome"])):
     
                             yalign 0.5
-                            xmaximum 260
-                            size 22
+                            xmaximum 246
+                            size 19
                             color "#F4D9A0"
                             bold True
 
