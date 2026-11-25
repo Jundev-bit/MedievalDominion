@@ -321,6 +321,12 @@ screen arvore_habilidades_alaric():
             size 24
             color "#F4D28A"
 
+        text ("XP: " + md_xp_progresso_texto_md()):
+            xpos 310
+            ypos 908
+            size 22
+            color "#F4D28A"
+
         text __("Pontos disponíveis: {}").format(pontos_disponiveis_habilidades_mc()):
 
             xpos 25
