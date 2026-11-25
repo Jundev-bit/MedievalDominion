@@ -18,7 +18,8 @@ init python:
     ALQUIMIA_RITMO_PREPARAR_MD = 2.5
     ALQUIMIA_RITMO_APROXIMAR_MD = 1.10
     ALQUIMIA_RITMO_JANELA_MD = 0.270
-    ALQUIMIA_RITMO_INTERVALO_MD = 0.28
+    # Um novo circulo nasce a cada 500 ms, mesmo se os anteriores estiverem ativos.
+    ALQUIMIA_RITMO_INTERVALO_MD = 0.50
     ALQUIMIA_RITMO_NOTA_MAXIMA_MD = 100
     ALQUIMIA_RITMO_APROVACAO_MD = 60.0
 
@@ -50,7 +51,7 @@ init python:
 
 
     class AlquimiaRitmoPalcoMD(renpy.Displayable):
-        """Desenha o alvo e o anel de aproximacao sem arquivos extras."""
+        """Desenha todos os circulos ativos com seus aneis independentes."""
 
         def __init__(self, jogo, **kwargs):
             renpy.Displayable.__init__(self, **kwargs)
@@ -60,31 +61,28 @@ init python:
             desenho = renpy.Render(width, height)
             pincel = desenho.canvas()
 
-            if self.jogo.fase == "jogar" and self.jogo.alvo_ativo:
-                x = int(self.jogo.alvo_x)
-                y = int(self.jogo.alvo_y)
+            if self.jogo.fase == "jogar":
                 agora = tempo_ritmo_alquimia_md.monotonic()
 
-                # No instante ideal, raio externo = raio do alvo.
-                restante = self.jogo.tempo_ideal - agora
-                proporcao = max(
-                    0.0,
-                    min(1.0, restante / self.jogo.tempo_aproximacao)
-                )
+                for alvo in self.jogo.alvos_ativos:
+                    x = int(alvo["x"])
+                    y = int(alvo["y"])
+                    restante = alvo["tempo_ideal"] - agora
+                    proporcao = max(
+                        0.0,
+                        min(1.0, restante / self.jogo.tempo_aproximacao)
+                    )
 
-                raio_centro = 54
-                raio_externo = int(raio_centro + 92 * proporcao)
+                    raio_centro = 54
+                    raio_externo = int(raio_centro + 92 * proporcao)
 
-                pincel.circle((17, 8, 20, 180), (x + 5, y + 7), 65)
-                pincel.circle((82, 28, 46, 225), (x, y), raio_centro)
-                pincel.circle((246, 201, 112, 255), (x, y), raio_centro, 5)
-                pincel.circle((255, 236, 181, 255), (x, y), raio_externo, 5)
-                pincel.circle((250, 224, 170, 220), (x, y), 9)
+                    pincel.circle((17, 8, 20, 180), (x + 5, y + 7), 65)
+                    pincel.circle((82, 28, 46, 225), (x, y), raio_centro)
+                    pincel.circle((246, 201, 112, 255), (x, y), raio_centro, 5)
+                    pincel.circle((255, 236, 181, 255), (x, y), raio_externo, 5)
+                    pincel.circle((250, 224, 170, 220), (x, y), 9)
+                    pincel.circle((246, 201, 112, 160), (x, y), 31, 2)
 
-                # Detalhe no centro, mantendo o visual medieval.
-                pincel.circle((246, 201, 112, 160), (x, y), 31, 2)
-
-            if self.jogo.fase == "jogar":
                 renpy.redraw(self, 0.016)
 
             return desenho
@@ -107,14 +105,15 @@ init python:
 
 
     class AlquimiaRitmoJogoMD(object):
-        """Pontuacao por precisao em tempo real, independente dos FPS."""
+        """Alvos simultaneos com geracao ritmica independente dos cliques."""
 
         def __init__(self, pocao_id):
             self.pocao_id = pocao_id
             self.velocidade = alquimia_multiplicador_velocidade_md(pocao_id)
             self.tempo_aproximacao = ALQUIMIA_RITMO_APROXIMAR_MD / self.velocidade
             self.janela_acerto = ALQUIMIA_RITMO_JANELA_MD / self.velocidade
-            self.intervalo_alvos = ALQUIMIA_RITMO_INTERVALO_MD / self.velocidade
+            # O intervalo e fixo em 0,5 segundo para todas as raridades.
+            self.intervalo_alvos = ALQUIMIA_RITMO_INTERVALO_MD
             self.fase = "preparar"
             self.inicio = tempo_ritmo_alquimia_md.monotonic()
             self.preparar_ate = self.inicio + ALQUIMIA_RITMO_PREPARAR_MD
@@ -129,10 +128,8 @@ init python:
             self.ultimo_y = 500
             self.feedback_ate = 0.0
             self.proximo_alvo = 0.0
-            self.alvo_ativo = False
-            self.alvo_x = 960
-            self.alvo_y = 500
-            self.tempo_ideal = 0.0
+            self.alvos_criados = 0
+            self.alvos_ativos = []
             self.mensagem = ""
             self.palco = AlquimiaRitmoPalcoMD(self)
 
@@ -140,55 +137,86 @@ init python:
             maximo = ALQUIMIA_RITMO_TOTAL_MD * ALQUIMIA_RITMO_NOTA_MAXIMA_MD
             return (100.0 * self.pontos / float(maximo)) if maximo else 0.0
 
-        def iniciar_alvo(self, agora):
-            x_anterior, y_anterior = self.alvo_x, self.alvo_y
+        def iniciar_alvo(self, instante):
+            # Espalhar alvos pelo cenario e evitar sobreposicao dos centros.
+            melhor = None
+            melhor_distancia = -1
+            centros = [(a["x"], a["y"]) for a in self.alvos_ativos]
+            if self.ultimo_x and self.ultimo_y:
+                centros.append((self.ultimo_x, self.ultimo_y))
 
-            for tentativa in range(8):
+            for tentativa in range(16):
                 x = renpy.random.randint(350, 1570)
                 y = renpy.random.randint(285, 775)
-                if (x-x_anterior)**2 + (y-y_anterior)**2 > 200**2:
+                distancia = min(
+                    ((x - cx)**2 + (y - cy)**2 for cx, cy in centros),
+                    default=400**2
+                )
+                if distancia > melhor_distancia:
+                    melhor = (x, y)
+                    melhor_distancia = distancia
+                if distancia >= 240**2:
                     break
 
-            self.alvo_x = x
-            self.alvo_y = y
-            self.tempo_ideal = agora + self.tempo_aproximacao
-            self.alvo_ativo = True
+            self.alvos_ativos.append({
+                "x": melhor[0],
+                "y": melhor[1],
+                "tempo_ideal": instante + self.tempo_aproximacao,
+            })
+            self.alvos_criados += 1
 
         def atualizar(self):
             agora = tempo_ritmo_alquimia_md.monotonic()
 
             if self.fase == "preparar":
-                if agora >= self.preparar_ate:
-                    self.fase = "jogar"
-                    self.iniciar_alvo(agora)
-                return
+                if agora < self.preparar_ate:
+                    return
+                self.fase = "jogar"
+                self.proximo_alvo = agora
 
             if self.fase != "jogar":
                 return
 
-            if self.alvo_ativo:
-                if agora > self.tempo_ideal + self.janela_acerto:
-                    self.registrar("MISS", agora)
-            elif agora >= self.proximo_alvo:
-                self.iniciar_alvo(agora)
+            # Nasce um novo circulo a cada 500 ms mesmo com outros na tela.
+            # Usar horario planejado evita atrasos causados pelos cliques.
+            while (self.alvos_criados < ALQUIMIA_RITMO_TOTAL_MD
+                   and agora >= self.proximo_alvo):
+                self.iniciar_alvo(self.proximo_alvo)
+                self.proximo_alvo += self.intervalo_alvos
+
+            for alvo in list(self.alvos_ativos):
+                if agora > alvo["tempo_ideal"] + self.janela_acerto:
+                    self.registrar("MISS", agora, alvo)
+                    if self.fase != "jogar":
+                        break
 
         def clicar(self, x, y):
             if self.fase != "jogar":
                 return
 
-            agora = tempo_ritmo_alquimia_md.monotonic()
             self.atualizar()
-
-            if self.fase != "jogar" or not self.alvo_ativo:
+            if self.fase != "jogar":
                 return
 
-            distancia2 = (x-self.alvo_x)**2 + (y-self.alvo_y)**2
-            if distancia2 > 67**2:
-                # Clique fora do alvo durante a nota ativa.
-                self.registrar("MISS", agora)
+            agora = tempo_ritmo_alquimia_md.monotonic()
+            # Clicar fora de qualquer alvo nao apaga os outros circulos.
+            candidatos = [
+                alvo for alvo in self.alvos_ativos
+                if (x - alvo["x"])**2 + (y - alvo["y"])**2 <= 67**2
+            ]
+            if not candidatos:
                 return
 
-            desvio = abs(agora - self.tempo_ideal)
+            # Se alvos se aproximarem, acertar aquele com tempo mais proximo.
+            alvo = min(
+                candidatos,
+                key=lambda a: (
+                    abs(agora - a["tempo_ideal"]),
+                    (x - a["x"])**2 + (y - a["y"])**2,
+                )
+            )
+
+            desvio = abs(agora - alvo["tempo_ideal"])
             if desvio <= 0.055 / self.velocidade:
                 nota = "PERFECT"
             elif desvio <= 0.115 / self.velocidade:
@@ -200,13 +228,13 @@ init python:
             else:
                 nota = "MISS"
 
-            self.registrar(nota, agora)
+            self.registrar(nota, agora, alvo)
 
-        def registrar(self, nota, agora):
-            if self.fase != "jogar" or not self.alvo_ativo:
+        def registrar(self, nota, agora, alvo):
+            if self.fase != "jogar" or alvo not in self.alvos_ativos:
                 return
 
-            self.alvo_ativo = False
+            self.alvos_ativos.remove(alvo)
             self.indice += 1
             self.resultados[nota] += 1
             self.pontos += PONTOS_ALQUIMIA_RITMO_MD[nota]
@@ -221,14 +249,12 @@ init python:
                 self.acertos += 1
 
             self.ultimo_resultado = nota
-            self.ultimo_x = self.alvo_x
-            self.ultimo_y = self.alvo_y
+            self.ultimo_x = alvo["x"]
+            self.ultimo_y = alvo["y"]
             self.feedback_ate = agora + 0.58
 
             if self.indice >= ALQUIMIA_RITMO_TOTAL_MD:
                 self.finalizar()
-            else:
-                self.proximo_alvo = agora + self.intervalo_alvos
 
         def finalizar(self):
             if self.fase != "jogar":
@@ -245,13 +271,13 @@ init python:
                 self.fase = "falha"
                 self.mensagem = "Pontuacao insuficiente. Nenhuma pocao criada."
 
-            self.alvo_ativo = False
+            self.alvos_ativos = []
 
         def abandonar(self):
             if self.fase in ("sucesso", "falha"):
                 return
             self.fase = "falha"
-            self.alvo_ativo = False
+            self.alvos_ativos = []
             self.mensagem = "Tentativa cancelada. Ingredientes consumidos."
 
 
