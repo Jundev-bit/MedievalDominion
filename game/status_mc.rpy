@@ -45,10 +45,10 @@ screen status_alaric():
         use slot_equipamento_mc("elmo", 421, 198, 125)
 
         # MAO ESQUERDA - ARMA DE UMA MAO OU ESCUDO
-        use slot_equipamento_mc("mao_esquerda", 220, 334, 130)
+        use slot_equipamento_mc("mao_esquerda", 235, 485, 125)
 
         # MAO DIREITA - ARMA DE UMA MAO, ESCUDO OU ARMA DE DUAS MAOS
-        use slot_equipamento_mc("mao_direita", 615, 334, 130)
+        use slot_equipamento_mc("mao_direita", 606, 485, 125)
 
         # PEITORAL
         use slot_equipamento_mc("peitoral", 420, 376, 130)
