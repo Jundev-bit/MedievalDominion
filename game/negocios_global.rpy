@@ -1003,84 +1003,89 @@ screen painel_blacksmith_md():
     # LISTA DE PROJETOS DE FORJA
     # ==========================================
 
-    vbox:
+    # Catalogo rolavel: as receitas novas nao ultrapassam o painel.
+    viewport:
+        xpos 350
+        ypos 205
+        xsize 455
+        ysize 550
+        mousewheel True
+        draggable True
+        scrollbars "vertical"
 
-        xpos 380
-        ypos 212
+        vbox:
+            spacing 8
 
-        spacing 8
-
-        for projeto_id in RECEITAS_FORJA_MD:
-
-            $ dados = CATALOGO_EQUIPAMENTOS[projeto_id]
-
-            button:
-
-                xsize 375
-                ysize 79
-
-                background (
-                    Solid("#D9B66A44")
-                    if projeto_selecionado == projeto_id
-                    else None
-                )
-
-                hover_background Solid("#D9B66A33")
-
-                action [
-
-                    SetScreenVariable(
-                        "projeto_selecionado",
-                        projeto_id
-                    ),
-
-                    SetScreenVariable(
-                        "materiais_selecionados",
-                        ()
-                    ),
-
-                    SetScreenVariable(
-                        "mensagem_forja",
-                        ""
+            for projeto_id in RECEITAS_FORJA_MD:
+    
+                $ dados = CATALOGO_EQUIPAMENTOS[projeto_id]
+    
+                button:
+    
+                    xsize 375
+                    ysize 79
+    
+                    background (
+                        Solid("#D9B66A44")
+                        if projeto_selecionado == projeto_id
+                        else None
                     )
-
-                ]
-
-                hbox:
-
-                    spacing 12
-                    yalign 0.5
-
-                    fixed:
-
-                        xsize 75
-                        ysize 75
-
-                        if dados.get("imagem") and renpy.loadable(dados["imagem"]):
-
-                            add Transform(
-                                dados["imagem"],
-                                xysize=(75, 75),
-                                fit="contain"
-                            )
-
-                        else:
-
-                            text "Sem imagem":
-
-                                xalign 0.5
-                                yalign 0.5
-                                size 14
-                                color "#D9C7AD"
-
-                    text __(dados["nome"]):
-
+    
+                    hover_background Solid("#D9B66A33")
+    
+                    action [
+    
+                        SetScreenVariable(
+                            "projeto_selecionado",
+                            projeto_id
+                        ),
+    
+                        SetScreenVariable(
+                            "materiais_selecionados",
+                            ()
+                        ),
+    
+                        SetScreenVariable(
+                            "mensagem_forja",
+                            ""
+                        )
+    
+                    ]
+    
+                    hbox:
+    
+                        spacing 12
                         yalign 0.5
-                        xmaximum 260
-                        size 22
-                        color "#F4D9A0"
-                        bold True
-
+    
+                        fixed:
+    
+                            xsize 75
+                            ysize 75
+    
+                            if dados.get("imagem") and renpy.loadable(dados["imagem"]):
+    
+                                add Transform(
+                                    dados["imagem"],
+                                    xysize=(75, 75),
+                                    fit="contain"
+                                )
+    
+                            else:
+    
+                                text "Sem imagem":
+    
+                                    xalign 0.5
+                                    yalign 0.5
+                                    size 14
+                                    color "#D9C7AD"
+    
+                        text __(dados["nome"]):
+    
+                            yalign 0.5
+                            xmaximum 260
+                            size 22
+                            color "#F4D9A0"
+                            bold True
 
     # ==========================================
     # SLOTS DOS MATERIAIS
