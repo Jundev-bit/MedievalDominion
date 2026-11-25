@@ -3,9 +3,12 @@
 # Imagens opcionais em game/images/npcs/ (preferir PNG transparente).
 # Este arquivo nao altera as comerciantes nem as telas da mansao.
 
-default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0}
-default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0}
-default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False}
+default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0,
+    "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
+default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0,
+    "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
+default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False,
+    "valeria": False, "scarlett": False, "nocturna": False, "eris": False, "sword_maiden": False}
 default md_highbridge_interacoes = {}
 default md_highbridge_missoes_concluidas = {"laura": [], "rona": []}
 
@@ -20,9 +23,35 @@ init python:
                   "fala": "Esta mesa ja tem dona... mas pode sentar."},
         "thokash": {"nome": "Thokash", "local": "taverna", "x": 1235, "y": 425, "w": 295, "h": 455,
                     "fala": "Um humano corajoso! Gosto disso."},
-        "rona": {"nome": "Rona", 
-        "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 530, "h": 800,
-                "fala": "Organizacao e a base de uma boa casa aristocratica."},
+        "rona": {"nome": "Rona",
+                 "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 460, "h": 720,
+                 "fala": "Organizacao e a base de uma boa casa aristocratica."},
+
+        # Novos NPCs ja desenhados nos cenarios: apenas clique invisivel.
+        # Posicoes 1920x1080: (x, y, largura, altura).
+        # Casa aristocrata: mulher da direita.
+        "valeria": {"nome": "Valeria", "local": "casa_aristocrata",
+                    "x": 1520, "y": 280, "w": 350, "h": 710,
+                    "fala": "Bem-vindo a nossa residencia. Deseja conversar?"},
+
+        # Guilda dos Assassinos: duas mulheres nas cadeiras centrais.
+        "scarlett": {"nome": "Scarlett", "local": "guilda_assassinos",
+                     "x": 620, "y": 330, "w": 330, "h": 580,
+                     "fala": "Na guilda, cada palavra tem seu preco."},
+        "nocturna": {"nome": "Nocturna", "local": "guilda_assassinos",
+                     "x": 1000, "y": 330, "w": 350, "h": 580,
+                     "fala": "Movimentos silenciosos sao os mais perigosos."},
+
+        # Igreja: mulher loira do lado direito.
+        "eris": {"nome": "Eris", "local": "igreja",
+                 "x": 1380, "y": 230, "w": 430, "h": 745,
+                 "fala": "Que a luz ilumine seu caminho em Highbridge."},
+
+        # Coliseu: mulher que organiza as lutas e conecta as missoes.
+        "sword_maiden": {"nome": "Gladiadora", "local": "coliseu",
+                         "x": 1290, "y": 280, "w": 440, "h": 690,
+                         "retrato": "images/npcs/sword_maiden.jpg",
+                         "fala": "Quer entrar na arena? Posso organizar seu combate."},
     }
     MD_HIGHBRIDGE_MISSOES = {
         "laura": [
@@ -35,7 +64,22 @@ init python:
         ],
     }
 
+    def md_highbridge_preparar_npc_md(npc):
+        """Migra saves antigos e garante o estado do NPC clicado."""
+        if npc not in MD_HIGHBRIDGE_NPCS:
+            return False
+        s = renpy.store
+        renpy.retain_after_load()
+        s.md_highbridge_afinidade.setdefault(npc, 0)
+        s.md_highbridge_coracoes.setdefault(npc, 0)
+        s.md_highbridge_conhecidas[npc] = True
+        return True
+
     def md_highbridge_retrato(npc):
+        # Usa primeiro o retrato cadastrado no NPC, quando houver.
+        imagem = MD_HIGHBRIDGE_NPCS[npc].get("retrato")
+        if imagem and renpy.loadable(imagem):
+            return imagem
         # Sem falha se a imagem ainda nao tiver sido copiada para o projeto.
         candidatos = (
             "images/npcs/{}_normal.png".format(npc),
@@ -83,6 +127,11 @@ init python:
                 "rona": {"conversar": "Rona fala de suas responsabilidades.", "flertar": "Rona demonstra interesse.", "presentear": "Rona recebe seu presente com elegancia."},
                 "sasha": {"conversar": "Sasha conta historias de suas viagens.", "flertar": "Sasha retribui seu sorriso.", "presentear": "Sasha adora a surpresa."},
                 "thokash": {"conversar": "Thokash conta uma historia de batalha.", "flertar": "Thokash ri e aceita sua ousadia.", "presentear": "Thokash agradece com entusiasmo."},
+                "valeria": {"conversar": "Valeria comenta a rotina da nobreza.", "flertar": "Valeria retribui seu elogio.", "presentear": "Valeria recebe o presente com elegancia."},
+                "scarlett": {"conversar": "Scarlett fala de seus contratos.", "flertar": "Scarlett sorri discretamente.", "presentear": "Scarlett observa o presente com curiosidade."},
+                "nocturna": {"conversar": "Nocturna fala sobre segredo e paciencia.", "flertar": "Nocturna deixa escapar um sorriso.", "presentear": "Nocturna agradece em voz baixa."},
+                "eris": {"conversar": "Eris fala sobre a igreja e os fiéis.", "flertar": "Eris cora levemente.", "presentear": "Eris agradece sua generosidade."},
+                "sword_maiden": {"conversar": "A gladiadora fala de suas vitorias.", "flertar": "A gladiadora aceita o elogio.", "presentear": "A gladiadora aprecia o presente."},
             }
             fala = "{} (+{} afinidade)".format(falas[npc][tipo], ganho)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
@@ -140,7 +189,7 @@ screen md_highbridge_hotspots(local):
                 ysize dados["h"]
                 background None
                 hover_background None
-                action [SetDict(md_highbridge_conhecidas, npc, True), Show("md_highbridge_conversa", npc=npc)]
+                action [Function(md_highbridge_preparar_npc_md, npc), Show("md_highbridge_conversa", npc=npc)]
                 tooltip "Conversar com {}".format(dados["nome"])
 
 
@@ -192,7 +241,10 @@ screen md_highbridge_conversa(npc):
                 textbutton "Missão":
                     xsize 240
                     text_size 27
-                    action Show("md_missoes_npc_md", npc=npc)
+                    if npc == "sword_maiden":
+                        action Show("md_coliseu_atendente_missoes_md")
+                    else:
+                        action Show("md_missoes_npc_md", npc=npc)
 
                 textbutton "Loja":
                     xsize 240
@@ -326,3 +378,75 @@ screen md_highbridge_missoes(npc):
             textbutton "Voltar":
                 action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
+
+
+# A gladiadora do Coliseu substitui a lista solta sobre o cenario.
+# Somente batalhas das missoes aceitas na taverna podem iniciar.
+screen md_coliseu_atendente_missoes_md():
+    modal True
+    zorder 252
+    add Solid("#000000BB")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 900
+        padding (35, 28)
+        background Solid("#251018F5")
+
+        vbox:
+            spacing 20
+
+            text "DESAFIOS DO COLISEU":
+                size 36
+                color "#E9C477"
+                xalign 0.5
+
+            text "Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar.":
+                size 24
+                color "#FFFFFF"
+                xmaximum 800
+
+            for missao_id in ("sasha_coliseu", "thokash_coliseu"):
+                $ estado = md_missoes_estado_md(missao_id)
+                $ nome = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["nome"]
+
+                frame:
+                    xsize 810
+                    background Solid("#402B36")
+                    padding (20, 12)
+
+                    vbox:
+                        spacing 10
+
+                        text nome:
+                            size 27
+                            color "#E9C477"
+
+                        if estado == "andamento":
+                            textbutton "Iniciar combate":
+                                text_size 24
+                                action [
+                                    Hide("md_coliseu_atendente_missoes_md"),
+                                    Hide("md_highbridge_conversa"),
+                                    Function(md_missoes_iniciar_combate_md, missao_id)
+                                ]
+                        elif estado == "pronta":
+                            text "Vitoria registrada! Volte a taverna para entregar.":
+                                size 22
+                                color "#92D28C"
+                        elif estado == "concluida":
+                            text "Missao concluida hoje.":
+                                size 22
+                                color "#92D28C"
+                        else:
+                            text "Fale primeiro com a orc na taverna.":
+                                size 22
+                                color "#FFFFFF"
+
+            textbutton "Voltar":
+                text_size 26
+                xalign 0.5
+                action Hide("md_coliseu_atendente_missoes_md")
+
+    key "K_ESCAPE" action Hide("md_coliseu_atendente_missoes_md")
