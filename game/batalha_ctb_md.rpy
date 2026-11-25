@@ -26,6 +26,9 @@ init 2 python:
     def md_ctb_cenario_md(missao_id):
         """Seleciona o mapa de batalha pela hora; fallback para o mundo aberto."""
         periodo = periodo_cenario_mansao_md()
+        if missao_id in MD_ENCONTROS_INIMIGOS_MD:
+            pendente = renpy.store.md_encontro_pendente_md or {}
+            return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
         local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id].get("arena") else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
@@ -151,7 +154,7 @@ init 2 python:
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
-        dano_bruto = renpy.random.randint(inimigo[1], inimigo[2])
+        dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
         defesa = max(0, int(s.defesa_base_alaric) // 4)
         dano = max(1, dano_bruto - defesa)
         if c.get("defendendo"):
@@ -167,7 +170,7 @@ init 2 python:
             c["fase"] = "fim"
             # Evita que o jogador fique travado com zero vida na v0.1.
             s.vida_alaric = 1
-            c["mensagem"] = "Derrota! A missao permanece em andamento. Recupere-se e tente novamente."
+            c["mensagem"] = ("Defeat! The interrupted action was cancelled." if c.get("tipo") == "encontro" else "Derrota! A missao permanece em andamento. Recupere-se e tente novamente.")
         return True
 
 
@@ -175,6 +178,11 @@ init 2 python:
         s = renpy.store
         c = s.md_combate_diario_md
         missao_id = c["missao"]
+        if c.get("tipo") == "encontro":
+            c["resultado"] = "vitoria"
+            c["fase"] = "fim"
+            c["mensagem"] = "Victory! Return to exploration to complete your interrupted action."
+            return
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
         item = quest.get("item")
 
@@ -284,11 +292,18 @@ init 2 python:
 
 
     def md_ctb_sair_md():
-        """Fechar nao altera a missao; recompensas so apos vitoria."""
-        if renpy.store.md_combate_diario_md is not None:
+        """Finaliza CTB; conclui a coleta/movimento apenas apos vitoria."""
+        s = renpy.store
+        combate = s.md_combate_diario_md
+        pendente = s.md_encontro_pendente_md
+        venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
+        if combate is not None or pendente is not None:
             renpy.retain_after_load()
-            renpy.store.md_combate_diario_md = None
+        s.md_combate_diario_md = None
+        s.md_encontro_pendente_md = None
         renpy.hide_screen("md_ctb_combate_md")
+        if venceu_encontro:
+            md_encontro_resolver_pendente_md(pendente)
         renpy.restart_interaction()
 
 
