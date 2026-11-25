@@ -342,12 +342,12 @@ screen md_missoes_npc_md(npc):
                                     color "#D8BE8A"
 
                                 if estado == "disponivel":
-                                    textbutton "Aceitar missao":
+                                    textbutton __("Aceitar missao"):
                                         text_size 23
                                         action Function(md_missoes_aceitar_md, missao_id)
 
                                 elif estado == "pronta":
-                                    textbutton "Entregar e receber recompensa":
+                                    textbutton __("Entregar e receber recompensa"):
                                         text_size 23
                                         action Function(md_missoes_entregar_md, missao_id)
 
@@ -386,7 +386,7 @@ screen md_missoes_npc_md(npc):
                                         color "#FFFFFF"
 
                                     if not concluida:
-                                        textbutton "Entregar materiais":
+                                        textbutton __("Entregar materiais"):
                                             text_size 23
                                             sensitive qtd_atual >= missao["quantidade"]
                                             action Function(md_highbridge_entregar_missao, npc, indice)
@@ -416,11 +416,11 @@ screen md_missoes_npc_md(npc):
                                             color "#FFFFFF"
 
                                         if estado_coracao in ("nao_iniciada", "disponivel"):
-                                            textbutton "Aceitar missao de coracao":
+                                            textbutton __("Aceitar missao de coracao"):
                                                 text_size 22
                                                 action Function(quest_iniciar_mc, quest_coracao_id)
                                         elif estado_coracao == "pronta_entrega":
-                                            textbutton "Concluir missao de coracao":
+                                            textbutton __("Concluir missao de coracao"):
                                                 text_size 22
                                                 action Function(quest_entregar_mc, quest_coracao_id)
                                         else:
@@ -433,7 +433,7 @@ screen md_missoes_npc_md(npc):
                             size 24
                             color "#E9C477"
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 27
                 action Hide("md_missoes_npc_md")
@@ -534,11 +534,11 @@ screen md_missoes_combate_md():
                             action Function(md_missoes_turno_combate_md, "defender")
 
                 else:
-                    textbutton "Voltar ao cenario":
+                    textbutton __("Voltar ao cenario"):
                         text_size 28
                         action Hide("md_missoes_combate_md")
 
-                textbutton "Recuar":
+                textbutton __("Recuar"):
                     text_size 25
                     action Hide("md_missoes_combate_md")
 
@@ -604,7 +604,7 @@ screen md_missoes_diario_md():
                                     size 21
                                     color "#D8BE8A"
 
-            textbutton "Voltar ao diario":
+            textbutton __("Voltar ao diario"):
                 xalign 0.5
                 text_size 27
                 action Hide("md_missoes_diario_md")
