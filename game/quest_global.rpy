@@ -512,7 +512,7 @@ screen quest_log_mc():
         # IMAGEM PRINCIPAL
         # ==========================================
 
-        add "images/ui/menu/menu_quest.png":
+        add ("images/ui/menu/quest_menu_EN.png" if _preferences.language == "english" else "images/ui/menu/menu_quest.png"):
 
             xysize (1600, 900)
 
