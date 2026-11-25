@@ -380,22 +380,22 @@ screen conversa_silas(em_master=False):
             hbox:
                 spacing 22
 
-                textbutton "Conversa":
+                textbutton __("Conversa"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "conversa")
 
-                textbutton "Missão":
+                textbutton __("Missão"):
                     xsize 240
                     text_size 27
                     action Show("md_missoes_npc_md", npc="silas")
 
-                textbutton "Loja":
+                textbutton __("Loja"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "loja")
 
-                textbutton "Sair":
+                textbutton __("Sair"):
                     xsize 180
                     text_size 27
                     action Hide("conversa_silas")
@@ -409,11 +409,11 @@ screen conversa_silas(em_master=False):
                     hbox:
                         spacing 24
 
-                        textbutton "Eventos":
+                        textbutton __("Eventos"):
                             text_size 24
                             action Show("painel_eventos_relacionamento_md", npc_id="silas")
 
-                        textbutton "Conversar":
+                        textbutton __("Conversar"):
                             text_size 24
                             action If(
                                 romance_pode_interagir("silas", "conversar", dia_atual),
@@ -424,7 +424,7 @@ screen conversa_silas(em_master=False):
                                 Notify("Você já conversou com Silas hoje.")
                             )
 
-                        textbutton "Flertar":
+                        textbutton __("Flertar"):
                             text_size 24
                             action If(
                                 (silas_coracoes * 100 + silas_afinidade) < 30,
@@ -439,7 +439,7 @@ screen conversa_silas(em_master=False):
                                 )
                             )
 
-                        textbutton "Presentear":
+                        textbutton __("Presentear"):
                             text_size 24
                             action If(
                                 romance_pode_interagir("silas", "presentear", dia_atual),
@@ -455,11 +455,11 @@ screen conversa_silas(em_master=False):
 
                     hbox:
                         spacing 35
-                        textbutton "Comprar":
+                        textbutton __("Comprar"):
                             text_size 24
                             sensitive False
                             action NullAction()
-                        textbutton "Vender":
+                        textbutton __("Vender"):
                             text_size 24
                             sensitive False
                             action NullAction()
@@ -470,7 +470,7 @@ screen conversa_silas(em_master=False):
             # Mantem acesso as acoes da Master Room sem alterar a
             # estrutura de quatro botoes do menu principal.
             if em_master and comodo_atual == "master_room" and secao == "conversa":
-                textbutton "Ações da Master Room":
+                textbutton __("Ações da Master Room"):
                     text_size 23
                     action Show("painel_acoes_silas")
 
