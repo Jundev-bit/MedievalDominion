@@ -147,7 +147,7 @@ screen inventario_hud():
         xsize 700
         ysize 955
 
-        add "images/ui/inventory/inventario_base.png":
+        add ("images/ui/inventory/inventario_base_eng.png" if _preferences.language == "english" else "images/ui/inventory/inventario_base.png"):
             xysize (700, 955)
 
         # POSICOES INDIVIDUAIS DOS 12 SLOTS
