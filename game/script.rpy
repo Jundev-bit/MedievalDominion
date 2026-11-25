@@ -1214,6 +1214,9 @@ screen status_personagens(via_hud=False):
     if lyra_conhecida:
         $ disponiveis.append(4)
 
+    # Inclui automaticamente as mulheres conhecidas de outros cenarios.
+    $ disponiveis.extend(md_relacionamentos_extras_md())
+
     $ npc_atual = disponiveis[indice_npc % len(disponiveis)] if disponiveis else -1
     $ nome = "Nenhuma personagem conhecida"
     $ afinidade = 0
@@ -1283,10 +1286,23 @@ screen status_personagens(via_hud=False):
             xpos 365
             ypos 140
             xysize (455, 700)
-            fit "contain"                 
+            fit "contain"
+
+    elif isinstance(npc_atual, str):
+        $ perfil_extra = md_relacionamentos_perfil_extra_md(npc_atual)
+        if perfil_extra:
+            $ nome = perfil_extra["nome"]
+            $ afinidade = perfil_extra["afinidade"]
+            $ confianca = perfil_extra["confianca"]
+            $ coracoes = perfil_extra["coracoes"]
+            $ descricao = perfil_extra["descricao"]
+            if perfil_extra["imagem"]:
+                add Transform(perfil_extra["imagem"], xysize=(455, 700), fit="contain"):
+                    xpos 365
+                    ypos 140
 
     # Placa superior do personagem.
-    text nome:
+    text __(nome):
         xalign 0.685
         ypos 113
         xsize 660
