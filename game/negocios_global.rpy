@@ -1066,8 +1066,8 @@ screen painel_blacksmith_md():
     # O menu tem seis cartoes. Paginar evita que a lista vaze sobre a seta.
     vbox:
         xpos 390
-        ypos 220
-        spacing 8
+        ypos 210
+        spacing 16
 
 
         for projeto_id in projetos_da_pagina_md:

@@ -15,40 +15,35 @@ init python:
     # x/y/w/h determinam SOMENTE a area invisivel de clique.
     MD_HIGHBRIDGE_NPCS = {
         "laura": {"nome": "Laura", "local": "taverna", "x": 1550, "y": 350, "w": 240, "h": 300,
-                  "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
+                "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
         "sasha": {"nome": "Sasha", "local": "taverna", "x": 355, "y": 510, "w": 510, "h": 535,
-                  "fala": "Esta mesa ja tem dona... mas pode sentar."},
+                "fala": "Esta mesa ja tem dona... mas pode sentar."},
         "thokash": {"nome": "Thokash", "local": "taverna", "x": 1235, "y": 425, "w": 295, "h": 455,
                     "fala": "Um humano corajoso! Gosto disso."},
         "rona": {"nome": "Rona",
-                 "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 460, "h": 720,
-                 "fala": "Organizacao e a base de uma boa casa aristocratica."},
+                "local": "casa_aristocrata", "x": 1040, "y": 290, "w": 460, "h": 720,
+                "fala": "Organizacao e a base de uma boa casa aristocratica."},
 
         # Novos NPCs ja desenhados nos cenarios: apenas clique invisivel.
-        # Posicoes 1920x1080: (x, y, largura, altura).
-        # Casa aristocrata: mulher da direita.
-        "valeria": {"nome": "Valeria", "local": "casa_aristocrata",
-                    "x": 1520, "y": 280, "w": 350, "h": 710,
-                    "fala": "Bem-vindo a nossa residencia. Deseja conversar?"},
-
+        # Posicoes 1920x1080: (x, y, largura, altura)
         # Guilda dos Assassinos: duas mulheres nas cadeiras centrais.
-        "scarlett": {"nome": "Scarlett", "local": "guilda_assassinos",
-                     "x": 620, "y": 330, "w": 330, "h": 580,
-                     "fala": "Na guilda, cada palavra tem seu preco."},
         "nocturna": {"nome": "Nocturna", "local": "guilda_assassinos",
-                     "x": 1000, "y": 330, "w": 350, "h": 580,
-                     "fala": "Movimentos silenciosos sao os mais perigosos."},
+                    "x": 620, "y": 330, "w": 330, "h": 580,
+                    "fala": "Na guilda, cada palavra tem seu preco."},
+        "scarlett": {"nome": "Scarlett", "local": "guilda_assassinos",
+                    "x": 1000, "y": 330, "w": 350, "h": 580,
+                    "fala": "Movimentos silenciosos sao os mais perigosos."},
 
         # Igreja: mulher loira do lado direito.
-        "eris": {"nome": "Eris", "local": "igreja",
-                 "x": 1380, "y": 230, "w": 430, "h": 745,
-                 "fala": "Que a luz ilumine seu caminho em Highbridge."},
+        "sword_maiden": {"nome": "Sword Maiden", "local": "igreja",
+                "x": 1080, "y": 230, "w": 430, "h": 745,
+                "fala": "Que a luz ilumine seu caminho em Highbridge."},
 
         # Coliseu: mulher que organiza as lutas e conecta as missoes.
-        "sword_maiden": {"nome": "Gladiadora", "local": "coliseu",
-                         "x": 1290, "y": 280, "w": 440, "h": 690,
-                         "retrato": "images/npcs/sword_maiden.jpg",
-                         "fala": "Quer entrar na arena? Posso organizar seu combate."},
+        "valeria": {"nome": "Gladiadora", "local": "coliseu",
+                        "x": 1290, "y": 280, "w": 440, "h": 690,
+                        "retrato": "images/npcs/Valeria.jpg",
+                        "fala": "Quer entrar na arena? Posso organizar seu combate."},
     }
     MD_HIGHBRIDGE_MISSOES = {
         "laura": [
