@@ -1571,7 +1571,7 @@ screen painel_destilaria_md():
         # CAPACIDADE DE PRODUCAO AUTOMATICA
         # ==========================================
 
-        text "Produção automática configurada: {}/{}".format(
+        text __("Produção automática configurada: {}/{}").format(
             total_metas, capacidade
         ):
 
@@ -1633,8 +1633,8 @@ screen painel_destilaria_md():
 
                         xysize (410, 102)
 
-                        # NOMES DE FUTURAS RECEITAS
-
+                        # No modo ingles, nomes impressos no fundo sao
+                        # usados sem desenhar texto por cima.
                         if bebida_id != nomes_gravados[indice]:
 
                             add Solid("#451923"):
@@ -1656,9 +1656,9 @@ screen painel_destilaria_md():
                         # STATUS DA RECEITA
 
                         text (
-                            "Receita dominada"
+                            __("Receita dominada")
                             if aprendida
-                            else "Não dominada"
+                            else __("Não dominada")
                         ):
 
                             xpos 24
@@ -1730,7 +1730,7 @@ screen painel_destilaria_md():
 
             ]
 
-            tooltip "Próxima página de bebidas"
+            tooltip __("Próxima página de bebidas")
 
 
         text "{}/{}".format(pagina + 1, total_paginas):
@@ -1758,7 +1758,7 @@ screen painel_destilaria_md():
             color "#E9C477"
 
 
-        text "Preço de venda: {} ouro por unidade".format(
+        text __("Preço de venda: {} ouro por unidade").format(
             receita["preco"]
         ):
 
@@ -1769,7 +1769,7 @@ screen painel_destilaria_md():
             color "#F4D9A0"
 
 
-        text "Estoque para venda: {}".format(estoque):
+        text __("Estoque para venda: {}").format(estoque):
 
             xpos 510
             ypos 290
@@ -1782,7 +1782,7 @@ screen painel_destilaria_md():
         # INGREDIENTES NECESSARIOS
         # ==========================================
 
-        text "INGREDIENTES NECESSÁRIOS":
+        text __("INGREDIENTES NECESSÁRIOS"):
 
             xpos 510
             ypos 350
@@ -1799,7 +1799,7 @@ screen painel_destilaria_md():
             $ disponivel = quantidade_armazem(item_id)
 
             text "{}: {} / {}".format(
-                ITENS_INVENTARIO[item_id]["nome"],
+                __(ITENS_INVENTARIO[item_id]["nome"]),
                 disponivel,
                 necessario
             ):
@@ -1820,7 +1820,7 @@ screen painel_destilaria_md():
         # PRODUCAO MANUAL
         # ==========================================
 
-        text "PRODUÇÃO MANUAL":
+        text __("PRODUÇÃO MANUAL"):
 
             xpos 510
             ypos 482
@@ -1907,7 +1907,7 @@ screen painel_destilaria_md():
 
         # RECOMPENSA
 
-        text "Recompensa na vitória: {} bebidas".format(
+        text __("Recompensa na vitória: {} bebidas").format(
             lote_manual * 2
         ):
 
@@ -1922,7 +1922,7 @@ screen painel_destilaria_md():
         # BOTAO INICIAR FABRICACAO
         # ==========================================
 
-        textbutton "Iniciar fabricação":
+        textbutton __("Iniciar fabricação"):
 
             xpos 515
             ypos 595
@@ -1959,7 +1959,7 @@ screen painel_destilaria_md():
         # PRODUCAO AUTOMATICA
         # ==========================================
 
-        text "PRODUÇÃO AUTOMÁTICA":
+        text __("PRODUÇÃO AUTOMÁTICA"):
 
             xpos 510
             ypos 704
@@ -1997,9 +1997,9 @@ screen painel_destilaria_md():
         # QUANTIDADE AUTOMATICA
 
         text (
-            "{} por dia".format(meta)
+            __("{} por dia").format(meta)
             if dominada
-            else "Bloqueada"
+            else __("Bloqueada")
         ):
 
             xpos 657
@@ -2047,7 +2047,7 @@ screen painel_destilaria_md():
 
         if dominada:
 
-            text "Venda diária máxima: {} ouro".format(
+            text __("Venda diária máxima: {} ouro").format(
                 meta * receita["preco"]
             ):
 
@@ -2059,7 +2059,7 @@ screen painel_destilaria_md():
 
         else:
 
-            text "Vença o minigame para liberar a produção automática.":
+            text __("Vença o minigame para liberar a produção automática."):
 
                 xpos 510
                 ypos 790
@@ -2076,7 +2076,7 @@ screen painel_destilaria_md():
 
         if destilaria_relatorio_md:
 
-            text "Último fechamento: {} bebidas vendidas | {} ouro".format(
+            text __("Último fechamento: {} bebidas vendidas | {} ouro").format(
 
                 destilaria_relatorio_md.get("vendidas", 0),
                 destilaria_relatorio_md.get("ouro", 0)
@@ -2096,7 +2096,7 @@ screen painel_destilaria_md():
         # VOLTAR
         # ==========================================
 
-        textbutton "Voltar":
+        textbutton __("Voltar"):
 
             xpos 1420
             ypos 860
