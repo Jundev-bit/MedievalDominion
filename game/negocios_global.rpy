@@ -154,12 +154,11 @@ screen painel_alquimia_md():
         yalign 0.5
 
 
-    # LISTA DE POCOES DO LADO DIREITO
-    # Coordenadas provisórias: ajustar de acordo com a arte do menu.
-
+    # Lista alinhada aos cartoes desenhados no menu de alquimia.
+    # Nomes compactos evitam transbordar no fundo em ingles.
     vbox:
 
-        xpos 420
+        xpos (465 if _preferences.language == "english" else 420)
         ypos 212
         spacing 6
 
@@ -176,7 +175,7 @@ screen painel_alquimia_md():
 
                 button:
 
-                    xsize 375
+                    xsize (318 if _preferences.language == "english" else 375)
                     ysize 71
 
                     background (Solid("#D9B66A44") if pocao_selecionada == pocao_id else None)
@@ -191,20 +190,20 @@ screen painel_alquimia_md():
 
                     hbox:
 
-                        spacing 12
+                        spacing (7 if _preferences.language == "english" else 12)
                         yalign 0.5
 
                         add Transform(
                             IMAGENS_ITENS[pocao_id],
-                            xysize=(65, 65),
+                            xysize=((49, 60) if _preferences.language == "english" else (65, 65)),
                             fit="contain"
                         )
 
-                        text __(ITENS_INVENTARIO[pocao_id]["nome"]):
+                        text (md_nome_receita_alquimia_md(pocao_id, True) if _preferences.language == "english" else __(ITENS_INVENTARIO[pocao_id]["nome"])):
 
                             yalign 0.5
-                            xmaximum 260
-                            size 22
+                            xmaximum (246 if _preferences.language == "english" else 260)
+                            size (19 if _preferences.language == "english" else 22)
                             color "#F4D9A0"
                             bold True
 
@@ -349,7 +348,7 @@ screen painel_alquimia_md():
             ingredientes_selecionados
         )
 
-        tooltip "Criar poção"
+        tooltip __("Criar poção")
 
 
     # FECHAR MENU
