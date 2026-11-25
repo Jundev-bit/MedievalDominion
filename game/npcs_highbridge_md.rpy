@@ -37,6 +37,7 @@ init python:
         # Igreja: mulher loira do lado direito.
         "sword_maiden": {"nome": "Sword Maiden", "local": "igreja",
                 "x": 1080, "y": 230, "w": 430, "h": 745,
+                "retrato": "images/npcs/sword_maiden.jpg",
                 "fala": "Que a luz ilumine seu caminho em Highbridge."},
 
         # Coliseu: mulher que organiza as lutas e conecta as missoes.
