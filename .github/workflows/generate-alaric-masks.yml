@@ -1,0 +1,58 @@
+name: Generate Alaric video alpha masks
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/generate-alaric-masks.yml'
+      - 'game/images/battle/Alaric_Idle_Transparent.webm'
+      - 'game/images/battle/Alaric_Attack_Transparent.webm'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-masks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Extract transparency masks from existing VP9 videos
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd game/images/battle
+          for animation in Idle Attack; do
+            input="Alaric_${animation}_Transparent.webm"
+            output="Alaric_${animation}_Mask.webm"
+            if [ ! -f "$input" ]; then
+              echo "::error::Missing $input"
+              exit 1
+            fi
+            ffmpeg -y -v error -c:v libvpx-vp9 -i "$input" \
+              -vf "alphaextract,format=yuv420p" -an -c:v libvpx-vp9 \
+              -b:v 0 -crf 32 -deadline good -cpu-used 4 "$output"
+            test -s "$output"
+            ffprobe -v error -show_entries stream=codec_name,width,height \
+              -of default=noprint_wrappers=1 "$output"
+          done
+      - name: Commit masks to main game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game/images/battle/Alaric_Idle_Mask.webm game/images/battle/Alaric_Attack_Mask.webm
+          if git diff --cached --quiet; then
+            echo "Masks already up to date"
+            exit 0
+          fi
+          git commit -m "Generate alpha masks for Alaric battle animations"
+          git push origin HEAD:master
