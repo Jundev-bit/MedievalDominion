@@ -750,7 +750,7 @@ screen minigame_forja_md(jogo):
             yalign 0.5
             spacing 25
 
-            text "PREPARE-SE":
+            text __("PREPARE-SE"):
 
                 xalign 0.5
                 size 55
@@ -788,7 +788,7 @@ screen minigame_forja_md(jogo):
 
                 spacing 30
 
-                text "FORJA":
+                text __("FORJA"):
 
                     xalign 0.5
                     size 50
@@ -801,7 +801,7 @@ screen minigame_forja_md(jogo):
                     size 32
                     color "#F4D9A0"
 
-                text "Raridade: {}".format(jogo.raridade.capitalize()):
+                text __("Raridade: {}").format(jogo.raridade.capitalize()):
 
                     xalign 0.5
                     size 25
@@ -810,7 +810,7 @@ screen minigame_forja_md(jogo):
 
                 # CONTADOR DE ACERTOS
 
-                text "Marteladas: {}/7".format(jogo.acertos):
+                text __("Marteladas: {}/7").format(jogo.acertos):
 
                     xalign 0.5
                     size 35
@@ -836,7 +836,7 @@ screen minigame_forja_md(jogo):
 
                 # CONTADOR DE ERROS
 
-                text "Erros: {}/3".format(jogo.erros):
+                text __("Erros: {}/3").format(jogo.erros):
 
                     xalign 0.5
                     size 32
@@ -882,7 +882,7 @@ screen minigame_forja_md(jogo):
                         ysize 60
 
 
-                text "Pressione ESPAÇO na área verde":
+                text __("Pressione ESPAÇO na área verde"):
 
                     xalign 0.5
                     size 30
@@ -2430,7 +2430,7 @@ screen minigame_destilaria_md(jogo):
             yalign 0.5
             spacing 25
 
-            text "PREPARE-SE":
+            text __("PREPARE-SE"):
 
                 xalign 0.5
                 size 55
