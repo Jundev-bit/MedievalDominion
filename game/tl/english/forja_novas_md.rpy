@@ -15,11 +15,14 @@ translate english strings:
     old "Espada Longa de Cobre com Ferro"
     new "Two-Handed Copper Sword with Iron Details"
 
-    old "Espada Longa de Ferro com Aco"
+    old "Espada Longa de Ferro com Aço"
     new "Iron Longsword with Steel Details"
 
     old "Machado de Cobre com Ferro"
     new "Copper Axe with Iron Details"
+
+    old "Armadura de Ferro com Aço Escuro"
+    new "Iron Armor with Dark Steel Details"
 
     old "Armadura de Peito de Cobre com Ferro"
     new "Copper Chest Armor with Iron Details"
