@@ -44,20 +44,14 @@ screen status_alaric():
         # ELMO
         use slot_equipamento_mc("elmo", 421, 198, 125)
 
-        # ESCUDO
-        use slot_equipamento_mc("escudo", 220, 334, 130)
+        # MAO ESQUERDA - ARMA DE UMA MAO OU ESCUDO
+        use slot_equipamento_mc("mao_esquerda", 220, 334, 130)
 
-        # ARMA
-        use slot_equipamento_mc("arma", 615, 334, 130)
+        # MAO DIREITA - ARMA DE UMA MAO, ESCUDO OU ARMA DE DUAS MAOS
+        use slot_equipamento_mc("mao_direita", 615, 334, 130)
 
         # PEITORAL
         use slot_equipamento_mc("peitoral", 420, 376, 130)
-
-        # LUVAS - ESQUERDA
-        use slot_equipamento_mc("luvas", 235, 485, 125)
-
-        # LUVAS - DIREITA
-        use slot_equipamento_mc("luvas", 606, 485, 125)
 
         # BOTAS
         use slot_equipamento_mc("botas", 425, 605, 125)
@@ -220,11 +214,12 @@ screen status_alaric():
 
 screen slot_equipamento_mc(tipo, x, y, tamanho):
 
-    $ equipado = equipamentos_equipados.get(tipo)
-
+    $ _ = md_normalizar_equipamentos_mc()
+    $ bloqueado = md_mao_bloqueada_mc(tipo)
+    $ equipado = equipamentos_equipados.get("mao_direita" if bloqueado else tipo)
     $ dados = CATALOGO_EQUIPAMENTOS.get(equipado, {})
-
     $ icone_padrao = "images/ui/hud/slot_{}.png".format(tipo)
+    $ nome_slot = NOMES_SLOTS.get(tipo, tipo)
 
     button:
 
@@ -246,11 +241,16 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
             xsize tamanho
             ysize tamanho
 
-            # SLOT OCUPADO
-            if equipado:
-
-                if dados.get("imagem"):
-
+            # Uma arma de duas maos ocupa ambos os slots.
+            if bloqueado:
+                text __("2 MÃOS"):
+                    size 19
+                    bold True
+                    color "#F4D28A"
+                    xalign 0.5
+                    yalign 0.5
+            elif equipado:
+                if dados.get("imagem") and renpy.loadable(dados["imagem"]):
                     add Transform(
                         dados["imagem"],
                         xysize=(100, 100),
@@ -258,21 +258,15 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
                     ):
                         xalign 0.5
                         yalign 0.5
-
                 else:
-
                     text __(dados.get("nome", "Equipado")):
                         size 16
                         xalign 0.5
                         yalign 0.5
                         text_align 0.5
                         color "#F4D28A"
-
-            # SLOT VAZIO
             else:
-
                 if renpy.loadable(icone_padrao):
-
                     add Transform(
                         icone_padrao,
                         xysize=(78, 78),
@@ -280,10 +274,8 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
                     ):
                         xalign 0.5
                         yalign 0.5
-
                 else:
-
-                    text __(NOMES_SLOTS.get(tipo, tipo)):
+                    text __(nome_slot):
                         size 18
                         color "#F4D28A"
                         xalign 0.5
