@@ -114,6 +114,20 @@ screen exploracao_salao():
 
         key "console" action Function(abrir_console_sandbox_md)
 
+    # Kaela inicia a cobranca automaticamente ao chegar ao salao no dia 30.
+    timer 0.4 repeat True modal False action Function(md_kaela_verificar_visita_md)
+
+    if md_kaela_presente_md():
+        button:
+            xpos 1330
+            ypos 275
+            xsize 400
+            ysize 705
+            background None
+            hover_background None
+            action Show("md_kaela_conversa_md")
+            tooltip "Conversar com Kaela"
+
     # O cenario e desenhado em cenario_personagens_h_md (camada master).
     # Assim permanece visivel quando o jogador pressiona H.
 
