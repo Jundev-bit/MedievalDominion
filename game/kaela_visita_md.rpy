@@ -230,6 +230,8 @@ screen md_kaela_cobranca_md():
 screen md_kaela_conversa_md():
     modal True
     zorder 260
+    # Uma conversa aberta expira imediatamente ao avancar o relogio.
+    timer 0.25 repeat True action If(not md_kaela_presente_md(), Hide("md_kaela_conversa_md"), NullAction())
     default fala = "A mensalidade esta em ordem, Alaric. Posso ficar um pouco antes de partir."
     add Solid("#0000008C")
     if renpy.loadable("images/npcs/kaela_fullbody.png"):
@@ -246,6 +248,7 @@ screen md_kaela_conversa_md():
             text "Kaela Thul" size 37 color "#E9C477"
             text __(fala) size 26 color "#FFFFFF"
             text __("Afinidade: {} | Confiança: {}").format(kaela_afinidade, kaela_confianca) size 23 color "#E9C477"
+            text __("Kaela permanece por mais {} minuto(s) no salao.").format(max(0, (md_kaela_visita_fim_md - md_kaela_instante_md() + 59) // 60)) size 20 color "#D9C7AD"
             hbox:
                 spacing 22
                 textbutton __("Conversar"):
@@ -266,6 +269,7 @@ screen md_kaela_conversa_md():
 screen md_kaela_presentes_md():
     modal True
     zorder 270
+    timer 0.25 repeat True action If(not md_kaela_presente_md(), Hide("md_kaela_presentes_md"), NullAction())
     add Solid("#000000BB")
     frame:
         xalign 0.5
