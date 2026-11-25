@@ -2847,14 +2847,11 @@ init python:
         "bronze": (60, 30),
         "rosa": (25, 12),
         "chocolate": (40, 20),
-        "buque": (75, 37),
+        "buque_flores": (75, 37),
     }
 
-    MIRA_PRESENTES_MD = {
-        "rosa": 8,
-        "chocolate": 12,
-        "buque": 20,
-    }
+    # Valor padrao compartilhado com o sistema de presentes da Silas.
+    MIRA_PRESENTES_MD = PRESENTES_SILAS
 
     def mira_itens_mercado_md():
         return [
@@ -2913,6 +2910,11 @@ init python:
             renpy.notify("Voce ja realizou esta interacao com Mira hoje.")
             return False
 
+        if (tipo == "presentear" and s.mira_coracoes >= 5
+                and s.mira_confianca >= 100):
+            renpy.notify("Relacionamento no nivel maximo.")
+            return False
+
         ganho = 0
         if tipo == "conversar":
             ganho = 2
@@ -2934,7 +2936,9 @@ init python:
             if not remover_item(item_id, 1):
                 renpy.notify("Nao foi possivel entregar o presente.")
                 return False
-            ganho = MIRA_PRESENTES_MD[item_id]
+            premio = MIRA_PRESENTES_MD[item_id]
+            ganho = premio["afinidade"]
+            s.mira_confianca = min(100, s.mira_confianca + premio["confianca"])
             mensagem = "Mira agradece pelo presente."
         else:
             return False
@@ -3187,19 +3191,24 @@ init python:
         elif tipo == "flertar" and (getattr(s, loja + "_afinidade") + 100 * getattr(s, loja + "_coracoes")) < 30:
             fala = "Voce precisa de 30 de afinidade para flertar com {}.".format(nome)
         elif tipo == "presentear":
-            if item_id not in ("rosa", "chocolate", "buque_flores"):
+            if (getattr(s, loja + "_coracoes") >= 5
+                    and getattr(s, loja + "_confianca") >= 100):
+                fala = "Relacionamento no nivel maximo."
+            elif item_id not in PRESENTES_SILAS:
                 fala = "Escolha um presente valido."
             elif s.inventario_quantidades.get(item_id, 0) < 1:
                 fala = "Voce nao possui esse presente."
             elif not remover_item(item_id, 1):
                 fala = "Nao foi possivel entregar o presente."
         if fala is None:
-            ganho = 2 if tipo == "conversar" else (5 if tipo == "flertar" else {"rosa": 8, "chocolate": 12, "buque_flores": 20}[item_id])
+            premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
+            ganho = 2 if tipo == "conversar" else (5 if tipo == "flertar" else premio.get("afinidade", 0))
             renpy.retain_after_load()
             setattr(s, loja + "_conhecida", True)
             setattr(s, loja + "_afinidade", min(100, getattr(s, loja + "_afinidade") + ganho))
-            if tipo == "conversar":
-                setattr(s, loja + "_confianca", min(100, getattr(s, loja + "_confianca") + 1))
+            if tipo in ("conversar", "presentear"):
+                ganho_conf = 1 if tipo == "conversar" else premio.get("confianca", 0)
+                setattr(s, loja + "_confianca", min(100, getattr(s, loja + "_confianca") + ganho_conf))
             s.romance_interacoes_diarias[chave] = s.dia_atual
             fala = falas[loja][tipo] + " (+{} afinidade)".format(ganho)
         if renpy.get_screen("md_loja_especializada_menu"):
