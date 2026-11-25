@@ -138,9 +138,23 @@ screen painel_alquimia_md():
 
     default pocao_selecionada = None
     default ingredientes_selecionados = ()
+    default pagina_pocoes_md = 0
+    default pagina_ingredientes_md = 0
 
     $ receita = RECEITAS_ALQUIMIA_MD.get(pocao_selecionada, ())
     $ pode_criar = alquimia_pode_iniciar_md(pocao_selecionada, ingredientes_selecionados)
+
+    # Cinco receitas por pagina: correspondem aos cinco cartoes da arte.
+    $ catalogo_pocoes_md = [p for p in RECEITAS_ALQUIMIA_MD if p in ITENS_INVENTARIO and p in IMAGENS_ITENS]
+    $ total_paginas_pocoes_md = max(1, (len(catalogo_pocoes_md) + 4) // 5)
+    $ pagina_atual_pocoes_md = min(max(0, pagina_pocoes_md), total_paginas_pocoes_md - 1)
+    $ pocoes_da_pagina_md = catalogo_pocoes_md[pagina_atual_pocoes_md * 5:pagina_atual_pocoes_md * 5 + 5]
+
+    # Dez tipos de ingredientes por pagina do inventario compartilhado.
+    $ catalogo_ervas_md = listar_ingredientes_alquimia_md()
+    $ total_paginas_ervas_md = max(1, (len(catalogo_ervas_md) + 9) // 10)
+    $ pagina_atual_ervas_md = min(max(0, pagina_ingredientes_md), total_paginas_ervas_md - 1)
+    $ ervas_da_pagina_md = catalogo_ervas_md[pagina_atual_ervas_md * 10:pagina_atual_ervas_md * 10 + 10]
 
     add Solid("#000000BB")
 
@@ -162,7 +176,7 @@ screen painel_alquimia_md():
         ypos 212
         spacing 16
 
-        for pocao_id in RECEITAS_ALQUIMIA_MD:
+        for pocao_id in pocoes_da_pagina_md:
 
             if pocao_id in ITENS_INVENTARIO and pocao_id in IMAGENS_ITENS:
 
@@ -207,6 +221,18 @@ screen painel_alquimia_md():
                             color "#F4D9A0"
                             bold True
 
+
+    # Seta desenhada abaixo da lista de pocoes: proxima pagina, com retorno ao inicio.
+    if total_paginas_pocoes_md > 1:
+        button:
+            xpos 542
+            ypos 651
+            xsize 91
+            ysize 71
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_pocoes_md", (pagina_atual_pocoes_md + 1) % total_paginas_pocoes_md)
+            tooltip __("Próxima página de poções") + " ({}/{})".format(pagina_atual_pocoes_md + 1, total_paginas_pocoes_md)
 
     # SLOTS DOS INGREDIENTES
 
@@ -274,7 +300,7 @@ screen painel_alquimia_md():
         ypos 785
         spacing 16
 
-        for item_id in listar_ingredientes_alquimia_md():
+        for item_id in ervas_da_pagina_md:
 
             $ disponivel = max(0, quantidade_armazem(item_id) - ingredientes_selecionados.count(item_id))
 
@@ -323,6 +349,28 @@ screen painel_alquimia_md():
 
                         outlines [(2, "#000000", 0, 0)]
 
+
+    # Setas laterais da barra de inventario (ate 10 materiais por pagina).
+    if total_paginas_ervas_md > 1:
+        button:
+            xpos 356
+            ypos 807
+            xsize 70
+            ysize 95
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_ingredientes_md", (pagina_atual_ervas_md - 1) % total_paginas_ervas_md)
+            tooltip __("Página anterior de ingredientes")
+
+        button:
+            xpos 1462
+            ypos 807
+            xsize 76
+            ysize 95
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_ingredientes_md", (pagina_atual_ervas_md + 1) % total_paginas_ervas_md)
+            tooltip __("Próxima página de ingredientes")
 
     # BOTAO DE CRIAR POCAO
 
@@ -981,10 +1029,23 @@ screen painel_blacksmith_md():
     default projeto_selecionado = None
     default materiais_selecionados = ()
     default mensagem_forja = ""
+    default pagina_projetos_forja_md = 0
+    default pagina_materiais_forja_md = 0
 
     $ receita = RECEITAS_FORJA_MD.get(projeto_selecionado, ())
-
     $ pode_forjar = forja_pode_fabricar_md(projeto_selecionado, materiais_selecionados)
+
+    # Seis projetos por pagina, alinhados com os cartoes da arte.
+    $ catalogo_projetos_forja_md = list(RECEITAS_FORJA_MD)
+    $ total_paginas_projetos_md = max(1, (len(catalogo_projetos_forja_md) + 5) // 6)
+    $ pagina_atual_projetos_md = min(max(0, pagina_projetos_forja_md), total_paginas_projetos_md - 1)
+    $ projetos_da_pagina_md = catalogo_projetos_forja_md[pagina_atual_projetos_md * 6:pagina_atual_projetos_md * 6 + 6]
+
+    # Barra inferior: ate dez materiais do armazem por pagina.
+    $ catalogo_materiais_forja_md = listar_materiais_forja_md()
+    $ total_paginas_materiais_md = max(1, (len(catalogo_materiais_forja_md) + 9) // 10)
+    $ pagina_atual_materiais_md = min(max(0, pagina_materiais_forja_md), total_paginas_materiais_md - 1)
+    $ materiais_da_pagina_md = catalogo_materiais_forja_md[pagina_atual_materiais_md * 10:pagina_atual_materiais_md * 10 + 10]
 
     add Solid("#000000BB")
 
@@ -1002,90 +1063,97 @@ screen painel_blacksmith_md():
     # LISTA DE PROJETOS DE FORJA
     # ==========================================
 
-    # Janela das receitas dentro dos cartoes impressos na arte.
-    # Sem scrollbar nativa: ela ficava verde e cobria os textos.
-    viewport:
+    # O menu tem seis cartoes. Paginar evita que a lista vaze sobre a seta.
+    vbox:
         xpos 390
         ypos 220
-        xsize 300
-        ysize 500
-        mousewheel True
-        draggable True
+        spacing 8
 
-        vbox:
-            spacing 8
 
-            for projeto_id in RECEITAS_FORJA_MD:
-    
-                $ dados = CATALOGO_EQUIPAMENTOS[projeto_id]
-    
-                button:
-    
-                    xsize 317
-                    ysize 70
-    
-                    background (
-                        Solid("#D9B66A44")
-                        if projeto_selecionado == projeto_id
-                        else None
+        for projeto_id in projetos_da_pagina_md:
+
+            $ dados = CATALOGO_EQUIPAMENTOS[projeto_id]
+
+            button:
+
+                xsize 317
+                ysize 70
+
+                background (
+                    Solid("#D9B66A44")
+                    if projeto_selecionado == projeto_id
+                    else None
+                )
+
+                hover_background Solid("#D9B66A33")
+                tooltip __(dados["nome"])
+
+                action [
+
+                    SetScreenVariable(
+                        "projeto_selecionado",
+                        projeto_id
+                    ),
+
+                    SetScreenVariable(
+                        "materiais_selecionados",
+                        ()
+                    ),
+
+                    SetScreenVariable(
+                        "mensagem_forja",
+                        ""
                     )
-    
-                    hover_background Solid("#D9B66A33")
-                    tooltip __(dados["nome"])
-    
-                    action [
-    
-                        SetScreenVariable(
-                            "projeto_selecionado",
-                            projeto_id
-                        ),
-    
-                        SetScreenVariable(
-                            "materiais_selecionados",
-                            ()
-                        ),
-    
-                        SetScreenVariable(
-                            "mensagem_forja",
-                            ""
-                        )
-    
-                    ]
-    
-                    hbox:
-    
-                        spacing 8
+
+                ]
+
+                hbox:
+
+                    spacing 8
+                    yalign 0.5
+
+                    fixed:
+
+                        xsize 51
+                        ysize 65
+
+                        if dados.get("imagem") and renpy.loadable(dados["imagem"]):
+
+                            add Transform(
+                                dados["imagem"],
+                                xysize=(48, 62),
+                                fit="contain"
+                            )
+
+                        else:
+
+                            text "Sem imagem":
+
+                                xalign 0.5
+                                yalign 0.5
+                                size 14
+                                color "#D9C7AD"
+
+                    text (md_nome_projeto_forja_md(projeto_id, True) if _preferences.language == "english" else __(dados["nome"])):
+
                         yalign 0.5
+                        xmaximum 246
+                        size 19
+                        color "#F4D9A0"
+                        bold True
+
     
-                        fixed:
-    
-                            xsize 51
-                            ysize 65
-    
-                            if dados.get("imagem") and renpy.loadable(dados["imagem"]):
-    
-                                add Transform(
-                                    dados["imagem"],
-                                    xysize=(48, 62),
-                                    fit="contain"
-                                )
-    
-                            else:
-    
-                                text "Sem imagem":
-    
-                                    xalign 0.5
-                                    yalign 0.5
-                                    size 14
-                                    color "#D9C7AD"
-    
-                        text (md_nome_projeto_forja_md(projeto_id, True) if _preferences.language == "english" else __(dados["nome"])):
-    
-                            yalign 0.5
-                            xmaximum 246
-                            size 19
-                            color "#F4D9A0"
-                            bold True
+    # Seta central inferior dos projetos: avancar, reiniciando apos a ultima pagina.
+    if total_paginas_projetos_md > 1:
+        button:
+            xpos 529
+            ypos 697
+            xsize 86
+            ysize 69
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_projetos_forja_md", (pagina_atual_projetos_md + 1) % total_paginas_projetos_md)
+            tooltip __("Próxima página de projetos") + " ({}/{})".format(pagina_atual_projetos_md + 1, total_paginas_projetos_md)
 
     # ==========================================
     # SLOTS DOS MATERIAIS
@@ -1196,7 +1264,7 @@ screen painel_blacksmith_md():
 
         spacing 14
 
-        for item_id in listar_materiais_forja_md():
+        for item_id in materiais_da_pagina_md:
 
             $ disponivel = max(0, quantidade_armazem(item_id) - materiais_selecionados.count(item_id))
 
@@ -1258,6 +1326,29 @@ screen painel_blacksmith_md():
 
                         outlines [(2, "#000000", 0, 0)]
 
+
+
+    # Setas ja desenhadas nas laterais do inventario da forja.
+    if total_paginas_materiais_md > 1:
+        button:
+            xpos 348
+            ypos 807
+            xsize 61
+            ysize 95
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_materiais_forja_md", (pagina_atual_materiais_md - 1) % total_paginas_materiais_md)
+            tooltip __("Página anterior de materiais")
+
+        button:
+            xpos 1430
+            ypos 807
+            xsize 74
+            ysize 95
+            background None
+            hover_background Solid("#FFD70018")
+            action SetScreenVariable("pagina_materiais_forja_md", (pagina_atual_materiais_md + 1) % total_paginas_materiais_md)
+            tooltip __("Próxima página de materiais")
 
     # ==========================================
     # BOTAO FORJAR ITEM
