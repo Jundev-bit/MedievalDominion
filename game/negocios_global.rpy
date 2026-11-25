@@ -353,7 +353,7 @@ screen painel_alquimia_md():
 
     # FECHAR MENU
 
-    textbutton "Voltar":
+    textbutton __("Voltar"):
 
         xpos 1700
         ypos 950
@@ -945,7 +945,7 @@ screen minigame_forja_md(jogo):
                     size 34
                     color "#F4D9A0"
 
-                textbutton "Voltar":
+                textbutton __("Voltar"):
 
                     xalign 0.5
                     text_size 30
@@ -2592,7 +2592,7 @@ screen minigame_destilaria_md(jogo):
                     size 32
                     color "#F4D9A0"
 
-                textbutton "Voltar":
+                textbutton __("Voltar"):
 
                     xalign 0.5
                     text_size 30
@@ -2907,19 +2907,19 @@ screen md_mira_loja_menu_global():
 
             hbox:
                 spacing 22
-                textbutton "Conversa":
+                textbutton __("Conversa"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "conversa")
-                textbutton "Missão":
+                textbutton __("Missão"):
                     xsize 240
                     text_size 27
                     action Show("md_missoes_npc_md", npc="mira")
-                textbutton "Loja":
+                textbutton __("Loja"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "loja")
-                textbutton "Sair":
+                textbutton __("Sair"):
                     xsize 180
                     text_size 27
                     action Hide("md_mira_loja_menu_global")
@@ -2931,16 +2931,16 @@ screen md_mira_loja_menu_global():
                     background Solid("#482D37EE")
                     hbox:
                         spacing 24
-                        textbutton "Eventos":
+                        textbutton __("Eventos"):
                             text_size 24
                             action Show("painel_eventos_relacionamento_md", npc_id="mira")
-                        textbutton "Conversar":
+                        textbutton __("Conversar"):
                             text_size 24
                             action Function(mira_interacao_loja_md, "conversar")
-                        textbutton "Flertar":
+                        textbutton __("Flertar"):
                             text_size 24
                             action Function(mira_interacao_loja_md, "flertar")
-                        textbutton "Presentear":
+                        textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
             elif secao == "loja":
@@ -2954,10 +2954,10 @@ screen md_mira_loja_menu_global():
                             textbutton "Pacote de Silas":
                                 text_size 23
                                 action Function(md_missoes_pegar_pacote_md)
-                        textbutton "Comprar":
+                        textbutton __("Comprar"):
                             text_size 25
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
-                        textbutton "Vender":
+                        textbutton __("Vender"):
                             text_size 25
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
 
@@ -2985,7 +2985,7 @@ screen md_mira_loja_presentes_global():
                         inventario_quantidades.get(item_id, 0)
                     ):
                         action Function(mira_interacao_loja_md, "presentear", item_id)
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
     key "K_ESCAPE" action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
 
@@ -3015,7 +3015,7 @@ screen md_mira_loja_comercio_global(modo="comprar"):
                 textbutton "{} | {} ouro | Possui: {}".format(dados["nome"], preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
                     action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
     key "K_ESCAPE" action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
 
@@ -3236,19 +3236,19 @@ screen md_loja_especializada_menu(loja):
 
             hbox:
                 spacing 22
-                textbutton "Conversa":
+                textbutton __("Conversa"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "conversa")
-                textbutton "Missão":
+                textbutton __("Missão"):
                     xsize 240
                     text_size 27
                     action Show("md_missoes_npc_md", npc=loja)
-                textbutton "Loja":
+                textbutton __("Loja"):
                     xsize 240
                     text_size 27
                     action SetScreenVariable("secao", "loja")
-                textbutton "Sair":
+                textbutton __("Sair"):
                     xsize 180
                     text_size 27
                     action [
@@ -3263,16 +3263,16 @@ screen md_loja_especializada_menu(loja):
                     background Solid("#482D37EE")
                     hbox:
                         spacing 24
-                        textbutton "Eventos":
+                        textbutton __("Eventos"):
                             text_size 24
                             action Show("painel_eventos_relacionamento_md", npc_id=loja)
-                        textbutton "Conversar":
+                        textbutton __("Conversar"):
                             text_size 24
                             action Function(md_loja_social_interagir, loja, "conversar")
-                        textbutton "Flertar":
+                        textbutton __("Flertar"):
                             text_size 24
                             action Function(md_loja_social_interagir, loja, "flertar")
-                        textbutton "Presentear":
+                        textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
 
@@ -3283,10 +3283,10 @@ screen md_loja_especializada_menu(loja):
                     background Solid("#482D37EE")
                     hbox:
                         spacing 45
-                        textbutton "Comprar":
+                        textbutton __("Comprar"):
                             text_size 25
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
-                        textbutton "Vender":
+                        textbutton __("Vender"):
                             text_size 25
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
 
@@ -3319,7 +3319,7 @@ screen md_loja_especializada_presentes(loja):
                             Hide("md_loja_especializada_presentes"),
                             Show("md_loja_especializada_menu", loja=loja)
                         ]
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
     key "K_ESCAPE" action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
 
@@ -3349,6 +3349,6 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
                 textbutton "{} | {} ouro | Possui: {}".format(nome, preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
                     action Function(md_loja_especializada_transacao, loja, modo, item_id)
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
     key "K_ESCAPE" action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
