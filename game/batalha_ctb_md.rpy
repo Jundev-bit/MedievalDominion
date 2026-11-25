@@ -101,6 +101,11 @@ init 2 python:
             "submenu": "",
             "anim_alaric": "idle",
             "anim_alaric_tempo": 0.0,
+            "ataques_inimigo_md": 0,
+            "sangramento_md": False,
+            "acido_md": False,
+            "medo_turnos_md": 0,
+            "efeitos_md": {},
             "resultado": "lutando",
             "mensagem": "Aguarde a barra de acao. Quando encher, escolha um comando.",
         }
@@ -128,6 +133,7 @@ init 2 python:
         velocidade = 2.5 + min(1.2, max(0, int(s.nivel_alaric) - 1) * 0.12)
         if habilidade_aprendida_mc("agilidade"):
             velocidade += 0.7
+        velocidade = md_ctb_velocidade_jogador_md(c, velocidade)
 
         inimigo_vel = {
             "laura_lobo": 2.8,
@@ -136,6 +142,9 @@ init 2 python:
             "sasha_coliseu": 2.4,
             "thokash_coliseu": 2.7,
         }.get(c["missao"], 2.0)
+        efeitos = md_ctb_efeitos_md(c)
+        if efeitos.get("gelo", 0) > 0:
+            inimigo_vel *= 0.5
 
         c["ctb_jogador"] = min(100.0, c["ctb_jogador"] + velocidade)
         c["ctb_inimigo"] = min(100.0, c["ctb_inimigo"] + inimigo_vel)
@@ -150,27 +159,63 @@ init 2 python:
     def md_ctb_ataque_inimigo_md():
         s = renpy.store
         c = s.md_combate_diario_md
-        if not c or c["resultado"] != "lutando":
+        if not c or c.get("resultado") != "lutando":
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
+        especial = md_ctb_turno_inimigo_extra_md(c)
         dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
-        defesa = max(0, int(s.defesa_base_alaric) // 4)
-        dano = max(1, dano_bruto - defesa)
-        if c.get("defendendo"):
+        mensagem_extra = ""
+
+        if especial == "mordida":
+            mensagem_extra = " MORDIDA!"
+            if renpy.random.randint(1, 100) <= 50:
+                c["sangramento_md"] = True
+                mensagem_extra += " Sangramento: -10% de vida por turno."
+        elif especial == "acido":
+            c["acido_md"] = True
+            mensagem_extra = " CUSPE ACIDO! Defesa reduzida em 25% ate ser curado."
+        elif especial == "fear":
+            c["medo_turnos_md"] = 3
+            mensagem_extra = " FEAR! Sua barra CTB enche mais devagar por 3 turnos."
+        elif especial == "pancada":
+            dano_bruto *= 2
+            mensagem_extra = " PANCADA FORTE! Dano dobrado."
+
+        # Efeitos da classe do Alaric tambem influenciam o ataque inimigo.
+        defesa = max(0, md_ctb_defesa_jogador_md(c) // 4)
+        esquivou, reducao = md_ctb_efeitos_inimigo_acao_md(c)
+        dano = 0 if esquivou else max(1, int(max(1, dano_bruto - defesa) * reducao))
+        if c.get("defendendo") and dano:
             dano = max(1, dano // 2)
         c["defendendo"] = False
-        c["jogador"] = max(0, c["jogador"] - dano)
-        s.vida_alaric = c["jogador"]
+
+        if dano:
+            c["jogador"] = max(0, c["jogador"] - dano)
+            s.vida_alaric = c["jogador"]
         c["ctb_inimigo"] = 0.0
-        c["mensagem"] = "O inimigo atacou e causou {} de dano!".format(dano)
+        c["mensagem"] = ("O inimigo atacou: {} de dano.".format(dano)
+                         if not esquivou else "Alaric esquivou do ataque!")
+        c["mensagem"] += mensagem_extra
+        efeitos = md_ctb_efeitos_md(c)
+        if efeitos.get("gelo", 0) > 0:
+            efeitos["gelo"] -= 1
+        if efeitos.get("contra_ataque", 0) > 0 and c["jogador"] > 0:
+            efeitos["contra_ataque"] = 0
+            revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
+            c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
+            if c["inimigo"] <= 0:
+                md_ctb_concluir_vitoria_md()
+                return True
 
         if c["jogador"] <= 0:
             c["resultado"] = "derrota"
             c["fase"] = "fim"
-            # Evita que o jogador fique travado com zero vida na v0.1.
+            # Garante que o personagem nao fique travado com 0 de vida.
             s.vida_alaric = 1
-            c["mensagem"] = ("Defeat! The interrupted action was cancelled." if c.get("tipo") == "encontro" else "Derrota! A missao permanece em andamento. Recupere-se e tente novamente.")
+            c["mensagem"] = ("Defeat! The interrupted action was cancelled."
+                            if c.get("tipo") == "encontro"
+                            else "Derrota! Recupere-se e tente novamente.")
         return True
 
 
@@ -215,44 +260,18 @@ init 2 python:
             return False
 
         if acao == "ataque":
-            base = max(5, int(s.ataque_base_alaric))
-            dano = renpy.random.randint(base + 2, base + 12)
-            c["inimigo"] = max(0, c["inimigo"] - dano)
+            base = md_ctb_dano_arma_md()
+            dano = md_ctb_dano_inimigo_skill_md(c, renpy.random.randint(base + 2, base + 12))
             c["mensagem"] = "Alaric atacou: {} de dano.".format(dano)
-
-        elif acao == "especial":
-            if c["mana"] < MD_CTB_CUSTO_ESPECIAL_MD:
-                renpy.notify("Mana insuficiente para Ataque Especial.")
-                return False
-            base = max(5, int(s.ataque_base_alaric))
-            dano = renpy.random.randint(base + 16, base + 29)
-            c["mana"] -= MD_CTB_CUSTO_ESPECIAL_MD
-            s.mana_alaric = c["mana"]
-            c["inimigo"] = max(0, c["inimigo"] - dano)
-            c["mensagem"] = "Corte Poderoso! {} de dano (-{} MP).".format(
-                dano, MD_CTB_CUSTO_ESPECIAL_MD
-            )
-
+            ofensivo = True
         elif acao == "defesa":
             c["defendendo"] = True
             c["mensagem"] = "Alaric assume postura defensiva: proximo dano reduzido."
-
+            ofensivo = False
         else:
             return False
 
-        # Somente ataques validos iniciam o video; defesa e itens mantem o idle.
-        if acao in ("ataque", "especial"):
-            c["anim_alaric"] = "attack"
-            c["anim_alaric_tempo"] = MD_CTB_TEMPO_ATAQUE_ALARIC_MD
-
-        c["ctb_jogador"] = 0.0
-        c["fase"] = "carregando"
-        c["submenu"] = ""
-
-        if c["inimigo"] <= 0:
-            md_ctb_concluir_vitoria_md()
-
-        renpy.restart_interaction()
+        md_ctb_turno_encerrar_md(c, ofensivo=ofensivo)
         return True
 
 
@@ -287,10 +306,7 @@ init 2 python:
             s.mana_alaric = c["mana"]
             c["mensagem"] = "Pocao de Mana: +{} de Mana.".format(c["mana"] - anterior)
 
-        c["ctb_jogador"] = 0.0
-        c["fase"] = "carregando"
-        c["submenu"] = ""
-        renpy.restart_interaction()
+        md_ctb_turno_encerrar_md(c, ofensivo=False)
         return True
 
 
@@ -422,6 +438,12 @@ screen md_ctb_combate_md():
                     left_bar Solid("#E6B34C")
                     right_bar Solid("#453737")
 
+                if md_ctb_status_jogador_md(c):
+                    text md_ctb_status_jogador_md(c):
+                        size 18
+                        color "#FFB5A5"
+                        xmaximum 440
+
         frame:
             xpos 1370
             ypos 30
@@ -489,7 +511,28 @@ screen md_ctb_combate_md():
                             action Function(md_ctb_sair_md)
 
                 elif c["fase"] == "jogador":
-                    if c.get("submenu") == "item":
+                    if c.get("submenu") == "skill":
+                        $ skills_disponiveis = md_ctb_skills_disponiveis_md()
+                        hbox:
+                            spacing 20
+                            viewport:
+                                xsize 1280
+                                ysize 116
+                                mousewheel True
+                                draggable True
+                                scrollbars "vertical"
+                                vbox:
+                                    spacing 5
+                                    for ident, nome, classe, custo, efeito in skills_disponiveis:
+                                        textbutton "{} [{}] - {} MP".format(__(nome), __(classe), custo):
+                                            text_size 20
+                                            sensitive c["mana"] >= custo
+                                            tooltip __(efeito)
+                                            action Function(md_ctb_skill_usar_md, ident)
+                            textbutton __("Voltar"):
+                                text_size 24
+                                action SetDict(md_combate_diario_md, "submenu", "")
+                    elif c.get("submenu") == "item":
                         hbox:
                             spacing 28
 
@@ -527,8 +570,8 @@ screen md_ctb_combate_md():
                                 background Solid("#423039")
                                 hover_background Solid("#7A4D40")
                                 padding (12, 12)
-                                sensitive c["mana"] >= MD_CTB_CUSTO_ESPECIAL_MD
-                                action Function(md_ctb_acao_md, "especial")
+                                sensitive bool(md_ctb_skills_disponiveis_md())
+                                action SetDict(md_combate_diario_md, "submenu", "skill")
 
                             textbutton "DEFESA":
                                 xsize 305
