@@ -5,6 +5,9 @@
 
 default eventos_relacionamento_concluidos_md = {}
 
+# Mulheres do Subsolo descobertas em conversas: preservado nos saves.
+default md_relacionamentos_subsolo_conhecidas_md = {}
+
 
 init python:
 
@@ -169,6 +172,78 @@ init python:
             renpy.restart_interaction()
 
             return
+
+
+# Perfis femininos adicionais, sem modificar a progressao dos NPCs originais.
+init python:
+
+    def md_relacionamentos_registrar_subsolo_md(personagem_id):
+        """Desbloqueia o perfil ao clicar na personagem em seu quarto."""
+        pessoa = subsolo_buscar_personagem_md(personagem_id)
+        if (pessoa is None or not subsolo_personagem_adquirido_md(pessoa)
+                or pessoa.get("genero_md", "feminino") != "feminino"):
+            return False
+        ident = str(pessoa["id"])
+        conhecidos = renpy.store.md_relacionamentos_subsolo_conhecidas_md
+        if ident not in conhecidos:
+            renpy.retain_after_load()
+            conhecidos[ident] = {"afinidade": 0, "confianca": 0, "coracoes": 0}
+        return True
+
+    def md_relacionamentos_extras_md():
+        """Lista somente NPCs conhecidos, em ordem estavel e sem repeticoes."""
+        s = renpy.store
+        resultado = []
+        for npc_id in MD_HIGHBRIDGE_NPCS:
+            if s.md_highbridge_conhecidas.get(npc_id, False):
+                resultado.append("highbridge:" + npc_id)
+
+        for pessoa in s.personagens_subsolo_md:
+            if (not subsolo_personagem_adquirido_md(pessoa)
+                    or pessoa.get("genero_md", "feminino") != "feminino"):
+                continue
+            ident = str(pessoa.get("id", ""))
+            if (ident and (ident in s.md_relacionamentos_subsolo_conhecidas_md
+                           or pessoa.get("ultimo_dialogo_dia_md", -1) >= 0)):
+                resultado.append("subsolo:" + ident)
+        return resultado
+
+    def md_relacionamentos_perfil_extra_md(chave):
+        """Obtem nome, retrato e progresso do NPC para a aba de relacionamento."""
+        s = renpy.store
+        tipo, separador, ident = chave.partition(":")
+        if not separador:
+            return None
+
+        if tipo == "highbridge":
+            dados = MD_HIGHBRIDGE_NPCS.get(ident)
+            if not dados or not s.md_highbridge_conhecidas.get(ident, False):
+                return None
+            return {
+                "nome": dados["nome"],
+                "imagem": md_highbridge_retrato(ident),
+                "afinidade": s.md_highbridge_afinidade.get(ident, 0),
+                "confianca": 0,
+                "coracoes": s.md_highbridge_coracoes.get(ident, 0),
+                "descricao": "Habitante de Highbridge. Perfil de relacionamento em desenvolvimento.",
+            }
+
+        if tipo == "subsolo":
+            pessoa = subsolo_buscar_personagem_md(ident)
+            if (pessoa is None or not subsolo_personagem_adquirido_md(pessoa)
+                    or pessoa.get("genero_md", "feminino") != "feminino"):
+                return None
+            dados = s.md_relacionamentos_subsolo_conhecidas_md.get(ident, {})
+            return {
+                "nome": pessoa.get("nome", ident),
+                "imagem": subsolo_imagem_quarto_md(pessoa),
+                "afinidade": dados.get("afinidade", 0),
+                "confianca": dados.get("confianca", 0),
+                "coracoes": dados.get("coracoes", 0),
+                "descricao": "Personagem do Subsolo. Perfil de relacionamento em desenvolvimento.",
+            }
+
+        return None
 
 # ==========================================
 # MENU DE EVENTOS
