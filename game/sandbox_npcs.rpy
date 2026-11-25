@@ -193,8 +193,7 @@ screen exploracao_salao():
         if comodo_atual == "mina":
             use md_pontos_coleta_mina
 
-        # Pontos apenas visuais nos niveis profundos.
-        # Nao alteram inventario, tempo nem coleta das entradas.
+        # Recursos coletaveis com encontros aleatorios nos niveis profundos.
         if comodo_atual in (
             "floresta_fundo", "floresta_fundo_deep",
             "floresta_fundo_abyss", "mina_fundo",
@@ -203,8 +202,7 @@ screen exploracao_salao():
             use md_pontos_coleta_profundidade_md(comodo_atual)
 
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
-        # A coleta permanece nas entradas; os niveis seguintes usam
-        # botoes de ida e volta e consomem 10 minutos por deslocamento.
+        # Avancar pode gerar encontros; voltar continua livre de ataques.
         if comodo_atual in (
             "floresta", "floresta_fundo", "floresta_fundo_deep",
             "floresta_fundo_abyss", "mina", "mina_fundo",
@@ -515,7 +513,7 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign (0.3 if local == "floresta" else 0.7)
             yalign 0.60
-            action Function(trocar_comodo_10min, proximo)
+            action Function(md_avancar_exploracao_md, proximo)
             tooltip "Avancar para a proxima area"
 
     if anterior is not None:
@@ -551,7 +549,7 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign (0.36 if local == "mina" else 0.4)
             yalign 0.63
-            action Function(trocar_comodo_10min, proximo)
+            action Function(md_avancar_exploracao_md, proximo)
             tooltip "Avancar para a proxima area"
 
     if anterior is not None:
