@@ -185,8 +185,10 @@ screen exploracao_salao():
             use md_pontos_coleta_floresta
             use md_missoes_caca_floresta_md
 
+        # No Coliseu, os desafios agora sao iniciados pela gladiadora
+        # ja desenhada no cenario, evitando botoes soltos na arena.
         if comodo_atual == "coliseu":
-            use md_missoes_coliseu_md   
+            use md_highbridge_hotspots(comodo_atual)
         
         if comodo_atual == "mina":
             use md_pontos_coleta_mina
@@ -328,8 +330,9 @@ screen exploracao_salao():
         if comodo_atual == "ferreiro_cidade":
             use md_loja_npc_especializada("freya")
 
-        # Laura, Sasha e Thokash na taverna; Rona na casa aristocrata.
-        if comodo_atual in ("taverna", "casa_aristocrata"):
+        # NPCs de Highbridge desenhados nos cenarios; os hotspots
+        # nao alteram a imagem de fundo nem duplicam o personagem.
+        if comodo_atual in ("taverna", "casa_aristocrata", "guilda_assassinos", "igreja"):
             use md_highbridge_hotspots(comodo_atual)
 
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
