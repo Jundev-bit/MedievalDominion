@@ -1,0 +1,246 @@
+# -*- coding: utf-8 -*-
+# Medieval Dominion - Encontros aleatorios na exploracao (floresta e mina).
+# A batalha usa a tela CTB existente. Uma acao interrompida so e concluida
+# depois de vencer; fugir ou perder nao concede recursos nem muda de mapa.
+
+default md_encontros_ativos_md = True
+default md_encontro_pendente_md = None
+default md_respawn_coleta_profunda_md = {}
+
+init 3 python:
+
+    # Percentuais por local, separados para coleta e para avancar no mapa.
+    # Edite estes valores para ajustar o equilibrio sem modificar a UI.
+    MD_CHANCES_ENCONTRO_MD = {
+        "floresta": (12, 15),
+        "floresta_fundo": (18, 22),
+        "floresta_fundo_deep": (26, 30),
+        "floresta_fundo_abyss": (34, 38),
+        "mina": (14, 17),
+        "mina_fundo": (21, 24),
+        "mina_deeper_2": (21, 24),
+        "mina_more_deeper_3": (29, 32),
+        "mina_abyss_4": (38, 42),
+    }
+
+    MD_PROFUNDIDADE_ENCONTRO_MD = {
+        "floresta": 0, "floresta_fundo": 1,
+        "floresta_fundo_deep": 2, "floresta_fundo_abyss": 3,
+        "mina": 0, "mina_fundo": 1, "mina_deeper_2": 1,
+        "mina_more_deeper_3": 2, "mina_abyss_4": 3,
+    }
+
+    # HP, dano minimo, dano maximo e nome de exibicao para o CTB.
+    MD_ENCONTROS_INIMIGOS_MD = {
+        "encontro_orc_m": (75, 7, 12, "Orc Warrior"),
+        "encontro_orc_f": (72, 7, 13, "Orc Huntress"),
+        "encontro_lagarto_m": (56, 6, 11, "Lizard Warrior"),
+        "encontro_lagarto_f": (60, 7, 12, "Lizard Huntress"),
+        "encontro_zumbi_m": (68, 7, 12, "Undead Warrior"),
+        "encontro_zumbi_f": (65, 8, 12, "Undead Huntress"),
+        "encontro_fantasma_f": (58, 9, 14, "Spectral Maiden"),
+    }
+
+    # As sete artes ja estao em game/images/battle/ do repositorio.
+    MD_ENCONTROS_SPRITES_MD = {
+        "encontro_orc_m": "images/battle/orc_man.png",
+        "encontro_orc_f": "images/battle/orc_female.png",
+        "encontro_lagarto_m": "images/battle/Lagarto_Masculino_4K_Transparente.png",
+        "encontro_lagarto_f": "images/battle/Lagarto_Feminino_4K_Transparente.png",
+        "encontro_zumbi_m": "images/battle/Zumbi_Masculino_4K_Transparente.png",
+        "encontro_zumbi_f": "images/battle/Zumbi_Feminino_4K_Transparente.png",
+        "encontro_fantasma_f": "images/battle/Fantasma_Feminino_4K_Transparente.png",
+    }
+
+    # Registra os inimigos na mesma estrutura usada pelas missoes diarias.
+    MD_COMBATES_INIMIGOS_MD.update(MD_ENCONTROS_INIMIGOS_MD)
+    MD_CTB_SPRITES_MD.update(MD_ENCONTROS_SPRITES_MD)
+
+    MD_RECURSOS_PROFUNDOS_MD = {
+        "floresta_fundo": (
+            ("erva_vermelha", "Red Herb"),
+            ("erva_azul", "Blue Herb"),
+            ("erva_verde", "Green Herb"),
+        ),
+        "floresta_fundo_deep": (
+            ("erva_azul", "Blue Herb"),
+            ("erva_verde", "Green Herb"),
+            ("erva_vermelha", "Red Herb"),
+        ),
+        "floresta_fundo_abyss": (
+            ("erva_verde", "Green Herb"),
+            ("erva_vermelha", "Red Herb"),
+            ("erva_azul", "Blue Herb"),
+        ),
+        "mina_fundo": (
+            ("ferro", "Iron"),
+            ("cobre", "Copper"),
+            ("bronze", "Bronze"),
+        ),
+        "mina_deeper_2": (
+            ("ferro", "Iron"),
+            ("cobre", "Copper"),
+            ("bronze", "Bronze"),
+        ),
+        "mina_more_deeper_3": (
+            ("cobre", "Copper"),
+            ("bronze", "Bronze"),
+            ("ferro", "Iron"),
+        ),
+        "mina_abyss_4": (
+            ("bronze", "Bronze"),
+            ("ferro", "Iron"),
+            ("cobre", "Copper"),
+        ),
+    }
+
+    def md_encontro_pool_md(local):
+        profundidade = MD_PROFUNDIDADE_ENCONTRO_MD.get(local, 0)
+        if local.startswith("floresta"):
+            if profundidade == 0:
+                return ("encontro_orc_m", "encontro_lagarto_m", "encontro_lagarto_f")
+            if profundidade == 1:
+                return ("encontro_orc_m", "encontro_orc_f",
+                        "encontro_lagarto_m", "encontro_lagarto_f")
+            return ("encontro_orc_m", "encontro_orc_f", "encontro_orc_f",
+                    "encontro_lagarto_m", "encontro_lagarto_f")
+        if profundidade == 0:
+            return ("encontro_zumbi_m", "encontro_zumbi_f")
+        if profundidade == 1:
+            return ("encontro_zumbi_m", "encontro_zumbi_f", "encontro_fantasma_f")
+        return ("encontro_zumbi_m", "encontro_zumbi_f",
+                "encontro_fantasma_f", "encontro_fantasma_f")
+
+    def md_encontro_tentar_md(local, tipo, chave):
+        """Retorna True somente quando a acao foi interrompida por combate."""
+        s = renpy.store
+        if not s.md_encontros_ativos_md:
+            return False
+        combate = s.md_combate_diario_md
+        if combate and combate.get("resultado") == "lutando":
+            renpy.notify("Finish the current battle first.")
+            return True
+        if s.md_encontro_pendente_md is not None:
+            return True
+        chances = MD_CHANCES_ENCONTRO_MD.get(local)
+        if not chances:
+            return False
+        chance = chances[1] if tipo == "avancar" else chances[0]
+        if renpy.random.randint(1, 100) > chance:
+            return False
+        if int(s.vida_alaric) <= 0:
+            renpy.notify("Alaric needs to recover health before fighting.")
+            return True
+
+        inimigo_id = renpy.random.choice(md_encontro_pool_md(local))
+        base = MD_ENCONTROS_INIMIGOS_MD[inimigo_id]
+        profundidade = MD_PROFUNDIDADE_ENCONTRO_MD.get(local, 0)
+        vida_inimigo = base[0] + profundidade * 12
+        renpy.retain_after_load()
+        s.md_encontro_pendente_md = {
+            "tipo": tipo,
+            "chave": chave,
+            "origem": s.comodo_atual,
+            "destino": local if tipo == "avancar" else None,
+        }
+        s.md_combate_diario_md = {
+            "missao": inimigo_id,
+            "tipo": "encontro",
+            "jogador": max(1, int(s.vida_alaric)),
+            "jogador_max": max(1, int(s.vida_max_alaric)),
+            "mana": max(0, int(s.mana_alaric)),
+            "mana_max": max(1, int(s.mana_max_alaric)),
+            "inimigo": vida_inimigo,
+            "inimigo_max": vida_inimigo,
+            "bonus_dano": profundidade * 2,
+            "ctb_jogador": 0.0,
+            "ctb_inimigo": 0.0,
+            "fase": "carregando",
+            "defendendo": False,
+            "submenu": "",
+            "anim_alaric": "idle",
+            "anim_alaric_tempo": 0.0,
+            "resultado": "lutando",
+            "mensagem": "An enemy appeared! Defeat it to continue.",
+        }
+        renpy.show_screen("md_ctb_combate_md")
+        renpy.restart_interaction()
+        return True
+
+    def md_encontro_acao_erva_md(chave):
+        md_atualizar_respawn_ervas()
+        if not renpy.store.md_pontos_ervas[chave].get("ativa", True):
+            return
+        if not md_encontro_tentar_md("floresta", "erva", chave):
+            md_coletar_erva(chave)
+
+    def md_encontro_acao_minerio_md(chave):
+        md_mina_atualizar_respawn()
+        if not renpy.store.md_pontos_minerios[chave].get("ativa", True):
+            return
+        if not md_encontro_tentar_md("mina", "minerio", chave):
+            md_mina_coletar(chave)
+
+    def md_ponto_profundo_ativo_md(local, indice):
+        key = "{}:{}".format(local, indice)
+        prazo = int(renpy.store.md_respawn_coleta_profunda_md.get(key, 0))
+        return md_tempo_total_minutos() >= prazo
+
+    def md_coletar_profundo_real_md(local, indice):
+        recursos = MD_RECURSOS_PROFUNDOS_MD.get(local)
+        if recursos is None or not (0 <= indice < len(recursos)):
+            return False
+        if not md_ponto_profundo_ativo_md(local, indice):
+            renpy.notify("This resource has not respawned yet.")
+            return False
+        item_id, nome = recursos[indice]
+        if not md_entregar_item_coleta(item_id, 1):
+            renpy.notify("Unable to add resource to inventory.")
+            return False
+        renpy.retain_after_load()
+        key = "{}:{}".format(local, indice)
+        # 120 minutos, como os pontos das entradas da floresta/mina.
+        renpy.store.md_respawn_coleta_profunda_md[key] = (
+            md_tempo_total_minutos() + 120
+        )
+        avancar_tempo(10)
+        renpy.notify("Collected 1 {}.".format(nome))
+        renpy.restart_interaction()
+        return True
+
+    def md_encontro_acao_profunda_md(local, indice):
+        if not md_ponto_profundo_ativo_md(local, indice):
+            return
+        if not md_encontro_tentar_md(local, "profunda", indice):
+            md_coletar_profundo_real_md(local, indice)
+
+    def md_avancar_exploracao_md(destino):
+        """Encontros somente nas setas de avancar; voltar nunca rola."""
+        origem = renpy.store.comodo_atual
+        rotas = MD_ROTAS_PROFUNDIDADE_FLORESTA
+        if origem not in rotas:
+            rotas = MD_ROTAS_PROFUNDIDADE_MINA
+        if rotas.get(origem, (None, None))[0] != destino:
+            return False
+        if not md_encontro_tentar_md(destino, "avancar", destino):
+            trocar_comodo_10min(destino)
+        return True
+
+    def md_encontro_resolver_pendente_md(pendente):
+        """Executado uma unica vez ao fechar a tela de VITORIA."""
+        if not pendente:
+            return
+        tipo = pendente.get("tipo")
+        chave = pendente.get("chave")
+        if tipo == "avancar":
+            if renpy.store.comodo_atual == pendente.get("origem"):
+                trocar_comodo_10min(pendente.get("destino"))
+        elif tipo == "erva":
+            if renpy.store.comodo_atual == "floresta":
+                md_coletar_erva(chave)
+        elif tipo == "minerio":
+            if renpy.store.comodo_atual == "mina":
+                md_mina_coletar(chave)
+        elif tipo == "profunda":
+            if renpy.store.comodo_atual == pendente.get("origem"):
+                md_coletar_profundo_real_md(pendente["origem"], chave)
