@@ -114,6 +114,9 @@ init python:
 
         divida_pago_mes_md += valor
 
+        # Bonus de Kaela somente para a mensalidade paga antes da visita.
+        md_kaela_pagamento_antecipado_md()
+
         divida_historico_md.append(
 
             (dia_atual, "Pagamento", -valor)
