@@ -29,10 +29,10 @@ init python:
         # Guilda dos Assassinos: duas mulheres nas cadeiras centrais.
         "nocturna": {"nome": "Nocturna", "local": "guilda_assassinos",
                     "x": 620, "y": 330, "w": 330, "h": 580,
-                    "fala": "Na guilda, cada palavra tem seu preco."},
+                    "fala": "Movimentos silenciosos sao os mais perigosos."},
         "scarlett": {"nome": "Scarlett", "local": "guilda_assassinos",
                     "x": 1000, "y": 330, "w": 350, "h": 580,
-                    "fala": "Movimentos silenciosos sao os mais perigosos."},
+                    "fala": "Na guilda, cada palavra tem seu preco."},
 
         # Igreja: mulher loira do lado direito.
         "sword_maiden": {"nome": "Sword Maiden", "local": "igreja",
@@ -119,28 +119,28 @@ init python:
                 "rona": {"conversar": "Rona fala de suas responsabilidades.", "flertar": "Rona demonstra interesse.", "presentear": "Rona recebe seu presente com elegancia."},
                 "sasha": {"conversar": "Sasha conta historias de suas viagens.", "flertar": "Sasha retribui seu sorriso.", "presentear": "Sasha adora a surpresa."},
                 "thokash": {"conversar": "Thokash conta uma historia de batalha.", "flertar": "Thokash ri e aceita sua ousadia.", "presentear": "Thokash agradece com entusiasmo."},
-                "valeria": {"conversar": "Valeria comenta a rotina da nobreza.", "flertar": "Valeria retribui seu elogio.", "presentear": "Valeria recebe o presente com elegancia."},
+                "valeria": {"conversar": "A gladiadora fala de suas vitorias.", "flertar": "A gladiadora aceita o elogio.", "presentear": "A gladiadora aprecia o presente."},
                 "scarlett": {"conversar": "Scarlett fala de seus contratos.", "flertar": "Scarlett sorri discretamente.", "presentear": "Scarlett observa o presente com curiosidade."},
                 "nocturna": {"conversar": "Nocturna fala sobre segredo e paciencia.", "flertar": "Nocturna deixa escapar um sorriso.", "presentear": "Nocturna agradece em voz baixa."},
                 "eris": {"conversar": "Eris fala sobre a igreja e os fiéis.", "flertar": "Eris cora levemente.", "presentear": "Eris agradece sua generosidade."},
-                "sword_maiden": {"conversar": "A gladiadora fala de suas vitorias.", "flertar": "A gladiadora aceita o elogio.", "presentear": "A gladiadora aprecia o presente."},
+                "sword_maiden": {"conversar": "Sword Maiden fala sobre a igreja e seus fieis.", "flertar": "Sword Maiden sorri discretamente.", "presentear": "Sword Maiden agradece o presente."},
             }
-            fala = "{} (+{} afinidade)".format(falas[npc][tipo], ganho)
+            fala = __("{} (+{} afinidade)").format(__(falas[npc][tipo]), ganho)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
-                fala += " Um evento de coracao esta disponivel em Eventos!"
+                fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
             renpy.set_screen_variable("fala", fala, screen="md_highbridge_conversa")
-        renpy.notify(fala)
+        renpy.notify(__(fala))
         renpy.restart_interaction()
 
     def md_highbridge_avancar_coracao(npc):
         s = renpy.store
         if s.md_highbridge_afinidade[npc] < 100 or s.md_highbridge_coracoes[npc] >= 5:
-            renpy.notify("Atinga 100 de afinidade para liberar o proximo coracao.")
+            renpy.notify(__("Atinga 100 de afinidade para liberar o proximo coracao."))
             return
         s.md_highbridge_afinidade[npc] = 0
         s.md_highbridge_coracoes[npc] += 1
-        renpy.notify("{}: coracao {}/5 desbloqueado!".format(MD_HIGHBRIDGE_NPCS[npc]["nome"], s.md_highbridge_coracoes[npc]))
+        renpy.notify(__("{}: coracao {}/5 desbloqueado!").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"]), s.md_highbridge_coracoes[npc]))
         renpy.restart_interaction()
 
     def md_highbridge_entregar_missao(npc, indice):
@@ -152,20 +152,20 @@ init python:
             return
         missao = missoes[indice]
         if missao["id"] in s.md_highbridge_missoes_concluidas[npc]:
-            renpy.notify("Missao ja concluida.")
+            renpy.notify(__("Missao ja concluida."))
             return
         item_id = missao["item"]
         qtd = missao["quantidade"]
         if s.inventario_quantidades.get(item_id, 0) < qtd:
-            renpy.notify("Materiais insuficientes para concluir esta missao.")
+            renpy.notify(__("Materiais insuficientes para concluir esta missao."))
             return
         if not remover_item(item_id, qtd):
-            renpy.notify("Nao foi possivel entregar os materiais.")
+            renpy.notify(__("Nao foi possivel entregar os materiais."))
             return
         s.md_highbridge_missoes_concluidas[npc].append(missao["id"])
-        ganhar_ouro(missao["ouro"], "Missao de {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]))
+        ganhar_ouro(missao["ouro"], __("Missao de {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])))
         ganho = md_highbridge_afinidade_adicionar(npc, missao["afinidade"])
-        renpy.notify("Missao concluida! +{} ouro e +{} afinidade.".format(missao["ouro"], ganho))
+        renpy.notify(__("Missao concluida! +{} ouro e +{} afinidade.").format(missao["ouro"], ganho))
         renpy.restart_interaction()
 
 
@@ -182,7 +182,7 @@ screen md_highbridge_hotspots(local):
                 background None
                 hover_background None
                 action [Function(md_highbridge_preparar_npc_md, npc), Show("md_highbridge_conversa", npc=npc)]
-                tooltip "Conversar com {}".format(dados["nome"])
+                tooltip __("Conversar com {}").format(__(dados["nome"]))
 
 
 screen md_highbridge_conversa(npc):
@@ -212,7 +212,7 @@ screen md_highbridge_conversa(npc):
         vbox:
             spacing 12
 
-            text "{} - {}/5 coracoes".format(MD_HIGHBRIDGE_NPCS[npc]["nome"], md_highbridge_coracoes[npc]):
+            text __("{} - {}/5 coracoes").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"]), md_highbridge_coracoes[npc]):
                 size 36
                 color "#E9C477"
 
@@ -233,7 +233,7 @@ screen md_highbridge_conversa(npc):
                 textbutton __("Missão"):
                     xsize 240
                     text_size 27
-                    if npc == "sword_maiden":
+                    if npc == "valeria":
                         action Show("md_coliseu_atendente_missoes_md")
                     else:
                         action Show("md_missoes_npc_md", npc=npc)
@@ -307,10 +307,10 @@ screen md_highbridge_presentes(npc):
         padding (35, 30)
         vbox:
             spacing 18
-            text "Presentear {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
+            text __("Presentear {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
             for item_id in ("rosa", "chocolate", "buque_flores"):
                 if item_id in ITENS_INVENTARIO:
-                    textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
+                    textbutton __("{} (Possui: {})").format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
                         sensitive inventario_quantidades.get(item_id, 0) > 0
                         action [Function(md_highbridge_social, npc, "presentear", item_id), Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
             textbutton __("Voltar"):
@@ -330,15 +330,15 @@ screen md_highbridge_eventos(npc):
         padding (35, 30)
         vbox:
             spacing 18
-            text "Eventos - {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
-            text "Coracoes: {}/5 | Afinidade: {}/100".format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
+            text __("Eventos - {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
+            text __("Coracoes: {}/5 | Afinidade: {}/100").format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
             if md_highbridge_coracoes[npc] >= 5:
-                text "Relacionamento no nivel maximo." size 25
+                text __("Relacionamento no nivel maximo." size 25
             elif md_highbridge_afinidade[npc] >= 100:
-                textbutton "Concluir evento do proximo coracao":
+                textbutton __("Concluir evento do proximo coracao"):
                     action Function(md_highbridge_avancar_coracao, npc)
             else:
-                text "Aumente a afinidade para desbloquear o proximo evento." size 24
+                text __("Aumente a afinidade para desbloquear o proximo evento." size 24
             textbutton __("Voltar"):
                 action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
@@ -356,11 +356,11 @@ screen md_highbridge_missoes(npc):
         padding (35, 30)
         vbox:
             spacing 18
-            text "Missoes - {}".format(MD_HIGHBRIDGE_NPCS[npc]["nome"]) size 36 color "#E9C477"
+            text __("Missoes - {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
             for indice, missao in enumerate(MD_HIGHBRIDGE_MISSOES[npc]):
                 $ concluida = missao["id"] in md_highbridge_missoes_concluidas[npc]
                 $ qtd_atual = inventario_quantidades.get(missao["item"], 0)
-                text "{} - {} / {} {} - {} ouro, +{} afinidade{}".format(missao["nome"], qtd_atual, missao["quantidade"], ITENS_INVENTARIO[missao["item"]]["nome"], missao["ouro"], missao["afinidade"], " (Concluida)" if concluida else ""):
+                text __("{} - {} / {} {} - {} ouro, +{} afinidade{}").format(__(missao["nome"]), qtd_atual, missao["quantidade"], __(ITENS_INVENTARIO[missao["item"]]["nome"]), missao["ouro"], missao["afinidade"], __(" (Concluida)") if concluida else ""):
                     size 23
                     color "#FFFFFF"
                 if not concluida:
@@ -389,7 +389,7 @@ screen md_coliseu_atendente_missoes_md():
         vbox:
             spacing 20
 
-            text "DESAFIOS DO COLISEU":
+            text __("DESAFIOS DO COLISEU"):
                 size 36
                 color "#E9C477"
                 xalign 0.5
@@ -411,7 +411,7 @@ screen md_coliseu_atendente_missoes_md():
                     vbox:
                         spacing 10
 
-                        text nome:
+                        text __(nome):
                             size 27
                             color "#E9C477"
 
@@ -424,7 +424,7 @@ screen md_coliseu_atendente_missoes_md():
                                     Function(md_missoes_iniciar_combate_md, missao_id)
                                 ]
                         elif estado == "pronta":
-                            text "Vitoria registrada! Volte a taverna para entregar.":
+                            text __("Vitoria registrada! Volte a taverna para entregar."):
                                 size 22
                                 color "#92D28C"
                         elif estado == "concluida":
@@ -432,7 +432,7 @@ screen md_coliseu_atendente_missoes_md():
                                 size 22
                                 color "#92D28C"
                         else:
-                            text "Fale primeiro com a orc na taverna.":
+                            text __("Fale primeiro com a orc na taverna."):
                                 size 22
                                 color "#FFFFFF"
 
