@@ -277,17 +277,17 @@ screen md_missoes_npc_md(npc):
         vbox:
             spacing 18
 
-            text "MISSOES DIARIAS - {}".format(npc.capitalize()):
+            text __("MISSOES DIARIAS - {}").format(npc.capitalize()):
                 xalign 0.5
                 size 36
                 color "#E9C477"
 
-            text "Dia {} - cada missao so pode ser concluida uma vez por dia.".format(dia_atual):
+            text __("Dia {} - cada missao so pode ser concluida uma vez por dia.").format(dia_atual):
                 xalign 0.5
                 size 23
                 color "#F1E8D8"
 
-            text "Missoes ativas: {}/{}".format(
+            text __("Missoes ativas: {}/{}").format(
                 quest_total_ativas_mc(), LIMITE_QUESTS_MC
             ):
                 xalign 0.5
@@ -295,7 +295,7 @@ screen md_missoes_npc_md(npc):
                 color "#E9C477"
 
             if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
-                text "Limite atingido. Complete uma missao antes de aceitar outra.":
+                text __("Limite atingido. Complete uma missao antes de aceitar outra."):
                     xalign 0.5
                     size 22
                     color "#FFAAAA"
@@ -322,12 +322,12 @@ screen md_missoes_npc_md(npc):
                             vbox:
                                 spacing 9
 
-                                text quest["nome"]:
+                                text __(quest["nome"]):
                                     size 28
                                     bold True
                                     color "#E9C477"
 
-                                text quest["objetivo"]:
+                                text __(quest["objetivo"]):
                                     size 23
                                     color "#FFFFFF"
                                     xmaximum 885
@@ -354,7 +354,7 @@ screen md_missoes_npc_md(npc):
                     # Todas as missoes permanentes desse NPC ficam
                     # no mesmo painel que os contratos diarios.
                     if npc in MD_HIGHBRIDGE_MISSOES:
-                        text "OUTRAS MISSOES":
+                        text __("OUTRAS MISSOES"):
                             size 27
                             bold True
                             color "#F4D9A0"
@@ -371,7 +371,7 @@ screen md_missoes_npc_md(npc):
                                 vbox:
                                     spacing 9
 
-                                    text missao["nome"]:
+                                    text __(missao["nome"]):
                                         size 27
                                         bold True
                                         color "#E9C477"
@@ -396,7 +396,7 @@ screen md_missoes_npc_md(npc):
                         if quest_coracao_id is not None:
                             $ estado_coracao = quest_estado_mc(quest_coracao_id)
                             if estado_coracao in ("disponivel", "em_andamento", "pronta_entrega") or quest_requisito_coracao_silas_mc(quest_coracao_id):
-                                text "MISSAO DE RELACIONAMENTO":
+                                text __("MISSAO DE RELACIONAMENTO"):
                                     size 27
                                     bold True
                                     color "#F4D9A0"
@@ -408,10 +408,10 @@ screen md_missoes_npc_md(npc):
 
                                     vbox:
                                         spacing 9
-                                        text CATALOGO_QUESTS_MC[quest_coracao_id]["nome"]:
+                                        text __(CATALOGO_QUESTS_MC[quest_coracao_id]["nome"]):
                                             size 27
                                             color "#E9C477"
-                                        text CATALOGO_QUESTS_MC[quest_coracao_id]["objetivo"]:
+                                        text __(CATALOGO_QUESTS_MC[quest_coracao_id]["objetivo"]):
                                             size 21
                                             color "#FFFFFF"
 
@@ -424,12 +424,12 @@ screen md_missoes_npc_md(npc):
                                                 text_size 22
                                                 action Function(quest_entregar_mc, quest_coracao_id)
                                         else:
-                                            text "Missao em andamento":
+                                            text __("Missao em andamento"):
                                                 size 22
                                                 color "#E9C477"
 
                     if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc != "silas":
-                        text "Nenhuma missao disponivel para este personagem no momento.":
+                        text __("Nenhuma missao disponivel para este personagem no momento."):
                             size 24
                             color "#E9C477"
 
@@ -557,18 +557,18 @@ screen md_missoes_diario_md():
         background Solid("#251018F8")
         vbox:
             spacing 18
-            text "REGISTRO DE MISSOES DIARIAS":
+            text __("REGISTRO DE MISSOES DIARIAS"):
                 size 38
                 bold True
                 color "#E9C477"
                 xalign 0.5
 
-            text "Dia {} - as tarefas se renovam diariamente.".format(dia_atual):
+            text __("Dia {} - as tarefas se renovam diariamente.").format(dia_atual):
                 size 24
                 color "#F1E8D8"
                 xalign 0.5
 
-            text "Aceitas: {}/{} - tambem exibidas no diario principal.".format(
+            text __("Aceitas: {}/{} - tambem exibidas no diario principal.").format(
                 quest_total_ativas_mc(), LIMITE_QUESTS_MC
             ):
                 size 23
@@ -596,11 +596,11 @@ screen md_missoes_diario_md():
                                     size 26
                                     bold True
                                     color "#E9C477"
-                                text quest["objetivo"]:
+                                text __(quest["objetivo"]):
                                     size 21
                                     xmaximum 945
                                     color "#FFFFFF"
-                                text md_missoes_estado_texto_md(missao_id):
+                                text __(md_missoes_estado_texto_md(missao_id)):
                                     size 21
                                     color "#D8BE8A"
 
