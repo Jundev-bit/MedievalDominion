@@ -170,9 +170,10 @@ init python:
             premio = {
                 "conversar": (2, 1),
                 "flertar": (5, 2),
-                "presentear": {
-                    "rosa": (2, 1), "chocolate": (4, 2), "buque_flores": (6, 3)
-                }.get(item_id, (0, 0)),
+                "presentear": (
+                    PRESENTES_SILAS[item_id]["afinidade"],
+                    PRESENTES_SILAS[item_id]["confianca"]
+                ) if item_id in PRESENTES_SILAS else (0, 0),
             }[tipo]
             ganhos = md_kaela_relacao_md(*premio)
             s.romance_interacoes_diarias[chave] = s.dia_atual
