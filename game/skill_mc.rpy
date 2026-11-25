@@ -222,7 +222,7 @@ screen arvore_habilidades_alaric():
 
         # IMAGEM PRINCIPAL
 
-        add "images/ui/menu/skill_tree.png":
+        add ("images/ui/menu/skill_tree_eng.png" if _preferences.language == "english" else "images/ui/menu/skill_tree.png"):
             xysize (1000, 900)
 
         # ==========================================
