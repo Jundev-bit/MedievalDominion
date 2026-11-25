@@ -4,6 +4,8 @@
 # Este arquivo nao altera as comerciantes nem as telas da mansao.
 
 default md_highbridge_afinidade = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0, "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
+# Confianca independente por NPC (presentes seguem o mesmo sistema da Silas).
+default md_highbridge_confianca = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0, "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
 default md_highbridge_coracoes = {"laura": 0, "rona": 0, "sasha": 0, "thokash": 0, "valeria": 0, "scarlett": 0, "nocturna": 0, "eris": 0, "sword_maiden": 0}
 default md_highbridge_conhecidas = {"laura": False, "rona": False, "sasha": False, "thokash": False, "valeria": False, "scarlett": False, "nocturna": False, "eris": False, "sword_maiden": False}
 default md_highbridge_interacoes = {}
@@ -64,6 +66,7 @@ init python:
         s = renpy.store
         renpy.retain_after_load()
         s.md_highbridge_afinidade.setdefault(npc, 0)
+        s.md_highbridge_confianca.setdefault(npc, 0)
         s.md_highbridge_coracoes.setdefault(npc, 0)
         s.md_highbridge_conhecidas[npc] = True
         return True
@@ -99,6 +102,7 @@ init python:
         s = renpy.store
         if npc not in MD_HIGHBRIDGE_NPCS:
             return
+        s.md_highbridge_confianca.setdefault(npc, 0)
         chave = (npc, tipo)
         if s.md_highbridge_interacoes.get(chave) == s.dia_atual:
             fala = "Voce ja realizou esta interacao hoje."
@@ -106,13 +110,23 @@ init python:
             fala = "Conquiste pelo menos 30 de afinidade antes de flertar."
         elif tipo == "presentear" and (item_id not in ("rosa", "chocolate", "buque_flores") or s.inventario_quantidades.get(item_id, 0) < 1):
             fala = "Voce nao possui esse presente."
+        elif (tipo == "presentear" and s.md_highbridge_coracoes.get(npc, 0) >= 5
+                and s.md_highbridge_confianca.get(npc, 0) >= 100):
+            fala = "Relacionamento no nivel maximo."
         elif tipo == "presentear" and not remover_item(item_id, 1):
             fala = "Nao foi possivel entregar o presente."
         elif tipo not in ("conversar", "flertar", "presentear"):
             fala = "Interacao desconhecida."
         else:
-            ganhos = {"conversar": 2, "flertar": 5, "presentear": {"rosa": 8, "chocolate": 12, "buque_flores": 20}.get(item_id, 0)}
+            # Mesmos premios da Silas: rosa 2/1, chocolate 4/2, buque 6/3.
+            premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
+            ganhos = {"conversar": 2, "flertar": 5, "presentear": premio.get("afinidade", 0)}
             ganho = md_highbridge_afinidade_adicionar(npc, ganhos[tipo])
+            ganho_confianca = 0
+            if tipo == "presentear":
+                anterior_confianca = s.md_highbridge_confianca[npc]
+                s.md_highbridge_confianca[npc] = min(100, anterior_confianca + premio.get("confianca", 0))
+                ganho_confianca = s.md_highbridge_confianca[npc] - anterior_confianca
             s.md_highbridge_conhecidas[npc] = True
             s.md_highbridge_interacoes[chave] = s.dia_atual
             falas = {
@@ -126,7 +140,10 @@ init python:
                 "eris": {"conversar": "Eris fala sobre a igreja e os fiéis.", "flertar": "Eris cora levemente.", "presentear": "Eris agradece sua generosidade."},
                 "sword_maiden": {"conversar": "Sword Maiden fala sobre a igreja e seus fieis.", "flertar": "Sword Maiden sorri discretamente.", "presentear": "Sword Maiden agradece o presente."},
             }
-            fala = __("{} (+{} afinidade)").format(__(falas[npc][tipo]), ganho)
+            if tipo == "presentear":
+                fala = __("{} Afinidade +{} | Confiança +{}.").format(__(falas[npc][tipo]), ganho, ganho_confianca)
+            else:
+                fala = __("{} (+{} afinidade)").format(__(falas[npc][tipo]), ganho)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
@@ -333,6 +350,7 @@ screen md_highbridge_eventos(npc):
             spacing 18
             text __("Eventos - {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
             text __("Coracoes: {}/5 | Afinidade: {}/100").format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
+            text __("Confiança: {}/100").format(md_highbridge_confianca.get(npc, 0)) size 23 color "#FFFFFF"
             if md_highbridge_coracoes[npc] >= 5:
                 text __("Relacionamento no nivel maximo.") size 25
             elif md_highbridge_afinidade[npc] >= 100:
