@@ -376,7 +376,7 @@ screen armazem_deposito():
         xysize (1408, 1056)
 
         add Transform(
-            "images/ui/menu/warehouse.png",
+            ("images/ui/menu/warehouse_EN.png" if _preferences.language == "english" else "images/ui/menu/warehouse.png"),
             xysize=(1408, 1056)
         )
 
