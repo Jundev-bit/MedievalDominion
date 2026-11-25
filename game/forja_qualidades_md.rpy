@@ -36,5 +36,5 @@ init 1 python:
         dados["dano"] = CATALOGO_EQUIPAMENTOS["espada_ferro"]["dano"] + bonus
         dados["bonus_forja"] = bonus
         dados["qualidade_forja"] = qualidade_id
-        dados["imagem"] = "images/minigame_forja/espada_ferro_05_finalizada.png"
+        dados["imagem"] = "images/minigame_forja/Espada_Curta_Ferro_Aco/Espada_Curta_Ferro_Aco_Etapa_05.png"
         CATALOGO_EQUIPAMENTOS[item_id] = dados
