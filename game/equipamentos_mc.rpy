@@ -12,11 +12,10 @@ default inventario_equipamentos = {
 
 # EQUIPAMENTOS UTILIZADOS POR ALARIC
 default equipamentos_equipados = {
-    "arma": None,
-    "escudo": None,
     "elmo": None,
+    "mao_esquerda": None,
+    "mao_direita": None,
     "peitoral": None,
-    "luvas": None,
     "botas": None,
 }
 
@@ -33,6 +32,7 @@ init python:
         "espada_cobre": {
             "nome": "Espada de Cobre",
             "tipo": "arma",
+            "maos": 1,
             "imagem": "images/items/weapons/espada_cobre.png",
             "dano": 5,
         },
@@ -40,12 +40,14 @@ init python:
         "espada_ferro": {
             "nome": "Espada de Ferro",
             "tipo": "arma",
+            "maos": 1,
             "dano": 10,
         },
 
         "espada_aco": {
             "nome": "Espada de Aço",
             "tipo": "arma",
+            "maos": 1,
             "dano": 15,
         },
 
@@ -91,196 +93,220 @@ init python:
     }
 
     # ==========================================
-    # CATEGORIAS DOS EQUIPAMENTOS
+    # CINCO SLOTS: CABECA, DUAS MAOS, TORSO E PES
     # ==========================================
 
     NOMES_SLOTS = {
-        "arma": "Armas",
-        "escudo": "Escudos",
-        "elmo": "Elmos",
-        "peitoral": "Peitorais",
-        "luvas": "Luvas",
+        "elmo": "Elmo",
+        "mao_esquerda": "Mão esquerda",
+        "mao_direita": "Mão direita",
+        "peitoral": "Peitoral",
         "botas": "Botas",
     }
 
+    MD_SLOTS_MAOS_MC = ("mao_esquerda", "mao_direita")
+    MD_ARMAS_DUAS_MAOS_MC = (
+        "espada_longa_cobre_ferro",
+        "espada_longa_ferro_aco",
+    )
+
+    def md_item_duas_maos_mc(item_id):
+        dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
+        return dados.get("tipo") == "arma" and (
+            int(dados.get("maos", 2 if item_id in MD_ARMAS_DUAS_MAOS_MC else 1)) == 2
+        )
+
+    def md_normalizar_equipamentos_mc():
+        """Migra equipamentos antigos sem perder itens em saves existentes."""
+        s = renpy.store
+        eq = s.equipamentos_equipados
+        if not isinstance(eq, dict):
+            return
+        antigos = ("arma", "escudo", "luvas")
+        if (all(slot in eq for slot in NOMES_SLOTS)
+                and not any(chave in eq for chave in antigos)):
+            return
+
+        novo = {chave: eq.get(chave) for chave in NOMES_SLOTS}
+        devolver = []
+
+        if eq.get("arma"):
+            if not novo["mao_direita"]:
+                novo["mao_direita"] = eq["arma"]
+            else:
+                devolver.append(eq["arma"])
+
+        if eq.get("escudo"):
+            if not novo["mao_esquerda"]:
+                novo["mao_esquerda"] = eq["escudo"]
+            else:
+                devolver.append(eq["escudo"])
+
+        if eq.get("luvas"):
+            devolver.append(eq["luvas"])
+
+        # Compatibilidade com equipamentos de arquivos antigos ou mods.
+        for chave, item in eq.items():
+            if chave not in NOMES_SLOTS and chave not in antigos and item:
+                devolver.append(item)
+
+        # Uma arma de duas maos fica na mao direita e bloqueia a esquerda.
+        if md_item_duas_maos_mc(novo["mao_esquerda"]):
+            if novo["mao_direita"]:
+                devolver.append(novo["mao_direita"])
+            novo["mao_direita"] = novo["mao_esquerda"]
+            novo["mao_esquerda"] = None
+        if md_item_duas_maos_mc(novo["mao_direita"]) and novo["mao_esquerda"]:
+            devolver.append(novo["mao_esquerda"])
+            novo["mao_esquerda"] = None
+
+        renpy.retain_after_load()
+        for item in devolver:
+            s.inventario_equipamentos[item] = s.inventario_equipamentos.get(item, 0) + 1
+        s.equipamentos_equipados = novo
+
+    def md_mao_bloqueada_mc(tipo):
+        if tipo != "mao_esquerda":
+            return False
+        return md_item_duas_maos_mc(
+            renpy.store.equipamentos_equipados.get("mao_direita")
+        )
+
+    def md_item_compativel_slot_mc(item_id, tipo):
+        dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
+        if tipo in MD_SLOTS_MAOS_MC:
+            return dados.get("tipo") in ("arma", "escudo")
+        return tipo in NOMES_SLOTS and dados.get("tipo") == tipo
+
+    def md_pode_equipar_item_mc(item_id, tipo):
+        if not md_item_compativel_slot_mc(item_id, tipo):
+            return False
+        eq = renpy.store.equipamentos_equipados
+        dados = CATALOGO_EQUIPAMENTOS[item_id]
+        if (tipo == "mao_esquerda" and md_mao_bloqueada_mc(tipo)
+                and not md_item_duas_maos_mc(item_id)):
+            return False
+        if dados["tipo"] == "escudo":
+            outra = "mao_direita" if tipo == "mao_esquerda" else "mao_esquerda"
+            if CATALOGO_EQUIPAMENTOS.get(eq.get(outra), {}).get("tipo") == "escudo":
+                return False
+        return True
+
     # ==========================================
-    # CALCULO DE ATAQUE
+    # ATRIBUTOS: CADA ITEM EQUIPADO CONTA UMA VEZ
     # ==========================================
 
     def bonus_ataque_equipamentos_mc():
-
-        bonus = 0
-
-        for item_id in equipamentos_equipados.values():
-
-            if item_id:
-
-                dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
-                bonus += dados.get("dano", 0)
-
-        return bonus
-
+        md_normalizar_equipamentos_mc()
+        return sum(
+            CATALOGO_EQUIPAMENTOS.get(item_id, {}).get("dano", 0)
+            for item_id in renpy.store.equipamentos_equipados.values() if item_id
+        )
 
     def calcular_ataque_total_alaric():
-
         return ataque_base_alaric + bonus_ataque_equipamentos_mc()
 
-
-    # ==========================================
-    # CALCULO DE DEFESA
-    # ==========================================
-
     def bonus_defesa_equipamentos_mc():
-
-        bonus = 0
-
-        for item_id in equipamentos_equipados.values():
-
-            if item_id:
-
-                dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
-                bonus += dados.get("defesa", 0)
-
-        return bonus
-
+        md_normalizar_equipamentos_mc()
+        return sum(
+            CATALOGO_EQUIPAMENTOS.get(item_id, {}).get("defesa", 0)
+            for item_id in renpy.store.equipamentos_equipados.values() if item_id
+        )
 
     def calcular_defesa_total_alaric():
-
         return defesa_base_alaric + bonus_defesa_equipamentos_mc()
 
-
-    # ==========================================
-    # FILTRAR EQUIPAMENTOS
-    # ==========================================
-
     def listar_equipamentos_slot(tipo):
-
-        resultado = []
-
-        for item_id, quantidade in inventario_equipamentos.items():
-
-            dados = CATALOGO_EQUIPAMENTOS.get(item_id)
-
-            if dados and dados["tipo"] == tipo and quantidade > 0:
-
-                resultado.append((item_id, quantidade))
-
-        return resultado
-
-
-    # ==========================================
-    # MENSAGEM DE EQUIPAMENTOS
-    # ==========================================
+        md_normalizar_equipamentos_mc()
+        return [
+            (item_id, quantidade)
+            for item_id, quantidade in renpy.store.inventario_equipamentos.items()
+            if quantidade > 0 and md_item_compativel_slot_mc(item_id, tipo)
+        ]
 
     def comunicar_equipamento_mc(mensagem):
-
         if renpy.get_screen("janela_equipamentos_mc"):
-
             renpy.set_screen_variable(
-                "mensagem_equipamento",
-                mensagem,
-                screen="janela_equipamentos_mc"
+                "mensagem_equipamento", mensagem, screen="janela_equipamentos_mc"
             )
-
         else:
-
             renpy.notify(mensagem)
-
         renpy.restart_interaction()
 
-
     # ==========================================
-    # EQUIPAR QUALQUER EQUIPAMENTO
+    # EQUIPAR - ESPADAS DUPLAS, ESPADA+ESCUDO, DUAS MAOS
     # ==========================================
 
     def equipar_item_mc(item_id, tipo):
-
+        md_normalizar_equipamentos_mc()
+        s = renpy.store
         dados = CATALOGO_EQUIPAMENTOS.get(item_id)
-
-        # VERIFICA SE O ITEM EXISTE
-        if not dados:
-
-            comunicar_equipamento_mc("Equipamento inexistente.")
-            return
-
-        # VERIFICA A CATEGORIA
-        if tipo not in NOMES_SLOTS or dados["tipo"] != tipo:
-
-            comunicar_equipamento_mc("Equipamento incompatível.")
-            return
-
-        # VERIFICA O INVENTARIO
-        if inventario_equipamentos.get(item_id, 0) <= 0:
-
+        if not dados or not md_item_compativel_slot_mc(item_id, tipo):
+            comunicar_equipamento_mc("Equipamento incompatível com este slot.")
+            return False
+        if s.inventario_equipamentos.get(item_id, 0) < 1:
             comunicar_equipamento_mc("Você não possui este equipamento.")
-            return
+            return False
+        if not md_pode_equipar_item_mc(item_id, tipo):
+            if md_mao_bloqueada_mc(tipo):
+                mensagem = "Desequipe a arma de duas mãos antes de usar a outra mão."
+            else:
+                mensagem = "Não é possível utilizar dois escudos."
+            comunicar_equipamento_mc(mensagem)
+            return False
 
-        # IDENTIFICA O EQUIPAMENTO ANTERIOR
+        duas_maos = md_item_duas_maos_mc(item_id)
+        destino = "mao_direita" if duas_maos else tipo
+        eq = s.equipamentos_equipados
+        # A espada longa substitui ambos os itens, mas so e guardada uma vez.
+        devolvidos = []
+        if duas_maos:
+            for mao in MD_SLOTS_MAOS_MC:
+                if eq.get(mao):
+                    devolvidos.append(eq[mao])
+        elif eq.get(destino):
+            devolvidos.append(eq[destino])
+
         renpy.retain_after_load()
+        s.inventario_equipamentos[item_id] -= 1
+        if s.inventario_equipamentos[item_id] <= 0:
+            del s.inventario_equipamentos[item_id]
+        for antigo in devolvidos:
+            s.inventario_equipamentos[antigo] = s.inventario_equipamentos.get(antigo, 0) + 1
 
-        item_antigo = equipamentos_equipados.get(tipo)
+        if duas_maos:
+            eq["mao_esquerda"] = None
+            eq["mao_direita"] = item_id
+        else:
+            eq[destino] = item_id
 
-        # RETIRA O NOVO ITEM DO INVENTARIO
-        inventario_equipamentos[item_id] -= 1
+        comunicar_equipamento_mc("{} — equipado com sucesso!".format(dados["nome"]))
+        return True
 
-        if inventario_equipamentos[item_id] <= 0:
-
-            del inventario_equipamentos[item_id]
-
-        # DEVOLVE O EQUIPAMENTO ANTERIOR
-        if item_antigo is not None:
-
-            inventario_equipamentos[item_antigo] = (
-                inventario_equipamentos.get(item_antigo, 0) + 1
-            )
-
-        # EQUIPA O NOVO ITEM
-        equipamentos_equipados[tipo] = item_id
-
-        comunicar_equipamento_mc(
-            "{} — equipado com sucesso!".format(dados["nome"])
-        )
-
-
-    # COMPATIBILIDADE COM A FUNCAO ANTERIOR
+    # Compatibilidade com codigos mais antigos que equipam a arma principal.
     def equipar_arma_mc(item_id):
-
-        equipar_item_mc(item_id, "arma")
-
-
-    # ==========================================
-    # DESEQUIPAR QUALQUER EQUIPAMENTO
-    # ==========================================
+        return equipar_item_mc(item_id, "mao_direita")
 
     def desequipar_item_mc(tipo):
-
+        md_normalizar_equipamentos_mc()
         if tipo not in NOMES_SLOTS:
-            return
-
-        item_id = equipamentos_equipados.get(tipo)
-
+            return False
+        # Clicar na mao ocupada por uma espada longa remove essa espada.
+        destino = "mao_direita" if md_mao_bloqueada_mc(tipo) else tipo
+        eq = renpy.store.equipamentos_equipados
+        item_id = eq.get(destino)
         if item_id is None:
-
             comunicar_equipamento_mc("Nenhum equipamento neste slot.")
-            return
-
-        dados = CATALOGO_EQUIPAMENTOS.get(item_id, {})
+            return False
 
         renpy.retain_after_load()
-
-        # DEVOLVE O ITEM AO INVENTARIO
-        inventario_equipamentos[item_id] = (
-            inventario_equipamentos.get(item_id, 0) + 1
-        )
-
-        # LIMPA O SLOT
-        equipamentos_equipados[tipo] = None
-
-        comunicar_equipamento_mc(
-            "{} — removido com sucesso!".format(
-                dados.get("nome", item_id)
-            )
-        )
+        inv = renpy.store.inventario_equipamentos
+        inv[item_id] = inv.get(item_id, 0) + 1
+        eq[destino] = None
+        comunicar_equipamento_mc("{} — removido com sucesso!".format(
+            CATALOGO_EQUIPAMENTOS.get(item_id, {}).get("nome", item_id)
+        ))
+        return True
 
 
 # ==========================================
