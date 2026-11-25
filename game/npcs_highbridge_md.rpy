@@ -333,12 +333,12 @@ screen md_highbridge_eventos(npc):
             text __("Eventos - {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
             text __("Coracoes: {}/5 | Afinidade: {}/100").format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
             if md_highbridge_coracoes[npc] >= 5:
-                text __("Relacionamento no nivel maximo." size 25
+                text __("Relacionamento no nivel maximo.") size 25
             elif md_highbridge_afinidade[npc] >= 100:
                 textbutton __("Concluir evento do proximo coracao"):
                     action Function(md_highbridge_avancar_coracao, npc)
             else:
-                text __("Aumente a afinidade para desbloquear o proximo evento." size 24
+                text __("Aumente a afinidade para desbloquear o proximo evento.") size 24
             textbutton __("Voltar"):
                 action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_eventos"), Show("md_highbridge_conversa", npc=npc)]
