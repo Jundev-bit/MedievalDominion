@@ -62,11 +62,11 @@ init 1 python:
     novos = {
         "espada_longa_cobre_ferro": {
             "nome": "Espada Longa de Cobre com Ferro",
-            "tipo": "arma", "dano": 8, "materiais": ("cobre", "ferro"),
+            "tipo": "arma", "maos": 2, "dano": 8, "materiais": ("cobre", "ferro"),
         },
         "espada_longa_ferro_aco": {
             "nome": "Espada Longa de Ferro com Aço",
-            "tipo": "arma", "dano": 14, "materiais": ("ferro", "ferro"),
+            "tipo": "arma", "maos": 2, "dano": 14, "materiais": ("ferro", "ferro"),
         },
         "machado_cobre_ferro": {
             "nome": "Machado de Cobre com Ferro",
