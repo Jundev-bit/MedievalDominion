@@ -87,6 +87,12 @@ screen cenario_personagens_h_md(comodo=None):
             xpos 100
             ypos 300
 
+    # Kaela aparece fisicamente no salao apenas durante a visita mensal.
+    if local_cenario == "salao" and md_kaela_visivel_md() and not (renpy.get_screen("md_kaela_cobranca_md") or renpy.get_screen("md_kaela_conversa_md") or renpy.get_screen("md_kaela_presentes_md")):
+        add Transform("images/npcs/kaela_fullbody.png", xysize=(440, 750), fit="contain"):
+            xpos 1305
+            ypos 275
+
     # Rona, Mira, Lyra e Freya ja estao desenhadas nas imagens
     # dos seus respectivos cenarios, assim como as NPCs da taverna.
     # Nao desenhar sprites extras aqui para evitar duplicacoes.
