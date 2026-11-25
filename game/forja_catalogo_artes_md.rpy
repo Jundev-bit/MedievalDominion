@@ -52,6 +52,7 @@ init 1 python:
     CATALOGO_EQUIPAMENTOS["espada_cobre"]["imagem"] = FORJA_ARTES_ETAPAS_MD["espada_cobre"][4]
     CATALOGO_EQUIPAMENTOS["espada_ferro"]["imagem"] = FORJA_ARTES_ETAPAS_MD["espada_ferro"][4]
     CATALOGO_EQUIPAMENTOS["peitoral_ferro"]["imagem"] = FORJA_ARTES_ETAPAS_MD["peitoral_ferro"][4]
+    CATALOGO_EQUIPAMENTOS["peitoral_ferro"]["nome"] = "Armadura de Ferro com Aço Escuro"
 
     # Nova receita usa 1 cobre e 1 ferro: agora o acabamento em ferro
     # tambem precisa ser fornecido pelo armazem.
@@ -64,7 +65,7 @@ init 1 python:
             "tipo": "arma", "dano": 8, "materiais": ("cobre", "ferro"),
         },
         "espada_longa_ferro_aco": {
-            "nome": "Espada Longa de Ferro com Aco",
+            "nome": "Espada Longa de Ferro com Aço",
             "tipo": "arma", "dano": 14, "materiais": ("ferro", "ferro"),
         },
         "machado_cobre_ferro": {
