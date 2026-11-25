@@ -153,6 +153,34 @@ screen status_alaric():
             size 29
             color "#FFFFFF"
 
+        # Progresso de XP no painel de atributos (sem alterar a arte base).
+        text "LEVEL {}".format(nivel_alaric):
+            xpos 960
+            ypos 555
+            size 24
+            color "#F4D28A"
+            bold True
+
+        text ("XP: " + md_xp_progresso_texto_md()):
+            xpos 1240
+            ypos 555
+            size 23
+            color "#FFFFFF"
+
+        if not md_xp_no_maximo_md():
+            bar:
+                value StaticValue(
+                    max(0, int(xp_alaric)),
+                    md_xp_necessario_md()
+                )
+                xpos 955
+                ypos 588
+                xsize 765
+                ysize 10
+                left_bar Solid("#E6B34C")
+                right_bar Solid("#473039")
+                thumb None
+
         # ======================================
         # BOTAO ARVORE DE HABILIDADES
         # ======================================
