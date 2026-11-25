@@ -35,7 +35,7 @@ screen status_alaric():
         yalign 0.5
 
         # IMAGEM PRINCIPAL
-        add "images/ui/menu/status_mc.jpg" xysize (1820, 832)
+        add ("images/ui/menu/status_mc_eng.png" if _preferences.language == "english" else "images/ui/menu/status_mc.jpg") xysize (1820, 832)
 
         # ==========================================
         # SLOTS DE EQUIPAMENTOS
