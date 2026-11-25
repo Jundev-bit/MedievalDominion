@@ -99,3 +99,9 @@ translate english strings:
 
     old "Quarto ainda nao disponivel para esta personagem."
     new "Room not yet available for this character."
+
+    old "Habitante de Highbridge. Perfil de relacionamento em desenvolvimento."
+    new "Highbridge resident. Relationship profile in development."
+
+    old "Personagem do Subsolo. Perfil de relacionamento em desenvolvimento."
+    new "Basement character. Relationship profile in development."
