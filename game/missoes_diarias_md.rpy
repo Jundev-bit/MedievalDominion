@@ -244,8 +244,11 @@ init 1 python:
             else:
                 s.md_missoes_diarias_md[jogo["missao"]]["estado"] = "pronta"
                 jogo["resultado"] = "vitoria"
-                jogo["mensagem"] = "Vitoria! {} Agora volte para entregar a missao.".format(
-                    "Voce recebeu a carne." if item else "O publico aplaude."
+                ganho, niveis = md_xp_recompensa_combate_md(jogo)
+                jogo["mensagem"] = (
+                    "Vitoria! {} Agora volte para entregar a missao.".format(
+                        "Voce recebeu a carne." if item else "O publico aplaude."
+                    ) + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
                 )
         else:
             dano_inimigo = renpy.random.randint(inimigo[1], inimigo[2])
