@@ -41,51 +41,43 @@ init 1 python:
         def render(self, width, height, st, at):
             resultado = renpy.Render(width, height)
 
-            if self.jogo.fase == "jogar" and self.jogo.alvo_ativo:
-                x = int(self.jogo.alvo_x)
-                y = int(self.jogo.alvo_y)
+            if self.jogo.fase == "jogar":
                 agora = tempo_ritmo_alquimia_md.monotonic()
-
-                # Mesmos tempos e tamanho do alvo original.
-                restante = self.jogo.tempo_ideal - agora
-                proporcao = max(
-                    0.0,
-                    min(1.0, restante / self.jogo.tempo_aproximacao)
-                )
-                raio_centro = 54
-                raio_externo = int(raio_centro + 92 * proporcao)
-
-                # Uma cor diferente a cada nota: azul, verde, vermelho.
-                indice_orbe = self.jogo.indice % len(self.orbes)
-                sprite = renpy.render(
-                    self.orbes[indice_orbe],
-                    ALQUIMIA_ORBES_TAMANHO_MD,
-                    ALQUIMIA_ORBES_TAMANHO_MD,
-                    st,
-                    at
-                )
-                metade = ALQUIMIA_ORBES_TAMANHO_MD // 2
-                resultado.blit(sprite, (x - metade, y - metade))
-
-                # Anel de aproximacao: continua mostrando a hora do clique.
-                # Desenhado em outra camada para ficar por cima do sprite.
                 aro = renpy.Render(width, height)
                 pincel = aro.canvas()
-                pincel.circle(
-                    (255, 236, 181, 255),
-                    (x, y),
-                    raio_externo,
-                    5
-                )
-                pincel.circle(
-                    (246, 201, 112, 155),
-                    (x, y),
-                    raio_centro,
-                    2
-                )
-                resultado.blit(aro, (0, 0))
 
-            if self.jogo.fase == "jogar":
+                for alvo in self.jogo.alvos_ativos:
+                    x = int(alvo["x"])
+                    y = int(alvo["y"])
+                    restante = alvo["tempo_ideal"] - agora
+                    proporcao = max(
+                        0.0,
+                        min(1.0, restante / self.jogo.tempo_aproximacao)
+                    )
+                    raio_centro = 54
+                    raio_externo = int(raio_centro + 92 * proporcao)
+
+                    # Cada alvo tem sua propria cor, independente dos cliques.
+                    indice_orbe = alvo.get("ordem", 0) % len(self.orbes)
+                    sprite = renpy.render(
+                        self.orbes[indice_orbe],
+                        ALQUIMIA_ORBES_TAMANHO_MD,
+                        ALQUIMIA_ORBES_TAMANHO_MD,
+                        st, at
+                    )
+                    metade = ALQUIMIA_ORBES_TAMANHO_MD // 2
+                    resultado.blit(sprite, (x - metade, y - metade))
+
+                    pincel.circle(
+                        (255, 236, 181, 255),
+                        (x, y), raio_externo, 5
+                    )
+                    pincel.circle(
+                        (246, 201, 112, 155),
+                        (x, y), raio_centro, 2
+                    )
+
+                resultado.blit(aro, (0, 0))
                 renpy.redraw(self, 0.016)
 
             return resultado
