@@ -34,6 +34,10 @@ screen minigame_forja_espada_md(jogo):
     $ idade_golpe = md_forja_tempo_fx.monotonic() - getattr(jogo, "md_forja_golpe_tempo", -999.0)
     $ golpe_certo = getattr(jogo, "md_forja_golpe_acerto", False)
     $ golpe_id = getattr(jogo, "md_forja_golpe_contador", 0)
+    $ categoria_forja = CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["tipo"]
+    $ armadura_forja = categoria_forja in ("peitoral", "elmo", "botas")
+    $ sprite_forja_tamanho = (430, 450) if armadura_forja else (175, 490)
+    $ sprite_forja_rotacao = 0 if armadura_forja else 90
 
     add Solid("#100A0BEF")
 
@@ -55,9 +59,9 @@ screen minigame_forja_espada_md(jogo):
         if img_atual:
             add Transform(
                 img_atual,
-                xysize=(175, 490),
+                xysize=sprite_forja_tamanho,
                 fit="contain",
-                rotate=90,
+                rotate=sprite_forja_rotacao,
                 zoom=0.90
             ):
                 xalign 0.5
@@ -66,9 +70,9 @@ screen minigame_forja_espada_md(jogo):
         if img_proxima and alpha_proxima > 0.0:
             add Transform(
                 img_proxima,
-                xysize=(175, 490),
+                xysize=sprite_forja_tamanho,
                 fit="contain",
-                rotate=90,
+                rotate=sprite_forja_rotacao,
                 zoom=0.90,
                 alpha=alpha_proxima
             ):
