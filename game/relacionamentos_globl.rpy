@@ -223,7 +223,7 @@ init python:
                 "nome": dados["nome"],
                 "imagem": md_highbridge_retrato(ident),
                 "afinidade": s.md_highbridge_afinidade.get(ident, 0),
-                "confianca": 0,
+                "confianca": s.md_highbridge_confianca.get(ident, 0),
                 "coracoes": s.md_highbridge_coracoes.get(ident, 0),
                 "descricao": "Habitante de Highbridge. Perfil de relacionamento em desenvolvimento.",
             }
