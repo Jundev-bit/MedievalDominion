@@ -172,7 +172,7 @@ screen pontos_mapa_highbridge_md():
                 else:
                     action Show("painel_local_em_breve_md", nome_local=nome)
 
-                tooltip nome
+                tooltip __(nome)
 
 
 # Demais destinos ficam visiveis e clicaveis, mas ainda sem cenario.
@@ -194,18 +194,18 @@ screen painel_local_em_breve_md(nome_local):
             xalign 0.5
             spacing 25
 
-            text nome_local:
+            text __(nome_local):
                 xalign 0.5
                 size 39
                 bold True
                 color "#E9C477"
 
-            text "Em breve":
+            text __("Em breve"):
                 xalign 0.5
                 size 31
                 color "#FFFFFF"
 
-            textbutton "Voltar ao mapa":
+            textbutton __("Voltar ao mapa"):
                 xalign 0.5
                 text_size 27
                 action Hide("painel_local_em_breve_md")
