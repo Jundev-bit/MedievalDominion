@@ -332,7 +332,7 @@ screen exploracao_salao():
 
         # NPCs de Highbridge desenhados nos cenarios; os hotspots
         # nao alteram a imagem de fundo nem duplicam o personagem.
-        if comodo_atual in ("taverna", "casa_aristocrata", "guilda_assassinos", "igreja"):
+        if comodo_atual in ("taverna", "casa_aristocrata", "guilda_assassinos", "igreja", "coliseu"):
             use md_highbridge_hotspots(comodo_atual)
 
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
