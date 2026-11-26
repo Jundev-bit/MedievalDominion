@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Captura de inimigas e administracao nao-sexual da prisao do subsolo.
-# O mapa usa a arte ja existente: game/images/backgrounds/prisao_esc.webp.
+# O mapa usa a arte ja existente: game/images/backgrounds/prisao_esc_resultado.webp.
 
 default md_captura_vitorias_md = {}
 default md_prisao_capturadas_md = []
@@ -87,7 +87,7 @@ screen md_prisao_oferta_captura_md(inimigo_id):
 screen md_prisao_md():
     modal True
     zorder 240
-    add "images/backgrounds/prisao_esc.webp" xysize (1920, 1080)
+    add "images/backgrounds/prisao_esc_resultado.webp" xysize (1920, 1080)
     add Solid("#00000066")
     frame:
         xpos 80
