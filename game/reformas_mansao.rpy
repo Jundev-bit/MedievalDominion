@@ -669,7 +669,7 @@ screen painel_reformas_mansao():
                     vbox:
                         spacing 4
 
-                        textbutton "REFORMAR TODOS - NIVEL {}".format(nivel_geral):
+                        textbutton __("REFORMAR TODOS - NIVEL {}").format(nivel_geral):
                             xalign 0.5
                             text_size 24
                             text_color "#F4D9A0"
@@ -713,7 +713,7 @@ screen painel_reformas_mansao():
                         action Function(reputacao_adicionar_nivel_md, 1)
     
 
-                textbutton "Voltar ao Escritorio":
+                textbutton __("Voltar ao Escritorio"):
                     text_size 25
                     action Hide("painel_reformas_mansao")
 
