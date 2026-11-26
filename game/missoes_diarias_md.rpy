@@ -96,6 +96,27 @@ init 1 python:
             return "disponivel"
         return dado.get("estado", "disponivel")
 
+    def md_missoes_migrar_carne_md():
+        """Converte carnes de saves antigos em progresso virtual da missao."""
+        s = renpy.store
+        correspondencias = {
+            "carne_lobo": "laura_lobo",
+            "carne_javali": "laura_javali",
+            "carne_urso": "laura_urso",
+        }
+        if not any(s.inventario_quantidades.get(item, 0) > 0 for item in correspondencias):
+            return False
+        renpy.retain_after_load()
+        for item_id, missao_id in correspondencias.items():
+            quantidade = max(0, int(s.inventario_quantidades.pop(item_id, 0)))
+            estado = s.md_missoes_diarias_md.get(missao_id, {})
+            if quantidade and estado.get("dia") == s.dia_atual and estado.get("estado") == "andamento":
+                estado["carnes"] = min(5, int(estado.get("carnes", 0)) + quantidade)
+                if estado["carnes"] >= 5:
+                    estado["estado"] = "pronta"
+        return True
+
+
     def md_missoes_carnes_md(missao_id):
         """Contagem virtual (nao ocupa inventario)."""
         dado = renpy.store.md_missoes_diarias_md.get(missao_id, {})
