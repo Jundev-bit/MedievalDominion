@@ -513,6 +513,11 @@ init python:
         if projeto_id not in CATALOGO_EQUIPAMENTOS:
             return False
 
+        # A checagem na funcao impede forjar itens bloqueados por saves,
+        # consoles, selecoes antigas ou chamadas diretas do minigame.
+        if not md_forja_receita_disponivel_md(projeto_id):
+            return False
+
         if sorted(selecionados) != sorted(
             RECEITAS_FORJA_MD[projeto_id]
         ):
@@ -1036,7 +1041,7 @@ screen painel_blacksmith_md():
     $ pode_forjar = forja_pode_fabricar_md(projeto_selecionado, materiais_selecionados)
 
     # Seis projetos por pagina, alinhados com os cartoes da arte.
-    $ catalogo_projetos_forja_md = list(RECEITAS_FORJA_MD)
+    $ catalogo_projetos_forja_md = md_forja_projetos_disponiveis_md()
     $ total_paginas_projetos_md = max(1, (len(catalogo_projetos_forja_md) + 5) // 6)
     $ pagina_atual_projetos_md = min(max(0, pagina_projetos_forja_md), total_paginas_projetos_md - 1)
     $ projetos_da_pagina_md = catalogo_projetos_forja_md[pagina_atual_projetos_md * 6:pagina_atual_projetos_md * 6 + 6]
@@ -1159,13 +1164,18 @@ screen painel_blacksmith_md():
     # SLOTS DOS MATERIAIS
     # ==========================================
 
-    if projeto_selecionado is not None:
+    if projeto_selecionado in catalogo_projetos_forja_md:
 
+        # O layout possui apenas dois slots. Materiais iguais ficam num
+        # unico slot com contador, mesmo em receitas de 3, 4 ou 5 unidades.
         $ posicoes_materiais = ((930, 251), (1319, 251))
+        $ materiais_exibidos_md = list(dict.fromkeys(receita))
 
-        for indice, item_id in enumerate(receita):
+        for indice, item_id in enumerate(materiais_exibidos_md):
 
-            $ preenchido = materiais_selecionados.count(item_id) >= receita[:indice + 1].count(item_id)
+            $ quantidade_exigida_md = receita.count(item_id)
+            $ quantidade_selecionada_md = materiais_selecionados.count(item_id)
+            $ preenchido = quantidade_selecionada_md >= quantidade_exigida_md
 
             button:
 
@@ -1194,7 +1204,7 @@ screen painel_blacksmith_md():
 
                 )
 
-                tooltip __(ITENS_INVENTARIO[item_id]["nome"])
+                tooltip "{}: {}/{}".format(__(ITENS_INVENTARIO[item_id]["nome"]), quantidade_selecionada_md, quantidade_exigida_md)
 
                 add Transform(
 
@@ -1211,6 +1221,13 @@ screen painel_blacksmith_md():
                     xalign 0.5
                     yalign 0.5
 
+                text "{}/{}".format(quantidade_selecionada_md, quantidade_exigida_md):
+                    xpos 64
+                    ypos 79
+                    size 23
+                    bold True
+                    color "#F4D9A0"
+                    outlines [(2, "#000000", 0, 0)]
 
         # ==========================================
         # PREVIA DO EQUIPAMENTO
@@ -3399,6 +3416,10 @@ screen md_loja_especializada_menu(loja):
                             textbutton __("Receitas"):
                                 text_size 25
                                 action [Hide("md_loja_especializada_menu"), Show("md_loja_lyra_receitas_md")]
+                        elif loja == "freya":
+                            textbutton __("Receitas"):
+                                text_size 25
+                                action [Hide("md_loja_especializada_menu"), Show("md_loja_freya_receitas_md")]
 
     key "K_ESCAPE" action [
         SetVariable("md_loja_conversa_ativa", False),
