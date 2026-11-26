@@ -29,7 +29,7 @@ init 2 python:
         if missao_id in MD_ENCONTROS_INIMIGOS_MD:
             pendente = renpy.store.md_encontro_pendente_md or {}
             return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
-        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena") or missao_id.startswith("coliseu_rank_") else "floresta"
+        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id].get("arena") else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
         if renpy.loadable(candidato):
@@ -88,10 +88,10 @@ init 2 python:
         renpy.retain_after_load()
         s.md_combate_diario_md = {
             "missao": missao_id,
-            "jogador": max(1, min(int(s.vida_alaric), md_sobrevivencia_max_hp_md())),
-            "jogador_max": md_sobrevivencia_max_hp_md(),
-            "mana": max(0, min(int(s.mana_alaric), md_sobrevivencia_max_mana_md())),
-            "mana_max": md_sobrevivencia_max_mana_md(),
+            "jogador": max(1, int(s.vida_alaric)),
+            "jogador_max": max(1, int(s.vida_max_alaric)),
+            "mana": max(0, int(s.mana_alaric)),
+            "mana_max": max(1, int(s.mana_max_alaric)),
             "inimigo": int(inimigo[0]),
             "inimigo_max": int(inimigo[0]),
             "ctb_jogador": 0.0,
@@ -163,14 +163,6 @@ init 2 python:
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
-        grupo = c.get("oponentes_md", [])
-        if grupo:
-            vivos = [op for op in grupo if op["vida"] > 0]
-            if vivos:
-                op = vivos[c.get("vez_inimigo_md", 0) % len(vivos)]
-                c["vez_inimigo_md"] = c.get("vez_inimigo_md", 0) + 1
-                inimigo = (op["vida"], op["dano_min"], op["dano_max"], op["nome"])
-                c["inimigo_especial_id_md"] = op["id"]
         especial = md_ctb_turno_inimigo_extra_md(c)
         dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
         mensagem_extra = ""
@@ -212,7 +204,7 @@ init 2 python:
             efeitos["contra_ataque"] = 0
             revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
             c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
-            if md_coliseu_alvo_validar_md(c):
+            if c["inimigo"] <= 0:
                 md_ctb_concluir_vitoria_md()
                 return True
 
@@ -231,18 +223,9 @@ init 2 python:
         s = renpy.store
         c = s.md_combate_diario_md
         missao_id = c["missao"]
-        if c.get("tipo") == "rank":
-            c["resultado"] = "vitoria"
-            c["fase"] = "fim"
-            md_captura_registrar_vitoria_md(c)
-            rank_msg = md_coliseu_rank_registrar_vitoria_md(c)
-            ganho, niveis = md_xp_recompensa_combate_md(c)
-            c["mensagem"] = "Vitoria no ranking!" + rank_msg + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
-            return
         if c.get("tipo") == "encontro":
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
-            md_captura_registrar_vitoria_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
             c["mensagem"] = ("Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
                             + " Return to exploration to complete your interrupted action.")
@@ -256,23 +239,18 @@ init 2 python:
             c["mensagem"] = "Nao foi possivel recolher a carne. Libere espaco e tente novamente."
             return
 
-        carnes_recebidas = md_missoes_registrar_carnes_md(missao_id) if quest.get("carnes_meta") else None
-        if md_missoes_estado_md(missao_id) == "andamento" and not quest.get("carnes_meta"):
+        if md_missoes_estado_md(missao_id) == "andamento":
             renpy.retain_after_load()
             s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
         ganho, niveis = md_xp_recompensa_combate_md(c)
-        if carnes_recebidas:
-            qtd, atual, meta = carnes_recebidas
-            mensagem = "Voce conseguiu {} carnes! Progresso {}/{}.".format(qtd, atual, meta)
-            if atual >= meta:
-                mensagem += " Volte para Laura e entregue a missao."
-        else:
-            mensagem = ("Vitoria! Volte para Laura." if item
-                        else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
-        c["mensagem"] = mensagem + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
+        c["mensagem"] = (
+            ("Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
+             if item else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
+            + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
+        )
 
 
     def md_ctb_acao_md(acao):
@@ -302,40 +280,31 @@ init 2 python:
         c = s.md_combate_diario_md
         if not c or c.get("resultado") != "lutando" or c.get("fase") != "jogador":
             return False
-        avancadas = MD_LYRA_RECEITAS_AVANCADAS_MD
-        if item_id not in ("pocao_vida", "pocao_mana") and item_id not in avancadas:
+        if item_id not in ("pocao_vida", "pocao_mana"):
             return False
-        if item_id in avancadas:
-            _, nome, _, ingredientes, valor, tipo = avancadas[item_id]
-        else:
-            tipo = "vida" if item_id == "pocao_vida" else "mana"
-            valor = 35 if tipo == "vida" else 25
-            nome = "Pocao de Vida" if tipo == "vida" else "Pocao de Mana"
 
-        if tipo == "vida" and c["jogador"] >= c["jogador_max"]:
-            renpy.notify("Vida ja esta cheia.")
+        if item_id == "pocao_vida":
+            if c["jogador"] >= c["jogador_max"]:
+                renpy.notify("A Vida ja esta cheia.")
+                return False
+        elif c["mana"] >= c["mana_max"]:
+            renpy.notify("A Mana ja esta cheia.")
             return False
-        if tipo == "mana" and c["mana"] >= c["mana_max"]:
-            renpy.notify("Mana ja esta cheia.")
-            return False
+
         if not remover_item(item_id, 1):
             renpy.notify("Voce nao possui esta pocao.")
             return False
 
-        if tipo == "vida":
+        if item_id == "pocao_vida":
             anterior = c["jogador"]
-            c["jogador"] = min(c["jogador_max"], anterior + valor)
+            c["jogador"] = min(c["jogador_max"], anterior + 35)
             s.vida_alaric = c["jogador"]
-            c["mensagem"] = "{}: +{} vida.".format(nome, c["jogador"] - anterior)
-        elif tipo == "mana":
-            anterior = c["mana"]
-            c["mana"] = min(c["mana_max"], anterior + valor)
-            s.mana_alaric = c["mana"]
-            c["mensagem"] = "{}: +{} mana.".format(nome, c["mana"] - anterior)
+            c["mensagem"] = "Pocao de Vida: +{} de Vida.".format(c["jogador"] - anterior)
         else:
-            natureza = "vida" if tipo == "vida_temporaria" else "mana"
-            md_pocao_temporaria_ativar_md(natureza, c)
-            c["mensagem"] = "{}: +15% {} por 2 combates.".format(nome, natureza)
+            anterior = c["mana"]
+            c["mana"] = min(c["mana_max"], anterior + 25)
+            s.mana_alaric = c["mana"]
+            c["mensagem"] = "Pocao de Mana: +{} de Mana.".format(c["mana"] - anterior)
 
         md_ctb_turno_encerrar_md(c, ofensivo=False)
         return True
@@ -349,16 +318,9 @@ init 2 python:
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
         if combate is not None or pendente is not None:
             renpy.retain_after_load()
-        captura_pendente = (combate or {}).get("captura_pendente_md")
-        if combate and combate.get("resultado") in ("vitoria", "derrota"):
-            md_sobrevivencia_encerrar_combate_md(combate)
         s.md_combate_diario_md = None
         s.md_encontro_pendente_md = None
         renpy.hide_screen("md_ctb_combate_md")
-        if combate and combate.get("resultado") == "derrota":
-            md_ferimentos_derrota_md(combate)
-        if captura_pendente:
-            renpy.show_screen("md_prisao_oferta_captura_md", inimigo_id=captura_pendente)
         if venceu_encontro:
             md_encontro_resolver_pendente_md(pendente)
         renpy.restart_interaction()
@@ -416,20 +378,7 @@ screen md_ctb_combate_md():
                 bold True
                 color "#FFF0C4"
 
-        if len(c.get("oponentes_md", [])) > 1:
-            for indice, op in enumerate(c["oponentes_md"]):
-                if op["vida"] > 0:
-                    $ imagem_op = md_ctb_sprite_md(op["id"])
-                    if imagem_op:
-                        add Transform(imagem_op, xysize=(350, 270), fit="contain"):
-                            xpos (1090 + indice * 300)
-                            ypos 505
-                    else:
-                        text op["nome"]:
-                            xpos (1090 + indice * 300)
-                            ypos 550
-                            size 30
-        elif arte_inimigo:
+        if arte_inimigo:
             add Transform(arte_inimigo, xysize=(850, 500), fit="contain"):
                 xpos 1190
                 ypos 300
@@ -495,12 +444,6 @@ screen md_ctb_combate_md():
                         color "#FFB5A5"
                         xmaximum 440
 
-                if md_sobrevivencia_buff_texto_md():
-                    text md_sobrevivencia_buff_texto_md():
-                        size 17
-                        color "#F4D28A"
-                        xmaximum 440
-
         frame:
             xpos 1370
             ypos 30
@@ -527,14 +470,6 @@ screen md_ctb_combate_md():
                     left_bar Solid("#C9605C")
                     right_bar Solid("#453737")
 
-                if c.get("oponentes_md"):
-                    for indice, op in enumerate(c["oponentes_md"]):
-                        text "{}: {}/{} HP{}".format(
-                            op["nome"], op["vida"], op["vida_max"],
-                            " <ALVO>" if indice == c.get("alvo_md") else ""
-                        ):
-                            size 18
-                            color ("#92D28C" if indice == c.get("alvo_md") else "#FFFFFF")
                 text "CTB: {}%".format(int(c["ctb_inimigo"])):
                     size 19
                     color "#E9C477"
@@ -576,15 +511,6 @@ screen md_ctb_combate_md():
                             action Function(md_ctb_sair_md)
 
                 elif c["fase"] == "jogador":
-                    if len(c.get("oponentes_md", [])) > 1:
-                        hbox:
-                            spacing 16
-                            text "ALVO:" size 21 color "#E9C477"
-                            for indice, op in enumerate(c["oponentes_md"]):
-                                textbutton "{} ({} HP)".format(op["nome"], op["vida"]):
-                                    text_size 20
-                                    sensitive op["vida"] > 0
-                                    action Function(md_coliseu_alvo_mudar_md, indice)
                     if c.get("submenu") == "skill":
                         $ skills_disponiveis = md_ctb_skills_disponiveis_md()
                         hbox:
@@ -608,24 +534,19 @@ screen md_ctb_combate_md():
                                 action SetDict(md_combate_diario_md, "submenu", "")
                     elif c.get("submenu") == "item":
                         hbox:
-                            spacing 22
-                            viewport:
-                                xsize 1280
-                                ysize 115
-                                mousewheel True
-                                draggable True
-                                scrollbars "vertical"
-                                vbox:
-                                    spacing 6
-                                    for item_id in ("pocao_vida", "pocao_vida_media", "pocao_vida_grande",
-                                                    "pocao_vida_temporaria", "pocao_mana", "pocao_mana_media",
-                                                    "pocao_mana_grande", "pocao_mana_temporaria"):
-                                        if item_id in ITENS_INVENTARIO:
-                                            textbutton "{} - x{}".format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
-                                                text_size 21
-                                                sensitive inventario_quantidades.get(item_id, 0) > 0
-                                                action Function(md_ctb_usar_item_md, item_id)
-                            textbutton __("Voltar"):
+                            spacing 28
+
+                            textbutton "Vida (+35) - x{}".format(inventario_quantidades.get("pocao_vida", 0)):
+                                text_size 25
+                                sensitive inventario_quantidades.get("pocao_vida", 0) > 0
+                                action Function(md_ctb_usar_item_md, "pocao_vida")
+
+                            textbutton "Mana (+25) - x{}".format(inventario_quantidades.get("pocao_mana", 0)):
+                                text_size 25
+                                sensitive inventario_quantidades.get("pocao_mana", 0) > 0
+                                action Function(md_ctb_usar_item_md, "pocao_mana")
+
+                            textbutton "Voltar":
                                 text_size 25
                                 action SetDict(md_combate_diario_md, "submenu", "")
 
