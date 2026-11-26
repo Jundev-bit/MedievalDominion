@@ -321,14 +321,6 @@ screen exploracao_salao():
 
             use botao_destilaria_md
 
-        # Entrada para a prisao do subsolo (usa o mapa prisao_esc.png).
-        if comodo_atual == "subsolo":
-            textbutton __("Prisão"):
-                xpos 1270
-                ypos 155
-                text_size 29
-                action Show("md_prisao_md")
-
         # O treinamento e iniciado conversando com o personagem no quarto.
 
         # ACESSO AO RELATORIO FINANCEIRO
