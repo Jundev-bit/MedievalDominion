@@ -44,12 +44,12 @@ init 3 python:
     # As sete artes ja estao em game/images/battle/ do repositorio.
     MD_ENCONTROS_SPRITES_MD = {
         "encontro_orc_m": "images/battle/orc_man.png",
-        "encontro_orc_f": "images/battle/orc_female.png",
-        "encontro_lagarto_m": "images/battle/Lagarto_Masculino_4K_Transparente.png",
-        "encontro_lagarto_f": "images/battle/Lagarto_Feminino_4K_Transparente.png",
-        "encontro_zumbi_m": "images/battle/Zumbi_Masculino_4K_Transparente.png",
-        "encontro_zumbi_f": "images/battle/Zumbi_Feminino_4K_Transparente.png",
-        "encontro_fantasma_f": "images/battle/Fantasma_Feminino_4K_Transparente.png",
+        "encontro_orc_f": "images/battle/orc_female_atk.png",
+        "encontro_lagarto_m": "images/battle/Lagarto_Masculino_Ataque.png",
+        "encontro_lagarto_f": "images/battle/Lagarto_Feminino_Ataque.png",
+        "encontro_zumbi_m": "images/battRle/Zumbi_Masculino_Ataque.png",
+        "encontro_zumbi_f": "images/battle/Zumbi_Feminino_Atk.png",
+        "encontro_fantasma_f": "images/battle/Fantasma_Feminino_Ataque.png",
     }
 
     # Registra os inimigos na mesma estrutura usada pelas missoes diarias.
