@@ -9,7 +9,7 @@ init 3 python:
         "lyra": "Lyra", "mira": "Mira",
     }
 
-    def md_eventos_coracoes_md(npc):
+    def md_eventos_coracoes_atual_md(npc):
         s = renpy.store
         if npc in ("laura", "sasha", "thokash", "valeria"):
             return max(0, min(5, int(s.md_highbridge_coracoes.get(npc, 0))))
@@ -28,7 +28,7 @@ init 3 python:
         return bool(getattr(s, npc + "_conhecida", False))
 
     def md_eventos_fala_md(npc, tipo="saudacao"):
-        indice = md_eventos_coracoes_md(npc)
+        indice = md_eventos_coracoes_atual_md(npc)
         tabelas = {
             "saudacao": MD_EVENTOS_SAUDACOES_MD,
             "conversar": MD_EVENTOS_CONVERSAS_MD,
@@ -52,7 +52,7 @@ init 3 python:
             return False
         if not md_eventos_conhecida_md(npc) or md_eventos_feito_md(npc, nivel):
             return False
-        atual = md_eventos_coracoes_md(npc)
+        atual = md_eventos_coracoes_atual_md(npc)
         if nivel <= atual:
             # Saves antigos: eventos ainda nao vistos podem ser assistidos.
             return True
@@ -67,7 +67,7 @@ init 3 python:
             return False
         s = renpy.store
         renpy.retain_after_load()
-        atual = md_eventos_coracoes_md(npc)
+        atual = md_eventos_coracoes_atual_md(npc)
         if nivel == atual + 1 and npc != "silas":
             if npc in ("laura", "sasha", "thokash", "valeria"):
                 s.md_highbridge_coracoes[npc] = min(5, atual + 1)
@@ -95,7 +95,7 @@ screen md_eventos_coracoes_md(npc):
     default fala_indice = 0
 
     $ roteiros = MD_EVENTOS_CORACOES_MD.get(npc, [])
-    $ coracoes = md_eventos_coracoes_md(npc)
+    $ coracoes = md_eventos_coracoes_atual_md(npc)
     $ afinidade = md_eventos_afinidade_md(npc)
     add Solid("#000000D0")
     frame:
