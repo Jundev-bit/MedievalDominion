@@ -130,3 +130,9 @@ translate english strings:
 
     old "Ferro: 3 coracoes | Aco: 4 coracoes (em breve) | Obsidiana: 5 coracoes (em breve)"
     new "Iron: 3 hearts | Steel: 4 hearts (coming soon) | Obsidian: 5 hearts (coming soon)"
+
+    old "Cada prato dura 2 combates. Pratos diferentes acumulam; repetir o mesmo prato so renova sua duracao."
+    new "Each meal lasts 2 battles. Different meals stack; eating the same meal again only refreshes its duration."
+
+    old " | Ativo: {} combates"
+    new " | Active: {} battles"
