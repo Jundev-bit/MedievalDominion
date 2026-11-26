@@ -29,7 +29,7 @@ init 2 python:
         if missao_id in MD_ENCONTROS_INIMIGOS_MD:
             pendente = renpy.store.md_encontro_pendente_md or {}
             return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
-        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id].get("arena") else "floresta"
+        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena") or missao_id.startswith("coliseu_rank_") else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
         if renpy.loadable(candidato):
@@ -163,6 +163,14 @@ init 2 python:
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
+        grupo = c.get("oponentes_md", [])
+        if grupo:
+            vivos = [op for op in grupo if op["vida"] > 0]
+            if vivos:
+                op = vivos[c.get("vez_inimigo_md", 0) % len(vivos)]
+                c["vez_inimigo_md"] = c.get("vez_inimigo_md", 0) + 1
+                inimigo = (op["vida"], op["dano_min"], op["dano_max"], op["nome"])
+                c["inimigo_especial_id_md"] = op["id"]
         especial = md_ctb_turno_inimigo_extra_md(c)
         dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
         mensagem_extra = ""
@@ -204,7 +212,7 @@ init 2 python:
             efeitos["contra_ataque"] = 0
             revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
             c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
-            if c["inimigo"] <= 0:
+            if md_coliseu_alvo_validar_md(c):
                 md_ctb_concluir_vitoria_md()
                 return True
 
@@ -223,9 +231,18 @@ init 2 python:
         s = renpy.store
         c = s.md_combate_diario_md
         missao_id = c["missao"]
+        if c.get("tipo") == "rank":
+            c["resultado"] = "vitoria"
+            c["fase"] = "fim"
+            md_captura_registrar_vitoria_md(c)
+            rank_msg = md_coliseu_rank_registrar_vitoria_md(c)
+            ganho, niveis = md_xp_recompensa_combate_md(c)
+            c["mensagem"] = "Vitoria no ranking!" + rank_msg + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
+            return
         if c.get("tipo") == "encontro":
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
+            md_captura_registrar_vitoria_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
             c["mensagem"] = ("Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
                             + " Return to exploration to complete your interrupted action.")
@@ -239,18 +256,23 @@ init 2 python:
             c["mensagem"] = "Nao foi possivel recolher a carne. Libere espaco e tente novamente."
             return
 
-        if md_missoes_estado_md(missao_id) == "andamento":
+        carnes_recebidas = md_missoes_registrar_carnes_md(missao_id) if quest.get("carnes_meta") else None
+        if md_missoes_estado_md(missao_id) == "andamento" and not quest.get("carnes_meta"):
             renpy.retain_after_load()
             s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
         ganho, niveis = md_xp_recompensa_combate_md(c)
-        c["mensagem"] = (
-            ("Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
-             if item else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
-            + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
-        )
+        if carnes_recebidas:
+            qtd, atual, meta = carnes_recebidas
+            mensagem = "Voce conseguiu {} carnes! Progresso {}/{}.".format(qtd, atual, meta)
+            if atual >= meta:
+                mensagem += " Volte para Laura e entregue a missao."
+        else:
+            mensagem = ("Vitoria! Volte para Laura." if item
+                        else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
+        c["mensagem"] = mensagem + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
 
 
     def md_ctb_acao_md(acao):
