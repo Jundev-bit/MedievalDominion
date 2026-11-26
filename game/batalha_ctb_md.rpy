@@ -418,7 +418,7 @@ screen md_ctb_combate_md():
             vbox:
                 spacing 6
 
-                text "ALARIC - NIVEL {}".format(nivel_alaric):
+                text __("ALARIC - NIVEL {}").format(nivel_alaric):
                     size 26
                     bold True
                     color "#F4D9A0"
@@ -531,7 +531,7 @@ screen md_ctb_combate_md():
                     hbox:
                         spacing 22
 
-                        text ("VITORIA" if c["resultado"] == "vitoria" else "DERROTA"):
+                        text (__("VITORIA") if c["resultado"] == "vitoria" else __("DERROTA")):
                             size 28
                             bold True
                             color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
@@ -577,7 +577,7 @@ screen md_ctb_combate_md():
                                 sensitive inventario_quantidades.get("pocao_mana", 0) > 0
                                 action Function(md_ctb_usar_item_md, "pocao_mana")
 
-                            textbutton "Voltar":
+                            textbutton __("Voltar"):
                                 text_size 25
                                 action SetDict(md_combate_diario_md, "submenu", "")
 
@@ -623,7 +623,7 @@ screen md_ctb_combate_md():
                                 action SetDict(md_combate_diario_md, "submenu", "item")
 
                 else:
-                    text "Carregando barras CTB...":
+                    text __("Carregando barras CTB..."):
                         size 25
                         color "#E9C477"
 
