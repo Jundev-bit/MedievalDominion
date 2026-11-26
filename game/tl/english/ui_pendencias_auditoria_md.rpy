@@ -163,3 +163,18 @@ translate english strings:
 
     old "REFORMAR TODOS - NIVEL {}"
     new "RENOVATE ALL - LEVEL {}"
+
+    old "Confiança: {}/100"
+    new "Trust: {}/100"
+
+    old "Escolha um evento para acompanhar a historia deste personagem."
+    new "Choose an event to follow this character's story."
+
+    old "Requer {} coracao(oes) ou 100 afinidade no proximo nivel"
+    new "Requires {} heart(s) or 100 affinity at the next level"
+
+    old "Fim do evento. Conclua para registrar o progresso."
+    new "End of event. Complete it to save your progress."
+
+    old "Concluir evento"
+    new "Complete event"
