@@ -10,7 +10,7 @@
 
 screen botao_relatorio_financeiro_md():
 
-    textbutton "Relatório Financeiro":
+    textbutton __("Relatório Financeiro"):
 
         xpos 960
         ypos 620
@@ -70,14 +70,14 @@ screen painel_relatorio_financeiro_md():
 
             # TITULO
 
-            text "RELATÓRIO FINANCEIRO":
+            text __("RELATÓRIO FINANCEIRO"):
 
                 xalign 0.5
                 size 46
                 bold True
                 color "#E9C477"
 
-            text "Mansão Valerius":
+            text __("Mansão Valerius"):
 
                 xalign 0.5
                 size 25
@@ -137,7 +137,7 @@ screen painel_relatorio_financeiro_md():
 
             # SALDO ATUAL
 
-            text "Saldo atual: {} ouro".format(
+            text __("Saldo atual: {} ouro").format(
                 formatar_ouro(ouro)
             ):
 
@@ -173,7 +173,7 @@ screen painel_relatorio_financeiro_md():
                             size 25
                             color "#F4D9A0"
 
-                        text "+{} ouro".format(
+                        text __("+{} ouro").format(
                             formatar_ouro(ganhos)
                         ):
 
@@ -199,7 +199,7 @@ screen painel_relatorio_financeiro_md():
                             size 25
                             color "#F4D9A0"
 
-                        text "-{} ouro".format(
+                        text __("-{} ouro").format(
                             formatar_ouro(gastos)
                         ):
 
@@ -225,7 +225,7 @@ screen painel_relatorio_financeiro_md():
                             size 25
                             color "#F4D9A0"
 
-                        text "{:+,} ouro".format(
+                        text __("{:+,} ouro").format(
                             resultado
                         ).replace(",", "."):
 
@@ -254,7 +254,7 @@ screen painel_relatorio_financeiro_md():
                     xsize 880
                     spacing 15
 
-                    text "MOVIMENTAÇÕES FINANCEIRAS":
+                    text __("MOVIMENTAÇÕES FINANCEIRAS"):
 
                         size 28
                         color "#E9C477"
@@ -314,7 +314,7 @@ screen painel_relatorio_financeiro_md():
 
                             else:
 
-                                text "Nenhuma movimentação registrada neste dia.":
+                                text __("Nenhuma movimentação registrada neste dia."):
 
                                     size 24
                                     color "#D9C7AD"
@@ -381,7 +381,7 @@ screen painel_relatorio_financeiro_md():
 
                                 right_bar Solid("#50303A")
 
-                            text "Trabalhadores: {} | Salários: {}".format(
+                            text __("Trabalhadores: {} | Salários: {}").format(
 
                                 trabalhadores_total_md,
 
@@ -394,7 +394,7 @@ screen painel_relatorio_financeiro_md():
                                 size 23
                                 color "#D9C7AD"
 
-    textbutton "Dívida: {} ouro".format(
+    textbutton __("Dívida: {} ouro").format(
             formatar_ouro(divida_saldo_md)
         ):
 
@@ -406,7 +406,7 @@ screen painel_relatorio_financeiro_md():
 
         action Show("painel_divida_md")
 
-    textbutton "Voltar":
+    textbutton __("Voltar"):
 
         xpos 1590
         ypos 910
