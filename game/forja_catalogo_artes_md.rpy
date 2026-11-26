@@ -54,35 +54,36 @@ init 1 python:
     CATALOGO_EQUIPAMENTOS["peitoral_ferro"]["imagem"] = FORJA_ARTES_ETAPAS_MD["peitoral_ferro"][4]
     CATALOGO_EQUIPAMENTOS["peitoral_ferro"]["nome"] = "Armadura de Ferro com Aço Escuro"
 
-    # Nova receita usa 1 cobre e 1 ferro: agora o acabamento em ferro
-    # tambem precisa ser fornecido pelo armazem.
-    RECEITAS_FORJA_MD["espada_cobre"] = ("cobre", "ferro")
+    # Receitas iniciais: somente cobre. Os IDs legados com "_ferro"
+    # no nome de alguns equipamentos permanecem para preservar saves.
+    RECEITAS_FORJA_MD["espada_cobre"] = ("cobre", "cobre")
+    CATALOGO_EQUIPAMENTOS["espada_cobre"]["nome"] = "Espada Curta de Cobre"
 
     # Novos equipamentos equipaveis, com imagens de resultado e receitas.
     novos = {
         "espada_longa_cobre_ferro": {
-            "nome": "Espada Longa de Cobre com Ferro",
-            "tipo": "arma", "maos": 2, "dano": 8, "materiais": ("cobre", "ferro"),
+            "nome": "Espada Longa de Cobre",
+            "tipo": "arma", "maos": 2, "dano": 8, "materiais": ("cobre", "cobre", "cobre"),
         },
         "espada_longa_ferro_aco": {
             "nome": "Espada Longa de Ferro com Aço",
             "tipo": "arma", "maos": 2, "dano": 14, "materiais": ("ferro", "ferro"),
         },
         "machado_cobre_ferro": {
-            "nome": "Machado de Cobre com Ferro",
-            "tipo": "arma", "dano": 7, "materiais": ("cobre", "ferro"),
+            "nome": "Machado de Cobre",
+            "tipo": "arma", "dano": 7, "materiais": ("cobre", "cobre"),
         },
         "peitoral_cobre_ferro": {
-            "nome": "Armadura de Peito de Cobre com Ferro",
-            "tipo": "peitoral", "defesa": 7, "materiais": ("cobre", "ferro"),
+            "nome": "Armadura de Cobre",
+            "tipo": "peitoral", "defesa": 7, "materiais": ("cobre",) * 5,
         },
         "botas_cobre_ferro": {
-            "nome": "Botas de Cobre com Ferro",
-            "tipo": "botas", "defesa": 3, "materiais": ("cobre", "ferro"),
+            "nome": "Botas de Cobre",
+            "tipo": "botas", "defesa": 3, "materiais": ("cobre",) * 3,
         },
         "capacete_cobre_ferro": {
-            "nome": "Capacete de Cobre com Ferro",
-            "tipo": "elmo", "defesa": 3, "materiais": ("cobre", "ferro"),
+            "nome": "Capacete de Cobre",
+            "tipo": "elmo", "defesa": 3, "materiais": ("cobre",) * 4,
         },
     }
     for item_id, dados in novos.items():
