@@ -107,7 +107,7 @@ screen exploracao_salao():
     # Sincroniza o fundo apos autoreload sem sair do comodo atual.
     # A checagem so recria o screen quando o parametro estiver errado,
     # preservando a posicao das personagens e o funcionamento da tecla H.
-    on "show" action Function(sincronizar_cenario_autoreload_md)
+    on "show" action [Function(sincronizar_cenario_autoreload_md), Function(md_missoes_migrar_carne_md)]
     timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
 
     if config.developer or config.console:
