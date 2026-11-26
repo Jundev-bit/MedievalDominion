@@ -120,7 +120,7 @@ init python:
         """Resolve a iluminacao de cada cenario exterior."""
         opcoes = ARQUIVOS_OPEN_WORLD_MD.get(local)
         if not opcoes:
-            return "images/backgrounds/exterior/world_map_manha.webp"
+            return "images/backgrounds/exterior/world_map_manha_resultado.webp"
 
         periodo = periodo_cenario_mansao_md()
 
@@ -143,7 +143,7 @@ init python:
                 if renpy.loadable(caminho):
                     return caminho
 
-        return "images/backgrounds/exterior/world_map_manha.webp"
+        return "images/backgrounds/exterior/world_map_manha_resultado.webp"
 
 # Hotspots invisiveis por cima dos nomes ja desenhados na arte.
 # Nao cria uma segunda HUD nem substitui a navegação existente.
