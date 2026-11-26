@@ -89,9 +89,7 @@ init 2 python:
 
     def md_ctb_turno_encerrar_md(combate, ofensivo=False):
         """Consome um turno apenas apos acao valida do jogador."""
-        if ofensivo:
-            combate["anim_alaric"] = "attack"
-            combate["anim_alaric_tempo"] = MD_CTB_TEMPO_ATAQUE_ALARIC_MD
+        # ofensivo permanece como parametro para compatibilidade com as habilidades.
         if combate.get("medo_turnos_md", 0) > 0:
             combate["medo_turnos_md"] -= 1
 
