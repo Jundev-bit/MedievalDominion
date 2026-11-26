@@ -756,7 +756,7 @@ screen armazem_deposito():
                 size 20
                 color "#F4D9A0"
 
-            textbutton "Próxima":
+            textbutton __("Próxima"):
 
                 xpos 850
                 ypos 980
@@ -774,7 +774,7 @@ screen armazem_deposito():
     # FECHAR MENU
     # ==========================================
 
-    textbutton "Voltar":
+    textbutton __("Voltar"):
 
         xpos 1720
         ypos 970
