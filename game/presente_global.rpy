@@ -3,7 +3,8 @@
 # MEDIEVAL DOMINION - PRESENTES DA SILAS
 # ==========================================
 
-init python:
+# Define os premios antes dos sistemas de NPCs/lojas que reutilizam esta tabela.
+init -1 python:
 
     # RECOMPENSAS DE CADA PRESENTE
     PRESENTES_SILAS = {
