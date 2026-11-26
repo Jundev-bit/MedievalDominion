@@ -267,14 +267,14 @@ screen inventario_hud():
 
         else:
 
-            text "Selecione um item para consultar sua descricao.":
+            text __("Selecione um item para consultar sua descricao."):
                 xpos 130
                 ypos 635
                 xsize 475
                 size 21
                 color "#40261D"
 
-            text "A utilidade do item aparecera aqui.":
+            text __("A utilidade do item aparecera aqui."):
                 xpos 130
                 ypos 770
                 xsize 475
@@ -282,7 +282,7 @@ screen inventario_hud():
                 color "#40261D"
 
     # Fechar inventario
-    textbutton "Voltar":
+    textbutton __("Voltar"):
         xpos 1570
         ypos 950
         text_size 32
@@ -316,7 +316,7 @@ screen hud_em_desenvolvimento(titulo):
             text "Sistema em desenvolvimento.":
                 size 30
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 action Hide("hud_em_desenvolvimento")
 
     key "K_ESCAPE" action Hide("hud_em_desenvolvimento")
