@@ -586,7 +586,7 @@ screen quest_log_mc():
                     xsize 470
                     ysize 76
 
-                text "Nenhuma missão":
+                text __("Nenhuma missão"):
 
                     xpos (slot_x + 235)
                     ypos (slot_y + 38)
@@ -737,7 +737,7 @@ screen quest_log_mc():
 
                     if quest.get("coracao_silas") is not None:
 
-                        text "Recompensa: +1 coração com Silas":
+                        text __("Recompensa: +1 coração com Silas"):
 
                             size 25
                             bold True
@@ -770,7 +770,7 @@ screen quest_log_mc():
 
             if estado == "disponivel":
 
-                textbutton "ACEITAR MISSÃO":
+                textbutton __("ACEITAR MISSÃO"):
 
                     xpos 620
                     ypos 705
@@ -792,7 +792,7 @@ screen quest_log_mc():
 
             elif estado == "em_andamento":
 
-                text "Missão em andamento":
+                text __("Missão em andamento"):
 
                     xpos 620
                     ypos 725
@@ -808,7 +808,7 @@ screen quest_log_mc():
 
             elif estado == "pronta_entrega" and quest.get("missao_diaria_md", False):
 
-                text "Volte ao NPC para entregar esta missao.":
+                text __("Volte ao NPC para entregar esta missao."):
                     xpos 620
                     ypos 725
                     size 25
@@ -817,7 +817,7 @@ screen quest_log_mc():
 
             elif estado == "pronta_entrega":
 
-                textbutton "ENTREGAR MISSÃO":
+                textbutton __("ENTREGAR MISSÃO"):
 
                     xpos 620
                     ypos 705
@@ -842,7 +842,7 @@ screen quest_log_mc():
 
             # NENHUMA MISSAO SELECIONADA
 
-            text "Selecione uma missão para consultar seus detalhes.":
+            text __("Selecione uma missão para consultar seus detalhes."):
 
                 xpos 620
                 ypos 320
