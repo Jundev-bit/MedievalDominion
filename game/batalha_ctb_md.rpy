@@ -302,31 +302,40 @@ init 2 python:
         c = s.md_combate_diario_md
         if not c or c.get("resultado") != "lutando" or c.get("fase") != "jogador":
             return False
-        if item_id not in ("pocao_vida", "pocao_mana"):
+        avancadas = MD_LYRA_RECEITAS_AVANCADAS_MD
+        if item_id not in ("pocao_vida", "pocao_mana") and item_id not in avancadas:
             return False
+        if item_id in avancadas:
+            _, nome, _, ingredientes, valor, tipo = avancadas[item_id]
+        else:
+            tipo = "vida" if item_id == "pocao_vida" else "mana"
+            valor = 35 if tipo == "vida" else 25
+            nome = "Pocao de Vida" if tipo == "vida" else "Pocao de Mana"
 
-        if item_id == "pocao_vida":
-            if c["jogador"] >= c["jogador_max"]:
-                renpy.notify("A Vida ja esta cheia.")
-                return False
-        elif c["mana"] >= c["mana_max"]:
-            renpy.notify("A Mana ja esta cheia.")
+        if tipo == "vida" and c["jogador"] >= c["jogador_max"]:
+            renpy.notify("Vida ja esta cheia.")
             return False
-
+        if tipo == "mana" and c["mana"] >= c["mana_max"]:
+            renpy.notify("Mana ja esta cheia.")
+            return False
         if not remover_item(item_id, 1):
             renpy.notify("Voce nao possui esta pocao.")
             return False
 
-        if item_id == "pocao_vida":
+        if tipo == "vida":
             anterior = c["jogador"]
-            c["jogador"] = min(c["jogador_max"], anterior + 35)
+            c["jogador"] = min(c["jogador_max"], anterior + valor)
             s.vida_alaric = c["jogador"]
-            c["mensagem"] = "Pocao de Vida: +{} de Vida.".format(c["jogador"] - anterior)
-        else:
+            c["mensagem"] = "{}: +{} vida.".format(nome, c["jogador"] - anterior)
+        elif tipo == "mana":
             anterior = c["mana"]
-            c["mana"] = min(c["mana_max"], anterior + 25)
+            c["mana"] = min(c["mana_max"], anterior + valor)
             s.mana_alaric = c["mana"]
-            c["mensagem"] = "Pocao de Mana: +{} de Mana.".format(c["mana"] - anterior)
+            c["mensagem"] = "{}: +{} mana.".format(nome, c["mana"] - anterior)
+        else:
+            natureza = "vida" if tipo == "vida_temporaria" else "mana"
+            md_pocao_temporaria_ativar_md(natureza, c)
+            c["mensagem"] = "{}: +15% {} por 2 combates.".format(nome, natureza)
 
         md_ctb_turno_encerrar_md(c, ofensivo=False)
         return True
@@ -593,19 +602,24 @@ screen md_ctb_combate_md():
                                 action SetDict(md_combate_diario_md, "submenu", "")
                     elif c.get("submenu") == "item":
                         hbox:
-                            spacing 28
-
-                            textbutton "Vida (+35) - x{}".format(inventario_quantidades.get("pocao_vida", 0)):
-                                text_size 25
-                                sensitive inventario_quantidades.get("pocao_vida", 0) > 0
-                                action Function(md_ctb_usar_item_md, "pocao_vida")
-
-                            textbutton "Mana (+25) - x{}".format(inventario_quantidades.get("pocao_mana", 0)):
-                                text_size 25
-                                sensitive inventario_quantidades.get("pocao_mana", 0) > 0
-                                action Function(md_ctb_usar_item_md, "pocao_mana")
-
-                            textbutton "Voltar":
+                            spacing 22
+                            viewport:
+                                xsize 1280
+                                ysize 115
+                                mousewheel True
+                                draggable True
+                                scrollbars "vertical"
+                                vbox:
+                                    spacing 6
+                                    for item_id in ("pocao_vida", "pocao_vida_media", "pocao_vida_grande",
+                                                    "pocao_vida_temporaria", "pocao_mana", "pocao_mana_media",
+                                                    "pocao_mana_grande", "pocao_mana_temporaria"):
+                                        if item_id in ITENS_INVENTARIO:
+                                            textbutton "{} - x{}".format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
+                                                text_size 21
+                                                sensitive inventario_quantidades.get(item_id, 0) > 0
+                                                action Function(md_ctb_usar_item_md, item_id)
+                            textbutton __("Voltar"):
                                 text_size 25
                                 action SetDict(md_combate_diario_md, "submenu", "")
 
