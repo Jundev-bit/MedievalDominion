@@ -1062,9 +1062,12 @@ label menu_mansao:
     show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
     show screen exploracao_salao
 
-    # Aguarda indefinidamente as acoes da HUD sem consumir cliques.
-    # Botoes e telas continuam funcionando; Jump() pode mudar de label.
-    $ renpy.pause(hard=True)
+    # A pausa pode terminar ao clicar ou fechar uma tela modal.
+    # Mantemos a exploracao neste ponto para NUNCA cair por acidente
+    # na proxima label (visitar_escritorio) ao fechar menus de NPC.
+    # Cada pausa gera uma interacao real; nao existe salto recursivo.
+    while True:
+        $ renpy.pause(hard=True)
 
 
 label visitar_escritorio:
