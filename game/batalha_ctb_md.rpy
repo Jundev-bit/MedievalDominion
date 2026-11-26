@@ -524,7 +524,7 @@ screen md_ctb_combate_md():
                                 vbox:
                                     spacing 5
                                     for ident, nome, classe, custo, efeito in skills_disponiveis:
-                                        textbutton "{} [{}] - {} MP".format(__(nome), __(classe), custo):
+                                        textbutton "{} ({}) - {} MP".format(__(nome), __(classe), custo):
                                             text_size 20
                                             sensitive c["mana"] >= custo
                                             tooltip __(efeito)
