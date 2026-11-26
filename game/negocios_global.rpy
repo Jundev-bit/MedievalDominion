@@ -84,7 +84,7 @@ init python:
 
     def alquimia_pode_iniciar_md(pocao_id, selecionados):
 
-        if pocao_id not in RECEITAS_ALQUIMIA_MD:
+        if pocao_id not in RECEITAS_ALQUIMIA_MD or not md_lyra_receita_disponivel_md(pocao_id):
             return False
 
         if pocao_id not in ITENS_INVENTARIO:
@@ -145,7 +145,7 @@ screen painel_alquimia_md():
     $ pode_criar = alquimia_pode_iniciar_md(pocao_selecionada, ingredientes_selecionados)
 
     # Cinco receitas por pagina: correspondem aos cinco cartoes da arte.
-    $ catalogo_pocoes_md = [p for p in RECEITAS_ALQUIMIA_MD if p in ITENS_INVENTARIO and p in IMAGENS_ITENS]
+    $ catalogo_pocoes_md = [p for p in RECEITAS_ALQUIMIA_MD if p in ITENS_INVENTARIO and p in IMAGENS_ITENS and md_lyra_receita_disponivel_md(p)]
     $ total_paginas_pocoes_md = max(1, (len(catalogo_pocoes_md) + 4) // 5)
     $ pagina_atual_pocoes_md = min(max(0, pagina_pocoes_md), total_paginas_pocoes_md - 1)
     $ pocoes_da_pagina_md = catalogo_pocoes_md[pagina_atual_pocoes_md * 5:pagina_atual_pocoes_md * 5 + 5]
@@ -3148,7 +3148,7 @@ init python:
             "venda": {
                 "espada_cobre": 850,
                 "espada_ferro": 1400,
-                "espada_aco": 2600,
+                # Aco/obsidiana ficam reservados para versoes futuras.
             },
         },
     }
@@ -3242,6 +3242,12 @@ init python:
             return False
         preco = tabela[item_id]
         nome = md_loja_especializada_nome(loja, modo, item_id)
+        if modo == "comprar" and loja == "freya" and (item_id == "espada_aco" or "obsidiana" in item_id):
+            renpy.notify("Equipamento reservado para versao futura.")
+            return False
+        if modo == "comprar" and loja == "freya" and renpy.store.freya_coracoes < md_loja_coracoes_requisito_md(loja, item_id):
+            renpy.notify("Coracoes insuficientes com Freya para esta arma.")
+            return False
         if modo == "comprar":
             if renpy.store.ouro < preco:
                 renpy.notify("Ouro insuficiente.")
@@ -3389,6 +3395,10 @@ screen md_loja_especializada_menu(loja):
                         textbutton __("Vender"):
                             text_size 25
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
+                        if loja == "lyra":
+                            textbutton __("Receitas"):
+                                text_size 25
+                                action [Hide("md_loja_especializada_menu"), Show("md_loja_lyra_receitas_md")]
 
     key "K_ESCAPE" action [
         SetVariable("md_loja_conversa_ativa", False),
@@ -3447,8 +3457,10 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
                 $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
                 $ nome = md_loja_especializada_nome(loja, modo, item_id)
                 textbutton "{} | {} ouro | Possui: {}".format(nome, preco, qtd):
-                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
+                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL and (loja != "freya" or freya_coracoes >= md_loja_coracoes_requisito_md(loja, item_id))) if modo == "comprar" else (qtd > 0))
                     action Function(md_loja_especializada_transacao, loja, modo, item_id)
+            if loja == "freya" and modo == "comprar":
+                text __("Ferro: 3 coracoes | Aco: 4 coracoes (em breve) | Obsidiana: 5 coracoes (em breve)") size 20 color "#E9C477"
             textbutton __("Voltar"):
                 action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
     key "K_ESCAPE" action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
