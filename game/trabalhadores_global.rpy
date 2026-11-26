@@ -341,13 +341,13 @@ screen painel_trabalhadores_md():
 
                         size 30
 
-                    text "Disponíveis: {}".format(
+                    text __("Disponíveis: {}").format(
                         trabalhadores_disponiveis_md()
                     ):
 
                         size 27
 
-                    text "Salários diários: {} ouro".format(
+                    text __("Salários diários: {} ouro").format(
                         formatar_ouro(salario)
                     ):
 
@@ -358,12 +358,12 @@ screen painel_trabalhadores_md():
 
                     spacing 12
 
-                    text "Salários pendentes":
+                    text __("Salários pendentes"):
 
                         size 27
                         color "#E9C477"
 
-                    text "{} ouro".format(
+                    text __("{} ouro").format(
                         formatar_ouro(
                             trabalhadores_salarios_pendentes_md
                         )
@@ -377,7 +377,7 @@ screen painel_trabalhadores_md():
                             else "#69D68B"
                         )
 
-                    textbutton "Pagar salários":
+                    textbutton __("Pagar salários"):
 
                         text_size 25
 
@@ -431,7 +431,7 @@ screen painel_trabalhadores_md():
 
             null height 10
 
-            text "DISTRIBUIÇÃO DE TRABALHADORES":
+            text __("DISTRIBUIÇÃO DE TRABALHADORES"):
 
                 size 30
                 color "#E9C477"
@@ -511,7 +511,7 @@ screen painel_trabalhadores_md():
 
             # GRATIFICACAO
 
-            textbutton "Conceder gratificação (+10 moral) - {} ouro".format(
+            textbutton __("Conceder gratificação (+10 moral) - {} ouro").format(
                 formatar_ouro(gratificacao)
             ):
 
@@ -531,7 +531,7 @@ screen painel_trabalhadores_md():
                 )
 
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
 
                 xalign 0.5
                 text_size 30
