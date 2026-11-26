@@ -495,6 +495,12 @@ screen md_ctb_combate_md():
                         color "#FFB5A5"
                         xmaximum 440
 
+                if md_sobrevivencia_buff_texto_md():
+                    text md_sobrevivencia_buff_texto_md():
+                        size 17
+                        color "#F4D28A"
+                        xmaximum 440
+
         frame:
             xpos 1370
             ypos 30
