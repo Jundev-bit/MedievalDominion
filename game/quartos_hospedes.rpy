@@ -59,7 +59,7 @@ screen painel_quartos_hospedes_md():
                 color "#F4D9A0"
                 xalign 0.5
 
-            text "Qual quarto deseja visitar?":
+            text __("Qual quarto deseja visitar?"):
                 size 26
                 xalign 0.5
 
@@ -82,7 +82,7 @@ screen painel_quartos_hospedes_md():
                             )
                         ]
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
 
                 xalign 0.5
                 text_size 28
