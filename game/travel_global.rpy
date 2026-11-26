@@ -7,23 +7,23 @@ default comodo_atual = "salao"
 init python:
 
     CENARIOS_MANSAO = {
-        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.webp",
-        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.webp",
-        "armazem": "images/backgrounds/armazem_nivel_1_abandonado.webp",
-        "cozinha": "images/backgrounds/cozinha nv 1.webp",
-        "master_room": "images/backgrounds/master_room nv 1.webp",
-        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.webp",
-        "alquimia": "images/backgrounds/alquimia_01_abandonada.webp",
-        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.webp",
-        "andar_superior": "images/backgrounds/master_room nv 1.webp",
-        "corredor_superior": "images/backgrounds/corredor_nivel_1.webp",
-        "banheiro": "images/backgrounds/banheiro_nivel_1.webp",
-        "subsolo": "images/backgrounds/corredor_under.webp",
-        "quarto_escravo": "images/backgrounds/quarto_esc.webp",
-        "prisao_escravo": "images/backgrounds/prisao_esc.webp",
-        "sala_torturar": "images/backgrounds/sala_tor.webp",
-        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado.webp",
-        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2.webp"
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp",
+        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp",
+        "armazem": "images/backgrounds/armazem_nivel_1_abandonado_resultado.webp",
+        "cozinha": "images/backgrounds/cozinha nv 1_resultado.webp",
+        "master_room": "images/backgrounds/master_room nv 1_resultado.webp",
+        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado_resultado.webp",
+        "alquimia": "images/backgrounds/alquimia_01_abandonada_resultado.webp",
+        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado_resultado.webp",
+        "andar_superior": "images/backgrounds/master_room nv 1_resultado.webp",
+        "corredor_superior": "images/backgrounds/corredor_nivel_1_resultado.webp",
+        "banheiro": "images/backgrounds/banheiro_nivel_1_resultado.webp",
+        "subsolo": "images/backgrounds/corredor_under_resultado.webp",
+        "quarto_escravo": "images/backgrounds/quarto_esc_resultado.webp",
+        "prisao_escravo": "images/backgrounds/prisao_esc_resultado.webp",
+        "sala_torturar": "images/backgrounds/sala_tor_resultado.webp",
+        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado_resultado.webp",
+        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2_resultado.webp"
     }
 
 
