@@ -356,7 +356,7 @@ screen exploracao_salao():
 screen conversa_silas(em_master=False):
     modal True
     zorder 100
-    default fala = "Em que posso ajudá-lo, senhor Alaric?"
+    default fala = md_eventos_fala_md("silas", "saudacao")
     default secao = ""
 
     add Solid("#00000088")
@@ -423,7 +423,7 @@ screen conversa_silas(em_master=False):
 
                         textbutton __("Eventos"):
                             text_size 24
-                            action Show("painel_eventos_relacionamento_md", npc_id="silas")
+                            action Show("md_eventos_coracoes_md", npc="silas")
 
                         textbutton __("Conversar"):
                             text_size 24
@@ -445,7 +445,7 @@ screen conversa_silas(em_master=False):
                                     romance_pode_interagir("silas", "flertar", dia_atual),
                                     [
                                         Function(romance_registrar_interacao, "silas", "flertar", dia_atual),
-                                        SetScreenVariable("fala", "Senhor Alaric... que comentário inesperado.")
+                                        SetScreenVariable("fala", md_eventos_fala_md("silas", "flertar"))
                                     ],
                                     Notify("Você já flertou com Silas hoje.")
                                 )
