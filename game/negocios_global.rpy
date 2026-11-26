@@ -2624,7 +2624,7 @@ screen minigame_destilaria_md(jogo):
                         xsize 7
                         ysize 65
 
-                text "Segure ou solte ESPAÇO para controlar a temperatura":
+                text __("Segure ou solte ESPAÇO para controlar a temperatura"):
 
                     xalign 0.5
                     size 25
@@ -3118,14 +3118,14 @@ screen md_mira_loja_comercio_global(modo="comprar"):
             text ("Comprar mercadorias" if modo == "comprar" else "Vender mercadorias"):
                 size 38
                 color "#F1D296"
-            text "Ouro: {}".format(formatar_ouro(ouro)):
+            text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 25
                 color "#F1D296"
             for item_id in mira_itens_mercado_md():
                 $ dados = ITENS_INVENTARIO[item_id]
                 $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
                 $ qtd = inventario_quantidades.get(item_id, 0)
-                textbutton "{} | {} ouro | Possui: {}".format(dados["nome"], preco, qtd):
+                textbutton __("{} | {} ouro | Possui: {}").format(dados["nome"], preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
                     action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
             textbutton __("Voltar"):
@@ -3445,7 +3445,7 @@ screen md_loja_especializada_presentes(loja):
                 color "#E9C477"
             for item_id in ("rosa", "chocolate", "buque_flores"):
                 if item_id in ITENS_INVENTARIO:
-                    textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
+                    textbutton __("{} (Possui: {})").format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
                         sensitive inventario_quantidades.get(item_id, 0) > 0
                         action [
                             Function(md_loja_social_interagir, loja, "presentear", item_id),
@@ -3472,14 +3472,14 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
             text ("{} - {}".format("Comprar" if modo == "comprar" else "Vender", MD_LOJAS_ESPECIALIZADAS[loja]["nome"])):
                 size 35
                 color "#F1D296"
-            text "Ouro: {}".format(formatar_ouro(ouro)):
+            text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 27
                 color "#F1D296"
             for item_id in md_loja_especializada_itens(loja, modo):
                 $ preco = MD_LOJAS_ESPECIALIZADAS[loja]["venda" if modo == "comprar" else "compra"][item_id]
                 $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
                 $ nome = md_loja_especializada_nome(loja, modo, item_id)
-                textbutton "{} | {} ouro | Possui: {}".format(nome, preco, qtd):
+                textbutton __("{} | {} ouro | Possui: {}").format(nome, preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL and (loja != "freya" or freya_coracoes >= md_loja_coracoes_requisito_md(loja, item_id))) if modo == "comprar" else (qtd > 0))
                     action Function(md_loja_especializada_transacao, loja, modo, item_id)
             if loja == "freya" and modo == "comprar":
