@@ -158,8 +158,6 @@ init 3 python:
             "fase": "carregando",
             "defendendo": False,
             "submenu": "",
-            "anim_alaric": "idle",
-            "anim_alaric_tempo": 0.0,
             "resultado": "lutando",
             "mensagem": "An enemy appeared! Defeat it to continue.",
         }
