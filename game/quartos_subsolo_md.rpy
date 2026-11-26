@@ -391,7 +391,7 @@ screen conversa_personagem_quarto_md():
                         xfill True
                         background Solid("#3B2933")
                         padding (18, 12)
-                        text pessoa.get("ultima_fala_md", subsolo_fala_conversa_md(pessoa)):
+                        text __(pessoa.get("ultima_fala_md", subsolo_fala_conversa_md(pessoa))):
                             size 25
                             color "#F1E8D8"
                             xmaximum 940
@@ -555,7 +555,7 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                 xalign 0.5
                 spacing 22
 
-                text "Escolha o desfecho":
+                text __("Escolha o desfecho"):
                     xalign 0.5
                     size 29
                     bold True
@@ -612,7 +612,7 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                         color "#FFFFFF"
                         xmaximum 1250
                 else:
-                    text "Nenhum dialogo cadastrado.":
+                    text __("Nenhum dialogo cadastrado."):
                         size 23
                         color "#F1E8D8"
 
