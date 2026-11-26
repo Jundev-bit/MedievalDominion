@@ -400,7 +400,20 @@ screen md_ctb_combate_md():
                 bold True
                 color "#FFF0C4"
 
-        if arte_inimigo:
+        if len(c.get("oponentes_md", [])) > 1:
+            for indice, op in enumerate(c["oponentes_md"]):
+                if op["vida"] > 0:
+                    $ imagem_op = md_ctb_sprite_md(op["id"])
+                    if imagem_op:
+                        add Transform(imagem_op, xysize=(350, 270), fit="contain"):
+                            xpos (1090 + indice * 300)
+                            ypos 505
+                    else:
+                        text op["nome"]:
+                            xpos (1090 + indice * 300)
+                            ypos 550
+                            size 30
+        elif arte_inimigo:
             add Transform(arte_inimigo, xysize=(850, 500), fit="contain"):
                 xpos 1190
                 ypos 300
@@ -492,6 +505,14 @@ screen md_ctb_combate_md():
                     left_bar Solid("#C9605C")
                     right_bar Solid("#453737")
 
+                if c.get("oponentes_md"):
+                    for indice, op in enumerate(c["oponentes_md"]):
+                        text "{}: {}/{} HP{}".format(
+                            op["nome"], op["vida"], op["vida_max"],
+                            " <ALVO>" if indice == c.get("alvo_md") else ""
+                        ):
+                            size 18
+                            color ("#92D28C" if indice == c.get("alvo_md") else "#FFFFFF")
                 text "CTB: {}%".format(int(c["ctb_inimigo"])):
                     size 19
                     color "#E9C477"
@@ -533,6 +554,15 @@ screen md_ctb_combate_md():
                             action Function(md_ctb_sair_md)
 
                 elif c["fase"] == "jogador":
+                    if len(c.get("oponentes_md", [])) > 1:
+                        hbox:
+                            spacing 16
+                            text "ALVO:" size 21 color "#E9C477"
+                            for indice, op in enumerate(c["oponentes_md"]):
+                                textbutton "{} ({} HP)".format(op["nome"], op["vida"]):
+                                    text_size 20
+                                    sensitive op["vida"] > 0
+                                    action Function(md_coliseu_alvo_mudar_md, indice)
                     if c.get("submenu") == "skill":
                         $ skills_disponiveis = md_ctb_skills_disponiveis_md()
                         hbox:
