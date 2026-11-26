@@ -475,16 +475,15 @@ init python:
     # LISTAR SOMENTE METAIS DO ARMAZEM
 
     def listar_materiais_forja_md():
-
+        """Lista apenas materiais das receitas desbloqueadas."""
+        permitidos = set()
+        for projeto_id in md_forja_projetos_disponiveis_md():
+            permitidos.update(RECEITAS_FORJA_MD[projeto_id])
         return [
-
-            item_id
-
-            for item_id, dados in ITENS_INVENTARIO.items()
-
+            item_id for item_id, dados in ITENS_INVENTARIO.items()
             if dados["categoria"] == "Material"
+            and item_id in permitidos
             and quantidade_armazem(item_id) > 0
-
         ]
 
 
@@ -3164,7 +3163,7 @@ init python:
             },
             "venda": {
                 "espada_cobre": 850,
-                "espada_ferro": 1400,
+                # Projetos de ferro sao liberados com receitas de Freya.
                 # Aco/obsidiana ficam reservados para versoes futuras.
             },
         },
