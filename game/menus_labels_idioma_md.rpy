@@ -3,7 +3,7 @@
 # O nome completo permanece no tooltip e no inventario.
 init python:
     MD_FORJA_NOMES_CURTOS_EN = {
-        "espada_cobre": "Copper Sword",
+        "espada_cobre": "Copper Shortsword",
         "espada_ferro": "Iron Sword",
         "elmo_ferro": "Iron Helmet",
         "peitoral_ferro": "Iron Armor",
