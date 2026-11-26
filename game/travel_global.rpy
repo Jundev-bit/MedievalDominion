@@ -7,23 +7,23 @@ default comodo_atual = "salao"
 init python:
 
     CENARIOS_MANSAO = {
-        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.png",
-        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.png",
-        "armazem": "images/backgrounds/armazem_nivel_1_abandonado.png",
-        "cozinha": "images/backgrounds/cozinha nv 1.png",
-        "master_room": "images/backgrounds/master_room nv 1.png",
-        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
-        "alquimia": "images/backgrounds/alquimia_01_abandonada.png",
-        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.png",
-        "andar_superior": "images/backgrounds/master_room nv 1.png",
-        "corredor_superior": "images/backgrounds/corredor_nivel_1.png",
-        "banheiro": "images/backgrounds/banheiro_nivel_1.png",
-        "subsolo": "images/backgrounds/corredor_under.png",
-        "quarto_escravo": "images/backgrounds/quarto_esc.png",
-        "prisao_escravo": "images/backgrounds/prisao_esc.png",
-        "sala_torturar": "images/backgrounds/sala_tor.png",
-        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado.png",
-        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2.png"
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.webp",
+        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.webp",
+        "armazem": "images/backgrounds/armazem_nivel_1_abandonado.webp",
+        "cozinha": "images/backgrounds/cozinha nv 1.webp",
+        "master_room": "images/backgrounds/master_room nv 1.webp",
+        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.webp",
+        "alquimia": "images/backgrounds/alquimia_01_abandonada.webp",
+        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.webp",
+        "andar_superior": "images/backgrounds/master_room nv 1.webp",
+        "corredor_superior": "images/backgrounds/corredor_nivel_1.webp",
+        "banheiro": "images/backgrounds/banheiro_nivel_1.webp",
+        "subsolo": "images/backgrounds/corredor_under.webp",
+        "quarto_escravo": "images/backgrounds/quarto_esc.webp",
+        "prisao_escravo": "images/backgrounds/prisao_esc.webp",
+        "sala_torturar": "images/backgrounds/sala_tor.webp",
+        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado.webp",
+        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2.webp"
     }
 
 
