@@ -43,14 +43,14 @@ init 2 python:
         return resultado
 
     def md_ctb_dano_arma_md():
-        return max(5, int(calcular_ataque_total_alaric()))
+        return max(5, int(md_sobrevivencia_ataque_md()))
 
     def md_ctb_efeitos_md(combate):
         return combate.setdefault("efeitos_md", {})
 
     def md_ctb_defesa_jogador_md(combate):
         """O debuff acido reduz em 25% a defesa total, inclusive equipamentos."""
-        defesa = max(0, int(calcular_defesa_total_alaric()))
+        defesa = max(0, int(md_sobrevivencia_defesa_md()))
         if combate.get("acido_md", False):
             defesa = int(defesa * 0.75)
         efeitos = md_ctb_efeitos_md(combate)
