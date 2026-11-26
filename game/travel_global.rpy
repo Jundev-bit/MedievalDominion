@@ -36,7 +36,9 @@ screen barra_navegacao(nome, destino, posicao):
     button:
         xpos 35
         # Cinco escolhas da Praca devem caber em 1920x1080.
-        ypos (600 + posicao * 90 if comodo_atual == "mercado" else 800 + posicao * 65)
+        ypos (600 + posicao * 90 if comodo_atual == "mercado" else
+              730 + posicao * 85 if comodo_atual == "subsolo"
+              else 800 + posicao * 65)
 
         xsize 420
         ysize 90
@@ -176,15 +178,15 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual in ("subsolo"):
 
-        # Todos os acessos do subsolo ficam na mesma barra lateral.
-        # A prisao abre seu painel com o mapa e as capturadas.
+        # Quatro botoes, incluindo a gestao da prisao com seu mapa.
         use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
-        use barra_navegacao("Voltar ao Salão", "salao", 2)
+        use barra_acao_master("Prisão", "md_prisao_md", 2)
+        use barra_navegacao("Voltar ao Salão", "salao", 3)
 
-    elif comodo_atual in ("quarto_escravo", "sala_torturar"):
+    elif comodo_atual == "quarto_escravo":
 
-        use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)    
+        use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)
 
     elif comodo_atual == "sala_torturar":
 
@@ -197,7 +199,8 @@ screen menu_navegacao_mansao():
 screen barra_abrir_quartos_subsolo_md(posicao):
     button:
         xpos 35
-        ypos (800 + posicao * 65)
+        ypos (730 + posicao * 85 if comodo_atual == "subsolo" else
+              800 + posicao * 65)
         xsize 420
         ysize 90
         background None
