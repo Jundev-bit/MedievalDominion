@@ -2963,6 +2963,8 @@ init python:
         s.mira_conhecida = True
         s.mira_afinidade = min(100, s.mira_afinidade + ganho)
         s.romance_interacoes_diarias[chave] = dia
+        if renpy.get_screen("md_mira_loja_menu_global"):
+            renpy.set_screen_variable("fala", mensagem, screen="md_mira_loja_menu_global")
         renpy.notify("{} Afinidade +{}.".format(mensagem, ganho))
         renpy.restart_interaction()
         return True
