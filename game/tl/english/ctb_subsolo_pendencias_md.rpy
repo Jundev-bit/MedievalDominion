@@ -37,3 +37,15 @@ translate english strings:
 
     old "Escreva aqui a quarta fala da cena."
     new "Write the fourth scene line here."
+
+    old "ALARIC - NIVEL {}"
+    new "ALARIC - LEVEL {}"
+
+    old "VITORIA"
+    new "VICTORY"
+
+    old "DERROTA"
+    new "DEFEAT"
+
+    old "Carregando barras CTB..."
+    new "Charging CTB gauges..."
