@@ -141,9 +141,11 @@ init python:
                 "sword_maiden": {"conversar": "Sword Maiden fala sobre a igreja e seus fieis.", "flertar": "Sword Maiden sorri discretamente.", "presentear": "Sword Maiden agradece o presente."},
             }
             if tipo == "presentear":
-                fala = __("{} Afinidade +{} | Confiança +{}.").format(__(falas[npc][tipo]), ganho, ganho_confianca)
+                fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
+                fala = __("{} Afinidade +{} | Confiança +{}.").format(__(fala_base), ganho, ganho_confianca)
             else:
-                fala = __("{} (+{} afinidade)").format(__(falas[npc][tipo]), ganho)
+                fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
+                fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
@@ -206,7 +208,7 @@ screen md_highbridge_hotspots(local):
 screen md_highbridge_conversa(npc):
     modal True
     zorder 220
-    default fala = MD_HIGHBRIDGE_NPCS[npc]["fala"]
+    default fala = (md_eventos_fala_md(npc, "saudacao") if npc in MD_EVENTOS_NPCS_MD else MD_HIGHBRIDGE_NPCS[npc]["fala"])
     default secao = ""
 
     add Solid("#00000088")
@@ -283,7 +285,7 @@ screen md_highbridge_conversa(npc):
 
                         textbutton __("Eventos"):
                             text_size 24
-                            action [Hide("md_highbridge_conversa"), Show("md_highbridge_eventos", npc=npc)]
+                            action (Show("md_eventos_coracoes_md", npc=npc) if npc in MD_EVENTOS_NPCS_MD else Show("md_highbridge_eventos", npc=npc))
 
                         textbutton __("Conversar"):
                             text_size 24
