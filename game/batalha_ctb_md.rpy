@@ -31,7 +31,11 @@ init 2 python:
         if missao_id in MD_ENCONTROS_INIMIGOS_MD:
             pendente = renpy.store.md_encontro_pendente_md or {}
             return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
-        local = "coliseu" if MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id].get("arena") else "floresta"
+        # Rank F-S usa catalogo proprio, nao faz parte das missoes diarias.
+        # Consultar com .get() evita KeyError no primeiro desafio.
+        arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
+                 or missao_id in MD_COLISEU_CATALOGOS_MD)
+        local = "coliseu" if arena else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
         if renpy.loadable(candidato):
@@ -100,10 +104,10 @@ init 2 python:
         renpy.retain_after_load()
         s.md_combate_diario_md = {
             "missao": missao_id,
-            "jogador": max(1, int(s.vida_alaric)),
-            "jogador_max": max(1, int(s.vida_max_alaric)),
-            "mana": max(0, int(s.mana_alaric)),
-            "mana_max": max(1, int(s.mana_max_alaric)),
+            "jogador": max(1, min(int(s.vida_alaric), md_sobrevivencia_max_hp_md())),
+            "jogador_max": md_sobrevivencia_max_hp_md(),
+            "mana": max(0, min(int(s.mana_alaric), md_sobrevivencia_max_mana_md())),
+            "mana_max": md_sobrevivencia_max_mana_md(),
             "inimigo": int(inimigo[0]),
             "inimigo_max": int(inimigo[0]),
             "ctb_jogador": 0.0,
@@ -175,6 +179,14 @@ init 2 python:
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
+        grupo = c.get("oponentes_md", [])
+        if grupo:
+            vivos = [op for op in grupo if op["vida"] > 0]
+            if vivos:
+                op = vivos[c.get("vez_inimigo_md", 0) % len(vivos)]
+                c["vez_inimigo_md"] = c.get("vez_inimigo_md", 0) + 1
+                inimigo = (op["vida"], op["dano_min"], op["dano_max"], op["nome"])
+                c["inimigo_especial_id_md"] = op["id"]
         especial = md_ctb_turno_inimigo_extra_md(c)
         dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
         mensagem_extra = ""
@@ -216,7 +228,7 @@ init 2 python:
             efeitos["contra_ataque"] = 0
             revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
             c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
-            if c["inimigo"] <= 0:
+            if md_coliseu_alvo_validar_md(c):
                 md_ctb_concluir_vitoria_md()
                 return True
 
@@ -234,35 +246,69 @@ init 2 python:
     def md_ctb_concluir_vitoria_md():
         s = renpy.store
         c = s.md_combate_diario_md
+        if not c or c.get("resultado") != "lutando":
+            return
         missao_id = c["missao"]
+
         if c.get("tipo") == "encontro":
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
+            md_captura_registrar_vitoria_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
-            c["mensagem"] = ("Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
-                            + " Return to exploration to complete your interrupted action.")
+            c["mensagem"] = (
+                "Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
+                + " Return to exploration to complete your interrupted action."
+            )
             return
-        quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
-        item = quest.get("item")
 
+        if c.get("tipo") == "rank" or missao_id in MD_COLISEU_CATALOGOS_MD:
+            # Desafios F-S nunca sao missoes diarias. Cada vitoria
+            # conta uma unica vez, mesmo que a tela seja atualizada.
+            c["resultado"] = "vitoria"
+            c["fase"] = "fim"
+            md_captura_registrar_vitoria_md(c)
+            mensagem_rank = md_coliseu_rank_registrar_vitoria_md(c)
+            ganho, niveis = md_xp_recompensa_combate_md(c)
+            c["mensagem"] = (
+                "Vitoria no ranking!" + mensagem_rank
+                + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
+            )
+            return
+
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
+        if quest is None:
+            c["resultado"] = "vitoria"
+            c["fase"] = "fim"
+            c["mensagem"] = "Vitoria! Combate concluido."
+            return
+
+        item = None if quest.get("carnes_meta") else quest.get("item")
         if item and not adicionar_item(item, 1):
             c["resultado"] = "derrota"
             c["fase"] = "fim"
-            c["mensagem"] = "Nao foi possivel recolher a carne. Libere espaco e tente novamente."
+            c["mensagem"] = "Nao foi possivel recolher o item. Libere espaco e tente novamente."
             return
 
-        if md_missoes_estado_md(missao_id) == "andamento":
+        carnes = (md_missoes_registrar_carnes_md(missao_id)
+                  if quest.get("carnes_meta") else None)
+        if not quest.get("carnes_meta") and md_missoes_estado_md(missao_id) == "andamento":
             renpy.retain_after_load()
             s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
         ganho, niveis = md_xp_recompensa_combate_md(c)
-        c["mensagem"] = (
-            ("Vitoria! Carne recolhida. Volte para Laura para receber sua recompensa."
-             if item else "Vitoria no Coliseu! Volte a taverna e fale com a orc.")
-            + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
-        )
+        if carnes:
+            quantidade, atual, meta = carnes
+            mensagem = "Voce conseguiu {} carnes! Progresso {}/{}.".format(quantidade, atual, meta)
+            if atual >= meta:
+                mensagem += " Volte para Laura e entregue a missao."
+        else:
+            mensagem = (
+                "Vitoria! Volte ao personagem que ofereceu a missao."
+                if not item else "Vitoria! Item recolhido. Volte para entregar."
+            )
+        c["mensagem"] = mensagem + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
 
 
     def md_ctb_acao_md(acao):
@@ -330,9 +376,16 @@ init 2 python:
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
         if combate is not None or pendente is not None:
             renpy.retain_after_load()
+        captura_pendente = (combate or {}).get("captura_pendente_md")
+        if combate and combate.get("resultado") in ("vitoria", "derrota"):
+            md_sobrevivencia_encerrar_combate_md(combate)
         s.md_combate_diario_md = None
         s.md_encontro_pendente_md = None
         renpy.hide_screen("md_ctb_combate_md")
+        if combate and combate.get("resultado") == "derrota":
+            md_ferimentos_derrota_md(combate)
+        if captura_pendente:
+            renpy.show_screen("md_prisao_oferta_captura_md", inimigo_id=captura_pendente)
         if venceu_encontro:
             md_encontro_resolver_pendente_md(pendente)
         renpy.restart_interaction()
@@ -415,7 +468,22 @@ screen md_ctb_combate_md():
                 bold True
                 color "#FFF0C4"
 
-        if arte_inimigo:
+        # Tamanho e posicao dos sprites individuais permanecem intactos.
+        # Somente as lutas 1v2 precisam distribuir dois sprites na arena.
+        if len(c.get("oponentes_md", [])) > 1:
+            for indice, op in enumerate(c["oponentes_md"]):
+                if op["vida"] > 0:
+                    $ imagem_op = md_ctb_sprite_md(op["id"])
+                    if imagem_op:
+                        add Transform(imagem_op, xysize=(350, 270), fit="contain"):
+                            xpos (1090 + indice * 300)
+                            ypos 505
+                    else:
+                        text op["nome"]:
+                            xpos (1090 + indice * 300)
+                            ypos 550
+                            size 30
+        elif arte_inimigo:
             add Transform(arte_inimigo, xysize=(850, 500), fit="contain"):
                 xpos 1190
                 ypos 300
@@ -506,6 +574,18 @@ screen md_ctb_combate_md():
                     ysize 14
                     left_bar Solid("#C9605C")
                     right_bar Solid("#453737")
+
+                if len(c.get("oponentes_md", [])) > 1:
+                    # Jogador escolhe qual dos dois inimigos atacar.
+                    for indice, op in enumerate(c["oponentes_md"]):
+                        textbutton "{}: {}/{} HP{}".format(
+                            op["nome"], op["vida"], op["vida_max"],
+                            " <ALVO>" if indice == c.get("alvo_md") else ""
+                        ):
+                            text_size 19
+                            sensitive (op["vida"] > 0 and c["fase"] == "jogador"
+                                       and c["resultado"] == "lutando")
+                            action Function(md_coliseu_alvo_mudar_md, indice)
 
                 text "CTB: {}%".format(int(c["ctb_inimigo"])):
                     size 19
