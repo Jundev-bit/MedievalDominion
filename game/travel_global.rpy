@@ -180,6 +180,7 @@ screen menu_navegacao_mansao():
         use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
         use barra_navegacao("Voltar ao Salão", "salao", 2)
+        
 
     elif comodo_atual in ("quarto_escravo", "sala_torturar"):
 
