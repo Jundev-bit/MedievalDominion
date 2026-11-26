@@ -176,10 +176,12 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual in ("subsolo"):
 
-        # O quarto abre primeiro a selecao de personagens cadastrados.
+        # Todos os acessos do subsolo ficam na mesma barra lateral.
+        # A prisao abre seu painel com o mapa e as capturadas.
         use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
-        use barra_navegacao("Voltar ao Salão", "salao", 2)
+        use barra_acao_master("Prisão", "md_prisao_md", 2)
+        use barra_navegacao("Voltar ao Salão", "salao", 3)
 
     elif comodo_atual in ("quarto_escravo", "sala_torturar"):
 
