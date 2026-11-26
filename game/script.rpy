@@ -1055,12 +1055,16 @@ label menu_mansao:
 
     $ renpy.retain_after_load()
 
-    # Cenario e personagens ficam na camada master, visiveis com H.
+    # A exploracao e uma tela persistente: nao deve usar call screen
+    # seguido de jump para esta mesma label. Isso pode criar um ciclo
+    # sem interacao e provocar "Possible infinite loop" no Ren'Py.
+    # O cenario permanece na camada master para continuar visivel com H.
     show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
+    show screen exploracao_salao
 
-    call screen exploracao_salao
-
-    jump menu_mansao
+    # Aguarda indefinidamente as acoes da HUD sem consumir cliques.
+    # Botoes e telas continuam funcionando; Jump() pode mudar de label.
+    $ renpy.pause(hard=True)
 
 
 label visitar_escritorio:
