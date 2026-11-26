@@ -19,22 +19,22 @@ init 1 python:
             "ouro": 0, "afinidade": 5, "confianca": 1,
         },
         "laura_lobo": {
-            "nome": "Cacar um lobo",
+            "nome": "Recolher 5 carnes de lobo",
             "npc": "laura",
-            "objetivo": "Cace um lobo na Floresta, recolha a carne e entregue a Laura.",
-            "ouro": 30, "afinidade": 3, "animal": "lobo", "item": "carne_lobo",
+            "objetivo": "Cace lobos ate conseguir 5 carnes virtuais (1 a 3 por vitoria).",
+            "ouro": 30, "afinidade": 3, "animal": "lobo", "carnes_meta": 5,
         },
         "laura_javali": {
-            "nome": "Cacar um javali",
+            "nome": "Recolher 5 carnes de javali",
             "npc": "laura",
-            "objetivo": "Cace um javali na Floresta, recolha a carne e entregue a Laura.",
-            "ouro": 50, "afinidade": 5, "animal": "javali", "item": "carne_javali",
+            "objetivo": "Cace javalis ate conseguir 5 carnes virtuais (1 a 3 por vitoria).",
+            "ouro": 50, "afinidade": 5, "animal": "javali", "carnes_meta": 5,
         },
         "laura_urso": {
-            "nome": "Cacar um urso",
+            "nome": "Recolher 5 carnes de urso",
             "npc": "laura",
-            "objetivo": "Cace um urso na Floresta, recolha a carne e entregue a Laura.",
-            "ouro": 100, "afinidade": 10, "animal": "urso", "item": "carne_urso",
+            "objetivo": "Cace ursos ate conseguir 5 carnes virtuais (1 a 3 por vitoria).",
+            "ouro": 100, "afinidade": 10, "animal": "urso", "carnes_meta": 5,
         },
         "sasha_coliseu": {
             "nome": "Vitoria para Sasha",
@@ -57,7 +57,7 @@ init 1 python:
             "categoria": "Diaria",
             "descricao": dados["objetivo"],
             "objetivo": dados["objetivo"],
-            "quantidade": 1,
+            "quantidade": dados.get("carnes_meta", 1),
             "recompensa_ouro": dados.get("ouro", 0),
             "missao_diaria_md": True,
             "npc_missao_md": dados["npc"],
@@ -81,9 +81,6 @@ init 1 python:
     # Itens de missao nao exigem novas artes.
     for chave, nome in (
         ("pacote_silas_md", "Pacote de Silas"),
-        ("carne_lobo", "Carne de Lobo"),
-        ("carne_javali", "Carne de Javali"),
-        ("carne_urso", "Carne de Urso"),
     ):
         ITENS_INVENTARIO[chave] = {
             "nome": nome,
@@ -143,7 +140,8 @@ init 1 python:
 
         renpy.retain_after_load()
         renpy.store.md_missoes_diarias_md[missao_id] = {
-            "dia": renpy.store.dia_atual, "estado": "andamento"
+            "dia": renpy.store.dia_atual, "estado": "andamento",
+            "carnes": 0,
         }
         renpy.notify("Missao aceita: {}".format(quest["nome"]))
         renpy.restart_interaction()
@@ -180,7 +178,7 @@ init 1 python:
         else:
             if s.comodo_atual != "taverna" or not renpy.get_screen("md_missoes_npc_md"):
                 return False
-            item = quest.get("item")
+            item = None if quest.get("carnes_meta") else quest.get("item")
 
         if item and not remover_item(item, 1):
             renpy.notify("Voce precisa trazer o item da missao.")
@@ -334,6 +332,11 @@ screen md_missoes_npc_md(npc):
                                     size 23
                                     color "#FFFFFF"
                                     xmaximum 885
+
+                                if quest.get("carnes_meta"):
+                                    text __("Carnes coletadas: {}/{}").format(md_missoes_carnes_md(missao_id), quest["carnes_meta"]):
+                                        size 22
+                                        color "#92D28C"
 
                                 text "{}  |  {} ouro  |  +{} afinidade{}".format(
                                     md_missoes_estado_texto_md(missao_id),
