@@ -2935,13 +2935,13 @@ init python:
         if tipo == "conversar":
             ganho = 2
             s.mira_confianca = min(100, s.mira_confianca + 1)
-            mensagem = "Mira: E sempre bom conversar com voce."
+            mensagem = md_eventos_fala_md("mira", "conversar")
         elif tipo == "flertar":
             if s.mira_coracoes * 100 + s.mira_afinidade < 30:
                 renpy.notify("Voce precisa de 30 pontos de afinidade para flertar.")
                 return False
             ganho = 5
-            mensagem = "Mira sorri, um pouco envergonhada."
+            mensagem = md_eventos_fala_md("mira", "flertar")
         elif tipo == "presentear":
             if item_id not in MIRA_PRESENTES_MD or item_id not in ITENS_INVENTARIO:
                 renpy.notify("Presente indisponivel.")
@@ -2986,7 +2986,7 @@ screen md_mira_loja_personagem_global():
 screen md_mira_loja_menu_global():
     modal True
     zorder 220
-    default fala = "Bem-vindo a loja de mercadorias. Em que posso ajudar?"
+    default fala = md_eventos_fala_md("mira", "saudacao")
     default secao = ""
 
     add Solid("#00000088")
@@ -3044,7 +3044,7 @@ screen md_mira_loja_menu_global():
                         spacing 24
                         textbutton __("Eventos"):
                             text_size 24
-                            action Show("painel_eventos_relacionamento_md", npc_id="mira")
+                            action Show("md_eventos_coracoes_md", npc="mira")
                         textbutton __("Conversar"):
                             text_size 24
                             action Function(mira_interacao_loja_md, "conversar")
@@ -3226,7 +3226,8 @@ init python:
                 ganho_conf = 1 if tipo == "conversar" else premio.get("confianca", 0)
                 setattr(s, loja + "_confianca", min(100, getattr(s, loja + "_confianca") + ganho_conf))
             s.romance_interacoes_diarias[chave] = s.dia_atual
-            fala = falas[loja][tipo] + " (+{} afinidade)".format(ganho)
+            fala_base = md_eventos_fala_md(loja, tipo) if tipo in ("conversar", "flertar") else falas[loja][tipo]
+            fala = fala_base + " (+{} afinidade)".format(ganho)
         if renpy.get_screen("md_loja_especializada_menu"):
             renpy.set_screen_variable("fala", fala, screen="md_loja_especializada_menu")
         renpy.notify(fala)
@@ -3323,7 +3324,7 @@ screen md_loja_npc_especializada(loja):
 screen md_loja_especializada_menu(loja):
     modal True
     zorder 220
-    default fala = ("Bem-vindo a minha loja. O que deseja?" if loja == "lyra" else "Precisa de uma boa arma?")
+    default fala = md_eventos_fala_md(loja, "saudacao")
     default secao = ""
 
     add Solid("#00000088")
@@ -3387,7 +3388,7 @@ screen md_loja_especializada_menu(loja):
                         spacing 24
                         textbutton __("Eventos"):
                             text_size 24
-                            action Show("painel_eventos_relacionamento_md", npc_id=loja)
+                            action Show("md_eventos_coracoes_md", npc=loja)
                         textbutton __("Conversar"):
                             text_size 24
                             action Function(md_loja_social_interagir, loja, "conversar")
