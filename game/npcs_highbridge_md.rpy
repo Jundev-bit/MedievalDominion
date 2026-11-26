@@ -266,6 +266,12 @@ screen md_highbridge_conversa(npc):
                     text_size 27
                     action Hide("md_highbridge_conversa")
 
+            if npc == "valeria":
+                textbutton __("Rank"):
+                    xsize 250
+                    text_size 25
+                    action [Hide("md_highbridge_conversa"), Show("md_coliseu_rank_md")]
+
             if secao == "conversa":
                 frame:
                     xsize 1080
@@ -297,16 +303,15 @@ screen md_highbridge_conversa(npc):
                     padding (16, 12)
                     background Solid("#482D37EE")
 
-                    hbox:
-                        spacing 35
-                        textbutton __("Comprar"):
-                            text_size 24
-                            sensitive False
-                            action NullAction()
-                        textbutton __("Vender"):
-                            text_size 24
-                            sensitive False
-                            action NullAction()
+                    if npc == "laura":
+                        textbutton __("Comprar refeicoes"):
+                            text_size 27
+                            action [Hide("md_highbridge_conversa"), Show("md_taverna_refeicoes_md")]
+                    elif npc == "sword_maiden":
+                        textbutton __("Servicos de cura"):
+                            text_size 27
+                            action [Hide("md_highbridge_conversa"), Show("md_sword_maiden_cura_md")]
+                    else:
                         text __("Loja indisponivel para este personagem."):
                             size 21
                             color "#E9C477"
