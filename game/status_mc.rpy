@@ -62,7 +62,7 @@ screen status_alaric():
         # ======================================
 
         # VIDA
-        text "{}/{}".format(vida_alaric, vida_max_alaric):
+        text "{}/{}".format(min(vida_alaric, md_sobrevivencia_max_hp_md()), md_sobrevivencia_max_hp_md()):
             xpos 1480
             ypos 242
             xsize 240
@@ -71,7 +71,7 @@ screen status_alaric():
             color "#FFFFFF"
 
         # MANA
-        text "{}/{}".format(mana_alaric, mana_max_alaric):
+        text "{}/{}".format(min(mana_alaric, md_sobrevivencia_max_mana_md()), md_sobrevivencia_max_mana_md()):
             xpos 1480
             ypos 340
             xsize 240
@@ -85,8 +85,8 @@ screen status_alaric():
 
         bar:
             value AnimatedValue(
-                value=max(0, min(vida_alaric, vida_max_alaric)),
-                range=max(1, vida_max_alaric),
+                value=max(0, min(vida_alaric, md_sobrevivencia_max_hp_md())),
+                range=md_sobrevivencia_max_hp_md(),
                 delay=0.5
             )
 
@@ -110,8 +110,8 @@ screen status_alaric():
 
         bar:
             value AnimatedValue(
-                value=max(0, min(mana_alaric, mana_max_alaric)),
-                range=max(1, mana_max_alaric),
+                value=max(0, min(mana_alaric, md_sobrevivencia_max_mana_md())),
+                range=md_sobrevivencia_max_mana_md(),
                 delay=0.5
             )
 
@@ -130,7 +130,7 @@ screen status_alaric():
             thumb_shadow None
 
         # ATAQUE
-        text str(calcular_ataque_total_alaric()):
+        text str(md_sobrevivencia_ataque_md()):
             xpos 1500
             ypos 448
             xsize 220
@@ -139,13 +139,22 @@ screen status_alaric():
             color "#FFFFFF"
 
         # DEFESA
-        text str(calcular_defesa_total_alaric()):
+        text str(md_sobrevivencia_defesa_md()):
             xpos 1500
             ypos 522
             xsize 220
             text_align 1.0
             size 29
             color "#FFFFFF"
+
+        # Modificadores ativos de combate e ferimentos, sem alterar a arte base.
+        if md_sobrevivencia_buff_texto_md():
+            text md_sobrevivencia_buff_texto_md():
+                xpos 955
+                ypos 690
+                xsize 555
+                size 18
+                color "#F4D28A"
 
         # Progresso de XP no painel de atributos (sem alterar a arte base).
         text "LEVEL {}".format(nivel_alaric):
