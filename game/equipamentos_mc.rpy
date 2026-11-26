@@ -392,7 +392,7 @@ screen janela_equipamentos_mc(tipo):
 
                         if dados_equipado.get("dano", 0) > 0:
 
-                            text "+{} de Ataque".format(
+                            text __("+{} de Ataque").format(
                                 dados_equipado["dano"]
                             ):
 
@@ -436,7 +436,7 @@ screen janela_equipamentos_mc(tipo):
             # INVENTARIO DISPONIVEL
             # ==========================================
 
-            text "Equipamentos disponíveis":
+            text __("Equipamentos disponíveis"):
 
                 size 25
                 color "#F4D28A"
@@ -457,7 +457,7 @@ screen janela_equipamentos_mc(tipo):
 
                     if not itens:
 
-                        text "Você não possui outros equipamentos desta categoria.":
+                        text __("Você não possui outros equipamentos desta categoria."):
 
                             size 23
                             color "#CCCCCC"
@@ -525,7 +525,7 @@ screen janela_equipamentos_mc(tipo):
                                         # ATAQUE
                                         if dados.get("dano", 0) > 0:
 
-                                            text "+{} de Ataque".format(dados["dano"]):
+                                            text __("+{} de Ataque").format(dados["dano"]):
 
                                                 size 22
                                                 color "#92D28C"
@@ -563,7 +563,7 @@ screen janela_equipamentos_mc(tipo):
             # BOTAO VOLTAR
             # ==========================================
 
-            textbutton "← VOLTAR":
+            textbutton __("← VOLTAR"):
 
                 xalign 0.5
 
