@@ -354,7 +354,7 @@ screen personagem_no_quarto_md():
                     ]
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
-                textbutton "Conversar com {}".format(pessoa.get("nome", "Personagem")):
+                textbutton __("Conversar com {}").format(pessoa.get("nome", "Personagem")):
                     xpos 815
                     ypos 600
                     action [
@@ -453,7 +453,7 @@ screen painel_intimidade_quarto_md():
                     size 30
                     color "#F1E8D8"
 
-                text "Escolha uma categoria:":
+                text __("Escolha uma categoria:"):
                     xalign 0.5
                     size 25
                     color "#E9C477"
@@ -484,7 +484,7 @@ screen painel_intimidade_quarto_md():
                             With(Fade(0.3, 0.12, 0.35))
                         ]
 
-            textbutton "Voltar a conversa":
+            textbutton __("Voltar a conversa"):
                 xalign 0.5
                 text_size 27
                 action Hide("painel_intimidade_quarto_md")
@@ -691,7 +691,7 @@ screen painel_quartos_subsolo_md():
                 bold True
                 color "#E9C477"
 
-            text "Selecione um personagem para visitar seu quarto.":
+            text __("Selecione um personagem para visitar seu quarto."):
                 xalign 0.5
                 size 26
                 color "#F1E8D8"
@@ -761,7 +761,7 @@ screen painel_quartos_subsolo_md():
                                             size 22
                                             color "#D6C7BB"
 
-                                        textbutton "Entrar no quarto":
+                                        textbutton __("Entrar no quarto"):
                                             text_size 27
                                             action Function(
                                                 subsolo_entrar_quarto_md,
@@ -771,7 +771,7 @@ screen painel_quartos_subsolo_md():
             hbox:
                 xalign 0.5
                 spacing 25
-                textbutton "Voltar ao Subsolo":
+                textbutton __("Voltar ao Subsolo"):
                     text_size 27
                     action Hide("painel_quartos_subsolo_md")
 
@@ -857,7 +857,7 @@ screen painel_catalogo_subsolo_md():
                                             size 22
                                             color "#D6C7BB"
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 28
                 action Hide("painel_catalogo_subsolo_md")
