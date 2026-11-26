@@ -4,6 +4,8 @@
 default md_ferimento_gravidade_md = 0
 default md_refeicao_ativa_md = ""
 default md_refeicao_combates_restantes_md = 0
+# Cada prato tem sua propria duracao, permitindo os quatro buffs juntos.
+default md_refeicoes_ativas_md = {}
 default md_pocao_temporaria_tipo_md = ""
 default md_pocao_temporaria_restantes_md = 0
 
@@ -28,10 +30,45 @@ init 4 python:
     }
     MD_FERIMENTOS_CUSTOS_MD = {0: 0, 1: 100, 2: 250, 3: 450}
 
+    def md_refeicoes_status_md():
+        """Leitura sem alteracoes; inclui refeicao antiga de saves existentes."""
+        s = renpy.store
+        estados = {
+            ident: int(turnos)
+            for ident, turnos in s.md_refeicoes_ativas_md.items()
+            if ident in MD_REFEICOES_BUFF_MD and int(turnos) > 0
+        }
+        antigo = s.md_refeicao_ativa_md
+        turnos = int(s.md_refeicao_combates_restantes_md)
+        if antigo in MD_REFEICOES_BUFF_MD and turnos > 0:
+            estados[antigo] = max(estados.get(antigo, 0), turnos)
+        return estados
+
+    def md_refeicoes_migrar_md():
+        """Converte o buff unico dos saves antigos antes de qualquer mudanca."""
+        s = renpy.store
+        if not s.md_refeicao_ativa_md and not s.md_refeicao_combates_restantes_md:
+            return
+        renpy.retain_after_load()
+        antigo = s.md_refeicao_ativa_md
+        turnos = int(s.md_refeicao_combates_restantes_md)
+        if antigo in MD_REFEICOES_BUFF_MD and turnos > 0:
+            s.md_refeicoes_ativas_md[antigo] = max(
+                int(s.md_refeicoes_ativas_md.get(antigo, 0)), turnos
+            )
+        s.md_refeicao_ativa_md = ""
+        s.md_refeicao_combates_restantes_md = 0
+
     def md_refeicao_buff_md(tipo):
         s = renpy.store
-        dados = MD_REFEICOES_BUFF_MD.get(s.md_refeicao_ativa_md, {})
-        comida = dados.get("bonus", 0) if s.md_refeicao_combates_restantes_md > 0 and dados.get("tipo") == tipo else 0
+        ativos = md_refeicoes_status_md()
+        # Nao somar dois pratos do mesmo atributo, mesmo se o catalogo
+        # ganhar novas receitas de comida em versoes futuras.
+        comida = max([
+            dados["bonus"]
+            for ident, dados in MD_REFEICOES_BUFF_MD.items()
+            if dados["tipo"] == tipo and ativos.get(ident, 0) > 0
+        ] or [0])
         temporario = (15 if s.md_pocao_temporaria_restantes_md > 0
                       and s.md_pocao_temporaria_tipo_md == tipo else 0)
         return comida + temporario
@@ -72,21 +109,38 @@ init 4 python:
         if s.comodo_atual != "taverna" or ident not in MD_REFEICOES_BUFF_MD:
             return False
         dados = MD_REFEICOES_BUFF_MD[ident]
+        anterior_hp_max = md_sobrevivencia_max_hp_md()
+        anterior_mp_max = md_sobrevivencia_max_mana_md()
+        ja_ativo = md_refeicoes_status_md().get(ident, 0) > 0
         if not gastar_ouro(dados["preco"], "Refeicao da taverna"):
             renpy.notify("Ouro insuficiente para comprar a refeicao.")
             return False
+
         renpy.retain_after_load()
-        s.md_refeicao_ativa_md = ident
-        s.md_refeicao_combates_restantes_md = 2
-        if dados["tipo"] == "vida":
-            s.vida_alaric = min(md_sobrevivencia_max_hp_md(), s.vida_alaric + max(1, s.vida_max_alaric * 15 // 100))
-        elif dados["tipo"] == "mana":
-            s.mana_alaric = min(md_sobrevivencia_max_mana_md(), s.mana_alaric + max(1, s.mana_max_alaric * 15 // 100))
-        # Trocar pratos nunca deixa a vida ou a mana acima dos novos limites.
+        md_refeicoes_migrar_md()
+        # Repetir um prato RENOVA seus 2 combates, nunca duplica o bonus.
+        # Pratos diferentes mantem sua propria contagem de combates.
+        s.md_refeicoes_ativas_md[ident] = 2
+
+        # Aumentar HP/MP somente pela diferenca do limite maximo.
+        # Repetir o mesmo prato ativo nao concede outros 15% de vida/mana.
+        s.vida_alaric = min(
+            md_sobrevivencia_max_hp_md(),
+            s.vida_alaric + max(0, md_sobrevivencia_max_hp_md() - anterior_hp_max)
+        )
+        s.mana_alaric = min(
+            md_sobrevivencia_max_mana_md(),
+            s.mana_alaric + max(0, md_sobrevivencia_max_mana_md() - anterior_mp_max)
+        )
         md_sobrevivencia_atualizar_vida_md()
-        renpy.notify("{}: +{}% em {} por 2 combates.".format(
-            dados["nome"], dados["bonus"], dados["tipo"]
-        ))
+        if ja_ativo:
+            renpy.notify("{}: bonus de +{}% renovado por 2 combates (sem acumular).".format(
+                dados["nome"], dados["bonus"]
+            ))
+        else:
+            renpy.notify("{}: +{}% em {} por 2 combates.".format(
+                dados["nome"], dados["bonus"], dados["tipo"]
+            ))
         renpy.restart_interaction()
         return True
 
@@ -97,12 +151,11 @@ init 4 python:
             partes.append("FERIMENTO {}: -{}% HP/ATQ".format(
                 s.md_ferimento_gravidade_md, s.md_ferimento_gravidade_md * 10
             ))
-        if s.md_refeicao_combates_restantes_md > 0:
-            dados = MD_REFEICOES_BUFF_MD.get(s.md_refeicao_ativa_md, {})
-            if dados:
+        ativos = md_refeicoes_status_md()
+        for ident, dados in MD_REFEICOES_BUFF_MD.items():
+            if ativos.get(ident, 0) > 0:
                 partes.append("{}: +{}% {} ({} combates)".format(
-                    dados["nome"], dados["bonus"], dados["tipo"],
-                    s.md_refeicao_combates_restantes_md
+                    dados["nome"], dados["bonus"], dados["tipo"], ativos[ident]
                 ))
         if s.md_pocao_temporaria_restantes_md > 0:
             partes.append("Pocao temporaria +15% {} ({} combates)".format(
@@ -131,11 +184,14 @@ init 4 python:
             return
         combate["buff_combate_contado_md"] = True
         s = renpy.store
-        if s.md_refeicao_combates_restantes_md > 0:
+        md_refeicoes_migrar_md()
+        if s.md_refeicoes_ativas_md:
             renpy.retain_after_load()
-            s.md_refeicao_combates_restantes_md -= 1
-            if s.md_refeicao_combates_restantes_md <= 0:
-                s.md_refeicao_ativa_md = ""
+            s.md_refeicoes_ativas_md = {
+                ident: int(turnos) - 1
+                for ident, turnos in s.md_refeicoes_ativas_md.items()
+                if ident in MD_REFEICOES_BUFF_MD and int(turnos) > 1
+            }
         if s.md_pocao_temporaria_restantes_md > 0:
             renpy.retain_after_load()
             s.md_pocao_temporaria_restantes_md -= 1
@@ -193,10 +249,12 @@ screen md_taverna_refeicoes_md():
         vbox:
             spacing 15
             text __("REFEICOES DA TAVERNA") size 36 color "#E9C477"
-            text __("O efeito de uma refeicao dura 2 combates. Comprar outra substitui a anterior.") size 23
+            text __("Cada prato dura 2 combates. Pratos diferentes acumulam; repetir o mesmo prato so renova sua duracao.") size 22
             for ident, dados in MD_REFEICOES_BUFF_MD.items():
-                textbutton "{} | +{}% {} | {} ouro".format(
-                    __(dados["nome"]), dados["bonus"], __(dados["tipo"]), dados["preco"]
+                $ turnos_restantes = md_refeicoes_status_md().get(ident, 0)
+                textbutton "{} | +{}% {} | {} ouro{}".format(
+                    __(dados["nome"]), dados["bonus"], __(dados["tipo"]), dados["preco"],
+                    __(" | Ativo: {} combates").format(turnos_restantes) if turnos_restantes else ""
                 ):
                     text_size 23
                     sensitive ouro >= dados["preco"]
