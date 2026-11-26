@@ -118,21 +118,20 @@ init python:
 
 
     # ==========================================================
-    # GALERIA AUTOMATICA DE CENAS
+    # GALERIA AUTOMATICA POR PERSONAGEM
     # ==========================================================
-    # Basta adicionar arquivos em game/images/cenas/ com nome da
-    # personagem e da pose. Formatos aceitos:
+    # Agora busca tanto arquivos soltos em images/cenas/ (formato
+    # legado) quanto pastas individuais:
+    #   images/cenas/nami/boobjob_Nami.jfif
+    #   images/cenas/robin/cowgirl_robin.jfif
+    #   images/cenas/orc/cowgirl.png
+    #   images/cenas/lagarto/cowgirl.png
+    #   images/cenas/zombie/cowgirl_.png
+    #   images/cenas/fantasma/cowgirl.png
     #
-    #   cowgirl_nami.png
-    #   cowgirl_climax_nami.png
-    #   nami_cowgirl_inicio.png
-    #   nami_cowgirl_climax.png
-    #   lotus_kaela.png
-    #   lotus_kaela_climax.png
-    #
-    # O menu descobre novas poses e as adiciona automaticamente.
-    # A ordem e sempre inicio primeiro, climax por ultimo.
-    # Os nomes das imagens existentes continuam funcionando.
+    # Pastas isolam as cenas: um arquivo sem o nome do personagem
+    # pertence exclusivamente a personagem nomeada pela pasta.
+    # Os nomes de categorias, etapas e arquivos sao dinamicos.
     # ==========================================================
 
     CATEGORIAS_CENAS_QUARTO_MD = (
@@ -144,8 +143,22 @@ init python:
 
     EXTENSOES_CENAS_QUARTO_MD = (".png", ".webp", ".jpg", ".jpeg", ".jfif")
 
+    # IDs de combate e nomes de NPCs podem nao coincidir com a pasta.
+    # A busca continua compatível com personagens do Subsolo e banheiro.
+    PASTAS_CENAS_PERSONAGENS_MD = {
+        "encontro_orc_f": "orc",
+        "orc_cacadora": "orc",
+        "encontro_lagarto_f": "lagarto",
+        "lagarto_cacadora": "lagarto",
+        "encontro_zumbi_f": "zombie",
+        "zumbi_cacadora": "zombie",
+        "zumbi": "zombie",
+        "encontro_fantasma_f": "fantasma",
+        "fantasma_feminino": "fantasma",
+    }
+
     def subsolo_normalizar_nome_cena_md(nome):
-        """Padroniza letras e separadores sem modificar arquivos."""
+        """Normaliza caminho ou arquivo, sem renomear nada no disco."""
         resultado = str(nome or "").strip().lower()
         for separador in (" ", "-", "."):
             resultado = resultado.replace(separador, "_")
@@ -153,57 +166,102 @@ init python:
             resultado = resultado.replace("__", "_")
         return resultado.strip("_")
 
-
     def subsolo_categoria_arquivo_md(nome_pose):
-        """Preserva nomes dos menus antigos e deixa novas poses livres."""
+        """Agrupa grafias alternativas de uma mesma categoria."""
         apelidos = {
             "missionary_perna_levantada": "missionary",
+            "misisonary": "missionary",
+            "misionary": "missionary",
+            "misionaryu": "missionary",
             "doggy_style": "doggystyle",
+            "doggstyle": "doggystyle",
+            "cowngirl": "cowgirl",
+            "brojob": "blowjob",
             "boob_job": "boobjob",
+            "paizuri": "boobjob",
         }
-        return apelidos.get(nome_pose, nome_pose)
-
+        nome_pose = subsolo_normalizar_nome_cena_md(nome_pose)
+        if nome_pose in apelidos:
+            return apelidos[nome_pose]
+        # Aceita por exemplo 'misisonary_perna_levantada' como Missionary.
+        for alternativa, canonical in apelidos.items():
+            if nome_pose.startswith(alternativa + "_"):
+                return canonical + nome_pose[len(alternativa):] if canonical != "missionary" else "missionary"
+        return nome_pose
 
     def catalogo_cenas_por_personagem_md(personagem_id, nome_personagem):
-        """Descobre poses por ID ou nome, sem exigir cadastro no Subsolo.
+        """Catalogo compartilhado por Subsolo e banheiro.
 
-        Aceita: pose_silas.png, silas_pose.png, pose_silas_climax.png.
-        Retorna: {pose: [imagens iniciais, imagens de climax]}.
+        Pastas: images/cenas/<personagem>/<pose>[_climax].png
+        Legado: images/cenas/<pose>_<personagem>.png
+        Retorna {categoria: [imagem_inicio, imagem_climax, ...]}.
+        Os arquivos de outras pastas nunca sao misturados.
         """
-        nomes = (
-            subsolo_normalizar_nome_cena_md(personagem_id),
-            subsolo_normalizar_nome_cena_md(nome_personagem),
+        nomes = set(
+            subsolo_normalizar_nome_cena_md(nome)
+            for nome in (personagem_id, nome_personagem)
+            if nome
         )
-        nomes = sorted(set(nome for nome in nomes if nome), key=len, reverse=True)
+        nomes.discard("")
         if not nomes:
             return {}
 
-        grupos = {}
+        pastas = set(nomes)
+        for nome in nomes:
+            alias = PASTAS_CENAS_PERSONAGENS_MD.get(nome)
+            if alias:
+                pastas.add(alias)
+        # Tambem aceita os IDs genericos dos personagens de combate.
+        for nome in nomes:
+            if nome.startswith("encontro_"):
+                variante = nome[len("encontro_"):]
+                if variante.endswith("_f") or variante.endswith("_m"):
+                    variante = variante[:-2]
+                pastas.add(PASTAS_CENAS_PERSONAGENS_MD.get(variante, variante))
+
+        nomes = sorted(nomes, key=len, reverse=True)
         prioridades = {ext: i for i, ext in enumerate(EXTENSOES_CENAS_QUARTO_MD)}
-        marcadores_etapa = ("inicio", "start", "intro", "climax", "final")
+        marcadores_etapa = {"inicio", "start", "intro", "climax", "final", "end", "ending"}
         prefixo = "images/cenas/"
+        grupos = {}
 
         for caminho in renpy.list_files():
             if not caminho.lower().startswith(prefixo):
                 continue
-
-            arquivo = caminho[len(prefixo):]
-            if "/" in arquivo or "." not in arquivo:
+            relativo = caminho[len(prefixo):]
+            partes_caminho = relativo.split("/")
+            if len(partes_caminho) == 1:
+                # Arquivos soltos ainda exigem nome do personagem no arquivo.
+                pasta = None
+                arquivo = partes_caminho[0]
+            elif len(partes_caminho) == 2:
+                pasta = subsolo_normalizar_nome_cena_md(partes_caminho[0])
+                if pasta not in pastas:
+                    continue
+                arquivo = partes_caminho[1]
+            else:
+                # Apenas uma pasta por personagem para evitar misturar
+                # subpastas auxiliares ou outros tipos de recursos.
                 continue
 
+            if "." not in arquivo:
+                continue
             base, extensao = arquivo.rsplit(".", 1)
             extensao = "." + extensao.lower()
             if extensao not in prioridades:
                 continue
-
             base_normalizada = subsolo_normalizar_nome_cena_md(base)
-            partes = base_normalizada.split("_")
-            etapa = "climax" if ("climax" in partes or "final" in partes) else "inicio"
+            segmentos = [parte for parte in base_normalizada.split("_") if parte]
+            if not segmentos:
+                continue
+            etapa = "climax" if ("climax" in segmentos or
+                                 "final" in segmentos or
+                                 "ending" in segmentos) else "inicio"
+            sem_etapa = "_".join(x for x in segmentos if x not in marcadores_etapa)
 
-            # Aceita tanto pose_nome_climax quanto nome_pose_climax.
-            sem_etapa = "_".join(p for p in partes if p not in marcadores_etapa)
+            # Mesmo dentro de uma pasta, nomes legados com personagem
+            # no prefixo ou sufixo seguem funcionando.
             pose = None
-
             for nome in nomes:
                 if sem_etapa.startswith(nome + "_"):
                     pose = sem_etapa[len(nome) + 1:]
@@ -211,31 +269,38 @@ init python:
                 if sem_etapa.endswith("_" + nome):
                     pose = sem_etapa[:-(len(nome) + 1)]
                     break
-
             if not pose:
-                continue
+                if pasta is None:
+                    continue
+                pose = sem_etapa
 
             categoria = subsolo_categoria_arquivo_md(pose)
-            # Duas extensoes do mesmo nome nao criam cenas duplicadas.
-            chave = base_normalizada
+            if not categoria:
+                continue
+            # Preferir a pasta correspondente se a mesma imagem ainda
+            # existir solta na raiz; nunca duplicar a mesma etapa/arquivo.
+            prioridade_origem = 0 if pasta else 1
             dado = (
                 0 if etapa == "inicio" else 1,
+                categoria,
                 base_normalizada,
+                prioridade_origem,
                 prioridades[extensao],
                 caminho,
             )
             grupo = grupos.setdefault(categoria, {})
-            if chave not in grupo or dado[2] < grupo[chave][2]:
+            chave = (base_normalizada, etapa)
+            if chave not in grupo or dado[3:5] < grupo[chave][3:5]:
                 grupo[chave] = dado
 
         return {
             categoria: [
-                item[3]
-                for item in sorted(grupo.values(), key=lambda item: (item[0], item[1], item[2]))
+                item[5] for item in sorted(
+                    grupo.values(), key=lambda item: (item[0], item[1], item[2], item[3], item[4])
+                )
             ]
             for categoria, grupo in grupos.items()
         }
-
 
 
     def subsolo_catalogo_cenas_md(personagem_id):
