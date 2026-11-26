@@ -348,7 +348,7 @@ init python:
     TREINAMENTOS_MD = {
         "chicote": {
             "nome": "Chicote",
-            "imagem": "images/backgrounds/sala_tor.webp",
+            "imagem": "images/backgrounds/sala_tor_resultado.webp",
         }
     }
 
@@ -374,8 +374,8 @@ screen minigame_treinamento_md(jogo):
 
     # Usa a sala do subsolo quando disponivel; funciona sem ela tambem.
     add Solid("#15131B")
-    if renpy.loadable("images/backgrounds/sala_tor.webp"):
-        add "images/backgrounds/sala_tor.webp" xysize (1920, 1080)
+    if renpy.loadable("images/backgrounds/sala_tor_resultado.webp"):
+        add "images/backgrounds/sala_tor_resultado.webp" xysize (1920, 1080)
     add Solid("#090710BA")
 
     add jogo.palco xysize (1920, 1080)
