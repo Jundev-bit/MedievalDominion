@@ -405,7 +405,7 @@ screen minigame_treinamento_md(jogo):
                 text __("Personagem: {}").format(pessoa["nome"]):
                     size 22
                     color "#EBC784"
-            text "Vermelho +10     Preto -10     Arraste para cortar":
+            text __("Vermelho +10     Preto -10     Arraste para cortar"):
                 size 22
                 color "#F1E8D8"
             fixed:
@@ -471,7 +471,7 @@ screen minigame_treinamento_md(jogo):
                     size 52
                     bold True
                     color "#EBC784"
-                text "Segure o botão esquerdo e mova o mouse pelos círculos para cortá-los.":
+                text __("Segure o botão esquerdo e mova o mouse pelos círculos para cortá-los."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
@@ -481,18 +481,18 @@ screen minigame_treinamento_md(jogo):
                     size 31
                     bold True
                     color "#E7B1A8"
-                text "Sessao de 45 segundos. A pontuacao calcula a obediencia; atingir 0 ou 100 nao encerra antes do tempo.":
+                text __("Sessao de 45 segundos. A pontuacao calcula a obediencia; atingir 0 ou 100 nao encerra antes do tempo."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
                     size 25
-                text "A cada 9 segundos: mais bolas pretas e bolas mais rápidas. A partir do nível 3, também surgem pares de bolas.":
+                text __("A cada 9 segundos: mais bolas pretas e bolas mais rápidas. A partir do nível 3, também surgem pares de bolas."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
                     size 23
                     color "#EBC784"
-                text "Escolha a dificuldade inicial para comparar:":
+                text __("Escolha a dificuldade inicial para comparar:"):
                     xalign 0.5
                     size 26
                     color "#FFFFFF"
@@ -503,11 +503,11 @@ screen minigame_treinamento_md(jogo):
                         text_size 26
                         text_color "#8DF0AD"
                         action Function(jogo.comecar, 1)
-                    textbutton "DIFÍCIL":
+                    textbutton __("DIFÍCIL"):
                         text_size 26
                         text_color "#EBC784"
                         action Function(jogo.comecar, 3)
-                textbutton "Voltar aos treinos":
+                textbutton __("Voltar aos treinos"):
                     xalign 0.5
                     text_size 24
                     action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
@@ -548,7 +548,7 @@ screen minigame_treinamento_md(jogo):
                     xalign 0.5
                     size 25
                     color "#EBC784"
-                textbutton "Voltar aos treinos":
+                textbutton __("Voltar aos treinos"):
                     xalign 0.5
                     text_size 25
                     action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
@@ -598,7 +598,7 @@ screen painel_treinamentos_md():
                     xalign 0.5
                     size 26
 
-            text "Escolha o tipo de treinamento:":
+            text __("Escolha o tipo de treinamento:"):
                 xalign 0.5
                 size 27
 
@@ -609,7 +609,7 @@ screen painel_treinamentos_md():
                     sensitive pessoa is not None and subsolo_pode_treinar_md(pessoa)
                     action Function(iniciar_treinamento_md, tipo)
 
-            textbutton "Voltar aos personagens":
+            textbutton __("Voltar aos personagens"):
                 xalign 0.5
                 text_size 27
                 action Function(subsolo_retornar_treino_md)
