@@ -36,73 +36,73 @@ init python:
     CENARIOS_REFORMA = {
 
         "salao": [
-            "images/backgrounds/salao_principal_nivel_1_abandonado.png",
-            "images/backgrounds/salao_principal_nivel_2_reforma.png",
-            "images/backgrounds/salao_principal_nivel_3_completo.png",
+            "images/backgrounds/salao_principal_nivel_1_abandonado.webp",
+            "images/backgrounds/salao_principal_nivel_2_reforma.webp",
+            "images/backgrounds/salao_principal_nivel_3_completo.webp",
         ],
 
         "escritorio": [
-            "images/backgrounds/escritorio_nivel_1_abandonado.png",
-            "images/backgrounds/escritorio_nivel_2_reforma.png",
-            "images/backgrounds/escritorio_nivel_3_completo.png",
+            "images/backgrounds/escritorio_nivel_1_abandonado.webp",
+            "images/backgrounds/escritorio_nivel_2_reforma.webp",
+            "images/backgrounds/escritorio_nivel_3_completo.webp",
         ],
 
         "armazem": [
-            "images/backgrounds/armazem_nivel_1_abandonado.png",
-            "images/backgrounds/armazem_nivel_2_reforma.png",
-            "images/backgrounds/armazem_nivel_3_completo.png",
+            "images/backgrounds/armazem_nivel_1_abandonado.webp",
+            "images/backgrounds/armazem_nivel_2_reforma.webp",
+            "images/backgrounds/armazem_nivel_3_completo.webp",
         ],
 
         "cozinha": [
-            "images/backgrounds/cozinha nv 1.png",
-            "images/backgrounds/cozinha nv 2.png",
-            "images/backgrounds/cozinha nv 3.png",
+            "images/backgrounds/cozinha nv 1.webp",
+            "images/backgrounds/cozinha nv 2.webp",
+            "images/backgrounds/cozinha nv 3.webp",
         ],
 
         "master_room": [
-            "images/backgrounds/master_room nv 1.png",
-            "images/backgrounds/master_room nv 2.png",
-            "images/backgrounds/master_room nv 3.png",
+            "images/backgrounds/master_room nv 1.webp",
+            "images/backgrounds/master_room nv 2.webp",
+            "images/backgrounds/master_room nv 3.webp",
         ],
 
         "hospedes": [
-            "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
-            "images/backgrounds/quarto_de_hospedes_nivel_2_reforma.png",
-            "images/backgrounds/quarto_de_hospedes_nivel_3_completo.png",
+            "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.webp",
+            "images/backgrounds/quarto_de_hospedes_nivel_2_reforma.webp",
+            "images/backgrounds/quarto_de_hospedes_nivel_3_completo.webp",
         ],
 
         "alquimia": [
-            "images/backgrounds/alquimia_01_abandonada.png",
-            "images/backgrounds/alquimia_02_reforma.png",
-            "images/backgrounds/alquimia_03_completa.png",
+            "images/backgrounds/alquimia_01_abandonada.webp",
+            "images/backgrounds/alquimia_02_reforma.webp",
+            "images/backgrounds/alquimia_03_completa.webp",
         ],
 
         "ferreiro": [
-            "images/backgrounds/ferreiro_nivel_1_abandonado.png",
-            "images/backgrounds/ferreiro_nivel_2_reforma.png",
-            "images/backgrounds/ferreiro_nivel_3_completo.png",
+            "images/backgrounds/ferreiro_nivel_1_abandonado.webp",
+            "images/backgrounds/ferreiro_nivel_2_reforma.webp",
+            "images/backgrounds/ferreiro_nivel_3_completo.webp",
         ],
 
         "corredor_superior": [
-            "images/backgrounds/corredor_nivel_1.png",
-            "images/backgrounds/corredor_nivel_2.png",
-            "images/backgrounds/corredor_nivel_3.png",
+            "images/backgrounds/corredor_nivel_1.webp",
+            "images/backgrounds/corredor_nivel_2.webp",
+            "images/backgrounds/corredor_nivel_3.webp",
         ],
 
         "banheiro": [
-            "images/backgrounds/banheiro_nivel_1.png",
-            "images/backgrounds/banheiro_nivel_2.png",
-            "images/backgrounds/banheiro_nivel_3.png",
+            "images/backgrounds/banheiro_nivel_1.webp",
+            "images/backgrounds/banheiro_nivel_2.webp",
+            "images/backgrounds/banheiro_nivel_3.webp",
         ],
         "sala_refeicao": [
-            "images/backgrounds/salao_refeicao_nivel_1_abandonado.png",
-            "images/backgrounds/salao_refeicao_nivel_2_reforma.png",
-            "images/backgrounds/salao_refeicao_nivel_3_completo.png",
+            "images/backgrounds/salao_refeicao_nivel_1_abandonado.webp",
+            "images/backgrounds/salao_refeicao_nivel_2_reforma.webp",
+            "images/backgrounds/salao_refeicao_nivel_3_completo.webp",
         ],
         "destilaria": [
-            "images/backgrounds/destilaria_nivel_2.png",
+            "images/backgrounds/destilaria_nivel_2.webp",
 
-            "images/backgrounds/destilaria_nivel_3.png",
+            "images/backgrounds/destilaria_nivel_3.webp",
         ],
     }
 
@@ -172,15 +172,15 @@ init python:
     #   17:00 - 18:59 = evening
     #   19:00 - 05:59 = noite
     PADROES_CENARIOS_HORARIO_MD = {
-        "salao": "salao_principal_nivel_{nivel}_{periodo}.png",
-        "escritorio": "escritorio_nivel_{nivel}_{periodo}.png",
-        "cozinha": "cozinha_nv{nivel}_{periodo}.png",
-        "master_room": "master_room_nivel_{nivel}_{periodo}.png",
-        "hospedes": "quarto_hospedes_nivel_{nivel}_{periodo}.png",
-        "ferreiro": "ferreiro_nivel_{nivel}_{periodo}.png",
-        "corredor_superior": "corredor_nivel_{nivel}_{periodo}.png",
-        "banheiro": "banheiro_nivel_{nivel}_{periodo}.png",
-        "destilaria": "destilaria_nivel_{nivel}_{periodo}.png",
+        "salao": "salao_principal_nivel_{nivel}_{periodo}.webp",
+        "escritorio": "escritorio_nivel_{nivel}_{periodo}.webp",
+        "cozinha": "cozinha_nv{nivel}_{periodo}.webp",
+        "master_room": "master_room_nivel_{nivel}_{periodo}.webp",
+        "hospedes": "quarto_hospedes_nivel_{nivel}_{periodo}.webp",
+        "ferreiro": "ferreiro_nivel_{nivel}_{periodo}.webp",
+        "corredor_superior": "corredor_nivel_{nivel}_{periodo}.webp",
+        "banheiro": "banheiro_nivel_{nivel}_{periodo}.webp",
+        "destilaria": "destilaria_nivel_{nivel}_{periodo}.webp",
     }
 
 
@@ -212,17 +212,17 @@ init python:
 
         # Algumas areas (Alquimia e Armazem) mantem o nome original
         # e acrescentam somente o sufixo de horario.
-        if imagem_original.lower().endswith(".png"):
+        if imagem_original.lower().endswith(".webp"):
             candidatos.append(
-                imagem_original[:-4] + "_" + periodo + ".png"
+                imagem_original[:-5] + "_" + periodo + ".webp"
             )
 
         # Compatibilidade com nomes alternativos para fim da tarde.
         if periodo == "evening":
             candidatos += [
-                nome[:-12] + "_fim_da_tarde.png"
+                nome[:-13] + "_fim_da_tarde.webp"
                 for nome in candidatos
-                if nome.endswith("_evening.png")
+                if nome.endswith("_evening.webp")
             ]
 
         for candidato in candidatos:
@@ -275,18 +275,10 @@ init python:
             # (caso da mina) ou diretamente em backgrounds.
             # Primeiro tenta a versao do horario, depois a imagem base.
             for candidato in (
-                "images/backgrounds/exterior/{}_{}.png".format(nome, periodo),
-                "images/backgrounds/exterior/{}.png".format(nome),
-                "images/backgrounds/{}_{}.png".format(nome, periodo),
-                "images/backgrounds/{}.png".format(nome),
-                "images/backgrounds/exterior/{}_{}.jpg".format(nome, periodo),
-                "images/backgrounds/exterior/{}.jpg".format(nome),
-                "images/backgrounds/{}_{}.jpg".format(nome, periodo),
-                "images/backgrounds/{}.jpg".format(nome),
-                "images/backgrounds/exterior/{}_{}.jpeg".format(nome, periodo),
-                "images/backgrounds/exterior/{}.jpeg".format(nome),
-                "images/backgrounds/{}_{}.jpeg".format(nome, periodo),
-                "images/backgrounds/{}.jpeg".format(nome),
+                "images/backgrounds/exterior/{}_{}.webp".format(nome, periodo),
+                "images/backgrounds/exterior/{}.webp".format(nome),
+                "images/backgrounds/{}_{}.webp".format(nome, periodo),
+                "images/backgrounds/{}.webp".format(nome),
             ):
                 if renpy.loadable(candidato):
                     return candidato
