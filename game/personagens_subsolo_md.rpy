@@ -298,7 +298,7 @@ screen painel_personagens_subsolo_md():
                 size 40
                 color "#E9C477"
 
-            text "Escolha quem recebera o treinamento:":
+            text __("Escolha quem recebera o treinamento:"):
                 xalign 0.5
                 size 27
 
@@ -321,7 +321,7 @@ screen painel_personagens_subsolo_md():
                         text_size 26
                         action Function(subsolo_selecionar_personagem_md, personagem["id"])
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 28
                 action Hide("painel_personagens_subsolo_md")
