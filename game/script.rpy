@@ -1048,25 +1048,35 @@ label inicio_sandbox:
 
 
 # ==========================================
-# NAVEGAÇÃO VISUAL DA MANSÃO (SANDBOX)
+# NAVEGACAO VISUAL DA MANSAO (SANDBOX)
 # ==========================================
+
+# Tela passiva: o call screen suspende o script enquanto o jogador
+# interage com a HUD persistente e os menus de NPCs. Nao possui
+# Return(), timer nem botoes: nao pode encerrar a espera sozinho.
+screen md_mansao_aguardar_exploracao_md():
+    zorder -100
+    modal False
+    null width 1 height 1
+
 
 label menu_mansao:
 
     $ renpy.retain_after_load()
 
-    # A exploracao e uma tela persistente: nao deve usar call screen
-    # seguido de jump para esta mesma label. Isso pode criar um ciclo
-    # sem interacao e provocar "Possible infinite loop" no Ren'Py.
-    # O cenario permanece na camada master para continuar visivel com H.
+    # Cenario na master (continua visivel com H) e exploracao na
+    # camada screens. Ambos persistem durante os menus da cidade.
     show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
     show screen exploracao_salao
 
-    # Comando nativo do Ren'Py: cada "pause" cria uma interacao real.
-    # Ao clicar fora dos menus, apenas reinicia a espera; nunca cai
-    # na label visitar_escritorio nem usa pausa Python em ciclo rapido.
-    while True:
-        pause
+    # Sem while/pause: Ren'Py espera por uma interacao de tela.
+    # Ao contrario de uma pausa, um clique fora dos menus nao
+    # avanca o script nem cai na label visitar_escritorio.
+    call screen md_mansao_aguardar_exploracao_md
+
+    # Protecao: se alguma tela externa usar Return() por engano,
+    # reabre a exploracao em vez de continuar para visitar_escritorio.
+    jump menu_mansao
 
 
 label visitar_escritorio:
