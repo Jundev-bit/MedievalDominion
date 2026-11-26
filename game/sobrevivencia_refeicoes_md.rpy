@@ -82,6 +82,8 @@ init 4 python:
             s.vida_alaric = min(md_sobrevivencia_max_hp_md(), s.vida_alaric + max(1, s.vida_max_alaric * 15 // 100))
         elif dados["tipo"] == "mana":
             s.mana_alaric = min(md_sobrevivencia_max_mana_md(), s.mana_alaric + max(1, s.mana_max_alaric * 15 // 100))
+        # Trocar pratos nunca deixa a vida ou a mana acima dos novos limites.
+        md_sobrevivencia_atualizar_vida_md()
         renpy.notify("{}: +{}% em {} por 2 combates.".format(
             dados["nome"], dados["bonus"], dados["tipo"]
         ))
