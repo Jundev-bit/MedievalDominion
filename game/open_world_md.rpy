@@ -34,7 +34,7 @@ init python:
         "mapa_mundo": {
             "manha": "world_map_manha.png",
             "tarde": "world_map_tarde.png",
-            "evening": "world_map_evening.png",
+            "evening": "world_map_entardecer.png",
             "noite": "world_map_noite.png",
         },
         "taverna": {
