@@ -1186,8 +1186,10 @@ init python:
 
 
     def subsolo_etapa_cena_md(arquivo):
-        """Identifica inicio ou climax pelo nome do arquivo."""
-        return "climax" if "climax" in arquivo.rsplit("/", 1)[-1].lower() else "inicio"
+        """Identifica a etapa pelo nome do arquivo, inclusive em subpastas."""
+        nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()
+        partes = nome.replace("-", "_").split("_")
+        return "climax" if any(p in partes for p in ("climax", "final", "ending")) else "inicio"
 
 
     def subsolo_dialogos_cena_md(personagem_id, categoria, arquivo):
