@@ -130,7 +130,7 @@ init 2 python:
         combate["ctb_jogador"] = 0.0
         combate["fase"] = "carregando"
         combate["submenu"] = ""
-        if combate["inimigo"] <= 0:
+        if md_coliseu_alvo_validar_md(combate):
             md_ctb_concluir_vitoria_md()
         renpy.restart_interaction()
 
@@ -242,7 +242,7 @@ init 2 python:
 
     def md_ctb_turno_inimigo_extra_md(combate):
         """Escolhe o especial depois de N ataques comuns, sem RNG de frequencia."""
-        ident = combate["missao"]
+        ident = combate.get("inimigo_especial_id_md") or combate["missao"]
         if ident.startswith("encontro_zumbi"):
             classe, intervalo = "mordida", 2
         elif ident.startswith("encontro_lagarto"):
@@ -254,11 +254,12 @@ init 2 python:
         else:
             return None
 
-        contador = int(combate.get("ataques_inimigo_md", 0))
+        contadores = combate.setdefault("contadores_especiais_md", {})
+        contador = int(contadores.get(ident, 0))
         if contador >= intervalo:
-            combate["ataques_inimigo_md"] = 0
+            contadores[ident] = 0
             return classe
-        combate["ataques_inimigo_md"] = contador + 1
+        contadores[ident] = contador + 1
         return None
 
     def md_ctb_efeitos_inimigo_acao_md(combate):
