@@ -98,8 +98,7 @@ init 4 python:
             "mana_max": md_sobrevivencia_max_mana_md(),
             "inimigo": grupo[0]["vida"], "inimigo_max": grupo[0]["vida_max"],
             "ctb_jogador": 0.0, "ctb_inimigo": 0.0, "fase": "carregando",
-            "defendendo": False, "submenu": "", "anim_alaric": "idle",
-            "anim_alaric_tempo": 0.0, "resultado": "lutando",
+            "defendendo": False, "submenu": "", "resultado": "lutando",
             "ataques_inimigo_md": 0, "sangramento_md": False,
             "acido_md": False, "medo_turnos_md": 0, "efeitos_md": {},
             "mensagem": "Rank {} - luta {}/5. Derrote todos os adversarios!".format(
