@@ -4,6 +4,8 @@
 default md_ferimento_gravidade_md = 0
 default md_refeicao_ativa_md = ""
 default md_refeicao_combates_restantes_md = 0
+default md_pocao_temporaria_tipo_md = ""
+default md_pocao_temporaria_restantes_md = 0
 
 init 4 python:
     MD_REFEICOES_BUFF_MD = {
@@ -28,10 +30,11 @@ init 4 python:
 
     def md_refeicao_buff_md(tipo):
         s = renpy.store
-        if s.md_refeicao_combates_restantes_md < 1:
-            return 0
         dados = MD_REFEICOES_BUFF_MD.get(s.md_refeicao_ativa_md, {})
-        return dados.get("bonus", 0) if dados.get("tipo") == tipo else 0
+        comida = dados.get("bonus", 0) if s.md_refeicao_combates_restantes_md > 0 and dados.get("tipo") == tipo else 0
+        temporario = (15 if s.md_pocao_temporaria_restantes_md > 0
+                      and s.md_pocao_temporaria_tipo_md == tipo else 0)
+        return comida + temporario
 
     def md_sobrevivencia_max_hp_md():
         s = renpy.store
@@ -99,7 +102,27 @@ init 4 python:
                     dados["nome"], dados["bonus"], dados["tipo"],
                     s.md_refeicao_combates_restantes_md
                 ))
+        if s.md_pocao_temporaria_restantes_md > 0:
+            partes.append("Pocao temporaria +15% {} ({} combates)".format(
+                s.md_pocao_temporaria_tipo_md, s.md_pocao_temporaria_restantes_md
+            ))
         return " | ".join(partes)
+
+    def md_pocao_temporaria_ativar_md(tipo, combate):
+        s = renpy.store
+        if tipo not in ("vida", "mana"):
+            return
+        renpy.retain_after_load()
+        antes_hp = int(combate["jogador_max"])
+        antes_mp = int(combate["mana_max"])
+        s.md_pocao_temporaria_tipo_md = tipo
+        s.md_pocao_temporaria_restantes_md = 2
+        combate["jogador_max"] = md_sobrevivencia_max_hp_md()
+        combate["mana_max"] = md_sobrevivencia_max_mana_md()
+        combate["jogador"] = min(combate["jogador_max"], combate["jogador"] + max(0, combate["jogador_max"] - antes_hp))
+        combate["mana"] = min(combate["mana_max"], combate["mana"] + max(0, combate["mana_max"] - antes_mp))
+        s.vida_alaric = combate["jogador"]
+        s.mana_alaric = combate["mana"]
 
     def md_sobrevivencia_encerrar_combate_md(combate):
         if combate.get("buff_combate_contado_md"):
@@ -111,7 +134,12 @@ init 4 python:
             s.md_refeicao_combates_restantes_md -= 1
             if s.md_refeicao_combates_restantes_md <= 0:
                 s.md_refeicao_ativa_md = ""
-            md_sobrevivencia_atualizar_vida_md()
+        if s.md_pocao_temporaria_restantes_md > 0:
+            renpy.retain_after_load()
+            s.md_pocao_temporaria_restantes_md -= 1
+            if s.md_pocao_temporaria_restantes_md <= 0:
+                s.md_pocao_temporaria_tipo_md = ""
+        md_sobrevivencia_atualizar_vida_md()
 
     def md_ferimentos_derrota_md(combate):
         """Derrota: Alaric acorda ferido na mansao, sem game over."""
