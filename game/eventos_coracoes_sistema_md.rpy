@@ -81,6 +81,16 @@ init 3 python:
         else:
             atributo = npc + "_confianca"
             setattr(s, atributo, min(100, int(getattr(s, atributo, 0)) + 5))
+        # Atualiza a saudacao da conversa que permaneceu aberta atras
+        # do evento, sem precisar trocar de local ou fechar o menu.
+        tela = ("conversa_silas" if npc == "silas" else
+                "md_highbridge_conversa" if npc in ("laura", "sasha", "thokash", "valeria") else
+                "md_mira_loja_menu_global" if npc == "mira" else
+                "md_loja_especializada_menu")
+        if renpy.get_screen(tela):
+            renpy.set_screen_variable(
+                "fala", md_eventos_fala_md(npc, "saudacao"), screen=tela
+            )
         renpy.notify("Evento de {} concluido: coracao {}! +5 confianca.".format(
             MD_EVENTOS_NOMES_MD[npc], nivel
         ))
