@@ -137,7 +137,7 @@ screen painel_presentes_silas():
                 color "#E9C477"
                 xalign 0.5
 
-            text "Escolha um presente do seu inventário:":
+            text __("Escolha um presente do seu inventário:"):
                 size 25
                 color "#FFFFFF"
                 xalign 0.5
@@ -163,7 +163,7 @@ screen painel_presentes_silas():
                             item_id
                         )
 
-                    text "+{} Afinidade | +{} Confiança".format(
+                    text __("+{} Afinidade | +{} Confiança").format(
                         presente["afinidade"],
                         presente["confianca"]
                     ):
@@ -176,7 +176,7 @@ screen painel_presentes_silas():
                 color "#D9C7AD"
                 xalign 0.5
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 28
                 action Hide("painel_presentes_silas")
