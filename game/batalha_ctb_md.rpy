@@ -384,6 +384,7 @@ image md_ctb_alaric_idle_side_md = Movie(
     side_mask=True,
     size=(1920, 1080),
     loop=True,
+    start_image="images/battle/Alaric_Idle_FirstFrame.png",
     group="md_ctb_alaric"
 )
 
@@ -392,6 +393,7 @@ image md_ctb_alaric_attack_side_md = Movie(
     side_mask=True,
     size=(1920, 1080),
     loop=False,
+    start_image="images/battle/Alaric_Attack_FirstFrame.png",
     group="md_ctb_alaric"
 )
 
@@ -400,14 +402,16 @@ image md_ctb_alaric_idle_md = Movie(
     play="images/battle/Alaric_Idle_Transparent.webm",
     mask="images/battle/Alaric_Idle_Mask.webm",
     size=(1920, 1080),
-    loop=True
+    loop=True,
+    group="md_ctb_alaric_legacy"
 )
 
 image md_ctb_alaric_attack_md = Movie(
     play="images/battle/Alaric_Attack_Transparent.webm",
     mask="images/battle/Alaric_Attack_Mask.webm",
     size=(1920, 1080),
-    loop=False
+    loop=False,
+    group="md_ctb_alaric_legacy"
 )
 
 
