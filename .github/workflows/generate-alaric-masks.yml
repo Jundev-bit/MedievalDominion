@@ -43,16 +43,49 @@ jobs:
             ffprobe -v error -show_entries stream=codec_name,width,height \
               -of default=noprint_wrappers=1 "$output"
           done
+      - name: Generate single-stream side masks and transparent first frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd game/images/battle
+          for animation in Idle Attack; do
+            input="Alaric_${animation}_Transparent.webm"
+            output="Alaric_${animation}_SideMask.webm"
+            still="Alaric_${animation}_FirstFrame.png"
+
+            # A transparencia original do VP9 so e exposta com libvpx-vp9.
+            # Esquerda: cor 1920x1080. Direita: alfa em cinza 1920x1080.
+            # Uma unica decodificacao por quadro evita dessincronizar
+            # dois videos (o bug do retangulo preto piscando no CTB).
+            ffmpeg -y -v error -c:v libvpx-vp9 -i "$input" \
+              -filter_complex "[0:v]split=2[color][alpha];[color]format=yuv420p[left];[alpha]alphaextract,format=yuv420p[right];[left][right]hstack=inputs=2,format=yuv420p[v]" \
+              -map "[v]" -an -c:v libvpx-vp9 -b:v 0 -crf 30 \
+              -deadline good -cpu-used 4 -row-mt 1 "$output"
+
+            # Frame estatico para ocultar tela preta no carregamento do video.
+            ffmpeg -y -v error -c:v libvpx-vp9 -i "$input" \
+              -vf "format=rgba" -frames:v 1 "$still"
+            test -s "$output"
+            test -s "$still"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$output")" = "3840"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$output")" = "1080"
+          done
       - name: Commit masks to main game assets
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game/images/battle/Alaric_Idle_Mask.webm game/images/battle/Alaric_Attack_Mask.webm
+          git add \
+            game/images/battle/Alaric_Idle_Mask.webm \
+            game/images/battle/Alaric_Attack_Mask.webm \
+            game/images/battle/Alaric_Idle_SideMask.webm \
+            game/images/battle/Alaric_Attack_SideMask.webm \
+            game/images/battle/Alaric_Idle_FirstFrame.png \
+            game/images/battle/Alaric_Attack_FirstFrame.png
           if git diff --cached --quiet; then
             echo "Masks already up to date"
             exit 0
           fi
-          git commit -m "Generate alpha masks for Alaric battle animations"
+          git commit -m "Generate synchronized side masks for Alaric battle animations"
           git push origin HEAD:master
