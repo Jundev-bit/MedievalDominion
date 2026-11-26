@@ -3,6 +3,7 @@
 # Aco (4 coracoes) e obsidiana (5 coracoes) ficam como preview para versoes futuras.
 
 default md_receitas_lyra_adquiridas_md = {}
+default md_receitas_freya_adquiridas_md = {}
 
 init 4 python:
     # ID: (coracoes, nome, custo_ouro, dois ingredientes, poder, tipo)
@@ -47,6 +48,56 @@ init 4 python:
         renpy.retain_after_load()
         s.md_receitas_lyra_adquiridas_md[ident] = True
         renpy.notify("Receita desbloqueada na Alquimia: {}".format(nome))
+        renpy.restart_interaction()
+        return True
+
+    # Receitas de ferro sao compras permanentes. A espada longa
+    # de ferro/aco nao e liberada: requer materiais de versao futura.
+    MD_FREYA_RECEITAS_FERRO_MD = {
+        "espada_ferro": (3, 1200),
+        "elmo_ferro": (3, 950),
+        "peitoral_ferro": (3, 1450),
+    }
+
+    def md_forja_receita_disponivel_md(projeto_id):
+        """Cobre liberado desde o inicio; ferro exige receita comprada."""
+        if projeto_id not in RECEITAS_FORJA_MD:
+            return False
+        if projeto_id in MD_FREYA_RECEITAS_FERRO_MD:
+            return bool(renpy.store.md_receitas_freya_adquiridas_md.get(projeto_id, False))
+        # Todos os projetos iniciais de cobre consomem somente cobre.
+        if projeto_id in (
+            "espada_cobre", "espada_longa_cobre_ferro", "machado_cobre_ferro",
+            "capacete_cobre_ferro", "peitoral_cobre_ferro", "botas_cobre_ferro"
+        ):
+            return True
+        return False
+
+    def md_forja_projetos_disponiveis_md():
+        return [
+            projeto_id for projeto_id in RECEITAS_FORJA_MD
+            if projeto_id in CATALOGO_EQUIPAMENTOS
+            and md_forja_receita_disponivel_md(projeto_id)
+        ]
+
+    def md_freya_comprar_receita_md(projeto_id):
+        dados = MD_FREYA_RECEITAS_FERRO_MD.get(projeto_id)
+        s = renpy.store
+        if not dados or s.comodo_atual != "ferreiro_cidade":
+            return False
+        requisito, preco = dados
+        if s.freya_coracoes < requisito:
+            renpy.notify("Voce precisa de {} coracoes com Freya.".format(requisito))
+            return False
+        if md_forja_receita_disponivel_md(projeto_id):
+            renpy.notify("Receita ja adquirida.")
+            return False
+        if not gastar_ouro(preco, "Receita de Freya: " + CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]):
+            renpy.notify("Ouro insuficiente.")
+            return False
+        renpy.retain_after_load()
+        s.md_receitas_freya_adquiridas_md[projeto_id] = True
+        renpy.notify("Receita de forja liberada: {}".format(CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]))
         renpy.restart_interaction()
         return True
 
@@ -98,3 +149,34 @@ screen md_loja_lyra_receitas_md():
                 xalign 0.5
                 action [Hide("md_loja_lyra_receitas_md"), Show("md_loja_especializada_menu", loja="lyra")]
     key "K_ESCAPE" action [Hide("md_loja_lyra_receitas_md"), Show("md_loja_especializada_menu", loja="lyra")]
+
+screen md_loja_freya_receitas_md():
+    modal True
+    zorder 260
+    add Solid("#000000C8")
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 1090
+        background Solid("#251018F5")
+        padding (35, 30)
+        vbox:
+            spacing 18
+            text __("RECEITAS DE FREYA") size 38 xalign 0.5 color "#E9C477"
+            text __("Coracoes: {}/5 | Ouro: {}").format(freya_coracoes, formatar_ouro(ouro)) size 25
+            text __("Cobre: receitas iniciais liberadas.") size 23
+            for projeto_id, dados in MD_FREYA_RECEITAS_FERRO_MD.items():
+                $ coracoes, preco = dados
+                $ comprada = md_forja_receita_disponivel_md(projeto_id)
+                textbutton "{} | {} coracoes | {} ouro{}".format(
+                    __(CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]), coracoes, preco,
+                    __(" | Comprada") if comprada else ""
+                ):
+                    text_size 24
+                    sensitive (not comprada and freya_coracoes >= coracoes and ouro >= preco)
+                    action Function(md_freya_comprar_receita_md, projeto_id)
+            text __("Aco (4 coracoes) e Obsidiana (5 coracoes): em futuras versoes.") size 22 color "#E9C477"
+            textbutton __("Voltar"):
+                xalign 0.5
+                action [Hide("md_loja_freya_receitas_md"), Show("md_loja_especializada_menu", loja="freya")]
+    key "K_ESCAPE" action [Hide("md_loja_freya_receitas_md"), Show("md_loja_especializada_menu", loja="freya")]
