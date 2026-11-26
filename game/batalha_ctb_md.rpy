@@ -379,9 +379,9 @@ screen md_ctb_combate_md():
                 color "#FFF0C4"
 
         if arte_inimigo:
-            add Transform(arte_inimigo, xysize=(480, 360), fit="contain"):
+            add Transform(arte_inimigo, xysize=(850, 500), fit="contain"):
                 xpos 1190
-                ypos 470
+                ypos 300
         else:
             text nome_inimigo:
                 xpos 1240
