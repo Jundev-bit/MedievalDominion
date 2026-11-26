@@ -1062,12 +1062,11 @@ label menu_mansao:
     show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
     show screen exploracao_salao
 
-    # A pausa pode terminar ao clicar ou fechar uma tela modal.
-    # Mantemos a exploracao neste ponto para NUNCA cair por acidente
-    # na proxima label (visitar_escritorio) ao fechar menus de NPC.
-    # Cada pausa gera uma interacao real; nao existe salto recursivo.
+    # Comando nativo do Ren'Py: cada "pause" cria uma interacao real.
+    # Ao clicar fora dos menus, apenas reinicia a espera; nunca cai
+    # na label visitar_escritorio nem usa pausa Python em ciclo rapido.
     while True:
-        $ renpy.pause(hard=True)
+        pause
 
 
 label visitar_escritorio:
