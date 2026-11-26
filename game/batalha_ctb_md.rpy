@@ -623,7 +623,8 @@ screen md_ctb_combate_md():
                             bold True
                             color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
 
-                        textbutton "Voltar ao cenario":
+                        # Derrota sempre retorna a mansao, vitoria ao local atual.
+                        textbutton ("Voltar à mansão" if c["resultado"] == "derrota" else "Voltar ao cenario"):
                             text_size 27
                             action Function(md_ctb_sair_md)
 
@@ -718,7 +719,12 @@ screen md_ctb_combate_md():
                         text_size 21
                         action Function(md_ctb_sair_md)
 
-        if c["resultado"] == "lutando" or c.get("anim_alaric") == "attack":
+        # A derrota nao exige clique: apos mostrar o resultado, encerra o
+        # combate e chama md_ferimentos_derrota_md uma unica vez.
+        # Abrange tanto dano do inimigo quanto derrota por sangramento.
+        if c["resultado"] == "derrota":
+            timer 1.2 action Function(md_ctb_sair_md)
+        elif c["resultado"] == "lutando" or c.get("anim_alaric") == "attack":
             timer 0.1 repeat True action Function(md_ctb_tick_md)
 
     key "K_ESCAPE" action Function(md_ctb_sair_md)
