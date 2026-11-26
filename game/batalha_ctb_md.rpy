@@ -1,23 +1,14 @@
 # -*- coding: utf-8 -*-
-# Medieval Dominion - Batalha CTB v0.1 (Alaric animado e inimigos estaticos).
+# Medieval Dominion - Batalha CTB v0.1 (Alaric e inimigos estaticos).
 # Cenario e sprites usam a resolucao virtual 1920x1080.
 # Coloque as artes em game/images/battle/; ha fallback se ausentes.
 
 init 2 python:
 
     MD_CTB_CUSTO_ESPECIAL_MD = 12
-    # Os videos de ataque e espera possuem 94 quadros a 24 fps (3,917 s).
-    MD_CTB_TEMPO_ATAQUE_ALARIC_MD = 94.0 / 24.0
-
-    MD_CTB_VIDEO_ALARIC_IDLE_MD = "images/battle/Alaric_Idle_Transparent.webm"
-    MD_CTB_VIDEO_ALARIC_ATTACK_MD = "images/battle/Alaric_Attack_Transparent.webm"
-    MD_CTB_MASK_ALARIC_IDLE_MD = "images/battle/Alaric_Idle_Mask.webm"
-    MD_CTB_MASK_ALARIC_ATTACK_MD = "images/battle/Alaric_Attack_Mask.webm"
-    MD_CTB_SIDE_ALARIC_IDLE_MD = "images/battle/Alaric_Idle_SideMask.webm"
-    MD_CTB_SIDE_ALARIC_ATTACK_MD = "images/battle/Alaric_Attack_SideMask.webm"
 
     MD_CTB_SPRITES_MD = {
-        "alaric": "images/battle/alaric_estatico.png",
+        "alaric": "images/battle/Alaric_atk.png",
         "laura_lobo": "images/battle/lobo_estatico.png",
         "laura_javali": "images/battle/javali_estatico.png",
         "laura_urso": "images/battle/urso_estatico.png",
@@ -48,30 +39,6 @@ init 2 python:
         if caminho and renpy.loadable(caminho):
             return caminho
         return None
-
-
-    def md_ctb_arte_alaric_md(combate):
-        """Um video side-mask por animacao; fallback nas mascaras anteriores."""
-        # Escolher uma estrategia para AMBOS os estados impede misturar
-        # decodificadores diferentes durante a troca de Idle/Attack.
-        side_pronto = (
-            renpy.loadable(MD_CTB_SIDE_ALARIC_IDLE_MD)
-            and renpy.loadable(MD_CTB_SIDE_ALARIC_ATTACK_MD)
-        )
-        ataque = combate.get("anim_alaric") == "attack"
-        if side_pronto:
-            return ("md_ctb_alaric_attack_side_md" if ataque
-                    else "md_ctb_alaric_idle_side_md")
-
-        # Salvamentos/instalacoes anteriores continuam funcionando caso a
-        # workflow do GitHub ainda nao tenha gerado os novos arquivos.
-        if (ataque and renpy.loadable(MD_CTB_VIDEO_ALARIC_ATTACK_MD)
-                and renpy.loadable(MD_CTB_MASK_ALARIC_ATTACK_MD)):
-            return "md_ctb_alaric_attack_md"
-        if (renpy.loadable(MD_CTB_VIDEO_ALARIC_IDLE_MD)
-                and renpy.loadable(MD_CTB_MASK_ALARIC_IDLE_MD)):
-            return "md_ctb_alaric_idle_md"
-        return md_ctb_sprite_md("alaric")
 
 
     def md_ctb_iniciar_md(missao_id):
@@ -115,8 +82,6 @@ init 2 python:
             "fase": "carregando",
             "defendendo": False,
             "submenu": "",
-            "anim_alaric": "idle",
-            "anim_alaric_tempo": 0.0,
             "ataques_inimigo_md": 0,
             "sangramento_md": False,
             "acido_md": False,
@@ -136,12 +101,6 @@ init 2 python:
         c = s.md_combate_diario_md
         if not c:
             return
-
-        # Atualiza a animacao mesmo se a batalha terminou com o golpe vencedor.
-        if c.get("anim_alaric") == "attack":
-            c["anim_alaric_tempo"] = max(0.0, c.get("anim_alaric_tempo", 0.0) - 0.1)
-            if c["anim_alaric_tempo"] <= 0.0:
-                c["anim_alaric"] = "idle"
 
         if c.get("resultado") != "lutando" or c.get("fase") != "carregando":
             return
@@ -391,45 +350,6 @@ init 2 python:
         renpy.restart_interaction()
 
 
-# Novo metodo: quadro colorido + mascara no mesmo WebM, sem descompasso.
-# Arquivos gerados automaticamente pela workflow do repositorio.
-# size=(1920,1080) preserva EXATAMENTE o tamanho logico anterior.
-image md_ctb_alaric_idle_side_md = Movie(
-    play="images/battle/Alaric_Idle_SideMask.webm",
-    side_mask=True,
-    size=(1920, 1080),
-    loop=True,
-    start_image="images/battle/Alaric_Idle_FirstFrame.png",
-    group="md_ctb_alaric"
-)
-
-image md_ctb_alaric_attack_side_md = Movie(
-    play="images/battle/Alaric_Attack_SideMask.webm",
-    side_mask=True,
-    size=(1920, 1080),
-    loop=False,
-    start_image="images/battle/Alaric_Attack_FirstFrame.png",
-    group="md_ctb_alaric"
-)
-
-# Compatibilidade com videos e mascaras separados de versoes anteriores.
-image md_ctb_alaric_idle_md = Movie(
-    play="images/battle/Alaric_Idle_Transparent.webm",
-    mask="images/battle/Alaric_Idle_Mask.webm",
-    size=(1920, 1080),
-    loop=True,
-    group="md_ctb_alaric_legacy"
-)
-
-image md_ctb_alaric_attack_md = Movie(
-    play="images/battle/Alaric_Attack_Transparent.webm",
-    mask="images/battle/Alaric_Attack_Mask.webm",
-    size=(1920, 1080),
-    loop=False,
-    group="md_ctb_alaric_legacy"
-)
-
-
 screen md_ctb_combate_md():
     modal True
     zorder 280
@@ -438,7 +358,7 @@ screen md_ctb_combate_md():
 
     if c:
         $ missao_id = c["missao"]
-        $ arte_alaric = md_ctb_arte_alaric_md(c)
+        $ arte_alaric = md_ctb_sprite_md("alaric")
         $ arte_inimigo = md_ctb_sprite_md(missao_id)
         $ nome_inimigo = MD_COMBATES_INIMIGOS_MD[missao_id][3]
 
@@ -447,16 +367,9 @@ screen md_ctb_combate_md():
         # Camada leve para tornar barras e personagens mais legiveis.
         add Solid("#06081025")
 
-        # Alaric animado ocupa o quadro 16:9; tamanho maior compensa margens
-        # transparentes do video. O sprite estatico mantem o ajuste antigo.
-        if arte_alaric in (
-                "md_ctb_alaric_idle_md", "md_ctb_alaric_attack_md",
-                "md_ctb_alaric_idle_side_md", "md_ctb_alaric_attack_side_md"
-        ):
-            add Transform(arte_alaric, xysize=(850, 500), fit="contain"):
-                xpos -40
-                ypos 330
-        elif arte_alaric:
+        # Um unico PNG fixo para todas as acoes de Alaric.
+        # Mantem o tamanho/posicao da antiga alternativa estatica.
+        if arte_alaric:
             add Transform(arte_alaric, xysize=(440, 500), fit="contain"):
                 xpos 210
                 ypos 330
@@ -724,7 +637,7 @@ screen md_ctb_combate_md():
         # Abrange tanto dano do inimigo quanto derrota por sangramento.
         if c["resultado"] == "derrota":
             timer 1.2 action Function(md_ctb_sair_md)
-        elif c["resultado"] == "lutando" or c.get("anim_alaric") == "attack":
+        elif c["resultado"] == "lutando":
             timer 0.1 repeat True action Function(md_ctb_tick_md)
 
     key "K_ESCAPE" action Function(md_ctb_sair_md)
