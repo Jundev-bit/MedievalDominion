@@ -62,6 +62,9 @@ init python:
 
         avancar_tempo(minutos_dormindo)
 
+        # Descanso restaura vida e mana ate seus maximos efetivos.
+        # Ferimentos de derrota exigem tratamento na igreja.
+        md_sobrevivencia_atualizar_vida_md(curar=True)
         concluir_reformas()
 
         renpy.notify(
