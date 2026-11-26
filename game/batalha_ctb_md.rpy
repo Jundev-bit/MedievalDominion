@@ -88,10 +88,10 @@ init 2 python:
         renpy.retain_after_load()
         s.md_combate_diario_md = {
             "missao": missao_id,
-            "jogador": max(1, int(s.vida_alaric)),
-            "jogador_max": max(1, int(s.vida_max_alaric)),
-            "mana": max(0, int(s.mana_alaric)),
-            "mana_max": max(1, int(s.mana_max_alaric)),
+            "jogador": max(1, min(int(s.vida_alaric), md_sobrevivencia_max_hp_md())),
+            "jogador_max": md_sobrevivencia_max_hp_md(),
+            "mana": max(0, min(int(s.mana_alaric), md_sobrevivencia_max_mana_md())),
+            "mana_max": md_sobrevivencia_max_mana_md(),
             "inimigo": int(inimigo[0]),
             "inimigo_max": int(inimigo[0]),
             "ctb_jogador": 0.0,
