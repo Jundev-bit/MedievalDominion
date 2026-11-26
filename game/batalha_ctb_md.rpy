@@ -340,9 +340,16 @@ init 2 python:
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
         if combate is not None or pendente is not None:
             renpy.retain_after_load()
+        captura_pendente = (combate or {}).get("captura_pendente_md")
+        if combate and combate.get("resultado") in ("vitoria", "derrota"):
+            md_sobrevivencia_encerrar_combate_md(combate)
         s.md_combate_diario_md = None
         s.md_encontro_pendente_md = None
         renpy.hide_screen("md_ctb_combate_md")
+        if combate and combate.get("resultado") == "derrota":
+            md_ferimentos_derrota_md(combate)
+        if captura_pendente:
+            renpy.show_screen("md_prisao_oferta_captura_md", inimigo_id=captura_pendente)
         if venceu_encontro:
             md_encontro_resolver_pendente_md(pendente)
         renpy.restart_interaction()
