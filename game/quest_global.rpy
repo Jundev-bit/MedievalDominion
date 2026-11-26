@@ -140,6 +140,8 @@ init python:
     def quest_progresso_atual_mc(quest_id):
 
         if CATALOGO_QUESTS_MC.get(quest_id, {}).get("missao_diaria_md", False):
+            if CATALOGO_QUESTS_MC[quest_id].get("npc_missao_md") == "laura":
+                return md_missoes_carnes_md(quest_id)
             return 1 if quest_estado_mc(quest_id) in ("pronta_entrega", "concluida") else 0
 
         dados = progresso_quests_mc.get(quest_id, {})
