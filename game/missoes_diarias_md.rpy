@@ -96,6 +96,30 @@ init 1 python:
             return "disponivel"
         return dado.get("estado", "disponivel")
 
+    def md_missoes_carnes_md(missao_id):
+        """Contagem virtual (nao ocupa inventario)."""
+        dado = renpy.store.md_missoes_diarias_md.get(missao_id, {})
+        if dado.get("dia") != renpy.store.dia_atual:
+            return 0
+        return min(5, max(0, int(dado.get("carnes", 0))))
+
+
+    def md_missoes_registrar_carnes_md(missao_id):
+        """Uma vitoria de caca concede de 1 a 3 carnes apenas ao tracker."""
+        s = renpy.store
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {})
+        if not quest.get("carnes_meta") or md_missoes_estado_md(missao_id) != "andamento":
+            return None
+        renpy.retain_after_load()
+        estado = s.md_missoes_diarias_md[missao_id]
+        quantidade = renpy.random.randint(1, 3)
+        meta = int(quest["carnes_meta"])
+        estado["carnes"] = min(meta, int(estado.get("carnes", 0)) + quantidade)
+        if estado["carnes"] >= meta:
+            estado["estado"] = "pronta"
+        return quantidade, estado["carnes"], meta
+
+
     def md_missoes_estado_texto_md(missao_id):
         return {
             "disponivel": "Disponivel hoje",
