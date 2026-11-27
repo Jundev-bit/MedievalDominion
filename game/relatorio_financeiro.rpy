@@ -10,29 +10,19 @@
 
 screen botao_relatorio_financeiro_md():
 
-    textbutton __("Relatório Financeiro"):
+    imagebutton:
+        idle Transform("images/ui/hud/livro_relatorio.png", zoom=0.1)
+        hover Transform("images/ui/hud/livro_relatorio.png", zoom=0.12)
 
-        xpos 960
+        xpos 1150
         ypos 620
 
         xanchor 0.5
         yanchor 0.5
 
-        xsize 330
-        ysize 65
-
-        background Solid("#572131")
-        hover_background Solid("#86503A")
-
-        text_size 27
-        text_color "#F4D9A0"
-
-        text_xalign 0.5
-        text_yalign 0.5
-
         action Show("painel_relatorio_financeiro_md")
 
-        tooltip "Consultar as finanças da mansão"
+        tooltip "View mansion finances"
 
 
 # ==========================================
