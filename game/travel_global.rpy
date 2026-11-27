@@ -131,6 +131,7 @@ screen menu_navegacao_mansao():
     # ACOES DO QUARTO PRINCIPAL
     elif comodo_atual == "master_room":
 
+        use md_botao_tutorial_md
         use barra_acao_master("Dormir", "painel_dormir_master", 0)
 
         use barra_acao_master("Chamar NPC", "painel_chamar_npc_master", 1)

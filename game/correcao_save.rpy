@@ -68,6 +68,7 @@ label after_load:
     # FECHAR RELATORIO FINANCEIRO
 
     hide screen painel_relatorio_financeiro_md
+    hide screen md_tutorial_master_md
 
     # FECHAR MODAL DO BANHEIRO
 
