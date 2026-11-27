@@ -17,8 +17,10 @@ init python:
 
     def subsolo_imagem_quarto_md(personagem):
         """Procura retratos em images/slaves, com fallback entre nomes."""
-        nome = personagem.get("imagem", "")
-        ident = str(personagem.get("id", ""))
+        if not personagem:
+            return None
+        nome = str(personagem.get("imagem") or "").replace("\\", "/").strip()
+        ident = str(personagem.get("id", "")).strip().lower().replace(" ", "_")
         candidatos = []
 
         if nome:
@@ -28,6 +30,12 @@ init python:
                 candidatos.append("images/" + nome)
             else:
                 candidatos.append("images/slaves/" + nome)
+                candidatos.append("images/slave/" + nome)
+
+        # Prefer the exact path discovered in either supported rank layout.
+        for pessoa_id, _, caminho, rank in subsolo_catalogo_retratos_md():
+            if pessoa_id == ident and renpy.loadable(caminho):
+                return caminho
 
         # A Nami foi renomeada de download.jfif para Nami.jfif.
         if ident == "nami":
@@ -42,9 +50,6 @@ init python:
 
         for caminho in candidatos:
             if renpy.loadable(caminho):
-                return caminho
-        for pessoa_id, _, caminho, rank in subsolo_catalogo_retratos_md():
-            if pessoa_id == ident.lower():
                 return caminho
         return None
 

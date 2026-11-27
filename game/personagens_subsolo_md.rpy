@@ -50,13 +50,19 @@ init python:
             partes = arquivo.split("/")
             if len(partes) not in (3, 4) or partes[0] != "images" or partes[1] not in ("slave", "slaves"):
                 continue
-            rank = partes[2].upper() if len(partes) == 4 else "F"
+            rank = "F"
+            if len(partes) == 4:
+                rank = partes[2].strip().upper().replace("_", " ").replace("-", " ")
+                if rank.startswith("RANK"):
+                    rank = rank[4:].strip()
             if rank not in SUBSOLO_PRECOS_RANK_MD or "." not in partes[-1]:
                 continue
             nome, ext = partes[-1].rsplit(".", 1)
             extensao = "." + ext.lower()
             ident = nome.strip().lower().replace(" ", "_")
             if extensao not in extensoes or not ident or ident in ("download", "retrato", "thumbnail", "thumb"):
+                continue
+            if not renpy.loadable(arquivo):
                 continue
             prioridade = (0 if len(partes) == 4 else 1, extensoes[extensao], arquivo)
             candidato = (prioridade, nome.replace("_", " "), arquivo, rank)
