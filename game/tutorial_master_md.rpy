@@ -247,12 +247,12 @@ init python:
                 "Open Quest when talking to an NPC. Accept available tasks and track objectives in the HUD journal."
             ],
             [
-                "O limite geral é de 5 missões ativas. Entregue materiais, conclua objetivos e volte ao NPC quando necessário para receber recompensas.",
-                "The general limit is 5 active quests. Deliver materials, complete objectives and return to the NPC when required to claim rewards."
+                "O limite global é de 5 missões aceitas, incluindo contratos de organizações e encomendas de Rona. Todas aparecem no diário. Conclua e entregue uma missão para liberar uma vaga.",
+                "The global limit is 5 accepted quests, including organization contracts and Rona's orders. All appear in the journal. Complete and turn in a quest to free a slot."
             ],
             [
-                "As tarefas diárias se renovam a cada dia e só podem ser concluídas uma vez por dia. Missões de coração seguem seus próprios requisitos.",
-                "Daily tasks refresh each day and can only be completed once per day. Heart quests have their own requirements."
+                "As missões aceitas da taverna, coliseu e guilda mantêm o progresso ao dormir. A Casa Aristocrata mantém suas ofertas e materiais. Apenas o resgate da igreja deve ser concluído e entregue antes da meia-noite.",
+                "Accepted tavern, coliseum and guild quests retain progress after sleeping. The Aristocratic House retains its offers and materials. Only church rescues must be completed and turned in before midnight."
             ]
         ]
     ],

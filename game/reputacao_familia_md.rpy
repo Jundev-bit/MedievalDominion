@@ -141,7 +141,8 @@ init python:
         s = renpy.store
         receita = RECEITAS_DESTILARIA_MD.get(bebida_id)
         qtd = REPUTACAO_LOTE_NOBRE_MD
-        if not receita or not reputacao_nobre_disponivel_md():
+        chave = "nobre_bebida_" + bebida_id
+        if not receita or not negocio_ativo_md("bebidas") or not s.md_quest_entregas_ativas_md.get(chave):
             return False
         if s.comodo_atual != "casa_aristocrata" or not renpy.get_screen("md_missoes_npc_md"):
             return False
@@ -151,6 +152,7 @@ init python:
         renpy.retain_after_load()
         s.destilaria_estoque_md[bebida_id] = estoque - qtd
         s.reputacao_lote_nobre_dia_md = s.dia_atual
+        s.md_quest_entregas_ativas_md.pop(chave, None)
         ganhar_ouro(qtd * receita["preco"], reputacao_texto_md("Encomenda de nobres", "Noble order"))
         reputacao_ganhar_xp_md("lote_nobre")
         renpy.restart_interaction()
@@ -270,20 +272,27 @@ screen md_reputacao_contratos_npc_md(npc):
                     size 27
                     bold True
                     color "#E9C477"
-                text reputacao_texto_md("Venda 10 bebidas de uma receita do estoque comercial antes do fechamento diário. Um lote por dia.", "Sell 10 drinks of one recipe from commercial stock before the daily closing. One lot per day."):
+                text reputacao_texto_md("Aceite uma encomenda de 10 bebidas. Ela permanece ativa até a entrega. Uma encomenda concluída por dia.", "Accept an order for 10 drinks. It stays active until delivery. One completed order per day."):
                     size 22
                     xmaximum 880
                 if not negocio_ativo_md("bebidas"):
                     text reputacao_texto_md("Desbloqueie a destilaria.", "Unlock the distillery."):
                         size 23
-                elif not reputacao_nobre_disponivel_md():
-                    text reputacao_texto_md("Encomenda de hoje concluída.", "Today's order completed."):
-                        size 23
-                        color "#92D28C"
                 else:
                     for bebida_id, receita in RECEITAS_DESTILARIA_MD.items():
+                        $ chave = "nobre_bebida_" + bebida_id
                         $ estoque = destilaria_estoque_md.get(bebida_id, 0)
-                        textbutton "{} | {}/10 | {} gold | +{} XP".format(__(receita["nome"]), estoque, REPUTACAO_LOTE_NOBRE_MD * receita["preco"], REPUTACAO_RECOMPENSAS_MD["lote_nobre"]):
-                            text_size 22
-                            sensitive estoque >= REPUTACAO_LOTE_NOBRE_MD
-                            action Function(reputacao_vender_lote_nobre_md, bebida_id)
+                        if not md_quest_bebida_ativa_md() or md_quest_entregas_ativas_md.get(chave):
+                            text "{} | {}/10 | {} gold | +{} XP".format(__(receita["nome"]), estoque, REPUTACAO_LOTE_NOBRE_MD * receita["preco"], REPUTACAO_RECOMPENSAS_MD["lote_nobre"]):
+                                size 22
+                            if md_quest_entregas_ativas_md.get(chave):
+                                textbutton reputacao_texto_md("Entregar lote", "Deliver order"):
+                                    sensitive estoque >= REPUTACAO_LOTE_NOBRE_MD
+                                    action Function(reputacao_vender_lote_nobre_md, bebida_id)
+                            elif reputacao_nobre_disponivel_md():
+                                textbutton reputacao_texto_md("Aceitar encomenda", "Accept order"):
+                                    action Function(md_quest_aceitar_entrega_md, chave)
+                    if not md_quest_bebida_ativa_md() and not reputacao_nobre_disponivel_md():
+                        text reputacao_texto_md("Encomenda de hoje concluída.", "Today's order completed."):
+                            size 23
+                            color "#92D28C"
