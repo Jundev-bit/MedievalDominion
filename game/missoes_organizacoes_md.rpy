@@ -1,0 +1,244 @@
+# -*- coding: utf-8 -*-
+# Organization missions; weekly, persist across days and saves.
+default md_org_missoes_md = {}
+default md_org_minerios_vendidos_md = {}
+
+init 6 python:
+    MD_ORGANIZACAO_NPCS_MD = ("nocturna", "scarlett", "sword_maiden", "rona")
+    MD_ORG_INIMIGOS_NOMES_MD = {
+        "encontro_orc_m": ("Orc masculino", "Male Orc"),
+        "encontro_orc_f": ("Orc feminina", "Female Orc"),
+        "encontro_lagarto_m": ("Lagarto masculino", "Male Lizard"),
+        "encontro_lagarto_f": ("Lagarto feminina", "Female Lizard"),
+        "encontro_zumbi_m": ("Zumbi masculino", "Male Zombie"),
+        "encontro_zumbi_f": ("Zumbi feminina", "Female Zombie"),
+        "encontro_fantasma_m": ("Fantasma masculino", "Male Ghost"),
+        "encontro_fantasma_f": ("Fantasma feminina", "Female Ghost"),
+    }
+    # Percentage per successful sparkle: 12% ruby, 8% emerald, 5% gold.
+    # Remaining 75% gives the original resource.
+    MD_ORG_MINERIOS_MD = {
+        "ruby_md": ("Rubi", "Ruby", 12, 350),
+        "esmeralda_md": ("Esmeralda", "Emerald", 8, 500),
+        "minerio_ouro_md": ("Minério de ouro", "Gold Ore", 5, 700),
+    }
+    for ident, (pt, en, chance, preco) in MD_ORG_MINERIOS_MD.items():
+        ITENS_INVENTARIO[ident] = {
+            "nome": pt, "curto": pt,
+            "descricao": "Rare mineral / Minério precioso",
+            "utilidade": "Noble orders / Encomendas de nobres",
+            "categoria": "Material",
+        }
+        IMAGENS_ITENS[ident] = Text(en, size=18, color="#E9C477")
+
+    def md_organizacao_inimigo_nome_md(ident):
+        pt, en = MD_ORG_INIMIGOS_NOMES_MD.get(ident, (ident, ident))
+        return reputacao_texto_md(pt, en)
+
+    def md_organizacao_minerio_nome_md(ident):
+        pt, en, chance, preco = MD_ORG_MINERIOS_MD[ident]
+        return reputacao_texto_md(pt, en)
+
+    def md_organizacao_minerio_raro_md():
+        sorte = renpy.random.randint(1, 100)
+        for ident, dados in MD_ORG_MINERIOS_MD.items():
+            sorte -= dados[2]
+            if sorte <= 0:
+                return ident
+        return None
+
+    def md_org_missao_atual_md(tipo):
+        dado = renpy.store.md_org_missoes_md.get(tipo, {})
+        if dado.get("estado") in ("ativa", "pronta") or dado.get("semana") == reputacao_semana_md():
+            return dado
+        return {}
+
+    def md_org_aceitar_md(tipo):
+        s = renpy.store
+        if md_org_missao_atual_md(tipo):
+            return
+        local = "guilda_assassinos" if tipo == "guilda" else "igreja"
+        if s.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
+            return
+        renpy.retain_after_load()
+        dado = {"estado": "ativa", "semana": reputacao_semana_md(), "progresso": 0}
+        if tipo == "guilda":
+            dado["alvo"] = renpy.random.choice(tuple(MD_ORG_INIMIGOS_NOMES_MD))
+        else:
+            dado["local"] = renpy.random.choice(("floresta_fundo_abyss", "mina_abyss_4"))
+        s.md_org_missoes_md[tipo] = dado
+        renpy.restart_interaction()
+
+    def md_organizacao_registrar_abate_md(ident):
+        dado = md_org_missao_atual_md("guilda")
+        if dado.get("estado") != "ativa" or dado.get("alvo") != ident:
+            return
+        renpy.retain_after_load()
+        dado["progresso"] = min(3, dado["progresso"] + 1)
+        if dado["progresso"] >= 3:
+            dado["estado"] = "pronta"
+        renpy.notify(reputacao_texto_md("Contrato da guilda: {}/3", "Guild contract: {}/3").format(dado["progresso"]))
+
+    def md_org_entregar_md(tipo):
+        dado = md_org_missao_atual_md(tipo)
+        local = "guilda_assassinos" if tipo == "guilda" else "igreja"
+        if dado.get("estado") != "pronta" or renpy.store.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
+            return
+        renpy.retain_after_load()
+        dado["estado"] = "concluida"
+        dado["semana"] = reputacao_semana_md()
+        ganhar_ouro(350 if tipo == "guilda" else 250, reputacao_texto_md("Missão de organização", "Organization mission"))
+        reputacao_ganhar_xp_md("organizacao")
+        renpy.restart_interaction()
+
+    def md_org_vender_minerio_md(ident):
+        s = renpy.store
+        if ident not in MD_ORG_MINERIOS_MD or s.comodo_atual != "casa_aristocrata" or not renpy.get_screen("md_missoes_npc_md"):
+            return
+        if s.md_org_minerios_vendidos_md.get(ident) == reputacao_semana_md() or not remover_item(ident, 1):
+            return
+        renpy.retain_after_load()
+        s.md_org_minerios_vendidos_md[ident] = reputacao_semana_md()
+        ganhar_ouro(MD_ORG_MINERIOS_MD[ident][3], reputacao_texto_md("Venda de minério precioso", "Precious mineral sale"))
+        reputacao_ganhar_xp_md("lote_nobre")
+        renpy.restart_interaction()
+
+    def md_org_local_nome_md(local):
+        return reputacao_texto_md("Último mapa da floresta", "Final forest map") if local == "floresta_fundo_abyss" else reputacao_texto_md("Último mapa da mina", "Final mine map")
+
+    def md_org_resgate_disponivel_md(local):
+        dado = md_org_missao_atual_md("igreja")
+        return dado.get("estado") == "ativa" and dado.get("local") == local
+
+    def md_org_iniciar_resgate_md(local):
+        s = renpy.store
+        if s.comodo_atual != local or not md_org_resgate_disponivel_md(local) or s.vida_alaric <= 0:
+            return
+        if s.md_combate_diario_md and s.md_combate_diario_md.get("resultado") == "lutando":
+            return
+        if s.inventario_quantidades.get("pocao_vida", 0) < 1:
+            renpy.notify(reputacao_texto_md("Leve uma poção de vida para resgatar o NPC.", "Bring a health potion to rescue the NPC."))
+            return
+        renpy.retain_after_load()
+        s.md_encontro_pendente_md = None
+        c = {
+            "tipo": "resgate_igreja", "onda_md": 1, "local_resgate_md": local,
+            "jogador": max(1, min(s.vida_alaric, md_sobrevivencia_max_hp_md())),
+            "jogador_max": md_sobrevivencia_max_hp_md(),
+            "mana": max(0, min(s.mana_alaric, md_sobrevivencia_max_mana_md())),
+            "mana_max": md_sobrevivencia_max_mana_md(),
+        }
+        s.md_combate_diario_md = c
+        md_org_preparar_onda_md(c)
+        renpy.show_screen("md_ctb_combate_md")
+        renpy.restart_interaction()
+
+    def md_org_preparar_onda_md(c):
+        onda = c["onda_md"]
+        local = c["local_resgate_md"]
+        pool = md_encontro_pool_md(local)
+        grupo = []
+        for i in range(2 if onda == 2 else 1):
+            ident = renpy.random.choice(pool)
+            hp, dmin, dmax, nome = MD_ENCONTROS_INIMIGOS_MD[ident]
+            grupo.append({"id": ident, "nome": md_organizacao_inimigo_nome_md(ident), "vida": hp, "vida_max": hp, "dano_min": dmin, "dano_max": dmax})
+        c.update({
+            "missao": grupo[0]["id"], "oponentes_md": grupo, "alvo_md": 0, "vez_inimigo_md": 0,
+            "inimigo": grupo[0]["vida"], "inimigo_max": grupo[0]["vida_max"],
+            "ctb_jogador": 0.0, "ctb_inimigo": 0.0, "fase": "carregando",
+            "defendendo": False, "submenu": "", "resultado": "lutando",
+            "ataques_inimigo_md": 0, "sangramento_md": False, "acido_md": False,
+            "medo_turnos_md": 0, "efeitos_md": {},
+            "mensagem": reputacao_texto_md("Resgate: onda {}/3 (1v{})", "Rescue: wave {}/3 (1v{})").format(onda, len(grupo)),
+        })
+
+    def md_organizacao_vitoria_resgate_md(c):
+        renpy.retain_after_load()
+        for op in c.get("oponentes_md", []):
+            md_organizacao_registrar_abate_md(op["id"])
+        if c["onda_md"] < 3:
+            c["onda_md"] += 1
+            md_org_preparar_onda_md(c)
+            renpy.restart_interaction()
+            return
+        c["resultado"] = "vitoria"
+        c["fase"] = "fim"
+        dado = md_org_missao_atual_md("igreja")
+        if dado.get("estado") == "ativa" and dado.get("local") == c["local_resgate_md"] and remover_item("pocao_vida", 1):
+            dado["estado"] = "pronta"
+            c["mensagem"] = reputacao_texto_md("NPC resgatado! Volte à igreja.", "NPC rescued! Return to the church.")
+        else:
+            c["mensagem"] = reputacao_texto_md("Ondas vencidas, mas falta a poção de vida. Retorne com uma poção.", "Waves defeated, but a health potion is missing. Return with one.")
+
+
+screen md_organizacao_resgate_mapa_md(local):
+    if md_org_resgate_disponivel_md(local):
+        textbutton reputacao_texto_md("Resgatar NPC", "Rescue NPC"):
+            xpos 720
+            ypos 680
+            xsize 480
+            text_size 28
+            text_xalign 0.5
+            background Solid("#391C26")
+            hover_background Solid("#624337")
+            padding (15, 12)
+            action Function(md_org_iniciar_resgate_md, local)
+
+
+screen md_missoes_organizacoes_npc_md(npc):
+    if npc in ("nocturna", "scarlett", "sword_maiden"):
+        $ tipo = "igreja" if npc == "sword_maiden" else "guilda"
+        $ dado = md_org_missao_atual_md(tipo)
+        frame:
+            xsize 930
+            padding (20, 16)
+            background Solid("#3B2933")
+            vbox:
+                spacing 10
+                text (reputacao_texto_md("RESGATE DA IGREJA", "CHURCH RESCUE") if tipo == "igreja" else reputacao_texto_md("CONTRATO DA GUILDA", "GUILD CONTRACT")):
+                    size 27
+                    bold True
+                    color "#E9C477"
+                text "+60 XP | {} gold".format(250 if tipo == "igreja" else 350):
+                    size 23
+                if not dado:
+                    textbutton reputacao_texto_md("Aceitar missão", "Accept mission"):
+                        action Function(md_org_aceitar_md, tipo)
+                elif dado.get("estado") == "concluida":
+                    text reputacao_texto_md("Concluída nesta semana.", "Completed this week."):
+                        size 23
+                else:
+                    if tipo == "guilda":
+                        text "{}: {}/3".format(md_organizacao_inimigo_nome_md(dado["alvo"]), dado["progresso"]):
+                            size 25
+                        text reputacao_texto_md("Derrote três inimigos da variante indicada em encontros de exploração.", "Defeat three enemies of the specified variant in exploration encounters."):
+                            size 22
+                            xmaximum 880
+                    else:
+                        text md_org_local_nome_md(dado["local"]):
+                            size 25
+                        text reputacao_texto_md("Leve 1 poção de vida. Ondas: 1v1, 1v2, 1v1.", "Bring 1 health potion. Waves: 1v1, 1v2, 1v1."):
+                            size 23
+                    if dado.get("estado") == "pronta":
+                        textbutton reputacao_texto_md("Receber recompensa", "Claim reward"):
+                            action Function(md_org_entregar_md, tipo)
+
+    if npc == "rona":
+        frame:
+            xsize 930
+            padding (20, 16)
+            background Solid("#3B2933")
+            vbox:
+                spacing 10
+                text reputacao_texto_md("MINÉRIOS PRECIOSOS", "PRECIOUS MINERALS"):
+                    size 27
+                    bold True
+                    color "#E9C477"
+                text reputacao_texto_md("Encontrados nos brilhos do penúltimo mapa da mina. Uma venda de cada minério por semana.", "Found at sparkles on the penultimate mine map. One sale of each mineral per week."):
+                    size 22
+                    xmaximum 880
+                for ident, dados in MD_ORG_MINERIOS_MD.items():
+                    textbutton "{} | {} | {} gold | +15 XP".format(md_organizacao_minerio_nome_md(ident), inventario_quantidades.get(ident, 0), dados[3]):
+                        text_size 23
+                        sensitive (inventario_quantidades.get(ident, 0) > 0 and md_org_minerios_vendidos_md.get(ident) != reputacao_semana_md())
+                        action Function(md_org_vender_minerio_md, ident)

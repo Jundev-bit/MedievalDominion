@@ -356,8 +356,8 @@ init python:
                 "Attack uses normal strikes; Special Attack opens available skills, which may consume mana. Defend and Item are also available."
             ],
             [
-                "Selecione o alvo quando houver vários adversários. Poções de vida e mana ajudam durante o combate. Recuar encerra a tentativa quando disponível.",
-                "Select a target when facing multiple opponents. Health and mana potions help in combat. Retreat ends the attempt when available."
+                "Selecione o alvo quando houver vários adversários. Poções de vida e mana ajudam durante o combate. Recuar exige a barra CTB cheia: a chance inicial é 50%, menor contra vários inimigos e maior com Agilidade. Falhar consome o turno.",
+                "Select a target when facing multiple opponents. Health and mana potions help in combat. Retreat requires a full CTB gauge: base chance is 50%, lower against multiple enemies and higher with Agility. Failure consumes your turn."
             ]
         ]
     ],
@@ -499,8 +499,8 @@ init python:
                 "Earn reputation XP separately from combat XP. Level 2 requires 300 cumulative XP and level 3 requires 500 cumulative XP."
             ],
             [
-                "Contratos de organizações dão 60 XP, vitórias no Coliseu 10 XP e encomendas de 10 bebidas para nobres 15 XP. Consulte Rona, a guilda ou a igreja.",
-                "Organization contracts grant 60 XP, Coliseum victories 10 XP, and noble orders of 10 drinks 15 XP. Visit Rona, the guild or the church."
+                "Contratos da guilda (3 inimigos da variante indicada) e resgates da igreja (3 ondas e 1 poção de vida) dão 60 XP. Vitórias no Coliseu dão 10 XP; lotes de bebidas e minérios preciosos para Rona dão 15 XP.",
+                "Guild contracts (3 specified enemies) and church rescues (3 waves and 1 health potion) grant 60 XP. Coliseum victories grant 10 XP; drink lots and precious minerals for Rona grant 15 XP."
             ],
             [
                 "A reputação libera níveis de reforma e não é consumida. Consulte o histórico no escritório. A integração de revendas está reservada para um sistema futuro.",

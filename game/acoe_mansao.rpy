@@ -82,11 +82,11 @@ screen barra_acao_master(nome, tela, posicao):
 
     button:
         xpos 35
-        ypos (730 + posicao * 85 if comodo_atual == "subsolo" else
+        ypos (805 + posicao * 60 if comodo_atual == "subsolo" else
               800 + posicao * 65)
 
         xsize 420
-        ysize 90
+        ysize (60 if comodo_atual == "subsolo" else 90)
 
         background None
 
@@ -94,11 +94,11 @@ screen barra_acao_master(nome, tela, posicao):
 
         fixed:
             xsize 420
-            ysize 90
+            ysize (60 if comodo_atual == "subsolo" else 90)
 
             add Transform(
                 "images/ui/hud/painel_viagem.png",
-                xysize=(420, 90)
+                xysize=(420, 60 if comodo_atual == "subsolo" else 90)
             )
 
             text __(nome):

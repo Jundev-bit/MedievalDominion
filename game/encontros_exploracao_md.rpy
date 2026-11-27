@@ -39,6 +39,7 @@ init 3 python:
         "encontro_zumbi_m": (68, 7, 12, "Undead Warrior"),
         "encontro_zumbi_f": (65, 8, 12, "Undead Huntress"),
         "encontro_fantasma_f": (58, 9, 14, "Spectral Maiden"),
+        "encontro_fantasma_m": (62, 9, 14, "Spectral Warrior"),
     }
 
     # As sete artes ja estao em game/images/battle/ do repositorio.
@@ -47,9 +48,10 @@ init 3 python:
         "encontro_orc_f": "images/battle/orc_female_atk.png",
         "encontro_lagarto_m": "images/battle/Lagarto_Masculino_Ataque.png",
         "encontro_lagarto_f": "images/battle/Lagarto_Feminino_Ataque.png",
-        "encontro_zumbi_m": "images/battRle/Zumbi_Masculino_Ataque.png",
+        "encontro_zumbi_m": "images/battle/Zumbi_Masculino_Ataque.png",
         "encontro_zumbi_f": "images/battle/Zumbi_Feminino_Atk.png",
         "encontro_fantasma_f": "images/battle/Fantasma_Feminino_Ataque.png",
+        "encontro_fantasma_m": "images/battle/Fantasma_Masculino_Ataque.png",
     }
 
     # Registra os inimigos na mesma estrutura usada pelas missoes diarias.
@@ -107,9 +109,9 @@ init 3 python:
         if profundidade == 0:
             return ("encontro_zumbi_m", "encontro_zumbi_f")
         if profundidade == 1:
-            return ("encontro_zumbi_m", "encontro_zumbi_f", "encontro_fantasma_f")
+            return ("encontro_zumbi_m", "encontro_zumbi_f", "encontro_fantasma_f", "encontro_fantasma_m")
         return ("encontro_zumbi_m", "encontro_zumbi_f",
-                "encontro_fantasma_f", "encontro_fantasma_f")
+                "encontro_fantasma_f", "encontro_fantasma_m")
 
     def md_encontro_tentar_md(local, tipo, chave):
         """Retorna True somente quando a acao foi interrompida por combate."""
@@ -192,7 +194,11 @@ init 3 python:
             renpy.notify("This resource has not respawned yet.")
             return False
         item_id, nome = recursos[indice]
-        if not md_entregar_item_coleta(item_id, 1):
+        if local == "mina_more_deeper_3":
+            raro = md_organizacao_minerio_raro_md()
+            if raro:
+                item_id, nome = raro, md_organizacao_minerio_nome_md(raro)
+        if not adicionar_item(item_id, 1):
             renpy.notify("Unable to add resource to inventory.")
             return False
         renpy.retain_after_load()
@@ -202,7 +208,7 @@ init 3 python:
             md_tempo_total_minutos() + 120
         )
         avancar_tempo(10)
-        renpy.notify("Collected 1 {}.".format(nome))
+        renpy.notify(reputacao_texto_md("Coletou 1 {}.", "Collected 1 {}.").format(nome))
         renpy.restart_interaction()
         return True
 

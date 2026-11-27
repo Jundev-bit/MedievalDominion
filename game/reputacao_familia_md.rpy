@@ -19,12 +19,7 @@ init python:
 
     # Each organization offers one supply contract per seven-day game week.
     # Both guild representatives share a single completion key.
-    REPUTACAO_CONTRATOS_MD = {
-        "nocturna": ("guilda", "Guilda dos Assassinos", "Assassins Guild", "ferro", 5, 350),
-        "scarlett": ("guilda", "Guilda dos Assassinos", "Assassins Guild", "ferro", 5, 350),
-        "sword_maiden": ("igreja", "Igreja", "Church", "erva_verde", 10, 250),
-        "rona": ("aristocracia", "Casa Aristocrata", "Aristocratic House", "cobre", 5, 300),
-    }
+    REPUTACAO_CONTRATOS_MD = {} # Replaced by organization-specific missions.
 
     def reputacao_texto_md(pt, en):
         return en if _preferences.language == "english" else pt
@@ -269,32 +264,7 @@ screen painel_reputacao_valerius_md():
 
 
 screen md_reputacao_contratos_npc_md(npc):
-    if npc in REPUTACAO_CONTRATOS_MD:
-        $ dados = REPUTACAO_CONTRATOS_MD[npc]
-        $ disponivel = reputacao_contrato_disponivel_md(npc)
-        $ qtd_atual = inventario_quantidades.get(dados[3], 0)
-        frame:
-            xsize 930
-            padding (20, 16)
-            background Solid("#3B2933")
-            vbox:
-                spacing 10
-                text reputacao_texto_md("CONTRATO SEMANAL", "WEEKLY CONTRACT"):
-                    size 27
-                    bold True
-                    color "#E9C477"
-                text "{} | {} / {} {} | +{} gold | +{} XP".format(reputacao_texto_md(dados[1], dados[2]), qtd_atual, dados[4], __(ITENS_INVENTARIO[dados[3]]["nome"]), dados[5], REPUTACAO_RECOMPENSAS_MD["organizacao"]):
-                    size 22
-                    color "#F4E8D8"
-                if disponivel:
-                    textbutton reputacao_texto_md("Entregar materiais", "Deliver supplies"):
-                        text_size 23
-                        sensitive qtd_atual >= dados[4]
-                        action Function(reputacao_entregar_contrato_md, npc)
-                else:
-                    text reputacao_texto_md("Concluído nesta semana.", "Completed this week."):
-                        size 23
-                        color "#92D28C"
+    use md_missoes_organizacoes_npc_md(npc)
 
     if npc == "rona":
         frame:

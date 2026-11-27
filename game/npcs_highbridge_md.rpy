@@ -53,10 +53,6 @@ init python:
             {"id": "ervas_taverna", "nome": "Ingredientes para a cozinha", "item": "erva_verde", "quantidade": 3, "ouro": 120, "afinidade": 15},
             {"id": "ervas_bebidas", "nome": "Ervas para as bebidas", "item": "erva_vermelha", "quantidade": 2, "ouro": 150, "afinidade": 20},
         ],
-        "rona": [
-            {"id": "decoracao_salao", "nome": "Materiais para o salao", "item": "cobre", "quantidade": 3, "ouro": 210, "afinidade": 15},
-            {"id": "preparar_reuniao", "nome": "Preparar reuniao aristocratica", "item": "ferro", "quantidade": 2, "ouro": 250, "afinidade": 20},
-        ],
     }
 
     def md_highbridge_preparar_npc_md(npc):

@@ -215,6 +215,9 @@ screen exploracao_salao():
         ):
             use md_pontos_coleta_profundidade_md(comodo_atual)
 
+        if comodo_atual in ("floresta_fundo_abyss", "mina_abyss_4"):
+            use md_organizacao_resgate_mapa_md(comodo_atual)
+
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
         # Avancar pode gerar encontros; voltar continua livre de ataques.
         if comodo_atual in (

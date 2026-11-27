@@ -481,7 +481,7 @@ screen md_missoes_npc_md(npc):
                                                 size 22
                                                 color "#E9C477"
 
-                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in REPUTACAO_CONTRATOS_MD and npc != "silas":
+                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in MD_ORGANIZACAO_NPCS_MD and npc != "silas":
                         text __("Nenhuma missao disponivel para este personagem no momento."):
                             size 24
                             color "#E9C477"

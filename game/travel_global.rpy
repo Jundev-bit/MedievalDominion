@@ -37,11 +37,11 @@ screen barra_navegacao(nome, destino, posicao):
         xpos 35
         # Cinco escolhas da Praca devem caber em 1920x1080.
         ypos (600 + posicao * 90 if comodo_atual == "mercado" else
-              730 + posicao * 85 if comodo_atual == "subsolo"
+              805 + posicao * 60 if comodo_atual == "subsolo"
               else 800 + posicao * 65)
 
         xsize 420
-        ysize 90
+        ysize (60 if comodo_atual == "subsolo" else 90)
 
         background None
 
@@ -50,11 +50,11 @@ screen barra_navegacao(nome, destino, posicao):
 
         fixed:
             xsize 420
-            ysize 90
+            ysize (60 if comodo_atual == "subsolo" else 90)
 
             add Transform(
                 "images/ui/hud/painel_viagem.png",
-                xysize=(420, 90)
+                xysize=(420, 60 if comodo_atual == "subsolo" else 90)
             )
 
             text __(nome):
@@ -68,7 +68,7 @@ screen barra_navegacao(nome, destino, posicao):
                 outlines [(2, "#29130F", 0, 0)]
 
             if bloqueado:
-                add Solid("#00000000") xysize (420, 90)
+                add Solid("#00000000") xysize (420, 60 if comodo_atual == "subsolo" else 90)
 
                 fixed:
                     xpos 355
@@ -182,9 +182,9 @@ screen menu_navegacao_mansao():
 
         # Quatro botoes, incluindo a gestao da prisao com seu mapa.
         use barra_abrir_quartos_subsolo_md(0)
-        use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
-        use barra_acao_master("Prisão", "md_prisao_md", 2)
-        use barra_navegacao("Voltar ao Salão", "salao", 3)
+        use barra_navegacao(reputacao_texto_md("Sala de Tortura", "Torture Room"), "sala_torturar", 1)
+        use barra_acao_master(reputacao_texto_md("Prisão", "Prison"), "md_prisao_md", 2)
+        use barra_navegacao(reputacao_texto_md("Voltar ao Salão", "Back to Hall"), "salao", 3)
 
     elif comodo_atual == "quarto_escravo":
 
@@ -201,17 +201,17 @@ screen menu_navegacao_mansao():
 screen barra_abrir_quartos_subsolo_md(posicao):
     button:
         xpos 35
-        ypos (730 + posicao * 85 if comodo_atual == "subsolo" else
+        ypos (805 + posicao * 60 if comodo_atual == "subsolo" else
               800 + posicao * 65)
         xsize 420
-        ysize 90
+        ysize (60 if comodo_atual == "subsolo" else 90)
         background None
         action Function(subsolo_abrir_quartos_md)
         fixed:
             xsize 420
-            ysize 90
-            add Transform("images/ui/hud/painel_viagem.png", xysize=(420, 90))
-            text _("Quarto do Escravo"):
+            ysize (60 if comodo_atual == "subsolo" else 90)
+            add Transform("images/ui/hud/painel_viagem.png", xysize=(420, 60 if comodo_atual == "subsolo" else 90))
+            text reputacao_texto_md("Quarto do Escravo", "Basement Rooms"):
                 xalign 0.5
                 yalign 0.5
                 xsize 360
