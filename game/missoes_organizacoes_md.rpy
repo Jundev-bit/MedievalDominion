@@ -84,6 +84,8 @@ init 6 python:
         s = renpy.store
         if md_org_missao_atual_md(tipo):
             return
+        if not md_quest_tem_vaga_md():
+            return
         local = "guilda_assassinos" if tipo == "guilda" else "igreja"
         if s.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
             return
@@ -94,6 +96,7 @@ init 6 python:
         else:
             dado["local"] = renpy.random.choice(("floresta_fundo_abyss", "mina_abyss_4"))
         s.md_org_missoes_md[tipo] = dado
+        renpy.notify(reputacao_texto_md("Missão aceita. Consulte o diário.", "Quest accepted. Check your journal."))
         renpy.restart_interaction()
 
     def md_organizacao_registrar_abate_md(ident):
@@ -122,10 +125,14 @@ init 6 python:
         s = renpy.store
         if ident not in MD_ORG_MINERIOS_MD or s.comodo_atual != "casa_aristocrata" or not renpy.get_screen("md_missoes_npc_md"):
             return
-        if s.md_org_minerios_vendidos_md.get(ident) == reputacao_semana_md() or not remover_item(ident, 1):
+        chave = "nobre_minerio_" + ident
+        if not s.md_quest_entregas_ativas_md.get(chave):
+            return
+        if not remover_item(ident, 1):
             return
         renpy.retain_after_load()
         s.md_org_minerios_vendidos_md[ident] = reputacao_semana_md()
+        s.md_quest_entregas_ativas_md.pop(chave, None)
         ganhar_ouro(MD_ORG_MINERIOS_MD[ident][3], reputacao_texto_md("Venda de minério precioso", "Precious mineral sale"))
         reputacao_ganhar_xp_md("lote_nobre")
         renpy.restart_interaction()
@@ -269,7 +276,17 @@ screen md_missoes_organizacoes_npc_md(npc):
                     size 22
                     xmaximum 880
                 for ident, dados in MD_ORG_MINERIOS_MD.items():
-                    textbutton "{} | {} | {} gold | +15 XP".format(md_organizacao_minerio_nome_md(ident), inventario_quantidades.get(ident, 0), dados[3]):
-                        text_size 23
-                        sensitive (inventario_quantidades.get(ident, 0) > 0 and md_org_minerios_vendidos_md.get(ident) != reputacao_semana_md())
-                        action Function(md_org_vender_minerio_md, ident)
+                    $ chave = "nobre_minerio_" + ident
+                    $ ativa = md_quest_entregas_ativas_md.get(chave, False)
+                    text "{} | {}/1 | {} gold | +15 XP".format(md_organizacao_minerio_nome_md(ident), inventario_quantidades.get(ident, 0), dados[3]):
+                        size 23
+                    if ativa:
+                        textbutton reputacao_texto_md("Entregar minério", "Deliver mineral"):
+                            sensitive inventario_quantidades.get(ident, 0) > 0
+                            action Function(md_org_vender_minerio_md, ident)
+                    elif md_org_minerios_vendidos_md.get(ident) != reputacao_semana_md():
+                        textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
+                            action Function(md_quest_aceitar_entrega_md, chave)
+                    else:
+                        text reputacao_texto_md("Concluída nesta semana.", "Completed this week."):
+                            size 21

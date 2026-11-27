@@ -186,11 +186,7 @@ init 1 python:
             return False
 
         # Capacidade compartilhada com todas as demais quests do jogo.
-        if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
-            renpy.notify(
-                "Voce ja possui 5 missoes ativas. "
-                "Complete as missoes que tem antes de aceitar outras."
-            )
+        if not md_quest_tem_vaga_md():
             return False
 
         renpy.retain_after_load()
@@ -450,10 +446,16 @@ screen md_missoes_npc_md(npc):
                                         color "#FFFFFF"
 
                                     if not concluida:
-                                        textbutton __("Entregar materiais"):
-                                            text_size 23
-                                            sensitive qtd_atual >= missao["quantidade"]
-                                            action Function(md_highbridge_entregar_missao, npc, indice)
+                                        $ chave = "highbridge_" + npc + "_" + missao["id"]
+                                        if md_quest_entregas_ativas_md.get(chave):
+                                            textbutton reputacao_texto_md("Entregar materiais", "Deliver materials"):
+                                                text_size 23
+                                                sensitive qtd_atual >= missao["quantidade"]
+                                                action Function(md_highbridge_entregar_missao, npc, indice)
+                                        else:
+                                            textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
+                                                text_size 23
+                                                action Function(md_quest_aceitar_entrega_md, chave)
 
                     if npc == "silas":
                         $ quest_coracao_id = quest_coracao_silas_id_mc()

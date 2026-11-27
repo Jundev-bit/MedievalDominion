@@ -170,6 +170,10 @@ init python:
         if missao["id"] in s.md_highbridge_missoes_concluidas[npc]:
             renpy.notify(__("Missao ja concluida."))
             return
+        chave = "highbridge_" + npc + "_" + missao["id"]
+        if not s.md_quest_entregas_ativas_md.get(chave):
+            renpy.notify(reputacao_texto_md("Aceite a missão primeiro.", "Accept the quest first."))
+            return
         item_id = missao["item"]
         qtd = missao["quantidade"]
         if s.inventario_quantidades.get(item_id, 0) < qtd:
@@ -179,6 +183,7 @@ init python:
             renpy.notify(__("Nao foi possivel entregar os materiais."))
             return
         s.md_highbridge_missoes_concluidas[npc].append(missao["id"])
+        s.md_quest_entregas_ativas_md.pop(chave, None)
         ganhar_ouro(missao["ouro"], __("Missao de {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])))
         ganho = md_highbridge_afinidade_adicionar(npc, missao["afinidade"])
         if npc == "rona":
@@ -390,9 +395,14 @@ screen md_highbridge_missoes(npc):
                     size 23
                     color "#FFFFFF"
                 if not concluida:
-                    textbutton __("Entregar materiais"):
-                        sensitive qtd_atual >= missao["quantidade"]
-                        action Function(md_highbridge_entregar_missao, npc, indice)
+                    $ chave = "highbridge_" + npc + "_" + missao["id"]
+                    if md_quest_entregas_ativas_md.get(chave):
+                        textbutton reputacao_texto_md("Entregar materiais", "Deliver materials"):
+                            sensitive qtd_atual >= missao["quantidade"]
+                            action Function(md_highbridge_entregar_missao, npc, indice)
+                    else:
+                        textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
+                            action Function(md_quest_aceitar_entrega_md, chave)
             textbutton __("Voltar"):
                 action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]

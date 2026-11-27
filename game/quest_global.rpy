@@ -119,6 +119,8 @@ init python:
 
         # Repeatable quests keep active and ready progress across days.
         catalogo = CATALOGO_QUESTS_MC.get(quest_id, {})
+        if catalogo.get("externa_md"):
+            return md_quest_externa_estado_md(quest_id)
         if catalogo.get("missao_diaria_md", False):
             estados_diarios = {
                 "disponivel": "nao_iniciada",
@@ -138,6 +140,8 @@ init python:
 
     def quest_progresso_atual_mc(quest_id):
 
+        if CATALOGO_QUESTS_MC.get(quest_id, {}).get("externa_md"):
+            return md_quest_externa_progresso_md(quest_id)
         if CATALOGO_QUESTS_MC.get(quest_id, {}).get("missao_diaria_md", False):
             if CATALOGO_QUESTS_MC[quest_id].get("npc_missao_md") == "laura":
                 return md_missoes_carnes_md(quest_id)
@@ -199,7 +203,7 @@ init python:
 
         dados = CATALOGO_QUESTS_MC[quest_id]
 
-        if dados.get("missao_diaria_md", False):
+        if dados.get("missao_diaria_md", False) or dados.get("externa_md"):
             return False
 
         if not quest_requisito_coracao_silas_mc(quest_id):
@@ -237,8 +241,8 @@ init python:
 
         dados = CATALOGO_QUESTS_MC[quest_id]
 
-        if dados.get("missao_diaria_md", False):
-            renpy.notify("Aceite esta missao conversando com o NPC.")
+        if dados.get("missao_diaria_md", False) or dados.get("externa_md"):
+            renpy.notify(reputacao_texto_md("Aceite esta missão conversando com o NPC.", "Accept this quest by talking to the NPC."))
             return False
 
         if not quest_requisito_coracao_silas_mc(quest_id):
@@ -252,11 +256,7 @@ init python:
         if estado not in ("disponivel", "nao_iniciada"):
             return False
 
-        if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
-            renpy.notify(
-                "Voce ja possui 5 missoes ativas. "
-                "Complete as missoes que tem antes de aceitar outras."
-            )
+        if not md_quest_tem_vaga_md():
             return False
 
         renpy.retain_after_load()
@@ -325,8 +325,8 @@ init python:
         if quest_id not in CATALOGO_QUESTS_MC:
             return False
 
-        if CATALOGO_QUESTS_MC[quest_id].get("missao_diaria_md", False):
-            renpy.notify("Volte ao NPC que pediu a missao para receber a recompensa.")
+        if CATALOGO_QUESTS_MC[quest_id].get("missao_diaria_md", False) or CATALOGO_QUESTS_MC[quest_id].get("externa_md"):
+            renpy.notify(reputacao_texto_md("Volte ao NPC que pediu a missão para receber a recompensa.", "Return to the quest giver to claim your reward."))
             return False
 
         if quest_estado_mc(quest_id) != "pronta_entrega":
@@ -529,7 +529,7 @@ screen quest_log_mc():
             if indice < len(lista_quests):
 
                 $ quest_id = lista_quests[indice]
-                $ dados = CATALOGO_QUESTS_MC[quest_id]
+                $ dados = md_quest_dados_diario_md(quest_id)
 
                 button:
 
@@ -618,7 +618,7 @@ screen quest_log_mc():
 
         if quest_selecionada in lista_quests:
 
-            $ quest = CATALOGO_QUESTS_MC[quest_selecionada]
+            $ quest = md_quest_dados_diario_md(quest_selecionada)
 
             $ estado = quest_estado_mc(quest_selecionada)
 
@@ -688,7 +688,7 @@ screen quest_log_mc():
 
                     # OBJETIVO
 
-                    text "Objetivo":
+                    text reputacao_texto_md("Objetivo", "Objective"):
 
                         size 25
                         bold True
@@ -742,6 +742,12 @@ screen quest_log_mc():
                             bold True
 
                             color "#A52D46"
+
+                    elif quest.get("externa_md"):
+                        text quest["recompensa_texto_md"]:
+                            size 25
+                            bold True
+                            color "#80551F"
 
                     elif quest.get("missao_diaria_md", False):
 
@@ -805,9 +811,9 @@ screen quest_log_mc():
             # BOTAO ENTREGAR MISSAO
             # ==========================================
 
-            elif estado == "pronta_entrega" and quest.get("missao_diaria_md", False):
+            elif estado == "pronta_entrega" and (quest.get("missao_diaria_md", False) or quest.get("externa_md")):
 
-                text __("Volte ao NPC para entregar esta missao."):
+                text reputacao_texto_md("Volte ao NPC para entregar esta missão.", "Return to the NPC to turn in this quest."):
                     xpos 620
                     ypos 725
                     size 25

@@ -247,8 +247,8 @@ init python:
                 "Open Quest when talking to an NPC. Accept available tasks and track objectives in the HUD journal."
             ],
             [
-                "O limite geral é de 5 missões ativas. Entregue materiais, conclua objetivos e volte ao NPC quando necessário para receber recompensas.",
-                "The general limit is 5 active quests. Deliver materials, complete objectives and return to the NPC when required to claim rewards."
+                "O limite global é de 5 missões aceitas, incluindo contratos de organizações e encomendas de Rona. Todas aparecem no diário. Conclua e entregue uma missão para liberar uma vaga.",
+                "The global limit is 5 accepted quests, including organization contracts and Rona's orders. All appear in the journal. Complete and turn in a quest to free a slot."
             ],
             [
                 "As missões aceitas da taverna, coliseu e guilda mantêm o progresso ao dormir. A Casa Aristocrata mantém suas ofertas e materiais. Apenas o resgate da igreja deve ser concluído e entregue antes da meia-noite.",
