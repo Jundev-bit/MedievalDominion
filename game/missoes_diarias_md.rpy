@@ -2,7 +2,7 @@
 # ================================================================
 # MEDIEVAL DOMINION - MISSOES DIARIAS (v0.1)
 # Silas/Mira, Laura/cacadas e Sasha/Thokash/Coliseu.
-# Cada missao tem seu proprio estado diario e so paga ao entregar.
+# Contratos aceitos persistem; somente recompensas concluidas renovam no dia seguinte.
 # ================================================================
 
 default md_missoes_diarias_md = {}
@@ -92,9 +92,11 @@ init 1 python:
 
     def md_missoes_estado_md(missao_id):
         dado = renpy.store.md_missoes_diarias_md.get(missao_id, {})
-        if dado.get("dia") != renpy.store.dia_atual:
+        estado = dado.get("estado", "disponivel")
+        # Acceptance date is not a deadline. Completed contracts renew tomorrow.
+        if estado == "concluida" and dado.get("dia_conclusao", dado.get("dia")) != renpy.store.dia_atual:
             return "disponivel"
-        return dado.get("estado", "disponivel")
+        return estado
 
     def md_missoes_migrar_carne_md():
         """Converte carnes de saves antigos em progresso virtual da missao."""
@@ -110,7 +112,7 @@ init 1 python:
         for item_id, missao_id in correspondencias.items():
             quantidade = max(0, int(s.inventario_quantidades.pop(item_id, 0)))
             estado = s.md_missoes_diarias_md.get(missao_id, {})
-            if quantidade and estado.get("dia") == s.dia_atual and estado.get("estado") == "andamento":
+            if quantidade and estado.get("estado") == "andamento":
                 estado["carnes"] = min(5, int(estado.get("carnes", 0)) + quantidade)
                 if estado["carnes"] >= 5:
                     estado["estado"] = "pronta"
@@ -120,7 +122,7 @@ init 1 python:
     def md_missoes_carnes_md(missao_id):
         """Contagem virtual (nao ocupa inventario)."""
         dado = renpy.store.md_missoes_diarias_md.get(missao_id, {})
-        if dado.get("dia") != renpy.store.dia_atual:
+        if md_missoes_estado_md(missao_id) not in ("andamento", "pronta", "concluida"):
             return 0
         return min(5, max(0, int(dado.get("carnes", 0))))
 
@@ -142,24 +144,32 @@ init 1 python:
 
 
     def md_missoes_estado_texto_md(missao_id):
-        return {
-            "disponivel": "Disponivel hoje",
-            "andamento": "Em andamento",
-            "pronta": "Pronta para entregar",
-            "concluida": "Concluida hoje",
-        }.get(md_missoes_estado_md(missao_id), "Disponivel")
+        pt, en = {
+            "disponivel": ("Disponível", "Available"),
+            "andamento": ("Em andamento", "In progress"),
+            "pronta": ("Pronta para entregar", "Ready to turn in"),
+            "concluida": ("Concluída hoje", "Completed today"),
+        }.get(md_missoes_estado_md(missao_id), ("Disponível", "Available"))
+        return reputacao_texto_md(pt, en)
 
     def md_missoes_virada_dia_md():
-        """Limpa itens temporarios e reinicia as seis missoes por dia."""
+        """Preserva contratos pendentes e expira somente resgates da igreja."""
         s = renpy.store
+        # Called on calendar changes and after loading old saves.
+        md_org_expirar_resgate_md()
         if s.md_missoes_ultimo_dia_md == s.dia_atual:
             return
         renpy.retain_after_load()
+        md_missoes_migrar_carne_md()
         s.md_missoes_ultimo_dia_md = s.dia_atual
-        s.md_missoes_diarias_md = {}
-        for ident in ("pacote_silas_md", "carne_lobo", "carne_javali", "carne_urso"):
-            s.inventario_quantidades.pop(ident, None)
-        s.md_combate_diario_md = None
+        # Renew completed repeatable contracts, never accepted/ready ones.
+        for ident, dado in list(s.md_missoes_diarias_md.items()):
+            if dado.get("estado") == "concluida" and dado.get("dia_conclusao", dado.get("dia")) != s.dia_atual:
+                s.md_missoes_diarias_md.pop(ident, None)
+        # Keep the package if Silas is still waiting for it.
+        if md_missoes_estado_md("silas_pacote") not in ("andamento", "pronta"):
+            s.inventario_quantidades.pop("pacote_silas_md", None)
+        # Combat is managed by CTB, not reset by the calendar.
 
     def md_missoes_aceitar_md(missao_id):
         if missao_id not in MD_MISSOES_DIARIAS_CATALOGO_MD:
@@ -231,6 +241,7 @@ init 1 python:
 
         renpy.retain_after_load()
         s.md_missoes_diarias_md[missao_id]["estado"] = "concluida"
+        s.md_missoes_diarias_md[missao_id]["dia_conclusao"] = s.dia_atual
 
         afinidade = quest["afinidade"]
         if quest["npc"] == "silas":
@@ -323,12 +334,12 @@ screen md_missoes_npc_md(npc):
         vbox:
             spacing 18
 
-            text __("MISSOES DIARIAS - {}").format(npc.capitalize()):
+            text reputacao_texto_md("MISSÕES - {}", "QUESTS - {}").format(npc.capitalize()):
                 xalign 0.5
                 size 36
                 color "#E9C477"
 
-            text __("Dia {} - cada missao so pode ser concluida uma vez por dia.").format(dia_atual):
+            text (reputacao_texto_md("Resgates expiram à meia-noite.", "Rescues expire at midnight.") if npc == "sword_maiden" else reputacao_texto_md("Missões aceitas permanecem após dormir.", "Accepted quests remain after sleeping.")):
                 xalign 0.5
                 size 23
                 color "#F1E8D8"
@@ -610,13 +621,13 @@ screen md_missoes_diario_md():
         background Solid("#251018F8")
         vbox:
             spacing 18
-            text __("REGISTRO DE MISSOES DIARIAS"):
+            text reputacao_texto_md("REGISTRO DE MISSÕES", "QUEST LOG"):
                 size 38
                 bold True
                 color "#E9C477"
                 xalign 0.5
 
-            text __("Dia {} - as tarefas se renovam diariamente.").format(dia_atual):
+            text reputacao_texto_md("Dia {} - o progresso das missões é preservado.", "Day {} - quest progress is preserved.").format(dia_atual):
                 size 24
                 color "#F1E8D8"
                 xalign 0.5

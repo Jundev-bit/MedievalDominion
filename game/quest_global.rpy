@@ -117,8 +117,7 @@ init python:
 
     def quest_estado_mc(quest_id):
 
-        # As missoes diarias usam o dia do calendario e se renovam
-        # automaticamente, sem apagar as missoes permanentes.
+        # Repeatable quests keep active and ready progress across days.
         catalogo = CATALOGO_QUESTS_MC.get(quest_id, {})
         if catalogo.get("missao_diaria_md", False):
             estados_diarios = {
@@ -854,7 +853,7 @@ screen quest_log_mc():
                 color "#79502D"
 
         # Acesso ao registro independente de seis missoes diarias.
-        textbutton "MISSOES DIARIAS":
+        textbutton reputacao_texto_md("MISSÕES REPETÍVEIS", "REPEATABLE QUESTS"):
             xpos 1100
             ypos 780
             text_size 26

@@ -48,10 +48,37 @@ init 6 python:
         return None
 
     def md_org_missao_atual_md(tipo):
-        dado = renpy.store.md_org_missoes_md.get(tipo, {})
+        s = renpy.store
+        dado = s.md_org_missoes_md.get(tipo, {})
+        if tipo == "igreja":
+            # The rescue must be carried out and turned in on the day accepted.
+            if dado and dado.get("dia", s.md_missoes_ultimo_dia_md) == s.dia_atual:
+                return dado
+            return {}
         if dado.get("estado") in ("ativa", "pronta") or dado.get("semana") == reputacao_semana_md():
             return dado
         return {}
+
+    def md_org_expirar_resgate_md():
+        s = renpy.store
+        dado = s.md_org_missoes_md.get("igreja")
+        if not dado:
+            return
+        # Legacy saves stored only the week. Use the last known calendar day.
+        dia = dado.get("dia", s.md_missoes_ultimo_dia_md)
+        if dia == s.dia_atual:
+            if "dia" not in dado:
+                renpy.retain_after_load()
+                dado["dia"] = dia
+            return
+        renpy.retain_after_load()
+        s.md_org_missoes_md.pop("igreja", None)
+        c = s.md_combate_diario_md
+        if c and c.get("tipo") == "resgate_igreja":
+            s.md_combate_diario_md = None
+            renpy.hide_screen("md_ctb_combate_md")
+        if dado.get("estado") in ("ativa", "pronta"):
+            renpy.notify(reputacao_texto_md("A missão de resgate da igreja expirou.", "The church rescue mission has expired."))
 
     def md_org_aceitar_md(tipo):
         s = renpy.store
@@ -61,7 +88,7 @@ init 6 python:
         if s.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
             return
         renpy.retain_after_load()
-        dado = {"estado": "ativa", "semana": reputacao_semana_md(), "progresso": 0}
+        dado = {"estado": "ativa", "semana": reputacao_semana_md(), "dia": s.dia_atual, "progresso": 0}
         if tipo == "guilda":
             dado["alvo"] = renpy.random.choice(tuple(MD_ORG_INIMIGOS_NOMES_MD))
         else:
@@ -205,7 +232,7 @@ screen md_missoes_organizacoes_npc_md(npc):
                     textbutton reputacao_texto_md("Aceitar missão", "Accept mission"):
                         action Function(md_org_aceitar_md, tipo)
                 elif dado.get("estado") == "concluida":
-                    text reputacao_texto_md("Concluída nesta semana.", "Completed this week."):
+                    text (reputacao_texto_md("Concluída hoje.", "Completed today.") if tipo == "igreja" else reputacao_texto_md("Concluída nesta semana.", "Completed this week.")):
                         size 23
                 else:
                     if tipo == "guilda":
@@ -219,6 +246,10 @@ screen md_missoes_organizacoes_npc_md(npc):
                             size 25
                         text reputacao_texto_md("Leve 1 poção de vida. Ondas: 1v1, 1v2, 1v1.", "Bring 1 health potion. Waves: 1v1, 1v2, 1v1."):
                             size 23
+                        text reputacao_texto_md("Prazo: hoje, antes da meia-noite. Entregue a missão no mesmo dia.", "Deadline: today, before midnight. Turn in the quest today."):
+                            size 22
+                            color "#FFB28E"
+                            xmaximum 880
                     if dado.get("estado") == "pronta":
                         textbutton reputacao_texto_md("Receber recompensa", "Claim reward"):
                             action Function(md_org_entregar_md, tipo)

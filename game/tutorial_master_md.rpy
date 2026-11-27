@@ -251,8 +251,8 @@ init python:
                 "The general limit is 5 active quests. Deliver materials, complete objectives and return to the NPC when required to claim rewards."
             ],
             [
-                "As tarefas diárias se renovam a cada dia e só podem ser concluídas uma vez por dia. Missões de coração seguem seus próprios requisitos.",
-                "Daily tasks refresh each day and can only be completed once per day. Heart quests have their own requirements."
+                "As missões aceitas da taverna, coliseu e guilda mantêm o progresso ao dormir. A Casa Aristocrata mantém suas ofertas e materiais. Apenas o resgate da igreja deve ser concluído e entregue antes da meia-noite.",
+                "Accepted tavern, coliseum and guild quests retain progress after sleeping. The Aristocratic House retains its offers and materials. Only church rescues must be completed and turned in before midnight."
             ]
         ]
     ],
