@@ -43,6 +43,10 @@ init python:
             [
                 "A virada do dia atualiza missões, reformas, produção, encomendas, alimentação e vencimentos. NPCs também seguem horários.",
                 "Day changes update quests, renovations, production, orders, meals and due dates. NPCs also follow schedules."
+            ],
+            [
+                "O calendário tem 31 dias por mês. Após o dia 31, o HUD volta ao dia 1 do mês seguinte. Prazos e ciclos continuam contando os dias decorridos.",
+                "The calendar has 31 days per month. After day 31, the HUD returns to day 1 of the next month. Deadlines and cycles continue counting elapsed days."
             ]
         ]
     ],

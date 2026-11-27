@@ -12,6 +12,20 @@ default minuto_atual = 0
 
 init python:
 
+    # Internal days never reset: gameplay cycles and old saves stay compatible.
+    DIAS_MES_CALENDARIO_MD = 31
+
+    def calendario_dia_md(dia=None):
+        absoluto = max(1, int(dia_atual if dia is None else dia))
+        return (absoluto - 1) % DIAS_MES_CALENDARIO_MD + 1
+
+    def calendario_mes_md(dia=None):
+        absoluto = max(1, int(dia_atual if dia is None else dia))
+        return (absoluto - 1) // DIAS_MES_CALENDARIO_MD + 1
+
+    def calendario_data_texto_md(dia=None):
+        return reputacao_texto_md("Dia {} / Mês {}", "Day {} / Month {}").format(calendario_dia_md(dia), calendario_mes_md(dia))
+
     # HORARIO EM FORMATO AMERICANO (AM/PM)
 
     def horario_formatado():

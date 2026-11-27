@@ -133,7 +133,7 @@ screen md_financas_conteudo_resumo_md(dia_relatorio):
                 text_size 30
                 sensitive dia_relatorio > 1
                 action SetScreenVariable("dia_relatorio", max(1, dia_relatorio - 1))
-            text reputacao_texto_md("Dia {}", "Day {}").format(dia_relatorio):
+            text calendario_data_texto_md(dia_relatorio):
                 yalign 0.5
                 size 30
                 color "#F4D9A0"

@@ -629,7 +629,7 @@ screen md_missoes_diario_md():
                 color "#E9C477"
                 xalign 0.5
 
-            text reputacao_texto_md("Dia {} - o progresso das missões é preservado.", "Day {} - quest progress is preserved.").format(dia_atual):
+            text reputacao_texto_md("{} - o progresso das missões é preservado.", "{} - quest progress is preserved.").format(calendario_data_texto_md()):
                 size 24
                 color "#F1E8D8"
                 xalign 0.5

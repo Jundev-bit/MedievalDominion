@@ -55,8 +55,8 @@ screen hud_fixo():
                 size 25
                 color "#F4D9A0"
 
-            # Dia (até 4 dígitos)
-            text "[dia_atual]":
+            # Dia do mês, de 1 a 31.
+            text str(calendario_dia_md()):
                 xpos 315
                 ypos 87
                 size 25

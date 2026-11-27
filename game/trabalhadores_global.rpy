@@ -361,7 +361,7 @@ screen painel_trabalhadores_md():
 
                     spacing 12
 
-                    text "Next payday: {}".format(trabalhadores_proximo_pagamento_md if trabalhadores_proximo_pagamento_md is not None else dia_atual + 7):
+                    text reputacao_texto_md("Próximo pagamento: {}", "Next payday: {}").format(calendario_data_texto_md(trabalhadores_proximo_pagamento_md if trabalhadores_proximo_pagamento_md is not None else dia_atual + 7)):
                         size 22
                     text __("Salários pendentes"):
 

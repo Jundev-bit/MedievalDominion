@@ -173,7 +173,7 @@ screen md_leilao_palco_md():
             color "#F4D9A0"
             outlines [(2, "#190C09", 0, 0)]
 
-    text "Novas ofertas no dia {}".format(md_leilao_proxima_renovacao_md()):
+    text reputacao_texto_md("Novas ofertas: {}", "New offers: {}").format(calendario_data_texto_md(md_leilao_proxima_renovacao_md())):
         xpos 950
         ypos 50
         xanchor 0.5
@@ -253,7 +253,7 @@ screen md_leilao_detalhe_md(personagem_id):
                             size 25
                             color "#E9C477"
 
-                        text __("Proxima troca: dia {}").format(md_leilao_proxima_renovacao_md()):
+                        text reputacao_texto_md("Próxima troca: {}", "Next refresh: {}").format(calendario_data_texto_md(md_leilao_proxima_renovacao_md())):
                             size 23
                             color "#D6C7BB"
 

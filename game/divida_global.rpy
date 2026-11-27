@@ -305,10 +305,10 @@ screen md_financas_conteudo_divida_md():
                 left_bar Solid("#36965A")
                 right_bar Solid("#4A2930")
 
-            text reputacao_texto_md("Próximo vencimento: Dia {}", "Next due date: Day {}").format(
-                divida_proximo_vencimento_md
+            text reputacao_texto_md("Próximo vencimento: {}", "Next due date: {}").format(
+                calendario_data_texto_md(divida_proximo_vencimento_md
                 if divida_proximo_vencimento_md is not None
-                else dia_atual + DIVIDA_PERIODO_MD
+                else dia_atual + DIVIDA_PERIODO_MD)
             ):
 
                 size 27
@@ -403,9 +403,9 @@ screen md_financas_conteudo_divida_md():
                     divida_historico_md
                 ):
 
-                    text reputacao_texto_md("Dia {} - {}: {}", "Day {} - {}: {}").format(
+                    text "{} - {}: {}".format(
 
-                        dia,
+                        calendario_data_texto_md(dia),
 
                         origem,
 

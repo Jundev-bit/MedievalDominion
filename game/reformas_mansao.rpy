@@ -314,8 +314,8 @@ init python:
         hora = (fim % 1440) // 60
         minuto = fim % 60
 
-        return "Dia {} - {:02d}:{:02d}".format(
-            dia, hora, minuto
+        return "{} - {:02d}:{:02d}".format(
+            calendario_data_texto_md(dia), hora, minuto
         )
 
 

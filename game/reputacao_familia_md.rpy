@@ -253,7 +253,7 @@ screen md_financas_conteudo_reputacao_md():
                                 text reputacao_texto_md("Nenhum ganho registrado.", "No gains recorded."):
                                     size 23
                             for dia, fonte, ganho in reversed(reputacao_historico_md):
-                                text "{} {} | {} | +{} XP".format(reputacao_texto_md("Dia", "Day"), dia, reputacao_fonte_nome_md(fonte), ganho):
+                                text "{} | {} | +{} XP".format(calendario_data_texto_md(dia), reputacao_fonte_nome_md(fonte), ganho):
                                     size 22
                                     color "#F4E8D8"
 
