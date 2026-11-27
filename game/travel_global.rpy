@@ -37,8 +37,8 @@ screen barra_navegacao(nome, destino, posicao):
         xpos 35
         # Cinco escolhas da Praca devem caber em 1920x1080.
         ypos (600 + posicao * 90 if comodo_atual == "mercado" else
-              805 + posicao * 60 if comodo_atual == "subsolo"
-              else 800 + posicao * 65)
+            805 + posicao * 60 if comodo_atual == "subsolo"
+            else 800 + posicao * 65)
 
         xsize 420
         ysize (60 if comodo_atual == "subsolo" else 90)
@@ -200,7 +200,7 @@ screen barra_abrir_quartos_subsolo_md(posicao):
     button:
         xpos 35
         ypos (805 + posicao * 60 if comodo_atual == "subsolo" else
-              800 + posicao * 65)
+            800 + posicao * 65)
         xsize 420
         ysize (60 if comodo_atual == "subsolo" else 90)
         background None

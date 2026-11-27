@@ -41,8 +41,8 @@ init python:
         atual = md_bonus_reforma_texto_md(comodo, nivel)
         if nivel == 1:
             bases = {"armazem": ("250 unidades por material", "250 units per material"),
-                     "master_room": ("Sono recupera 50% de HP e mana", "Sleep restores 50% HP and mana"),
-                     "hospedes": ("1 vaga de morador", "1 resident slot")}
+                    "master_room": ("Sono recupera 50% de HP e mana", "Sleep restores 50% HP and mana"),
+                    "hospedes": ("1 vaga de morador", "1 resident slot")}
             if comodo in bases:
                 atual = reputacao_texto_md(*bases[comodo])
         futuro = md_bonus_reforma_texto_md(comodo, proximo) if nivel < 3 else reputacao_texto_md("Nível máximo alcançado", "Maximum level reached")

@@ -576,7 +576,7 @@ screen painel_reformas_mansao():
     for etapa in range(3):
         add Solid("#7FD64F" if etapa < nivel else "#402B29"):
             xpos 679
-            ypos (815 - etapa * 174)
+            ypos (695 - etapa * 174)
             xysize (14, 165)
 
     for i, linha in enumerate(dados_linhas):

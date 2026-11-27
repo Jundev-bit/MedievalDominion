@@ -25,7 +25,7 @@ init 2 python:
         # Rank F-S usa catalogo proprio, nao faz parte das missoes diarias.
         # Consultar com .get() evita KeyError no primeiro desafio.
         arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
-                 or missao_id in MD_COLISEU_CATALOGOS_MD)
+                or missao_id in MD_COLISEU_CATALOGOS_MD)
         local = "coliseu" if arena else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
@@ -178,7 +178,7 @@ init 2 python:
             s.vida_alaric = c["jogador"]
         c["ctb_inimigo"] = 0.0
         c["mensagem"] = ("O inimigo atacou: {} de dano.".format(dano)
-                         if not esquivou else "Alaric esquivou do ataque!")
+                        if not esquivou else "Alaric esquivou do ataque!")
         c["mensagem"] += mensagem_extra
         efeitos = md_ctb_efeitos_md(c)
         if efeitos.get("gelo", 0) > 0:
@@ -256,7 +256,7 @@ init 2 python:
             return
 
         carnes = (md_missoes_registrar_carnes_md(missao_id)
-                  if quest.get("carnes_meta") else None)
+                if quest.get("carnes_meta") else None)
         if not quest.get("carnes_meta") and md_missoes_estado_md(missao_id) == "andamento":
             renpy.retain_after_load()
             s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
@@ -535,7 +535,7 @@ screen md_ctb_combate_md():
                         ):
                             text_size 19
                             sensitive (op["vida"] > 0 and c["fase"] == "jogador"
-                                       and c["resultado"] == "lutando")
+                                    and c["resultado"] == "lutando")
                             action Function(md_coliseu_alvo_mudar_md, indice)
 
                 text "CTB: {}%".format(int(c["ctb_inimigo"])):

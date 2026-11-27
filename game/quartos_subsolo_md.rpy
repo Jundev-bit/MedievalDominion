@@ -256,8 +256,8 @@ init python:
             if not segmentos:
                 continue
             etapa = "climax" if ("climax" in segmentos or
-                                 "final" in segmentos or
-                                 "ending" in segmentos) else "inicio"
+                                "final" in segmentos or
+                                "ending" in segmentos) else "inicio"
             sem_etapa = "_".join(x for x in segmentos if x not in marcadores_etapa)
 
             # Mesmo dentro de uma pasta, nomes legados com personagem
