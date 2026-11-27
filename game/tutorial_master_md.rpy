@@ -571,7 +571,7 @@ screen md_tutorial_master_md():
                                     padding (10, 7)
                                     background Solid("#624337" if indice == i else "#30202A")
                                     hover_background Solid("#79533B")
-                                    text_color "#F4D9A0" if indice == i else "#E5D3BC"
+                                    text_color ("#F4D9A0" if indice == i else "#E5D3BC")
                                     text_hover_color "#FFFFFF"
                                     text_size 22
                                     action SetScreenVariable("pagina", i)
