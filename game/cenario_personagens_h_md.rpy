@@ -14,20 +14,14 @@
 # Edite APENAS estes valores para ajustar a apresentacao.
 init python:
     SILAS_VISUAL_CONVERSA_MD = {
-        "imagem": "images/npcs/Silas_normal_half.png",
+        "imagem": "images/npcs/Silas_normal.png",
         "tamanho": (620, 900),
         "xpos": 100,
         "ypos": 300,
     }
 
-image silas_respirando = Movie(
-    play="videos/Silas_respirando.webm",
-    side_mask=True,
-    size=(704, 1056),
-    start_image="images/npcs/Silas_normal.png",
-    image="images/npcs/Silas_normal.png",
-    loop=True
-)
+# Use the current static portrait until a matching animation is available.
+image silas_respirando = "images/npcs/Silas_normal.png"
 
 
 screen cenario_personagens_h_md(comodo=None):
@@ -80,7 +74,7 @@ screen cenario_personagens_h_md(comodo=None):
     # visivel quando H esconde a caixa de dialogo.
     if renpy.get_screen("conversa_silas"):
         add Transform(
-            "images/npcs/Silas_normal_half.png",
+            "images/npcs/Silas_normal.png",
             xysize=(620, 900),
             fit="contain"
         ):
