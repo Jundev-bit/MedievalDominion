@@ -653,6 +653,17 @@ init python:
             self.ultimo_update = self.inicio
 
 
+        # Sample the same monotonic clock for rendering and hit detection.
+        # Rendering does not mutate gameplay or restart the screen.
+        def ciclo_no_instante_md(self, agora):
+            if self.fase != "jogar":
+                return self.ciclo_marcador
+            delta = max(0.0, agora - self.ultimo_update)
+            return (self.ciclo_marcador + delta / self.tempo_travessia) % 2.0
+
+        def posicao_no_instante_md(self, agora):
+            return 1.0 - abs(1.0 - self.ciclo_no_instante_md(agora))
+
         # MOVIMENTAR MARCADOR
 
         def atualizar(self, agora=None):
@@ -676,17 +687,9 @@ init python:
                 self.ultimo_update = agora
                 return
 
-            # Continua se movendo em TODOS os frames da fase "jogar".
-            # Limitar o delta evita saltos apos minimizar a janela.
-            delta = min(0.10, max(0.0, agora - self.ultimo_update))
+            # Commit the sampled position before a hit changes the speed.
+            self.ciclo_marcador = self.ciclo_no_instante_md(agora)
             self.ultimo_update = agora
-
-            # Velocidade aumenta a cada martelada correta.
-            self.ciclo_marcador = (
-                self.ciclo_marcador + delta / self.tempo_travessia
-            ) % 2.0
-
-            # Vai e volta entre 0 e 1.
             self.posicao = 1.0 - abs(1.0 - self.ciclo_marcador)
 
 
@@ -788,9 +791,9 @@ screen minigame_forja_md(jogo):
 
     add Solid("#000000CC")
 
-    if jogo.fase in ("preparar", "jogar"):
+    if jogo.fase == "preparar":
 
-        timer 0.02 repeat True modal True action Function(jogo.atualizar)
+        timer 0.10 repeat True modal True action Function(jogo.atualizar)
 
 
     # CONTAGEM REGRESSIVA
@@ -924,15 +927,9 @@ screen minigame_forja_md(jogo):
 
                     # MARCADOR MOVEL
 
-                    add Solid("#FFFFFF"):
-
-                        xpos int(jogo.posicao * 900)
-                        xanchor 0.5
-
-                        yalign 0.5
-
-                        xsize 8
-                        ysize 60
+                    add MDForjaMarcadorFluidoMD(jogo, visual=False):
+                        xpos 0
+                        ypos 0
 
 
                 text __("Pressione ESPAÇO na área verde"):

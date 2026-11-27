@@ -108,14 +108,16 @@ screen exploracao_salao():
     # A checagem so recria o screen quando o parametro estiver errado,
     # preservando a posicao das personagens e o funcionamento da tecla H.
     on "show" action [Function(sincronizar_cenario_autoreload_md), Function(md_missoes_migrar_carne_md)]
-    timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
+    if not (renpy.get_screen("minigame_forja_md") or renpy.get_screen("minigame_forja_espada_md")):
+        timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
 
     if config.developer or config.console:
 
         key "console" action Function(abrir_console_sandbox_md)
 
     # Kaela inicia a cobranca automaticamente ao chegar ao salao no dia 30.
-    timer 0.4 repeat True modal False action Function(md_kaela_verificar_visita_md)
+    if not (renpy.get_screen("minigame_forja_md") or renpy.get_screen("minigame_forja_espada_md")):
+        timer 0.4 repeat True modal False action Function(md_kaela_verificar_visita_md)
 
     if md_kaela_presente_md():
         button:
