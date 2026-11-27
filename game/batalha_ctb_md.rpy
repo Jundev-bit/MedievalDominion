@@ -227,6 +227,8 @@ init 2 python:
             c["fase"] = "fim"
             md_captura_registrar_vitoria_md(c)
             mensagem_rank = md_coliseu_rank_registrar_vitoria_md(c)
+            if mensagem_rank:
+                reputacao_ganhar_xp_md("coliseu")
             ganho, niveis = md_xp_recompensa_combate_md(c)
             c["mensagem"] = (
                 "Vitoria no ranking!" + mensagem_rank
@@ -256,6 +258,8 @@ init 2 python:
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
+        if quest.get("arena"):
+            reputacao_ganhar_xp_md("coliseu")
         ganho, niveis = md_xp_recompensa_combate_md(c)
         if carnes:
             quantidade, atual, meta = carnes

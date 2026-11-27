@@ -517,10 +517,7 @@ screen painel_reformas_mansao():
                 color "#FFFFFF"
                 xalign 0.5
 
-            text __("Familia {}  |  Reputacao: nivel {}").format(
-                reputacao_nome_familia_md(),
-                reputacao_nivel_familia_md()
-            ):
+            text reputacao_progresso_texto_md():
                 size 24
                 color "#E9C477"
                 xalign 0.5

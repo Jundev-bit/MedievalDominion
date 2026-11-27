@@ -115,6 +115,7 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual == "escritorio":
 
+        use md_botao_reputacao_md
         use barra_reformas_escritorio
 
         use barra_acao_master("Dívida", "painel_divida_md", 1)

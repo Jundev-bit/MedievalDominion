@@ -486,6 +486,27 @@ init python:
                 "The menu indicates daily availability and the Normal and Hard options. Results are shown at the end of the session."
             ]
         ]
+    ],
+    [
+        "reputation",
+        "Reputação Valerius",
+        "Valerius reputation",
+        "Escritório > Reputação Valerius",
+        "Office > Valerius Reputation",
+        [
+            [
+                "Ganhe XP de reputação separado do XP de combate. Nível 2 exige 300 XP acumulados e nível 3 exige 500 XP acumulados.",
+                "Earn reputation XP separately from combat XP. Level 2 requires 300 cumulative XP and level 3 requires 500 cumulative XP."
+            ],
+            [
+                "Contratos de organizações dão 60 XP, vitórias no Coliseu 10 XP e encomendas de 10 bebidas para nobres 15 XP. Consulte Rona, a guilda ou a igreja.",
+                "Organization contracts grant 60 XP, Coliseum victories 10 XP, and noble orders of 10 drinks 15 XP. Visit Rona, the guild or the church."
+            ],
+            [
+                "A reputação libera níveis de reforma e não é consumida. Consulte o histórico no escritório. A integração de revendas está reservada para um sistema futuro.",
+                "Reputation unlocks renovation levels and is not consumed. Check the history in the office. Resale integration is reserved for a future system."
+            ]
+        ]
     ]
 ]
 

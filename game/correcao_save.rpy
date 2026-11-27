@@ -69,6 +69,8 @@ label after_load:
 
     hide screen painel_relatorio_financeiro_md
     hide screen md_tutorial_master_md
+    hide screen painel_reputacao_valerius_md
+    $ reputacao_migrar_md()
 
     # FECHAR MODAL DO BANHEIRO
 

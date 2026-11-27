@@ -356,6 +356,8 @@ screen md_missoes_npc_md(npc):
                 vbox:
                     spacing 18
 
+                    use md_reputacao_contratos_npc_md(npc)
+
                     for missao_id in MD_MISSOES_POR_NPC_MD.get(npc, ()):
                         $ quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
                         $ estado = md_missoes_estado_md(missao_id)
@@ -479,7 +481,7 @@ screen md_missoes_npc_md(npc):
                                                 size 22
                                                 color "#E9C477"
 
-                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc != "silas":
+                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in REPUTACAO_CONTRATOS_MD and npc != "silas":
                         text __("Nenhuma missao disponivel para este personagem no momento."):
                             size 24
                             color "#E9C477"

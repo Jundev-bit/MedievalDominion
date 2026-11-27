@@ -185,6 +185,8 @@ init python:
         s.md_highbridge_missoes_concluidas[npc].append(missao["id"])
         ganhar_ouro(missao["ouro"], __("Missao de {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])))
         ganho = md_highbridge_afinidade_adicionar(npc, missao["afinidade"])
+        if npc == "rona":
+            reputacao_ganhar_xp_md("organizacao")
         renpy.notify(__("Missao concluida! +{} ouro e +{} afinidade.").format(missao["ouro"], ganho))
         renpy.restart_interaction()
 
