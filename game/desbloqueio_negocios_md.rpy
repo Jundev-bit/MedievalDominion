@@ -53,6 +53,7 @@ init python:
         renpy.retain_after_load()
         if negocio_id == "bebidas":
             renpy.store.negocio_bebidas_ativo = True
+            trabalhadores_iniciar_semana_md(renpy.store.dia_atual)
         else:
             renpy.store.negocio_escravos_ativo = True
 

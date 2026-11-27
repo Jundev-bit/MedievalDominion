@@ -353,6 +353,9 @@ init python:
     }
 
     def iniciar_treinamento_md(tipo):
+        if renpy.store.comodo_atual != "sala_torturar":
+            renpy.notify("Training is only available in the torture room.")
+            return
         if tipo not in TREINAMENTOS_MD:
             renpy.notify("Treinamento indisponivel.")
             return
