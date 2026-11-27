@@ -479,245 +479,202 @@ init python:
 # PAINEL DE REFORMAS
 # ==========================================
 
+# The gameplay rules remain in the functions above.
 screen painel_reformas_mansao():
-
     modal True
     zorder 200
-
     default local_escolhido = "salao"
+    default previa = MDReformasPreviaMD()
+    $ nivel = nivel_atual_reforma(local_escolhido)
+    $ obra = obras_reforma.get(local_escolhido)
+    $ proximo = min(3, nivel + 1)
+    $ custo = md_reforma_custo_md(proximo) if nivel < 3 else 0
+    $ reputacao_atual = reputacao_nivel_familia_md()
+    $ rep_ok = reputacao_atende_reforma_md(proximo)
+    $ saldo_ok = ouro >= custo
+    $ pode_reformar = nivel < 3 and not obra and rep_ok and saldo_ok
+    $ dados_linhas = md_reformas_linhas_ui_md(local_escolhido)
+    $ resumo_n2 = resumo_reforma_geral_md(2)
+    $ resumo_n3 = resumo_reforma_geral_md(3)
 
-    add Solid("#000000CC")
-
-    # Verifica obras enquanto o painel estiver aberto.
     if obras_reforma:
-        timer 0.5 action Function(concluir_reformas) repeat True
+        timer 0.5 repeat True action Function(concluir_reformas)
 
-    frame:
+    add "images/ui/menu/reformas/painel.svg":
+        xysize (1920, 1080)
 
+    text reputacao_texto_md("REFORMAS DA MANSÃO VALERIUS", "VALERIUS MANOR RENOVATIONS"):
         xalign 0.5
-        yalign 0.5
+        ypos 33
+        size 54
+        bold True
+        color "#FFE4A1"
+        outlines [(2, "#6B300E", 0, 2)]
 
-        xsize 1480
-        ysize 960
+    text reputacao_texto_md("Selecione um ambiente para restaurar.", "Select a room to restore."):
+        xalign 0.5
+        ypos 103
+        size 30
+        color "#FFF0D3"
 
-        background Solid("#251018F5")
-        padding (30, 30)
+    text reputacao_progresso_texto_md():
+        xalign 0.5
+        ypos 158
+        size 27
+        color "#FFE2A0"
 
-        vbox:
-            spacing 16
+    # Every row has its own selectable hitbox and a dynamic level.
+    for i, (chave, nome) in enumerate(LOCAIS_REFORMA):
+        $ nv = nivel_atual_reforma(chave)
+        $ selecionado = chave == local_escolhido
+        button:
+            xpos 75
+            ypos (227 + i * 55)
+            xysize (520, 51)
+            background Frame("images/ui/menu/reformas/linha_ativa.svg" if selecionado else "images/ui/menu/reformas/linha.svg", 20, 16)
+            hover_background Frame("images/ui/menu/reformas/linha_ativa.svg", 20, 16)
+            action [SetScreenVariable("local_escolhido", chave), Function(previa.selecionar, chave)]
+            fixed:
+                xysize (520, 51)
+                add ("images/ui/menu/reformas/icone_" + chave + ".svg"):
+                    xpos 15
+                    yalign 0.5
+                    xysize (37, 37)
+                text md_reformas_nome_ui_md(chave):
+                    xpos 65
+                    yalign 0.5
+                    size 24
+                    color "#FFF1D0"
+                text "{}/3".format(nv):
+                    xpos 470
+                    xanchor 1.0
+                    yalign 0.5
+                    size 23
+                    color ("#92D28C" if nv == 3 else "#E9C477")
+                if selecionado:
+                    text "›":
+                        xpos 495
+                        yalign 0.5
+                        size 35
+                        color "#FFDA78"
 
-            text _("REFORMAS DA MANSAO VALERIUS"):
-                size 43
-                bold True
-                color "#F4D9A0"
-                xalign 0.5
+    text reputacao_texto_md("Nível atual: {}/3", "Current level: {}/3").format(nivel):
+        xpos 737
+        ypos 224
+        size 38
+        bold True
+        color "#FFE0A0"
+        outlines [(1, "#42141A", 0, 1)]
 
-            text _("Selecione um ambiente para restaurar."):
-                size 25
-                color "#FFFFFF"
-                xalign 0.5
+    # Preview uses the real background for this room, level and time.
+    add previa:
+        xpos 746
+        ypos 282
+        xysize (794, 307)
 
-            text reputacao_progresso_texto_md():
-                size 24
-                color "#E9C477"
-                xalign 0.5
+    # Three stages, displayed without changing the actual room level.
+    for etapa in range(3):
+        add Solid("#7FD64F" if etapa < nivel else "#402B29"):
+            xpos 679
+            ypos (815 - etapa * 174)
+            xysize (14, 165)
 
-            hbox:
-                spacing 25
+    for i, linha in enumerate(dados_linhas):
+        text linha[0]:
+            xpos 790
+            ypos (608 + i * 43)
+            yanchor 0.0
+            xmaximum 758
+            size 23
+            color linha[1]
+            outlines [(1, "#2D080C", 0, 1)]
 
-                # LISTA DOS COMODOS
+    textbutton (reputacao_texto_md("REFORMA CONCLUÍDA", "FULLY RESTORED") if nivel >= 3 else (reputacao_texto_md("OBRA EM ANDAMENTO", "RENOVATION IN PROGRESS") if obra else reputacao_texto_md("Iniciar reforma - Nível {}", "Start renovation - Level {}").format(proximo))):
+        xpos 779
+        ypos 874
+        xysize (725, 66)
+        background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
+        hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
+        insensitive_background Frame("images/ui/menu/reformas/botao_bloqueado.svg", 34, 22)
+        text_color "#FFF0C1"
+        text_insensitive_color "#C7AA7E"
+        text_size 30
+        text_xalign 0.5
+        text_yalign 0.5
+        sensitive pode_reformar
+        action Function(iniciar_reforma, local_escolhido)
 
-                viewport:
+    for alvo, resumo, px in [(2, resumo_n2, 330), (3, resumo_n3, 970)]:
+        textbutton reputacao_texto_md("REFORMAR TODOS - NÍVEL {}", "RENOVATE ALL - LEVEL {}").format(alvo):
+            xpos px
+            ypos 951
+            xysize (620, 64)
+            background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
+            hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
+            insensitive_background Frame("images/ui/menu/reformas/botao_bloqueado.svg", 34, 22)
+            text_color "#FFE9B0"
+            text_insensitive_color "#C7AA7E"
+            text_size 27
+            text_xalign 0.5
+            text_yalign 0.5
+            sensitive resumo["pode"]
+            action Function(iniciar_reforma_geral_md, alvo)
+            tooltip md_reformas_lote_dica_ui_md(alvo, resumo)
+        text reputacao_texto_md("{} locais | {} ouro", "{} rooms | {} gold").format(len(resumo["locais"]), formatar_ouro(resumo["custo"])):
+            xpos (px + 310)
+            xanchor 0.5
+            ypos 1017
+            size 19
+            color "#E9C477"
 
-                    xsize 440
-                    ysize 555
+    textbutton reputacao_texto_md("Voltar", "Back"):
+        xpos 1640
+        ypos 968
+        xysize (210, 55)
+        background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
+        hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
+        text_color "#FFE9B0"
+        text_size 25
+        text_xalign 0.5
+        text_yalign 0.5
+        action Hide("painel_reformas_mansao")
 
-                    scrollbars "vertical"
-                    mousewheel True
-                    draggable True
+    # Keep the previous wait and developer controls accessible.
+    textbutton reputacao_texto_md("Aguardar 1 dia", "Wait 1 day"):
+        xpos 72
+        ypos 905
+        xysize (245, 44)
+        text_size 20
+        text_color "#F4D9A0"
+        action [Function(avancar_tempo, 1440), Function(concluir_reformas)]
+    if config.developer:
+        textbutton "+20.000":
+            xpos 72
+            ypos 955
+            text_size 20
+            text_color "#92D28C"
+            action Function(ganhar_ouro, 20000)
+        textbutton "+1 Rep":
+            xpos 190
+            ypos 955
+            text_size 20
+            text_color "#92D28C"
+            action Function(reputacao_adicionar_nivel_md, 1)
 
-                    vbox:
-                        spacing 8
-
-                        for chave, nome in LOCAIS_REFORMA:
-
-                            $ nivel = nivel_atual_reforma(chave)
-
-                            if chave == "destilaria":
-                                $ texto_local = __("{} - Etapa {}/2 (Nível {})").format(nome, nivel - 1, nivel)
-                            else:
-                                $ texto_local = __("{} - Nível {}/3").format(nome, nivel)
-
-                            textbutton texto_local:
-                                xsize 405
-                                text_size 23
-                                text_color "#F4D9A0"
-
-                                action SetScreenVariable(
-                                    "local_escolhido",
-                                    chave
-                                )
-
-                # DETALHES DO LOCAL
-
-                vbox:
-                    spacing 18
-                    xsize 800
-
-                    $ nivel = nivel_atual_reforma(local_escolhido)
-
-                    text __("Nivel atual: {}/3").format(nivel):
-                        size 32
-                        color "#E9C477"
-
-                    # PREVIA DO CENARIO ATUAL
-
-                    add Transform(
-                        imagem_cenario_mansao(local_escolhido),
-                        xysize=(780, 260),
-                        fit="contain"
-                    )
-
-                    text reputacao_texto_md("Benefício atual: {}", "Current benefit: {}").format(md_bonus_reforma_texto_md(local_escolhido, nivel)):
-                        size 21
-                        color "#92D28C"
-                        xmaximum 780
-
-                    if nivel < 3:
-                        text reputacao_texto_md("Próximo benefício: {}", "Next benefit: {}").format(md_bonus_reforma_texto_md(local_escolhido, nivel + 1)):
-                            size 21
-                            color "#E9C477"
-                            xmaximum 780
-
-                    if local_escolhido in obras_reforma:
-
-                        $ obra = obras_reforma[local_escolhido]
-
-                        text _("REFORMA EM ANDAMENTO"):
-                            size 28
-                            color "#E9C477"
-
-                        text __("Proximo nivel: {}").format(
-                            obra["nivel"]
-                        ):
-                            size 24
-
-                        text __("Conclusao: {}").format(
-                            prazo_obra_formatado(local_escolhido)
-                        ):
-                            size 24
-
-                    elif nivel >= 3:
-
-                        text _("AMBIENTE COMPLETAMENTE RESTAURADO"):
-                            size 26
-                            color "#92D28C"
-
-                    else:
-
-                        $ proximo = nivel + 1
-                        $ custo = md_reforma_custo_md(proximo)
-                        $ dias = DIAS_REFORMA[proximo]
-                        $ reputacao_atual = reputacao_nivel_familia_md()
-                        $ reputacao_suficiente = reputacao_atende_reforma_md(proximo)
-                        $ saldo_suficiente = ouro >= custo
-
-                        text __("Saldo: {} moedas  |  Custo: {} moedas").format(
-                            formatar_ouro(ouro), formatar_ouro(custo)
-                        ):
-                            size 23
-                            color "#E9C477"
-
-                        text __("Reputacao Valerius: nivel {}  |  Exigido: nivel {}").format(
-                            reputacao_atual, proximo
-                        ):
-                            size 23
-                            color ("#92D28C" if reputacao_suficiente else "#FF9292")
-
-                        if not reputacao_suficiente:
-                            text _("Reforma bloqueada: aumente a reputacao familiar."):
-                                size 22
-                                color "#FF9292"
-                        elif not saldo_suficiente:
-                            text _("Reforma bloqueada: ouro insuficiente."):
-                                size 22
-                                color "#FF9292"
-
-                        text __("Duracao: {} dia(s)").format(dias):
-                            size 23
-                            color "#FFFFFF"
-
-                        textbutton __("Iniciar reforma - Nivel {}").format(proximo):
-                            text_size 27
-                            text_color "#F4D9A0"
-                            sensitive reputacao_suficiente and saldo_suficiente
-                            action Function(iniciar_reforma, local_escolhido)
-
-            # Reforma geral: o jogador paga apenas pelos locais que
-            # ainda precisam atingir o nivel desejado.
-            $ resumo_geral_n2 = resumo_reforma_geral_md(2)
-            $ resumo_geral_n3 = resumo_reforma_geral_md(3)
-
-            hbox:
-                spacing 45
-                xalign 0.5
-
-                for nivel_geral, resumo_geral in (
-                    (2, resumo_geral_n2),
-                    (3, resumo_geral_n3)
-                ):
-                    vbox:
-                        spacing 4
-
-                        textbutton __("REFORMAR TODOS - NIVEL {}").format(nivel_geral):
-                            xalign 0.5
-                            text_size 24
-                            text_color "#F4D9A0"
-                            sensitive resumo_geral["pode"]
-                            action Function(iniciar_reforma_geral_md, nivel_geral)
-                            tooltip resumo_geral["motivo"] 
-
-                        text "{} local(is)  |  {} moedas".format(
-                            len(resumo_geral["locais"]),
-                            formatar_ouro(resumo_geral["custo"])
-                        ):
-                            xalign 0.5
-                            size 20
-                            color ("#92D28C" if resumo_geral["pode"] else "#E1BB8A")
-
-            hbox:
-                spacing 30
-                xalign 0.5
-
-                # BOTAO PARA TESTAR A PASSAGEM DO TEMPO
-
-                textbutton "Aguardar 1 dia":
-                    text_size 25
-                    action [
-                        Function(avancar_tempo, 1440),
-                        Function(concluir_reformas)
-                    ]
-
-                
-                # Botoes de desenvolvimento para testar requisitos.
-                if config.developer:
-
-                    textbutton "TESTE: +20.000 moedas":
-                        text_size 25
-                        text_color "#92D28C"
-                        action Function(ganhar_ouro, 20000)
-
-                    textbutton "TESTE: +1 reputacao":
-                        text_size 25
-                        text_color "#92D28C"
-                        action Function(reputacao_adicionar_nivel_md, 1)
-    
-
-                textbutton __("Voltar ao Escritorio"):
-                    text_size 25
-                    action Hide("painel_reformas_mansao")
+    $ dica = GetTooltip()
+    if dica:
+        frame:
+            xpos 1350
+            ypos 120
+            xmaximum 520
+            background Solid("#241014F5")
+            padding (15, 10)
+            text dica:
+                size 20
+                color "#FFE9B0"
 
     key "K_ESCAPE" action Hide("painel_reformas_mansao")
+    key "game_menu" action Hide("painel_reformas_mansao")
 
 
 # ==========================================
