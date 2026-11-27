@@ -212,10 +212,10 @@ screen status_alaric():
             background None
             hover_background Solid("#FFFFFF10")
 
-            action Hide("status_alaric")
+            action [Hide("detalhe_habilidade_mc"), Hide("arvore_habilidades_alaric"), Hide("janela_equipamentos_mc"), Hide("status_alaric")]
 
     # ESC fecha a tela
-    key "K_ESCAPE" action Hide("status_alaric")
+    key "K_ESCAPE" action [Hide("detalhe_habilidade_mc"), Hide("arvore_habilidades_alaric"), Hide("janela_equipamentos_mc"), Hide("status_alaric")]
 
 # ==========================================
 # SLOT DINAMICO DE EQUIPAMENTOS
