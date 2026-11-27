@@ -112,7 +112,12 @@ screen barra_acao_master(nome, tela, posicao):
                 outlines [(2, "#29130F", 0, 0)]
 
             if tela == "painel_trabalhadores_md" and not negocio_ativo_md("bebidas"):
-                use cadeado_negocio_md(48) xpos 365 ypos 21
+                fixed:
+                    xpos 365
+                    ypos 21
+                    xysize (48, 48)
+
+                    use cadeado_negocio_md(48)
 
 
 # ==========================================
