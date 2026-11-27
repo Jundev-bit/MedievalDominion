@@ -123,7 +123,7 @@ init python:
     class CTMDJogo(object):
         """Estado temporario deste teste: nao altera saves do jogo."""
 
-        def __init__(self, tipo="chicote", personagem_id_md=None):
+        def __init__(self, tipo="treino_1", personagem_id_md=None):
             self.tipo = tipo
             self.personagem_id_md = personagem_id_md
             self.ganho_obediencia_md = 0
@@ -344,13 +344,54 @@ init python:
 
             renpy.redraw(self.palco, 0)
 
-    # DADOS PARA O PAINEL DE TREINAMENTO.
+    # ==========================================================
+    # CONFIGURACAO DOS FUNDOS DOS MINIGAMES (1920 x 1080).
+    # Coloque as imagens em game/images/backgrounds/treinamentos/.
+    # Edite apenas os caminhos abaixo para trocar cada fundo.
+    # ==========================================================
     TREINAMENTOS_MD = {
-        "chicote": {
-            "nome": "Chicote",
-            "imagem": "images/backgrounds/sala_tor_resultado.webp",
-        }
+        "treino_1": {
+            "nome": "Treino 1",
+            "nome_en": "Training 1",
+            "imagem": "images/backgrounds/treinamentos/treino_1.webp",
+        },
+        "treino_2": {
+            "nome": "Treino 2",
+            "nome_en": "Training 2",
+            "imagem": "images/backgrounds/treinamentos/treino_2.webp",
+        },
+        "treino_3": {
+            "nome": "Treino 3",
+            "nome_en": "Training 3",
+            "imagem": "images/backgrounds/treinamentos/treino_3.webp",
+        },
     }
+
+    def treinamento_dados_md(tipo):
+        # Compatibilidade com objetos de sessoes antigas.
+        if tipo == "chicote":
+            tipo = "treino_1"
+        return TREINAMENTOS_MD.get(tipo, TREINAMENTOS_MD["treino_1"])
+
+    def treinamento_nome_md(tipo):
+        dados = treinamento_dados_md(tipo)
+        return dados["nome_en"] if _preferences.language == "english" else dados["nome"]
+
+    def treinamento_fundo_md(tipo):
+        caminho = treinamento_dados_md(tipo)["imagem"]
+        if renpy.loadable(caminho):
+            return caminho
+
+        # Permite PNG/JPG/JPEG com o mesmo nome, sem editar o codigo.
+        base = caminho.rsplit(".", 1)[0]
+        for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+            candidato = base + extensao
+            if renpy.loadable(candidato):
+                return candidato
+
+        # Fundo anterior enquanto as novas artes nao estiverem instaladas.
+        anterior = "images/backgrounds/sala_tor_resultado.webp"
+        return anterior if renpy.loadable(anterior) else None
 
     def iniciar_treinamento_md(tipo):
         if renpy.store.comodo_atual != "sala_torturar":
@@ -375,11 +416,14 @@ screen minigame_treinamento_md(jogo):
     modal True
     zorder 400
 
-    # Usa a sala do subsolo quando disponivel; funciona sem ela tambem.
+    # Fundo selecionado pelo tipo de treino. Mantem o palco sobre a arte.
+    $ fundo_treino = treinamento_fundo_md(jogo.tipo)
+    $ nome_treino = treinamento_nome_md(jogo.tipo)
     add Solid("#15131B")
-    if renpy.loadable("images/backgrounds/sala_tor_resultado.webp"):
-        add "images/backgrounds/sala_tor_resultado.webp" xysize (1920, 1080)
-    add Solid("#090710BA")
+    if fundo_treino:
+        add fundo_treino xysize (1920, 1080)
+    # Sombra leve para preservar a visibilidade da imagem durante o jogo.
+    add Solid("#09071022")
 
     add jogo.palco xysize (1920, 1080)
 
@@ -399,7 +443,7 @@ screen minigame_treinamento_md(jogo):
 
         vbox:
             spacing 9
-            text "TREINAMENTO  |  CHICOTE":
+            text nome_treino.upper():
                 size 31
                 bold True
                 color "#EBC784"
@@ -469,7 +513,7 @@ screen minigame_treinamento_md(jogo):
             background Solid("#281C29F7")
             vbox:
                 spacing 24
-                text "TREINAMENTO DE CHICOTE":
+                text nome_treino.upper():
                     xalign 0.5
                     size 52
                     bold True
@@ -606,7 +650,7 @@ screen painel_treinamentos_md():
                 size 27
 
             for tipo, dados in TREINAMENTOS_MD.items():
-                textbutton dados["nome"]:
+                textbutton treinamento_nome_md(tipo):
                     xalign 0.5
                     text_size 33
                     sensitive pessoa is not None and subsolo_pode_treinar_md(pessoa)
