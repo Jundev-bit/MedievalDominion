@@ -63,6 +63,11 @@ screen painel_quartos_hospedes_md():
                 size 26
                 xalign 0.5
 
+            text reputacao_texto_md("Moradores: {}/{} | Vagas livres: {}", "Residents: {}/{} | Free slots: {}").format(len(set(MORADORAS_QUARTOS_MD)), md_hospedes_capacidade_md(), md_hospedes_vagas_md()):
+                size 24
+                color "#E9C477"
+                xalign 0.5
+
             for npc_id in MORADORAS_QUARTOS_MD:
 
                 if npc_id in NPCS_ROTINA_MD:

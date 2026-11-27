@@ -644,8 +644,9 @@ init python:
             self.proxima_martelada = 0.0
 
             # VELOCIDADE PROGRESSIVA DA BARRA
-            self.tempo_travessia = 1.20
-            self.tempo_minimo = 0.45
+            fator = 1.0 - md_bonus_reforma_percentual_md("ferreiro", 10, 20) / 100.0
+            self.tempo_travessia = 1.20 / fator
+            self.tempo_minimo = 0.45 / fator
 
             # CONTROLE DO MOVIMENTO SEM SALTOS
             self.ciclo_marcador = 0.0
@@ -2747,6 +2748,9 @@ init python:
             return False
         if item_id not in DESTILARIA_PRECOS_INGREDIENTES_MD or quantidade not in (1, 10, 25):
             return False
+        if quantidade > md_armazem_vagas_md(item_id):
+            renpy.notify(reputacao_texto_md("Sem espaço para este pedido no armazém.", "Not enough warehouse space for this order."))
+            return False
         preco = DESTILARIA_PRECOS_INGREDIENTES_MD[item_id] * quantidade
         if not gastar_ouro(preco, "Distillery Ingredients: " + INGREDIENTES_DESTILARIA_MD[item_id]):
             return False
@@ -2761,13 +2765,18 @@ init python:
         pendentes = []
         for entrega, item_id, quantidade in s.destilaria_pedidos_ingredientes_md:
             if entrega <= dia:
-                s.armazem_quantidades[item_id] = s.armazem_quantidades.get(item_id, 0) + quantidade
+                vagas = max(0, md_armazem_capacidade_md() - quantidade_armazem(item_id))
+                recebido = min(quantidade, vagas)
+                if recebido:
+                    s.armazem_quantidades[item_id] = quantidade_armazem(item_id) + recebido
+                if recebido < quantidade:
+                    pendentes.append((dia + 1, item_id, quantidade - recebido))
             else:
                 pendentes.append((entrega, item_id, quantidade))
         s.destilaria_pedidos_ingredientes_md[:] = pendentes
 
     def mansao_custo_alimentacao_md():
-        return 50 * len(set(MORADORAS_QUARTOS_MD))
+        return md_alimentacao_por_morador_md() * len(set(MORADORAS_QUARTOS_MD))
 
     def mansao_processar_alimentacao_md(dia):
         s = renpy.store
@@ -2775,9 +2784,10 @@ init python:
             return
         renpy.retain_after_load()
         s.mansao_ultimo_dia_alimentacao_md = dia
+        custo = md_alimentacao_por_morador_md()
         for npc in dict.fromkeys(MORADORAS_QUARTOS_MD):
-            if s.ouro >= 50:
-                gastar_ouro(50, "Household Upkeep: " + npc.capitalize(), dia=dia)
+            if s.ouro >= custo:
+                gastar_ouro(custo, "Household Upkeep: " + npc.capitalize(), dia=dia)
             else:
                 afinidade = npc + "_afinidade"
                 coracoes = npc + "_coracoes"
@@ -2878,7 +2888,7 @@ init python:
 
                 receita_ouro += (
 
-                    quantidade * receita["preco"]
+                    quantidade * md_destilaria_preco_venda_md(bebida_id)
 
                 )
 
@@ -3579,7 +3589,7 @@ screen painel_ingredientes_destilaria_md():
                     for lote in (1, 10, 25):
                         textbutton "+{} ({}g)".format(lote, preco * lote):
                             text_size 22
-                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas")
+                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas") and md_armazem_vagas_md(item_id) >= lote
                             action Function(destilaria_comprar_ingrediente_md, item_id, lote)
             textbutton "Back":
                 xalign 0.5

@@ -379,7 +379,7 @@ init python:
             )
             return
 
-        custo = CUSTOS_REFORMA[proximo_nivel]
+        custo = md_reforma_custo_md(proximo_nivel)
 
         # Só inicia a obra se conseguir pagar.
         if not gastar_ouro(custo, "Reforma: " + dict(LOCAIS_REFORMA).get(comodo, comodo)):
@@ -415,7 +415,7 @@ init python:
             comodo for comodo in locais
             if nivel_atual_reforma(comodo) == nivel_alvo - 1
         ]
-        custo_total = len(candidatos) * int(CUSTOS_REFORMA[nivel_alvo])
+        custo_total = len(candidatos) * md_reforma_custo_md(nivel_alvo)
 
         motivo = ""
         if any(comodo in obras_reforma for comodo in locais):
@@ -574,9 +574,20 @@ screen painel_reformas_mansao():
 
                     add Transform(
                         imagem_cenario_mansao(local_escolhido),
-                        xysize=(780, 390),
+                        xysize=(780, 260),
                         fit="contain"
                     )
+
+                    text reputacao_texto_md("Benefício atual: {}", "Current benefit: {}").format(md_bonus_reforma_texto_md(local_escolhido, nivel)):
+                        size 21
+                        color "#92D28C"
+                        xmaximum 780
+
+                    if nivel < 3:
+                        text reputacao_texto_md("Próximo benefício: {}", "Next benefit: {}").format(md_bonus_reforma_texto_md(local_escolhido, nivel + 1)):
+                            size 21
+                            color "#E9C477"
+                            xmaximum 780
 
                     if local_escolhido in obras_reforma:
 
@@ -605,7 +616,7 @@ screen painel_reformas_mansao():
                     else:
 
                         $ proximo = nivel + 1
-                        $ custo = CUSTOS_REFORMA[proximo]
+                        $ custo = md_reforma_custo_md(proximo)
                         $ dias = DIAS_REFORMA[proximo]
                         $ reputacao_atual = reputacao_nivel_familia_md()
                         $ reputacao_suficiente = reputacao_atende_reforma_md(proximo)

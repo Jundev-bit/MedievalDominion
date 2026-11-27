@@ -228,11 +228,11 @@ screen md_financas_conteudo_resumo_md(dia_relatorio):
                             text reputacao_texto_md("Moral dos trabalhadores", "Worker morale"):
                                 size 26
                                 color "#F4D9A0"
-                            text "{}% - {}".format(trabalhadores_moral_md, __(trabalhadores_estado_moral_md())):
+                            text "{}% - {}".format(md_trabalhadores_moral_efetiva_md(), __(trabalhadores_estado_moral_md())):
                                 size 29
-                                color ("#69D68B" if trabalhadores_moral_md >= 70 else "#E9C477" if trabalhadores_moral_md >= 40 else "#FF6666")
+                                color ("#69D68B" if md_trabalhadores_moral_efetiva_md() >= 70 else "#E9C477" if md_trabalhadores_moral_efetiva_md() >= 40 else "#FF6666")
                             bar:
-                                value StaticValue(trabalhadores_moral_md, 100)
+                                value StaticValue(md_trabalhadores_moral_efetiva_md(), 100)
                                 xysize (400, 20)
                                 left_bar Solid("#36965A")
                                 right_bar Solid("#50303A")

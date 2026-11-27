@@ -168,7 +168,7 @@ init python:
             return False
         else:
             premio = {
-                "conversar": (2, 1),
+                "conversar": (md_bonus_conversa_salao_md("kaela", 2), 1) if tipo == "conversar" else (2, 1),
                 "flertar": (5, 2),
                 "presentear": (
                     PRESENTES_SILAS[item_id]["afinidade"],

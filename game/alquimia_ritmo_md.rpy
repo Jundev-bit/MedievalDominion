@@ -109,7 +109,8 @@ init python:
 
         def __init__(self, pocao_id):
             self.pocao_id = pocao_id
-            self.velocidade = alquimia_multiplicador_velocidade_md(pocao_id)
+            fator_tempo = 1.0 + md_bonus_reforma_percentual_md("alquimia", 10, 20) / 100.0
+            self.velocidade = alquimia_multiplicador_velocidade_md(pocao_id) / fator_tempo
             self.tempo_aproximacao = ALQUIMIA_RITMO_APROXIMAR_MD / self.velocidade
             self.janela_acerto = ALQUIMIA_RITMO_JANELA_MD / self.velocidade
             # O intervalo e fixo em 0,5 segundo para todas as raridades.

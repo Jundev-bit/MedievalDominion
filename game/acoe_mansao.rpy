@@ -62,9 +62,9 @@ init python:
 
         avancar_tempo(minutos_dormindo)
 
-        # Descanso restaura vida e mana ate seus maximos efetivos.
-        # Ferimentos de derrota exigem tratamento na igreja.
-        md_sobrevivencia_atualizar_vida_md(curar=True)
+        # Sleep restores a percentage of effective maximum HP/MP.
+        # Injuries still require church treatment.
+        md_recuperar_percentual_md(md_descanso_percentual_md())
         concluir_reformas()
 
         renpy.notify(

@@ -62,7 +62,7 @@ init python:
 
     def trabalhadores_estado_moral_md():
 
-        moral = trabalhadores_moral_md
+        moral = md_trabalhadores_moral_efetiva_md()
 
         if moral >= 90:
             return "Excelente"
@@ -150,7 +150,7 @@ init python:
 
         return (
 
-            capacidade * trabalhadores_moral_md
+            capacidade * md_trabalhadores_moral_efetiva_md()
 
         ) // 100
 
@@ -406,16 +406,19 @@ screen painel_trabalhadores_md():
                 color "#E9C477"
 
             text "{}% - {}".format(
-                trabalhadores_moral_md,
+                md_trabalhadores_moral_efetiva_md(),
                 trabalhadores_estado_moral_md()
             ):
 
                 size 30
 
+            text reputacao_texto_md("Moral base: {} | Bônus da sala de refeições: +{}", "Base morale: {} | Dining room bonus: +{}").format(trabalhadores_moral_md, md_bonus_reforma_percentual_md("sala_refeicao", 5, 10)):
+                size 20
+
             bar:
 
                 value StaticValue(
-                    trabalhadores_moral_md, 100
+                    md_trabalhadores_moral_efetiva_md(), 100
                 )
 
                 xsize 1200
@@ -423,9 +426,9 @@ screen painel_trabalhadores_md():
 
                 left_bar Solid(
                     "#36965A"
-                    if trabalhadores_moral_md >= 70
+                    if md_trabalhadores_moral_efetiva_md() >= 70
                     else "#C49B50"
-                    if trabalhadores_moral_md >= 40
+                    if md_trabalhadores_moral_efetiva_md() >= 40
                     else "#C64A49"
                 )
 

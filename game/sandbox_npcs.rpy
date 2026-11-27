@@ -141,6 +141,15 @@ screen exploracao_salao():
         # Navegacao entre os comodos
         use menu_navegacao_mansao
 
+        if comodo_atual == "banheiro" and md_bonus_reforma_percentual_md("banheiro", 5, 10) > 0 and not banheiro_ocupantes_md():
+            textbutton reputacao_texto_md("Tomar banho (+{}% HP/MP)", "Take a bath (+{}% HP/MP)").format(md_bonus_reforma_percentual_md("banheiro", 5, 10)):
+                xpos 35
+                ypos 870
+                xsize 420
+                text_size 24
+                sensitive md_banho_recuperacao_dia_md != dia_atual and (vida_alaric < md_sobrevivencia_max_hp_md() or mana_alaric < md_sobrevivencia_max_mana_md())
+                action Function(md_banho_recuperacao_md)
+
         # Livro de registro no quadrado azul do Armazem.
         if comodo_atual == "armazem":
 

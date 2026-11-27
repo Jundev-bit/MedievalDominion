@@ -94,7 +94,7 @@ init python:
 # Recompensas para a interface clicável de conversa do sandbox.
 init python:
     def sandbox_silas_conversar():
-        pontos, coracoes = ganhar_afinidade_silas(2)
+        pontos, coracoes = ganhar_afinidade_silas(md_bonus_conversa_salao_md("silas", 2))
         ganho_confianca = max(0, min(1, 100 - renpy.store.silas_confianca))
 
         if ganho_confianca > 0:
@@ -1114,7 +1114,7 @@ label menu_interacao_silas:
             alaric "Sua dedicação é admirável."
             silas "Agradeço, senhor."
 
-            $ pontos, novos_coracoes = ganhar_afinidade_silas(2)
+            $ pontos, novos_coracoes = ganhar_afinidade_silas(md_bonus_conversa_salao_md("silas", 2))
             $ pontos_confianca = min(1, 100 - silas_confianca)
             $ silas_confianca += pontos_confianca
 
