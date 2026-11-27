@@ -418,12 +418,12 @@ screen md_ctb_combate_md():
             vbox:
                 spacing 6
 
-                text "ALARIC - NIVEL {}".format(nivel_alaric):
+                text __("ALARIC - NIVEL {}").format(nivel_alaric):
                     size 26
                     bold True
                     color "#F4D9A0"
 
-                text "VIDA: {}/{}".format(c["jogador"], c["jogador_max"]):
+                text __("VIDA: {}/{}").format(c["jogador"], c["jogador_max"]):
                     size 20
                     color "#FFFFFF"
 
@@ -434,7 +434,7 @@ screen md_ctb_combate_md():
                     left_bar Solid("#6DC87C")
                     right_bar Solid("#453737")
 
-                text "MANA: {}/{}".format(c["mana"], c["mana_max"]):
+                text __("MANA: {}/{}").format(c["mana"], c["mana_max"]):
                     size 20
                     color "#FFFFFF"
 
@@ -477,7 +477,7 @@ screen md_ctb_combate_md():
                     bold True
                     color "#F4D9A0"
 
-                text "VIDA: {}/{}".format(c["inimigo"], c["inimigo_max"]):
+                text __("VIDA: {}/{}").format(c["inimigo"], c["inimigo_max"]):
                     size 20
                     color "#FFFFFF"
 
@@ -531,13 +531,13 @@ screen md_ctb_combate_md():
                     hbox:
                         spacing 22
 
-                        text ("VITORIA" if c["resultado"] == "vitoria" else "DERROTA"):
+                        text (__("VITORIA") if c["resultado"] == "vitoria" else __("DERROTA")):
                             size 28
                             bold True
                             color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
 
                         # Derrota sempre retorna a mansao, vitoria ao local atual.
-                        textbutton ("Voltar à mansão" if c["resultado"] == "derrota" else "Voltar ao cenario"):
+                        textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
                             text_size 27
                             action Function(md_ctb_sair_md)
 
@@ -577,7 +577,7 @@ screen md_ctb_combate_md():
                                 sensitive inventario_quantidades.get("pocao_mana", 0) > 0
                                 action Function(md_ctb_usar_item_md, "pocao_mana")
 
-                            textbutton "Voltar":
+                            textbutton __("Voltar"):
                                 text_size 25
                                 action SetDict(md_combate_diario_md, "submenu", "")
 
@@ -585,7 +585,7 @@ screen md_ctb_combate_md():
                         hbox:
                             spacing 25
 
-                            textbutton "ATAQUE":
+                            textbutton __("ATAQUE"):
                                 xsize 310
                                 text_xalign 0.5
                                 text_size 27
@@ -594,7 +594,7 @@ screen md_ctb_combate_md():
                                 padding (12, 12)
                                 action Function(md_ctb_acao_md, "ataque")
 
-                            textbutton "ATAQUE ESPECIAL":
+                            textbutton __("ATAQUE ESPECIAL"):
                                 xsize 355
                                 text_xalign 0.5
                                 text_size 26
@@ -604,7 +604,7 @@ screen md_ctb_combate_md():
                                 sensitive bool(md_ctb_skills_disponiveis_md())
                                 action SetDict(md_combate_diario_md, "submenu", "skill")
 
-                            textbutton "DEFESA":
+                            textbutton __("DEFESA"):
                                 xsize 305
                                 text_xalign 0.5
                                 text_size 27
@@ -613,7 +613,7 @@ screen md_ctb_combate_md():
                                 padding (12, 12)
                                 action Function(md_ctb_acao_md, "defesa")
 
-                            textbutton "ITEM":
+                            textbutton __("ITEM"):
                                 xsize 290
                                 text_xalign 0.5
                                 text_size 27
@@ -623,12 +623,12 @@ screen md_ctb_combate_md():
                                 action SetDict(md_combate_diario_md, "submenu", "item")
 
                 else:
-                    text "Carregando barras CTB...":
+                    text __("Carregando barras CTB..."):
                         size 25
                         color "#E9C477"
 
                 if c["resultado"] == "lutando":
-                    textbutton "Recuar":
+                    textbutton __("Recuar"):
                         text_size 21
                         action Function(md_ctb_sair_md)
 

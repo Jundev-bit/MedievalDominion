@@ -7,23 +7,23 @@ default comodo_atual = "salao"
 init python:
 
     CENARIOS_MANSAO = {
-        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado.png",
-        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado.png",
-        "armazem": "images/backgrounds/armazem_nivel_1_abandonado.png",
-        "cozinha": "images/backgrounds/cozinha nv 1.png",
-        "master_room": "images/backgrounds/master_room nv 1.png",
-        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png",
-        "alquimia": "images/backgrounds/alquimia_01_abandonada.png",
-        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado.png",
-        "andar_superior": "images/backgrounds/master_room nv 1.png",
-        "corredor_superior": "images/backgrounds/corredor_nivel_1.png",
-        "banheiro": "images/backgrounds/banheiro_nivel_1.png",
-        "subsolo": "images/backgrounds/corredor_under.png",
-        "quarto_escravo": "images/backgrounds/quarto_esc.png",
-        "prisao_escravo": "images/backgrounds/prisao_esc.png",
-        "sala_torturar": "images/backgrounds/sala_tor.png",
-        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado.png",
-        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2.png"
+        "salao": "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp",
+        "escritorio": "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp",
+        "armazem": "images/backgrounds/armazem_nivel_1_abandonado_resultado.webp",
+        "cozinha": "images/backgrounds/cozinha nv 1_resultado.webp",
+        "master_room": "images/backgrounds/master_room nv 1_resultado.webp",
+        "hospedes": "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado_resultado.webp",
+        "alquimia": "images/backgrounds/alquimia_01_abandonada_resultado.webp",
+        "ferreiro": "images/backgrounds/ferreiro_nivel_1_abandonado_resultado.webp",
+        "andar_superior": "images/backgrounds/master_room nv 1_resultado.webp",
+        "corredor_superior": "images/backgrounds/corredor_nivel_1_resultado.webp",
+        "banheiro": "images/backgrounds/banheiro_nivel_1_resultado.webp",
+        "subsolo": "images/backgrounds/corredor_under_resultado.webp",
+        "quarto_escravo": "images/backgrounds/quarto_esc_resultado.webp",
+        "prisao_escravo": "images/backgrounds/prisao_esc_resultado.webp",
+        "sala_torturar": "images/backgrounds/sala_tor_resultado.webp",
+        "sala_refeicao": "images/backgrounds/salao_refeicao_nivel_1_abandonado_resultado.webp",
+        "bebida_destilaria": "images/backgrounds/destilaria_nivel_2_resultado.webp"
     }
 
 
@@ -36,7 +36,9 @@ screen barra_navegacao(nome, destino, posicao):
     button:
         xpos 35
         # Cinco escolhas da Praca devem caber em 1920x1080.
-        ypos (600 + posicao * 90 if comodo_atual == "mercado" else 800 + posicao * 65)
+        ypos (600 + posicao * 90 if comodo_atual == "mercado" else
+              730 + posicao * 85 if comodo_atual == "subsolo"
+              else 800 + posicao * 65)
 
         xsize 420
         ysize 90
@@ -129,6 +131,7 @@ screen menu_navegacao_mansao():
     # ACOES DO QUARTO PRINCIPAL
     elif comodo_atual == "master_room":
 
+        use md_botao_tutorial_md
         use barra_acao_master("Dormir", "painel_dormir_master", 0)
 
         use barra_acao_master("Chamar NPC", "painel_chamar_npc_master", 1)
@@ -176,15 +179,15 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual in ("subsolo"):
 
-        # Todos os acessos do subsolo ficam na mesma barra lateral.
-        # A prisao abre seu painel com o mapa e as capturadas.
+        # Quatro botoes, incluindo a gestao da prisao com seu mapa.
         use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao("Sala de Tortura", "sala_torturar", 1)
-        use barra_navegacao("Voltar ao Salão", "salao", 2)
+        use barra_acao_master("Prisão", "md_prisao_md", 2)
+        use barra_navegacao("Voltar ao Salão", "salao", 3)
 
-    elif comodo_atual in ("quarto_escravo", "sala_torturar"):
+    elif comodo_atual == "quarto_escravo":
 
-        use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)    
+        use barra_navegacao("Voltar ao Subsolo", "subsolo", 0)
 
     elif comodo_atual == "sala_torturar":
 
@@ -197,7 +200,8 @@ screen menu_navegacao_mansao():
 screen barra_abrir_quartos_subsolo_md(posicao):
     button:
         xpos 35
-        ypos (800 + posicao * 65)
+        ypos (730 + posicao * 85 if comodo_atual == "subsolo" else
+              800 + posicao * 65)
         xsize 420
         ysize 90
         background None

@@ -43,6 +43,7 @@ label after_load:
 
     hide screen minigame_destilaria_md
     hide screen painel_destilaria_md
+    hide screen painel_ingredientes_destilaria_md
 
     # FECHAR MINIGAME DA FORJA
 
@@ -67,6 +68,7 @@ label after_load:
     # FECHAR RELATORIO FINANCEIRO
 
     hide screen painel_relatorio_financeiro_md
+    hide screen md_tutorial_master_md
 
     # FECHAR MODAL DO BANHEIRO
 
@@ -78,6 +80,9 @@ label after_load:
     # FECHAR EVENTOS E MENU DA DIVIDA
 
     hide screen painel_eventos_relacionamento_md
+    hide screen md_painel_acoes_npc_md
+    hide screen md_visualizador_acoes_npc_md
+    hide screen painel_acoes_silas
 
     hide screen painel_divida_md
 
@@ -90,6 +95,9 @@ label after_load:
     # FECHAR GERENCIAMENTO DE TRABALHADORES
 
     hide screen painel_trabalhadores_md
+    $ trabalhadores_normalizar_md()
+    if negocio_ativo_md("bebidas") and trabalhadores_proximo_pagamento_md is None:
+        $ trabalhadores_iniciar_semana_md(dia_atual)
 
         # FECHAR TREINAMENTOS
 

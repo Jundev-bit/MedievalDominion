@@ -263,7 +263,7 @@ screen painel_divida_md():
 
             spacing 14
 
-            text "DÍVIDA VALERIUS":
+            text __("DÍVIDA VALERIUS"):
 
                 xalign 0.5
                 size 44
@@ -275,7 +275,7 @@ screen painel_divida_md():
                 size 25
                 color "#D9C7AD"
 
-            text "Dívida restante: {} ouro".format(
+            text __("Dívida restante: {} ouro").format(
                 formatar_ouro(divida_saldo_md)
             ):
 
@@ -283,17 +283,17 @@ screen painel_divida_md():
                 size 38
                 color "#E9C477"
 
-            text "Ouro disponível: {}".format(formatar_ouro(ouro)):
+            text __("Ouro disponível: {}").format(formatar_ouro(ouro)):
 
                 size 27
 
             if divida_saldo_md > 0:
 
-                text "Pagamento mínimo: {}".format(formatar_ouro(minimo)):
+                text __("Pagamento mínimo: {}").format(formatar_ouro(minimo)):
 
                     size 27
 
-                text "Pago neste mês: {}".format(
+                text __("Pago neste mês: {}").format(
                     formatar_ouro(divida_pago_mes_md)
                 ):
 
@@ -320,7 +320,7 @@ screen painel_divida_md():
                     left_bar Solid("#36965A")
                     right_bar Solid("#4A2930")
 
-                text "Próximo vencimento: Dia {}".format(
+                text __("Próximo vencimento: Dia {}").format(
                     divida_proximo_vencimento_md
                     if divida_proximo_vencimento_md is not None
                     else dia_atual + DIVIDA_PERIODO_MD
@@ -360,7 +360,7 @@ screen painel_divida_md():
                     xalign 0.5
                     spacing 25
 
-                    textbutton "Completar pagamento mínimo":
+                    textbutton __("Completar pagamento mínimo"):
 
                         text_size 25
 
@@ -370,7 +370,7 @@ screen painel_divida_md():
                             divida_pagar_md, falta
                         )
 
-                    textbutton "Quitar dívida":
+                    textbutton __("Quitar dívida"):
 
                         text_size 25
 
@@ -383,7 +383,7 @@ screen painel_divida_md():
 
             else:
 
-                text "DÍVIDA QUITADA":
+                text __("DÍVIDA QUITADA"):
 
                     xalign 0.5
 
@@ -397,7 +397,7 @@ screen painel_divida_md():
                     size 23
                     color "#D9C7AD"
 
-            text "HISTÓRICO DA DÍVIDA":
+            text __("HISTÓRICO DA DÍVIDA"):
 
                 size 26
                 color "#E9C477"
@@ -431,7 +431,7 @@ screen painel_divida_md():
                             size 23
                             color "#F4D9A0"
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
 
                 xalign 0.5
 

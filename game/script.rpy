@@ -144,7 +144,7 @@ label start:
 
     # INTRODUÇÃO — PARTE 1: A CARTA MISTERIOSA
 
-    scene expression "images/backgrounds/pov_olhar_janela.png" with fade
+    scene expression "images/backgrounds/pov_olhar_janela_resultado.webp" with fade
 
     narrador "Reino de Aethelgard."
 
@@ -154,7 +154,7 @@ label start:
 
     narrador "Em uma noite silenciosa, Alaric recebeu uma carta inesperada."
 
-    scene expression "images/backgrounds/carta_selada.png" with fade
+    scene expression "images/backgrounds/carta_selada_resultado.webp" with fade
 
     alaric "O brasão dos Valerius..."
 
@@ -184,7 +184,7 @@ label start:
 
     alaric "Muito bem... Parece que chegou a hora de retornar à Mansão Valerius."
 
-    scene expression "images/backgrounds/sd_cs.png" with fade
+    scene expression "images/backgrounds/sd_cs_resultado.webp" with fade
 
     narrador "Na manhã seguinte, Alaric partiu rumo às terras de sua família."
 
@@ -202,7 +202,7 @@ label intro_parte2:
 
     narrador "Após uma longa viagem pelas estradas de Aethelgard, Alaric finalmente chegou às antigas terras de sua família."
 
-    scene expression "images/backgrounds/intro_chegada.png" with fade
+    scene expression "images/backgrounds/intro_chegada_resultado.webp" with fade
 
     narrador "Diante dele estava a Mansão Valerius."
 
@@ -256,7 +256,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png" with fade
+    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -286,7 +286,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/salao_refeicao_nivel_1_abandonado.png" with dissolve
+    scene expression "images/backgrounds/salao_refeicao_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -306,7 +306,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/cozinha nv 1.png" with dissolve
+    scene expression "images/backgrounds/cozinha nv 1_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -326,7 +326,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/ferreiro_nivel_1_abandonado.png" with dissolve
+    scene expression "images/backgrounds/ferreiro_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -348,7 +348,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/alquimia_01_abandonada.png" with dissolve
+    scene expression "images/backgrounds/alquimia_01_abandonada_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -370,7 +370,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/armazem_nivel_1_abandonado.png" with dissolve
+    scene expression "images/backgrounds/armazem_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -388,7 +388,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado.png" with dissolve
+    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -420,7 +420,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado.png" with dissolve
+    scene expression "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -438,7 +438,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/master_room nv 1.png" with fade
+    scene expression "images/backgrounds/master_room nv 1_resultado.webp" with fade
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -494,7 +494,7 @@ label intro_parte3:
 
     # PRIMEIRA MANHÃ NA MANSÃO
 
-    scene expression "images/backgrounds/master_room nv 1.png" with fade
+    scene expression "images/backgrounds/master_room nv 1_resultado.webp" with fade
 
     narrador "A luz da manhã atravessava as janelas do quarto principal."
 
@@ -552,7 +552,7 @@ label intro_parte3:
 
     # HALL PRINCIPAL — ENCONTRO COM KAELA
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png" with fade
+    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Poucos minutos depois, Alaric desceu até o salão principal."
 
@@ -784,7 +784,7 @@ label intro_parte3:
 
     # O DIÁRIO DO ANTIGO SENHOR VALERIUS
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado.png" with fade
+    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Alaric entrou no antigo escritório de seu tio."
 
@@ -951,6 +951,7 @@ label intro_parte3:
 
             $ ouro -= 10000
             $ negocio_bebidas_ativo = True
+            $ trabalhadores_iniciar_semana_md(dia_atual)
             $ primeiro_negocio = "bebidas"
 
             alaric "Começarei pela produção de bebidas."
@@ -1017,7 +1018,7 @@ label inicio_sandbox:
 
     $ hud_desbloqueada = True
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado.png" with fade
+    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Mansão Valerius — Primeiro dia."
 
@@ -1186,7 +1187,7 @@ label status_silas:
 
 label consultar_financas:
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado.png" with fade
+    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Ouro disponível: [ouro] moedas."
 

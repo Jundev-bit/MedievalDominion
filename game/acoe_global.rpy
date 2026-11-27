@@ -97,7 +97,7 @@ screen painel_acoes_silas():
         vbox:
             spacing 20
 
-            text "AÇÕES - SILAS KAEDE":
+            text __("AÇÕES - SILAS KAEDE"):
                 size 40
                 bold True
                 color "#E9C477"
@@ -105,7 +105,7 @@ screen painel_acoes_silas():
 
             if categoria_atual is None:
 
-                text "Escolha uma categoria:":
+                text __("Escolha uma categoria:"):
                     size 27
                     color "#FFFFFF"
                     xalign 0.5
@@ -117,7 +117,7 @@ screen painel_acoes_silas():
 
                     $ dados = CATEGORIAS_ACOES_SILAS[categoria_id]
 
-                    textbutton "{} ({} corações)".format(
+                    textbutton __("{} ({} corações)").format(
                         dados["nome"],
                         dados["coracoes"]
                     ):
@@ -160,7 +160,7 @@ screen painel_acoes_silas():
                             nome_acao
                         )
 
-                textbutton "Voltar às categorias":
+                textbutton __("Voltar às categorias"):
                     xalign 0.5
                     text_size 26
 
@@ -179,7 +179,7 @@ screen painel_acoes_silas():
     # BOTAO VOLTAR - SEMPRE VISIVEL
     # ==========================================
 
-    textbutton "Voltar":
+    textbutton __("Voltar"):
         xpos 1550
         ypos 100
 

@@ -12,6 +12,7 @@ default trabalhadores_moral_md = 100
 default trabalhadores_salarios_pendentes_md = 0
 
 default trabalhadores_ultimo_dia_md = 0
+default trabalhadores_proximo_pagamento_md = None
 
 
 init python:
@@ -20,20 +21,28 @@ init python:
 
     TRABALHADORES_GRATIFICACAO_MD = 100
 
-    TRABALHADORES_PRODUCAO_MD = 25
+    TRABALHADORES_PRODUCAO_MD = 1
+    TRABALHADORES_MAX_MD = 25
 
 
-    # CALCULAR SALARIOS DIARIOS
+    # Weekly salary is charged only after the distillery is unlocked.
+    def trabalhadores_salario_semanal_md():
+        if not negocio_ativo_md("bebidas"):
+            return 0
+        return min(TRABALHADORES_MAX_MD, trabalhadores_total_md) * TRABALHADORES_SALARIO_MD
 
     def trabalhadores_salario_diario_md():
+        # Compatibility with older references.
+        return trabalhadores_salario_semanal_md() // 7
 
-        return (
+    def trabalhadores_normalizar_md():
+        global trabalhadores_total_md, trabalhadores_destilaria_md
+        trabalhadores_total_md = max(0, min(TRABALHADORES_MAX_MD, int(trabalhadores_total_md)))
+        trabalhadores_destilaria_md = max(0, min(trabalhadores_total_md, int(trabalhadores_destilaria_md)))
 
-            trabalhadores_total_md
-            * TRABALHADORES_SALARIO_MD
-
-        )
-
+    def trabalhadores_iniciar_semana_md(dia):
+        global trabalhadores_proximo_pagamento_md
+        trabalhadores_proximo_pagamento_md = int(dia) + 7
 
     # CALCULAR TRABALHADORES DISPONIVEIS
 
@@ -90,13 +99,7 @@ init python:
     # LIMITE DE TRABALHADORES NA DESTILARIA
 
     def trabalhadores_limite_destilaria_md():
-
-        if nivel_atual_reforma("destilaria") >= 3:
-
-            return 2
-
-        return 1
-
+        return TRABALHADORES_MAX_MD if negocio_ativo_md("bebidas") else 0
 
     # DISTRIBUIR TRABALHADORES
 
@@ -104,6 +107,8 @@ init python:
 
         global trabalhadores_destilaria_md
 
+        if not negocio_ativo_md("bebidas"):
+            return
         limite = min(
 
             trabalhadores_total_md,
@@ -132,6 +137,8 @@ init python:
 
     def trabalhadores_capacidade_destilaria_md():
 
+        if not negocio_ativo_md("bebidas"):
+            return 0
         capacidade = min(
 
             destilaria_capacidade_md(),
@@ -152,18 +159,26 @@ init python:
     # FUTURA INTEGRACAO COM RECRUTAMENTO
 
     def trabalhadores_adicionar_md(quantidade=1):
-
-        global trabalhadores_total_md
-
-        if quantidade <= 0:
+        global trabalhadores_total_md, trabalhadores_destilaria_md
+        if not negocio_ativo_md("bebidas") or quantidade <= 0:
             return
-
+        trabalhadores_normalizar_md()
+        novos = min(int(quantidade), TRABALHADORES_MAX_MD - trabalhadores_total_md)
+        if novos <= 0:
+            return
         renpy.retain_after_load()
-
-        trabalhadores_total_md += quantidade
-
+        trabalhadores_total_md += novos
+        trabalhadores_destilaria_md += novos
         renpy.restart_interaction()
 
+    def trabalhadores_remover_md():
+        global trabalhadores_total_md, trabalhadores_destilaria_md
+        if not negocio_ativo_md("bebidas") or trabalhadores_total_md <= 0:
+            return
+        renpy.retain_after_load()
+        trabalhadores_total_md -= 1
+        trabalhadores_destilaria_md = min(trabalhadores_total_md, trabalhadores_destilaria_md)
+        renpy.restart_interaction()
 
     # PAGAR SALARIOS PENDENTES
 
@@ -171,6 +186,8 @@ init python:
 
         global trabalhadores_salarios_pendentes_md
 
+        if not negocio_ativo_md("bebidas"):
+            return False
         valor = min(
 
             ouro,
@@ -186,7 +203,7 @@ init python:
 
             valor,
 
-            "Salários dos trabalhadores",
+            "Workers Upkeep",
 
             dia=dia
 
@@ -205,7 +222,7 @@ init python:
 
     def trabalhadores_gratificacao_md():
 
-        if trabalhadores_total_md <= 0:
+        if not negocio_ativo_md("bebidas") or trabalhadores_total_md <= 0:
             return
 
         if trabalhadores_moral_md >= 100:
@@ -240,49 +257,31 @@ init python:
         renpy.restart_interaction()
 
 
-    # PROCESSAMENTO DIARIO
-
+    # Daily calendar hook; wages become due every seven elapsed days.
     def trabalhadores_processar_dia_md(dia):
-
-        global trabalhadores_ultimo_dia_md
-
-        global trabalhadores_salarios_pendentes_md
-
+        global trabalhadores_ultimo_dia_md, trabalhadores_salarios_pendentes_md
+        global trabalhadores_proximo_pagamento_md
         if dia <= trabalhadores_ultimo_dia_md:
             return
-
         renpy.retain_after_load()
-
         trabalhadores_ultimo_dia_md = dia
-
-        if trabalhadores_total_md <= 0:
+        if not negocio_ativo_md("bebidas"):
             return
-
-        # REGISTRAR SALARIOS DO DIA
-
-        trabalhadores_salarios_pendentes_md += (
-
-            trabalhadores_salario_diario_md()
-
-        )
-
-        # TENTAR PAGAR SALARIOS
-
-        trabalhadores_pagar_salarios_md(dia)
-
-        # ATUALIZAR MORAL
-
-        if trabalhadores_salarios_pendentes_md == 0:
-
-            trabalhadores_alterar_moral_md(5)
-
-        else:
-
-            trabalhadores_alterar_moral_md(-20)
-
-            renpy.notify(
-                "Salários atrasados! Moral dos trabalhadores reduzida."
-            )
+        trabalhadores_normalizar_md()
+        if trabalhadores_proximo_pagamento_md is None:
+            trabalhadores_iniciar_semana_md(dia - 1)
+        vencimento = dia >= trabalhadores_proximo_pagamento_md
+        if vencimento:
+            trabalhadores_salarios_pendentes_md += trabalhadores_salario_semanal_md()
+            trabalhadores_proximo_pagamento_md += 7
+        if trabalhadores_salarios_pendentes_md > 0:
+            trabalhadores_pagar_salarios_md(dia)
+        if vencimento and trabalhadores_total_md > 0:
+            if trabalhadores_salarios_pendentes_md == 0:
+                trabalhadores_alterar_moral_md(5)
+            else:
+                trabalhadores_alterar_moral_md(-20)
+                renpy.notify("Overdue wages! Worker morale decreased.")
 
 
 # ==========================================
@@ -294,7 +293,7 @@ screen painel_trabalhadores_md():
     modal True
     zorder 230
 
-    $ salario = trabalhadores_salario_diario_md()
+    $ salario = trabalhadores_salario_semanal_md()
 
     $ capacidade = trabalhadores_capacidade_destilaria_md()
 
@@ -335,19 +334,23 @@ screen painel_trabalhadores_md():
                     xsize 570
                     spacing 12
 
-                    text "Trabalhadores: {}".format(
-                        trabalhadores_total_md
-                    ):
+                    hbox:
+                        spacing 15
+                        text "Workers: {}/25".format(trabalhadores_total_md) size 30
+                        textbutton "-":
+                            sensitive trabalhadores_total_md > 0 and negocio_ativo_md("bebidas")
+                            action Function(trabalhadores_remover_md)
+                        textbutton "+":
+                            sensitive trabalhadores_total_md < TRABALHADORES_MAX_MD and negocio_ativo_md("bebidas")
+                            action Function(trabalhadores_adicionar_md)
 
-                        size 30
-
-                    text "Disponíveis: {}".format(
+                    text __("Disponíveis: {}").format(
                         trabalhadores_disponiveis_md()
                     ):
 
                         size 27
 
-                    text "Salários diários: {} ouro".format(
+                    text "Weekly wages: {} gold".format(
                         formatar_ouro(salario)
                     ):
 
@@ -358,12 +361,14 @@ screen painel_trabalhadores_md():
 
                     spacing 12
 
-                    text "Salários pendentes":
+                    text "Next payday: {}".format(trabalhadores_proximo_pagamento_md if trabalhadores_proximo_pagamento_md is not None else dia_atual + 7):
+                        size 22
+                    text __("Salários pendentes"):
 
                         size 27
                         color "#E9C477"
 
-                    text "{} ouro".format(
+                    text __("{} ouro").format(
                         formatar_ouro(
                             trabalhadores_salarios_pendentes_md
                         )
@@ -377,7 +382,7 @@ screen painel_trabalhadores_md():
                             else "#69D68B"
                         )
 
-                    textbutton "Pagar salários":
+                    textbutton __("Pagar salários"):
 
                         text_size 25
 
@@ -431,7 +436,7 @@ screen painel_trabalhadores_md():
 
             null height 10
 
-            text "DISTRIBUIÇÃO DE TRABALHADORES":
+            text __("DISTRIBUIÇÃO DE TRABALHADORES"):
 
                 size 30
                 color "#E9C477"
@@ -501,7 +506,7 @@ screen painel_trabalhadores_md():
 
                         capacidade,
 
-                        destilaria_capacidade_md()
+                        min(trabalhadores_total_md, destilaria_capacidade_md())
 
                     ):
 
@@ -511,7 +516,7 @@ screen painel_trabalhadores_md():
 
             # GRATIFICACAO
 
-            textbutton "Conceder gratificação (+10 moral) - {} ouro".format(
+            textbutton __("Conceder gratificação (+10 moral) - {} ouro").format(
                 formatar_ouro(gratificacao)
             ):
 
@@ -531,7 +536,7 @@ screen painel_trabalhadores_md():
                 )
 
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
 
                 xalign 0.5
                 text_size 30

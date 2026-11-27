@@ -43,6 +43,9 @@ init python:
         for caminho in candidatos:
             if renpy.loadable(caminho):
                 return caminho
+        for pessoa_id, _, caminho, rank in subsolo_catalogo_retratos_md():
+            if pessoa_id == ident.lower():
+                return caminho
         return None
 
 
@@ -94,16 +97,9 @@ init python:
         renpy.restart_interaction()
 
 
+    # Old saved actions cannot launch training from the bedroom.
     def subsolo_treinar_do_quarto_md(personagem_id):
-        personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
-            renpy.notify("Personagem indisponivel.")
-            return
-        renpy.store.personagem_treinamento_id_md = personagem_id
-        renpy.store.origem_treino_subsolo_md = "quarto"
-        renpy.hide_screen("conversa_personagem_quarto_md")
-        renpy.show_screen("painel_treinamentos_md")
-        renpy.restart_interaction()
+        renpy.notify("Training is only available in the torture room.")
 
 
     def subsolo_retornar_treino_md():
@@ -354,7 +350,7 @@ screen personagem_no_quarto_md():
                     ]
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
-                textbutton "Conversar com {}".format(pessoa.get("nome", "Personagem")):
+                textbutton __("Conversar com {}").format(pessoa.get("nome", "Personagem")):
                     xpos 815
                     ypos 600
                     action [
@@ -391,7 +387,7 @@ screen conversa_personagem_quarto_md():
                         xfill True
                         background Solid("#3B2933")
                         padding (18, 12)
-                        text pessoa.get("ultima_fala_md", subsolo_fala_conversa_md(pessoa)):
+                        text __(pessoa.get("ultima_fala_md", subsolo_fala_conversa_md(pessoa))):
                             size 25
                             color "#F1E8D8"
                             xmaximum 940
@@ -402,9 +398,6 @@ screen conversa_personagem_quarto_md():
                     textbutton "Conversar":
                         text_size 27
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
-                    textbutton "Treinar":
-                        text_size 27
-                        action Function(subsolo_treinar_do_quarto_md, pessoa["id"])
                     textbutton "Sexo":
                         text_size 27
                         action Show("painel_intimidade_quarto_md")
@@ -453,7 +446,7 @@ screen painel_intimidade_quarto_md():
                     size 30
                     color "#F1E8D8"
 
-                text "Escolha uma categoria:":
+                text __("Escolha uma categoria:"):
                     xalign 0.5
                     size 25
                     color "#E9C477"
@@ -484,7 +477,7 @@ screen painel_intimidade_quarto_md():
                             With(Fade(0.3, 0.12, 0.35))
                         ]
 
-            textbutton "Voltar a conversa":
+            textbutton __("Voltar a conversa"):
                 xalign 0.5
                 text_size 27
                 action Hide("painel_intimidade_quarto_md")
@@ -555,7 +548,7 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                 xalign 0.5
                 spacing 22
 
-                text "Escolha o desfecho":
+                text __("Escolha o desfecho"):
                     xalign 0.5
                     size 29
                     bold True
@@ -612,7 +605,7 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
                         color "#FFFFFF"
                         xmaximum 1250
                 else:
-                    text "Nenhum dialogo cadastrado.":
+                    text __("Nenhum dialogo cadastrado."):
                         size 23
                         color "#F1E8D8"
 
@@ -691,7 +684,7 @@ screen painel_quartos_subsolo_md():
                 bold True
                 color "#E9C477"
 
-            text "Selecione um personagem para visitar seu quarto.":
+            text __("Selecione um personagem para visitar seu quarto."):
                 xalign 0.5
                 size 26
                 color "#F1E8D8"
@@ -761,7 +754,7 @@ screen painel_quartos_subsolo_md():
                                             size 22
                                             color "#D6C7BB"
 
-                                        textbutton "Entrar no quarto":
+                                        textbutton __("Entrar no quarto"):
                                             text_size 27
                                             action Function(
                                                 subsolo_entrar_quarto_md,
@@ -771,7 +764,7 @@ screen painel_quartos_subsolo_md():
             hbox:
                 xalign 0.5
                 spacing 25
-                textbutton "Voltar ao Subsolo":
+                textbutton __("Voltar ao Subsolo"):
                     text_size 27
                     action Hide("painel_quartos_subsolo_md")
 
@@ -857,7 +850,7 @@ screen painel_catalogo_subsolo_md():
                                             size 22
                                             color "#D6C7BB"
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 28
                 action Hide("painel_catalogo_subsolo_md")

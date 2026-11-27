@@ -77,7 +77,7 @@ init python:
                 ]
         falas = [(p, t) for p, t in roteiro
                  if isinstance(p, str) and isinstance(t, str)]
-        return falas[:4] if etapa == "climax" else falas
+        return [(p, __(t)) for p, t in (falas[:4] if etapa == "climax" else falas[:7])]
 
 
 screen painel_interacao_banheiro_md(npc_id):
@@ -151,7 +151,7 @@ screen painel_cenas_banheiro_md(npc_id):
                 color "#E9C477"
 
             if not categorias:
-                text "Nenhuma cena cadastrada para esta personagem.":
+                text __("Nenhuma cena cadastrada para esta personagem."):
                     xalign 0.5
                     size 24
                     color "#F1E8D8"
@@ -248,7 +248,7 @@ screen visualizador_cena_banheiro_md(npc_id, categoria, indice=0,
                 xalign 0.5
                 spacing 22
 
-                text "Escolha o desfecho":
+                text __("Escolha o desfecho"):
                     xalign 0.5
                     size 29
                     bold True

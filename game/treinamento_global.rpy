@@ -123,7 +123,7 @@ init python:
     class CTMDJogo(object):
         """Estado temporario deste teste: nao altera saves do jogo."""
 
-        def __init__(self, tipo="chicote", personagem_id_md=None):
+        def __init__(self, tipo="treino_1", personagem_id_md=None):
             self.tipo = tipo
             self.personagem_id_md = personagem_id_md
             self.ganho_obediencia_md = 0
@@ -344,15 +344,59 @@ init python:
 
             renpy.redraw(self.palco, 0)
 
-    # DADOS PARA O PAINEL DE TREINAMENTO.
+    # ==========================================================
+    # CONFIGURACAO DOS FUNDOS DOS MINIGAMES (1920 x 1080).
+    # Coloque as imagens em game/images/backgrounds/treinamentos/.
+    # Edite apenas os caminhos abaixo para trocar cada fundo.
+    # ==========================================================
     TREINAMENTOS_MD = {
-        "chicote": {
-            "nome": "Chicote",
-            "imagem": "images/backgrounds/sala_tor.png",
-        }
+        "treino_1": {
+            "nome": "Treino 1",
+            "nome_en": "Training 1",
+            "imagem": "images/backgrounds/treinamentos/treino_1.webp",
+        },
+        "treino_2": {
+            "nome": "Treino 2",
+            "nome_en": "Training 2",
+            "imagem": "images/backgrounds/treinamentos/treino_2.webp",
+        },
+        "treino_3": {
+            "nome": "Treino 3",
+            "nome_en": "Training 3",
+            "imagem": "images/backgrounds/treinamentos/treino_3.webp",
+        },
     }
 
+    def treinamento_dados_md(tipo):
+        # Compatibilidade com objetos de sessoes antigas.
+        if tipo == "chicote":
+            tipo = "treino_1"
+        return TREINAMENTOS_MD.get(tipo, TREINAMENTOS_MD["treino_1"])
+
+    def treinamento_nome_md(tipo):
+        dados = treinamento_dados_md(tipo)
+        return dados["nome_en"] if _preferences.language == "english" else dados["nome"]
+
+    def treinamento_fundo_md(tipo):
+        caminho = treinamento_dados_md(tipo)["imagem"]
+        if renpy.loadable(caminho):
+            return caminho
+
+        # Permite PNG/JPG/JPEG com o mesmo nome, sem editar o codigo.
+        base = caminho.rsplit(".", 1)[0]
+        for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+            candidato = base + extensao
+            if renpy.loadable(candidato):
+                return candidato
+
+        # Fundo anterior enquanto as novas artes nao estiverem instaladas.
+        anterior = "images/backgrounds/sala_tor_resultado.webp"
+        return anterior if renpy.loadable(anterior) else None
+
     def iniciar_treinamento_md(tipo):
+        if renpy.store.comodo_atual != "sala_torturar":
+            renpy.notify("Training is only available in the torture room.")
+            return
         if tipo not in TREINAMENTOS_MD:
             renpy.notify("Treinamento indisponivel.")
             return
@@ -372,11 +416,14 @@ screen minigame_treinamento_md(jogo):
     modal True
     zorder 400
 
-    # Usa a sala do subsolo quando disponivel; funciona sem ela tambem.
+    # Fundo selecionado pelo tipo de treino. Mantem o palco sobre a arte.
+    $ fundo_treino = treinamento_fundo_md(jogo.tipo)
+    $ nome_treino = treinamento_nome_md(jogo.tipo)
     add Solid("#15131B")
-    if renpy.loadable("images/backgrounds/sala_tor.png"):
-        add "images/backgrounds/sala_tor.png" xysize (1920, 1080)
-    add Solid("#090710BA")
+    if fundo_treino:
+        add fundo_treino xysize (1920, 1080)
+    # Sombra leve para preservar a visibilidade da imagem durante o jogo.
+    add Solid("#09071022")
 
     add jogo.palco xysize (1920, 1080)
 
@@ -396,7 +443,7 @@ screen minigame_treinamento_md(jogo):
 
         vbox:
             spacing 9
-            text "TREINAMENTO  |  CHICOTE":
+            text nome_treino.upper():
                 size 31
                 bold True
                 color "#EBC784"
@@ -405,7 +452,7 @@ screen minigame_treinamento_md(jogo):
                 text __("Personagem: {}").format(pessoa["nome"]):
                     size 22
                     color "#EBC784"
-            text "Vermelho +10     Preto -10     Arraste para cortar":
+            text __("Vermelho +10     Preto -10     Arraste para cortar"):
                 size 22
                 color "#F1E8D8"
             fixed:
@@ -466,12 +513,12 @@ screen minigame_treinamento_md(jogo):
             background Solid("#281C29F7")
             vbox:
                 spacing 24
-                text "TREINAMENTO DE CHICOTE":
+                text nome_treino.upper():
                     xalign 0.5
                     size 52
                     bold True
                     color "#EBC784"
-                text "Segure o botão esquerdo e mova o mouse pelos círculos para cortá-los.":
+                text __("Segure o botão esquerdo e mova o mouse pelos círculos para cortá-los."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
@@ -481,18 +528,18 @@ screen minigame_treinamento_md(jogo):
                     size 31
                     bold True
                     color "#E7B1A8"
-                text "Sessao de 45 segundos. A pontuacao calcula a obediencia; atingir 0 ou 100 nao encerra antes do tempo.":
+                text __("Sessao de 45 segundos. A pontuacao calcula a obediencia; atingir 0 ou 100 nao encerra antes do tempo."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
                     size 25
-                text "A cada 9 segundos: mais bolas pretas e bolas mais rápidas. A partir do nível 3, também surgem pares de bolas.":
+                text __("A cada 9 segundos: mais bolas pretas e bolas mais rápidas. A partir do nível 3, também surgem pares de bolas."):
                     xalign 0.5
                     xmaximum 760
                     text_align 0.5
                     size 23
                     color "#EBC784"
-                text "Escolha a dificuldade inicial para comparar:":
+                text __("Escolha a dificuldade inicial para comparar:"):
                     xalign 0.5
                     size 26
                     color "#FFFFFF"
@@ -503,11 +550,11 @@ screen minigame_treinamento_md(jogo):
                         text_size 26
                         text_color "#8DF0AD"
                         action Function(jogo.comecar, 1)
-                    textbutton "DIFÍCIL":
+                    textbutton __("DIFÍCIL"):
                         text_size 26
                         text_color "#EBC784"
                         action Function(jogo.comecar, 3)
-                textbutton "Voltar aos treinos":
+                textbutton __("Voltar aos treinos"):
                     xalign 0.5
                     text_size 24
                     action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
@@ -548,7 +595,7 @@ screen minigame_treinamento_md(jogo):
                     xalign 0.5
                     size 25
                     color "#EBC784"
-                textbutton "Voltar aos treinos":
+                textbutton __("Voltar aos treinos"):
                     xalign 0.5
                     text_size 25
                     action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
@@ -561,57 +608,82 @@ screen painel_treinamentos_md():
 
     modal True
     zorder 200
-    add Solid("#000000BB")
+    $ pessoa = subsolo_buscar_personagem_md()
+    $ disponivel = pessoa is not None and subsolo_pode_treinar_md(pessoa)
+    $ ingles = _preferences.language == "english"
 
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 900
-        padding (45, 35)
-        background Solid("#251018F5")
+    add Solid("#111111CC")
 
-        vbox:
-            spacing 24
-            text "TREINAMENTOS":
-                xalign 0.5
-                size 42
-                color "#E9C477"
+    fixed:
+        align (0.5, 0.5)
+        xysize (1250, 640)
 
-            $ pessoa = subsolo_buscar_personagem_md()
-            if pessoa is not None:
-                text __("Personagem: {}").format(pessoa["nome"]):
-                    xalign 0.5
-                    size 28
-                text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
-                    xalign 0.5
-                    size 26
-                if not subsolo_pode_treinar_md(pessoa):
-                    text "Treino de hoje realizado. Volte amanha.":
-                        xalign 0.5
-                        size 24
-                        color "#FFB28E"
-                text "Concluidos: {} | Falhas: {}".format(pessoa.get("treinos_concluidos", 0), pessoa.get("treinos_falhos", 0)):
-                    xalign 0.5
-                    size 24
-            else:
-                text "Selecione um personagem antes de treinar.":
-                    xalign 0.5
-                    size 26
+        add "images/ui/menu/training/panel.svg"
 
-            text "Escolha o tipo de treinamento:":
-                xalign 0.5
-                size 27
+        text ("TRAINING" if ingles else "TREINAMENTO"):
+            xpos 625
+            ypos 68
+            xanchor 0.5
+            yanchor 0.5
+            size 46
+            bold True
+            color "#E9C477"
 
-            for tipo, dados in TREINAMENTOS_MD.items():
-                textbutton dados["nome"]:
-                    xalign 0.5
-                    text_size 33
-                    sensitive pessoa is not None and subsolo_pode_treinar_md(pessoa)
-                    action Function(iniciar_treinamento_md, tipo)
+        if disponivel:
+            text ("Choose the training type" if ingles else "Escolha o tipo de treinamento"):
+                xpos 625
+                ypos 139
+                xanchor 0.5
+                yanchor 0.5
+                size 23
+                color "#D9C7AD"
+        else:
+            text (("Select a character first." if ingles else "Selecione um personagem.") if pessoa is None else ("Training completed today. Come back tomorrow." if ingles else "Treino de hoje realizado. Volte amanhã.")):
+                xpos 625
+                ypos 139
+                xanchor 0.5
+                yanchor 0.5
+                size 23
+                color "#FFB28E"
 
-            textbutton "Voltar aos personagens":
-                xalign 0.5
-                text_size 27
-                action Function(subsolo_retornar_treino_md)
+        for indice, tipo in enumerate(TREINAMENTOS_MD):
+            textbutton treinamento_nome_md(tipo):
+                xpos 36
+                ypos (180 + indice * 112)
+                xysize (1178, 92)
+                background "images/ui/menu/training/button.svg"
+                hover_background "images/ui/menu/training/button_hover.svg"
+                insensitive_background "images/ui/menu/training/button_disabled.svg"
+                padding (12, 0)
+                text_xalign 0.5
+                text_yalign 0.5
+                text_size 40
+                text_bold True
+                text_color "#E9C477"
+                text_hover_color "#FFF0C9"
+                text_insensitive_color "#806B52"
+                sensitive disponivel
+                action Function(iniciar_treinamento_md, tipo)
+
+        add Solid("#89633E"):
+            xpos 36
+            ypos 530
+            xysize (1178, 2)
+
+        textbutton ("Back" if ingles else "Voltar"):
+            xpos 625
+            ypos 584
+            xanchor 0.5
+            yanchor 0.5
+            xysize (240, 60)
+            background None
+            hover_background None
+            text_xalign 0.5
+            text_yalign 0.5
+            text_size 23
+            text_color "#E9C477"
+            text_hover_color "#FFF0C9"
+            action Function(subsolo_retornar_treino_md)
 
     key "K_ESCAPE" action Function(subsolo_retornar_treino_md)
+    key "game_menu" action Function(subsolo_retornar_treino_md)

@@ -299,6 +299,8 @@ screen md_highbridge_conversa(npc):
                             text_size 24
                             action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
 
+                        use md_botao_acoes_npc_md(npc)
+
             elif secao == "loja":
                 frame:
                     xsize 1080

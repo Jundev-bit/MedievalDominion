@@ -32,87 +32,87 @@ init python:
     # Manha 06-11h | Tarde 12-16h | Evening 17-18h | Noite 19-05h.
     ARQUIVOS_OPEN_WORLD_MD = {
         "mapa_mundo": {
-            "manha": "world_map_manha.png",
-            "tarde": "world_map_tarde.png",
-            "evening": "world_map_evening.png",
-            "noite": "world_map_noite.png",
+            "manha": "world_map_manha_resultado.webp",
+            "tarde": "world_map_tarde_resultado.webp",
+            "evening": "world_map_entardecer_resultado.webp",
+            "noite": "world_map_noite_resultado.webp",
         },
         "taverna": {
-            "manha": "taverna_manha.png",
-            "tarde": "taverna_tarde.png",
-            "evening": "taverna_evening.png",
-            "noite": "taverna_noite.png",
+            "manha": "taverna_manha_resultado.webp",
+            "tarde": "taverna_tarde_resultado.webp",
+            "evening": "taverna_evening_resultado.webp",
+            "noite": "taverna_noite_resultado.webp",
         },
         # O ponto 'Mercado' do mapa abre a Praca (Plaza).
         "mercado": {
-            "manha": "Plaza.png",
-            "tarde": "Plaza_tarde.png",
-            "evening": "Plaza_entardecer.png",
-            "noite": "Plaza_noite.png",
+            "manha": "plaza_resultado.webp",
+            "tarde": "plaza_tarde_resultado.webp",
+            "evening": "plaza_entardecer_resultado.webp",
+            "noite": "plaza_noite_resultado.webp",
         },
         "igreja": {
-            "manha": "igreja_salvacao.png",
-            "tarde": "igreja_salvacao_tarde.png",
-            "evening": "igreja_salvacao_evening.png",
-            "noite": "igreja_salvacao_noite.png",
+            "manha": "igreja_salvacao_resultado.webp",
+            "tarde": "igreja_salvacao_tarde_resultado.webp",
+            "evening": "igreja_salvacao_evening_resultado.webp",
+            "noite": "igreja_salvacao_noite_resultado.webp",
         },
         # Estabelecimentos acessiveis pelo menu lateral da Praca.
         "mercado_escravos": {
-            "manha": "slave_market.png",
-            "tarde": "slave_market.png",
-            "evening": "slave_market.png",
-            "noite": "slave_market.png",
+            "manha": "slave_market_resultado.webp",
+            "tarde": "slave_market_resultado.webp",
+            "evening": "slave_market_resultado.webp",
+            "noite": "slave_market_resultado.webp",
         },
         "loja_pocoes": {
-            "manha": "loja_pocoes_manha_1920x1080.png",
-            "tarde": "loja_pocoes_tarde_1920x1080.png",
-            "evening": "loja_pocoes_evening_1920x1080.png",
-            "noite": "loja_pocoes_noite_1920x1080.png",
+            "manha": "loja_pocoes_manha_1920x1080_resultado.webp",
+            "tarde": "loja_pocoes_tarde_1920x1080_resultado.webp",
+            "evening": "loja_pocoes_evening_1920x1080_resultado.webp",
+            "noite": "loja_pocoes_noite_1920x1080_resultado.webp",
         },
         "ferreiro_cidade": {
-            "manha": "ferreiro_manha.png",
-            "tarde": "ferreiro_tarde.png",
-            "evening": "ferreiro_evening.png",
-            # Ainda nao existe ferreiro_noite.png no repositorio.
-            "noite": "ferreiro_evening.png",
+            "manha": "ferreiro_manha_resultado.webp",
+            "tarde": "ferreiro_tarde_resultado.webp",
+            "evening": "ferreiro_evening_resultado.webp",
+            # Ainda nao existe ferreiro_noite.webp no repositorio.
+            "noite": "ferreiro_evening_resultado.webp",
         },
         "loja_mercadorias": {
-            "manha": "loja_mercadorias_gerais_manha_1920x1080.png",
-            "tarde": "loja_mercadorias_gerais_tarde_1920x1080.png",
-            "evening": "loja_mercadorias_gerais_evening_1920x1080.png",
-            "noite": "loja_mercadorias_gerais_noite_1920x1080.png",
+            "manha": "loja_mercadorias_gerais_manha_1920x1080_resultado.webp",
+            "tarde": "loja_mercadorias_gerais_tarde_1920x1080_resultado.webp",
+            "evening": "loja_mercadorias_gerais_evening_1920x1080_resultado.webp",
+            "noite": "loja_mercadorias_gerais_noite_1920x1080_resultado.webp",
         },
         # Novos cenarios do push "mais cenas" (22/11/2026).
         "coliseu": {
-            "manha": "coliseu_manha.png",
-            "tarde": "coliseu_tarde.png",
-            "evening": "coliseu_entardecer.png",
-            "noite": "coliseu_noite.png",
+            "manha": "coliseu_manha_resultado.webp",
+            "tarde": "coliseu_tarde_resultado.webp",
+            "evening": "coliseu_entardecer_resultado.webp",
+            "noite": "coliseu_noite_resultado.webp",
         },
         "casa_aristocrata": {
-            "manha": "Aristocrata_house_manha.png",
-            "tarde": "Aristocrata_house_tarde.png",
-            "evening": "Aristocrata_house_evening.png",
-            "noite": "Aristocrata_house_noite.png",
+            "manha": "aristocrata_house_manha_resultado.webp",
+            "tarde": "aristocrata_house_tarde_resultado.webp",
+            "evening": "aristocrata_house_evening_resultado.webp",
+            "noite": "aristocrata_house_noite_resultado.webp",
         },
         "guilda_assassinos": {
-            "manha": "guilda_assassinos_manha.png",
-            "tarde": "guilda_assassinos_tarde.png",
-            "evening": "guilda_assassinos_entardecer.png",
-            "noite": "guilda_assassinos_noite.png",
+            "manha": "guilda_assassinos_manha_resultado.webp",
+            "tarde": "guilda_assassinos_tarde_resultado.webp",
+            "evening": "guilda_assassinos_entardecer_resultado.webp",
+            "noite": "guilda_assassinos_noite_resultado.webp",
         },
         "floresta": {
-            "manha": "floresta_manha.png",
-            "tarde": "floresta_tarde.png",
-            "evening": "floresta_evening.png",
-            "noite": "floresta_noite.png",
+            "manha": "floresta_manha_resultado.webp",
+            "tarde": "floresta_tarde_resultado.webp",
+            "evening": "floresta_evening_resultado.webp",
+            "noite": "floresta_noite_resultado.webp",
         },
-        # Ainda existe somente mina.png: usa a mesma arte em todos os horarios.
+        # Ainda existe somente mina.webp: usa a mesma arte em todos os horarios.
         "mina": {
-            "manha": "mina.png",
-            "tarde": "mina.png",
-            "evening": "mina.png",
-            "noite": "mina.png",
+            "manha": "mina_resultado.webp",
+            "tarde": "mina_resultado.webp",
+            "evening": "mina_resultado.webp",
+            "noite": "mina_resultado.webp",
         },
     }
 
@@ -120,16 +120,16 @@ init python:
         """Resolve a iluminacao de cada cenario exterior."""
         opcoes = ARQUIVOS_OPEN_WORLD_MD.get(local)
         if not opcoes:
-            return "images/backgrounds/exterior/world_map_manha.png"
+            return "images/backgrounds/exterior/world_map_manha_resultado.webp"
 
         periodo = periodo_cenario_mansao_md()
 
         # Em ingles, utilizar a arte traduzida do mapa quando disponivel.
         if local == "mapa_mundo" and _preferences.language == "english":
             ingles = {
-                "manha": "world_map_manha_eng.png",
-                "tarde": "world_map_tarde_eng.png",
-                "noite": "world_map_night_eng.png",
+                "manha": "world_map_manha_eng_resultado.webp",
+                "tarde": "world_map_tarde_eng_resultado.webp",
+                "noite": "world_map_night_eng_resultado.webp",
             }
             arquivo = ingles.get(periodo)
             if arquivo:
@@ -143,7 +143,7 @@ init python:
                 if renpy.loadable(caminho):
                     return caminho
 
-        return "images/backgrounds/exterior/world_map_manha.png"
+        return "images/backgrounds/exterior/world_map_manha_resultado.webp"
 
 # Hotspots invisiveis por cima dos nomes ja desenhados na arte.
 # Nao cria uma segunda HUD nem substitui a navegação existente.

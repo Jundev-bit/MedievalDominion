@@ -39,47 +39,40 @@ init python:
 
     # Valor inicial editavel dos novos personagens descobertos por retrato.
     # Os personagens dos saves existentes permanecem disponiveis.
-    PRECO_NOVO_PERSONAGEM_SUBSOLO_MD = 1000
+    PRECO_NOVO_PERSONAGEM_SUBSOLO_MD = 500
+    SUBSOLO_PRECOS_RANK_MD = {"A": 10000, "B": 7500, "C": 5000, "D": 3000, "E": 1500, "F": 500}
 
     def subsolo_catalogo_retratos_md():
-        """Descobre automaticamente arquivos game/images/slaves/Nome.png."""
-        extensoes = {".png": 0, ".webp": 1, ".jpg": 2,
-                    ".jpeg": 3, ".jfif": 4}
+        """Support legacy flat portraits and rank folders in slave/slaves."""
+        extensoes = {".png": 0, ".webp": 1, ".jpg": 2, ".jpeg": 3, ".jfif": 4}
         encontrados = {}
-        prefixo = "images/slaves/"
-
-        # Ren'Py inclui arquivos soltos e arquivados em .rpa nesta lista.
-        for arquivo in renpy.list_files():
-            if not arquivo.startswith(prefixo):
+        for arquivo in sorted(renpy.list_files()):
+            partes = arquivo.split("/")
+            if len(partes) not in (3, 4) or partes[0] != "images" or partes[1] not in ("slave", "slaves"):
                 continue
-            nome_arquivo = arquivo[len(prefixo):]
-            if "/" in nome_arquivo or "." not in nome_arquivo:
+            rank = partes[2].upper() if len(partes) == 4 else "F"
+            if rank not in SUBSOLO_PRECOS_RANK_MD or "." not in partes[-1]:
                 continue
-            nome, extensao = nome_arquivo.rsplit(".", 1)
-            extensao = "." + extensao.lower()
+            nome, ext = partes[-1].rsplit(".", 1)
+            extensao = "." + ext.lower()
             ident = nome.strip().lower().replace(" ", "_")
-            if extensao not in extensoes or not ident:
+            if extensao not in extensoes or not ident or ident in ("download", "retrato", "thumbnail", "thumb"):
                 continue
-            # Retrato legado de Nami, sem nome individual identificavel.
-            if ident in ("download", "retrato", "thumbnail", "thumb"):
-                continue
-            candidato = (extensoes[extensao], arquivo, nome.replace("_", " "))
-            if ident not in encontrados or candidato[0] < encontrados[ident][0]:
+            prioridade = (0 if len(partes) == 4 else 1, extensoes[extensao], arquivo)
+            candidato = (prioridade, nome.replace("_", " "), arquivo, rank)
+            if ident not in encontrados or prioridade < encontrados[ident][0]:
                 encontrados[ident] = candidato
-
-        return [
-            (ident, encontrados[ident][2], encontrados[ident][1])
-            for ident in sorted(encontrados)
-        ]
+        return [(ident, dados[1], dados[2], dados[3]) for ident, dados in sorted(encontrados.items())]
 
 
-    def subsolo_criar_cadastro_md(ident, nome, imagem, adquirido=False):
+    def subsolo_criar_cadastro_md(ident, nome, imagem, adquirido=False, rank="F"):
         return {
             "id": ident,
             "nome": nome,
             "imagem": imagem,
             "adquirido_md": bool(adquirido),
-            "preco_aquisicao_md": PRECO_NOVO_PERSONAGEM_SUBSOLO_MD,
+            "rank_md": rank,
+            "preco_aquisicao_md": SUBSOLO_PRECOS_RANK_MD[rank],
             "habilidades": {"chicote": 0},
             "obediencia": 0,
             "ultimo_treino_dia_md": -1,
@@ -107,12 +100,15 @@ init python:
 
         # Novas imagens surgem no catalogo como indisponiveis ate
         # aquisicao. Duplicatas .png/.jpg do mesmo nome nao duplicam NPC.
-        for ident, nome, caminho in subsolo_catalogo_retratos_md():
+        for ident, nome, caminho, rank in subsolo_catalogo_retratos_md():
             if ident in por_id:
                 # Atualiza o retrato, nunca o progresso da personagem.
                 por_id[ident]["imagem"] = caminho
+                por_id[ident]["rank_md"] = rank
+                if not subsolo_personagem_adquirido_md(por_id[ident]):
+                    por_id[ident]["preco_aquisicao_md"] = SUBSOLO_PRECOS_RANK_MD[rank]
             else:
-                novo = subsolo_criar_cadastro_md(ident, nome, caminho, False)
+                novo = subsolo_criar_cadastro_md(ident, nome, caminho, False, rank)
                 personagens.append(novo)
                 por_id[ident] = novo
 
@@ -128,7 +124,11 @@ init python:
 
             # Nao desbloquear automaticamente retratos em saves antigos.
             pessoa.setdefault("adquirido_md", False)
-            pessoa.setdefault("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
+            pessoa.setdefault("rank_md", "F")
+            if not pessoa.get("adquirido_md", False):
+                pessoa["preco_aquisicao_md"] = SUBSOLO_PRECOS_RANK_MD.get(pessoa["rank_md"], PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
+            else:
+                pessoa.setdefault("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)
             pessoa.setdefault("obediencia", 0)
             pessoa.setdefault("ultimo_treino_dia_md", -1)
             pessoa.setdefault("ultimo_dialogo_dia_md", -1)
@@ -233,6 +233,9 @@ init python:
 
 
     def subsolo_selecionar_personagem_md(personagem_id):
+        if renpy.store.comodo_atual != "sala_torturar":
+            return
+        renpy.store.origem_treino_subsolo_md = "lista"
         personagem = subsolo_buscar_personagem_md(personagem_id)
 
         if personagem is None or not subsolo_personagem_adquirido_md(personagem):
@@ -298,7 +301,7 @@ screen painel_personagens_subsolo_md():
                 size 40
                 color "#E9C477"
 
-            text "Escolha quem recebera o treinamento:":
+            text __("Escolha quem recebera o treinamento:"):
                 xalign 0.5
                 size 27
 
@@ -321,7 +324,7 @@ screen painel_personagens_subsolo_md():
                         text_size 26
                         action Function(subsolo_selecionar_personagem_md, personagem["id"])
 
-            textbutton "Voltar":
+            textbutton __("Voltar"):
                 xalign 0.5
                 text_size 28
                 action Hide("painel_personagens_subsolo_md")

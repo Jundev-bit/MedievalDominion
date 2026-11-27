@@ -1447,6 +1447,8 @@ default destilaria_metas_md = {}
 default destilaria_estoque_md = {}
 default destilaria_ultimo_dia_md = 0
 default destilaria_relatorio_md = {}
+default destilaria_pedidos_ingredientes_md = []
+default mansao_ultimo_dia_alimentacao_md = 0
 
 
 init 1 python:
@@ -1525,11 +1527,12 @@ init 1 python:
     # CAPACIDADE AUTOMATICA POR NIVEL
 
     def destilaria_capacidade_md():
+        return 25
 
-        nivel = nivel_atual_reforma("destilaria")
-
-        return 50 if nivel >= 3 else 25
-
+    def destilaria_limite_metas_md():
+        if not negocio_ativo_md("bebidas"):
+            return 0
+        return min(destilaria_capacidade_md(), trabalhadores_destilaria_md, trabalhadores_total_md)
 
     # CALCULAR QUANTOS INGREDIENTES SAO NECESSARIOS
 
@@ -1580,12 +1583,12 @@ init 1 python:
 
         )
 
-        limite = max(0, destilaria_capacidade_md() - outras)
+        limite = max(0, destilaria_limite_metas_md() - outras)
 
         renpy.retain_after_load()
 
         destilaria_metas_md[bebida_id] = max(
-            0, min(limite, atual + ajuste)
+            0, (atual + ajuste if ajuste < 0 else max(atual, min(limite, atual + ajuste)))
         )
 
         renpy.restart_interaction()
@@ -1644,7 +1647,7 @@ screen painel_destilaria_md():
     $ dominada = destilaria_dominadas_md.get(bebida_selecionada, False)
     $ meta = destilaria_metas_md.get(bebida_selecionada, 0)
     $ possiveis = destilaria_possiveis_md(bebida_selecionada)
-    $ capacidade = destilaria_capacidade_md()
+    $ capacidade = destilaria_limite_metas_md()
     $ total_metas = sum(destilaria_metas_md.values())
     $ estoque = destilaria_estoque_md.get(bebida_selecionada, 0)
 
@@ -2203,6 +2206,13 @@ screen painel_destilaria_md():
         # VOLTAR
         # ==========================================
 
+        textbutton "Buy Ingredients":
+            xpos 70
+            ypos 860
+            text_size 27
+            text_color "#E9C477"
+            action Show("painel_ingredientes_destilaria_md")
+
         textbutton __("Voltar"):
 
             xpos 1420
@@ -2624,7 +2634,7 @@ screen minigame_destilaria_md(jogo):
                         xsize 7
                         ysize 65
 
-                text "Segure ou solte ESPAÇO para controlar a temperatura":
+                text __("Segure ou solte ESPAÇO para controlar a temperatura"):
 
                     xalign 0.5
                     size 25
@@ -2726,6 +2736,57 @@ screen minigame_destilaria_md(jogo):
 
 init python:
 
+    # Purchase prices are editable balance values, per ingredient.
+    DESTILARIA_PRECOS_INGREDIENTES_MD = {
+        "mel": 8, "agua": 2, "cevada": 6, "lupulo": 6, "uvas": 10, "acucar": 4,
+    }
+
+    def destilaria_comprar_ingrediente_md(item_id, quantidade):
+        s = renpy.store
+        if not negocio_ativo_md("bebidas") or s.comodo_atual != "destilaria":
+            return False
+        if item_id not in DESTILARIA_PRECOS_INGREDIENTES_MD or quantidade not in (1, 10, 25):
+            return False
+        preco = DESTILARIA_PRECOS_INGREDIENTES_MD[item_id] * quantidade
+        if not gastar_ouro(preco, "Distillery Ingredients: " + INGREDIENTES_DESTILARIA_MD[item_id]):
+            return False
+        renpy.retain_after_load()
+        s.destilaria_pedidos_ingredientes_md.append((s.dia_atual + 1, item_id, quantidade))
+        renpy.notify("Order placed. Delivery tomorrow.")
+        renpy.restart_interaction()
+        return True
+
+    def destilaria_entregar_ingredientes_md(dia):
+        s = renpy.store
+        pendentes = []
+        for entrega, item_id, quantidade in s.destilaria_pedidos_ingredientes_md:
+            if entrega <= dia:
+                s.armazem_quantidades[item_id] = s.armazem_quantidades.get(item_id, 0) + quantidade
+            else:
+                pendentes.append((entrega, item_id, quantidade))
+        s.destilaria_pedidos_ingredientes_md[:] = pendentes
+
+    def mansao_custo_alimentacao_md():
+        return 50 * len(set(MORADORAS_QUARTOS_MD))
+
+    def mansao_processar_alimentacao_md(dia):
+        s = renpy.store
+        if dia <= s.mansao_ultimo_dia_alimentacao_md:
+            return
+        renpy.retain_after_load()
+        s.mansao_ultimo_dia_alimentacao_md = dia
+        for npc in dict.fromkeys(MORADORAS_QUARTOS_MD):
+            if s.ouro >= 50:
+                gastar_ouro(50, "Household Upkeep: " + npc.capitalize(), dia=dia)
+            else:
+                afinidade = npc + "_afinidade"
+                coracoes = npc + "_coracoes"
+                if hasattr(s, afinidade) and hasattr(s, coracoes):
+                    total = max(0, min(500, 100 * getattr(s, coracoes) + getattr(s, afinidade)) - 10)
+                    setattr(s, coracoes, total // 100)
+                    setattr(s, afinidade, total % 100)
+                renpy.notify("{}: unpaid meals, Affinity -10.".format(npc.capitalize()))
+
     def destilaria_processar_dias_md(dia_anterior, novo_dia):
 
         global destilaria_ultimo_dia_md
@@ -2743,7 +2804,12 @@ init python:
 
             # PROCESSAR SALARIOS E MORAL DO DIA
 
+            mansao_processar_alimentacao_md(dia)
             trabalhadores_processar_dia_md(dia)
+            destilaria_entregar_ingredientes_md(dia)
+            if not negocio_ativo_md("bebidas"):
+                destilaria_ultimo_dia_md = dia
+                continue
 
             # CALCULAR PRODUCAO CONFORME A MORAL
 
@@ -3056,6 +3122,7 @@ screen md_mira_loja_menu_global():
                         textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
+                        use md_botao_acoes_npc_md("mira")
             elif secao == "loja":
                 frame:
                     xsize 1080
@@ -3118,14 +3185,14 @@ screen md_mira_loja_comercio_global(modo="comprar"):
             text ("Comprar mercadorias" if modo == "comprar" else "Vender mercadorias"):
                 size 38
                 color "#F1D296"
-            text "Ouro: {}".format(formatar_ouro(ouro)):
+            text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 25
                 color "#F1D296"
             for item_id in mira_itens_mercado_md():
                 $ dados = ITENS_INVENTARIO[item_id]
                 $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
                 $ qtd = inventario_quantidades.get(item_id, 0)
-                textbutton "{} | {} ouro | Possui: {}".format(dados["nome"], preco, qtd):
+                textbutton __("{} | {} ouro | Possui: {}").format(dados["nome"], preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
                     action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
             textbutton __("Voltar"):
@@ -3400,6 +3467,7 @@ screen md_loja_especializada_menu(loja):
                         textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
+                        use md_botao_acoes_npc_md(loja)
 
             elif secao == "loja":
                 frame:
@@ -3445,7 +3513,7 @@ screen md_loja_especializada_presentes(loja):
                 color "#E9C477"
             for item_id in ("rosa", "chocolate", "buque_flores"):
                 if item_id in ITENS_INVENTARIO:
-                    textbutton "{} (Possui: {})".format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
+                    textbutton __("{} (Possui: {})").format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
                         sensitive inventario_quantidades.get(item_id, 0) > 0
                         action [
                             Function(md_loja_social_interagir, loja, "presentear", item_id),
@@ -3472,14 +3540,14 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
             text ("{} - {}".format("Comprar" if modo == "comprar" else "Vender", MD_LOJAS_ESPECIALIZADAS[loja]["nome"])):
                 size 35
                 color "#F1D296"
-            text "Ouro: {}".format(formatar_ouro(ouro)):
+            text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 27
                 color "#F1D296"
             for item_id in md_loja_especializada_itens(loja, modo):
                 $ preco = MD_LOJAS_ESPECIALIZADAS[loja]["venda" if modo == "comprar" else "compra"][item_id]
                 $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
                 $ nome = md_loja_especializada_nome(loja, modo, item_id)
-                textbutton "{} | {} ouro | Possui: {}".format(nome, preco, qtd):
+                textbutton __("{} | {} ouro | Possui: {}").format(nome, preco, qtd):
                     sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL and (loja != "freya" or freya_coracoes >= md_loja_coracoes_requisito_md(loja, item_id))) if modo == "comprar" else (qtd > 0))
                     action Function(md_loja_especializada_transacao, loja, modo, item_id)
             if loja == "freya" and modo == "comprar":
@@ -3487,3 +3555,33 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
             textbutton __("Voltar"):
                 action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
     key "K_ESCAPE" action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
+
+# Ingredient orders, delivered into the existing warehouse at the next day change.
+screen painel_ingredientes_destilaria_md():
+    modal True
+    zorder 240
+    add Solid("#000000B9")
+    frame:
+        align (0.5, 0.5)
+        xsize 1220
+        padding (35, 30)
+        background Solid("#251018F5")
+        vbox:
+            spacing 15
+            text "DISTILLERY INGREDIENTS" size 40 color "#E9C477" xalign 0.5
+            text "Orders arrive in the warehouse the next day." size 24 xalign 0.5
+            text "Gold: {}".format(formatar_ouro(ouro)) size 26 xalign 0.5
+            for item_id, preco in DESTILARIA_PRECOS_INGREDIENTES_MD.items():
+                $ pendente = sum(q for d, i, q in destilaria_pedidos_ingredientes_md if i == item_id)
+                hbox:
+                    spacing 20
+                    text "{} | Stock: {} | Pending: {}".format(__(INGREDIENTES_DESTILARIA_MD[item_id]), quantidade_armazem(item_id), pendente) size 24 xsize 510 yalign 0.5
+                    for lote in (1, 10, 25):
+                        textbutton "+{} ({}g)".format(lote, preco * lote):
+                            text_size 22
+                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas")
+                            action Function(destilaria_comprar_ingrediente_md, item_id, lote)
+            textbutton "Back":
+                xalign 0.5
+                action Hide("painel_ingredientes_destilaria_md")
+    key "K_ESCAPE" action Hide("painel_ingredientes_destilaria_md")

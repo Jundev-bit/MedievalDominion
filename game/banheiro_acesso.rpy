@@ -92,7 +92,7 @@ screen painel_confirmar_banheiro_md():
                 bold True
                 color "#E9C477"
 
-            text "Tem alguém utilizando o banheiro. Gostaria de entrar?":
+            text __("Tem alguém utilizando o banheiro. Gostaria de entrar?"):
 
                 xalign 0.5
                 text_align 0.5
@@ -121,7 +121,7 @@ screen painel_confirmar_banheiro_md():
                     sensitive pode_entrar
                     action Function(confirmar_entrada_banheiro_md)
 
-                textbutton "Não":
+                textbutton __("Não"):
 
                     xsize 180
                     ysize 65
@@ -136,7 +136,7 @@ screen painel_confirmar_banheiro_md():
 
             if not pode_entrar:
 
-                text "Necessário: 2 corações.":
+                text __("Necessário: 2 corações."):
 
                     xalign 0.5
                     size 23

@@ -82,14 +82,15 @@ screen barra_acao_master(nome, tela, posicao):
 
     button:
         xpos 35
-        ypos (800 + posicao * 65)
+        ypos (730 + posicao * 85 if comodo_atual == "subsolo" else
+              800 + posicao * 65)
 
         xsize 420
         ysize 90
 
         background None
 
-        action Show(tela)
+        action (Function(solicitar_desbloqueio_negocio_md, "bebidas") if tela == "painel_trabalhadores_md" and not negocio_ativo_md("bebidas") else Show(tela))
 
         fixed:
             xsize 420
@@ -109,6 +110,9 @@ screen barra_acao_master(nome, tela, posicao):
                 bold True
                 color "#F4D9A0"
                 outlines [(2, "#29130F", 0, 0)]
+
+            if tela == "painel_trabalhadores_md" and not negocio_ativo_md("bebidas"):
+                use cadeado_negocio_md(48) xpos 365 ypos 21
 
 
 # ==========================================

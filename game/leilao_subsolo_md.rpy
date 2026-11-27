@@ -237,7 +237,11 @@ screen md_leilao_detalhe_md(personagem_id):
                             bold True
                             color "#FFFFFF"
 
-                        text "Custo: {} ouro".format(formatar_ouro(preco)):
+                        text "Rank: {}".format(pessoa.get("rank_md", "F")):
+                            size 28
+                            color "#E9C477"
+
+                        text __("Custo: {} ouro").format(formatar_ouro(preco)):
                             size 28
                             color "#F4D9A0"
 
@@ -245,16 +249,16 @@ screen md_leilao_detalhe_md(personagem_id):
                             size 27
                             color "#F1E8D8"
 
-                        text "Seu ouro: {}".format(formatar_ouro(ouro)):
+                        text __("Seu ouro: {}").format(formatar_ouro(ouro)):
                             size 25
                             color "#E9C477"
 
-                        text "Proxima troca: dia {}".format(md_leilao_proxima_renovacao_md()):
+                        text __("Proxima troca: dia {}").format(md_leilao_proxima_renovacao_md()):
                             size 23
                             color "#D6C7BB"
 
                         if not negocio_ativo_md("escravos"):
-                            text "Desbloqueie o negocio do Subsolo para comprar.":
+                            text __("Desbloqueie o negocio do Subsolo para comprar."):
                                 size 23
                                 color "#FFAAAA"
                                 xmaximum 500
@@ -263,16 +267,16 @@ screen md_leilao_detalhe_md(personagem_id):
                                 size 25
                                 color "#FFAAAA"
                         elif ouro < preco:
-                            text "Ouro insuficiente.":
+                            text __("Ouro insuficiente."):
                                 size 25
                                 color "#FFAAAA"
 
-                        textbutton "COMPRAR E ENVIAR AO SUBSOLO":
+                        textbutton __("COMPRAR E ENVIAR AO SUBSOLO"):
                             text_size 24
                             sensitive pode_comprar
                             action Function(md_leilao_comprar_md, personagem_id)
 
-            textbutton "VOLTAR AO LEILAO":
+            textbutton __("VOLTAR AO LEILAO"):
                 xalign 0.5
                 text_size 27
                 action Hide("md_leilao_detalhe_md")

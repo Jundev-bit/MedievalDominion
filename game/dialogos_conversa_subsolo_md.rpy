@@ -46,7 +46,7 @@ init python:
     def subsolo_fala_conversa_md(personagem):
         """Retorna uma fala a partir do personagem e da obediencia atual."""
         if personagem is None:
-            return "Personagem indisponivel."
+            return __("Personagem indisponivel.")
         faixa = subsolo_faixa_obediencia_md(personagem.get("obediencia", 0))
         falas_padrao = {
             0: "Ainda estou conhecendo este lugar. Prefiro conversar com calma.",
@@ -57,4 +57,4 @@ init python:
         falas_personagem = DIALOGOS_CONVERSA_SUBSOLO_MD.get(
             personagem.get("id"), falas_padrao
         )
-        return falas_personagem.get(faixa, falas_padrao[faixa])
+        return __(falas_personagem.get(faixa, falas_padrao[faixa]))
