@@ -4,6 +4,13 @@
 
 label after_load:
 
+    # Close restored protagonist UI from the saved screen stack.
+    # Child modals first, then the parent. Keep all equipped items and stats.
+    hide screen detalhe_habilidade_mc
+    hide screen arvore_habilidades_alaric
+    hide screen janela_equipamentos_mc
+    hide screen status_alaric
+
     # FECHAR PAINEL DE REFORMAS
     hide screen painel_reformas_mansao
 
