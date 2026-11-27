@@ -951,6 +951,7 @@ label intro_parte3:
 
             $ ouro -= 10000
             $ negocio_bebidas_ativo = True
+            $ trabalhadores_iniciar_semana_md(dia_atual)
             $ primeiro_negocio = "bebidas"
 
             alaric "Começarei pela produção de bebidas."

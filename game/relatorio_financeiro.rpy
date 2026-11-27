@@ -327,72 +327,77 @@ screen painel_relatorio_financeiro_md():
                     xsize 480
                     spacing 20
 
-                    text "TRABALHADORES":
+                    text "Household Upkeep: {} gold/day".format(formatar_ouro(mansao_custo_alimentacao_md())):
+                        size 23
+                        color "#F4D9A0"
 
-                        size 28
-                        color "#E9C477"
+                    if negocio_ativo_md("bebidas"):
+                        text "WORKERS":
 
-                    frame:
+                            size 28
+                            color "#E9C477"
 
-                        xsize 480
-                        ysize 250
+                        frame:
 
-                        padding (25, 25)
+                            xsize 480
+                            ysize 250
 
-                        background Solid("#391C26")
+                            padding (25, 25)
 
-                        vbox:
+                            background Solid("#391C26")
 
-                            spacing 20
+                            vbox:
 
-                            text "Moral dos trabalhadores":
+                                spacing 20
 
-                                size 27
-                                color "#F4D9A0"
+                                text "Moral dos trabalhadores":
 
-                            text "{}% - {}".format(
+                                    size 27
+                                    color "#F4D9A0"
 
-                                trabalhadores_moral_md,
+                                text "{}% - {}".format(
 
-                                trabalhadores_estado_moral_md()
+                                    trabalhadores_moral_md,
 
-                            ):
+                                    trabalhadores_estado_moral_md()
 
-                                size 32
+                                ):
 
-                                color (
-                                    "#69D68B"
-                                    if trabalhadores_moral_md >= 70
-                                    else "#E9C477"
-                                    if trabalhadores_moral_md >= 40
-                                    else "#FF6666"
-                                )
+                                    size 32
 
-                            bar:
+                                    color (
+                                        "#69D68B"
+                                        if trabalhadores_moral_md >= 70
+                                        else "#E9C477"
+                                        if trabalhadores_moral_md >= 40
+                                        else "#FF6666"
+                                    )
 
-                                value StaticValue(
-                                    trabalhadores_moral_md, 100
-                                )
+                                bar:
 
-                                xsize 400
-                                ysize 20
+                                    value StaticValue(
+                                        trabalhadores_moral_md, 100
+                                    )
 
-                                left_bar Solid("#36965A")
+                                    xsize 400
+                                    ysize 20
 
-                                right_bar Solid("#50303A")
+                                    left_bar Solid("#36965A")
 
-                            text __("Trabalhadores: {} | Salários: {}").format(
+                                    right_bar Solid("#50303A")
 
-                                trabalhadores_total_md,
+                                text "Workers: {}/25 | Weekly: {}".format(
 
-                                formatar_ouro(
-                                    trabalhadores_salario_diario_md()
-                                )
+                                    trabalhadores_total_md,
 
-                            ):
+                                    formatar_ouro(
+                                        trabalhadores_salario_semanal_md()
+                                    )
 
-                                size 23
-                                color "#D9C7AD"
+                                ):
+
+                                    size 23
+                                    color "#D9C7AD"
 
     textbutton __("Dívida: {} ouro").format(
             formatar_ouro(divida_saldo_md)

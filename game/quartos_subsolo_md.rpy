@@ -43,6 +43,9 @@ init python:
         for caminho in candidatos:
             if renpy.loadable(caminho):
                 return caminho
+        for pessoa_id, _, caminho, rank in subsolo_catalogo_retratos_md():
+            if pessoa_id == ident.lower():
+                return caminho
         return None
 
 
@@ -94,16 +97,9 @@ init python:
         renpy.restart_interaction()
 
 
+    # Old saved actions cannot launch training from the bedroom.
     def subsolo_treinar_do_quarto_md(personagem_id):
-        personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None or not subsolo_personagem_adquirido_md(personagem):
-            renpy.notify("Personagem indisponivel.")
-            return
-        renpy.store.personagem_treinamento_id_md = personagem_id
-        renpy.store.origem_treino_subsolo_md = "quarto"
-        renpy.hide_screen("conversa_personagem_quarto_md")
-        renpy.show_screen("painel_treinamentos_md")
-        renpy.restart_interaction()
+        renpy.notify("Training is only available in the torture room.")
 
 
     def subsolo_retornar_treino_md():
@@ -402,9 +398,6 @@ screen conversa_personagem_quarto_md():
                     textbutton "Conversar":
                         text_size 27
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
-                    textbutton "Treinar":
-                        text_size 27
-                        action Function(subsolo_treinar_do_quarto_md, pessoa["id"])
                     textbutton "Sexo":
                         text_size 27
                         action Show("painel_intimidade_quarto_md")

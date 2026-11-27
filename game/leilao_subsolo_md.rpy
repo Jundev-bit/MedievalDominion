@@ -237,6 +237,10 @@ screen md_leilao_detalhe_md(personagem_id):
                             bold True
                             color "#FFFFFF"
 
+                        text "Rank: {}".format(pessoa.get("rank_md", "F")):
+                            size 28
+                            color "#E9C477"
+
                         text __("Custo: {} ouro").format(formatar_ouro(preco)):
                             size 28
                             color "#F4D9A0"
