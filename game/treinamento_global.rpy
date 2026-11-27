@@ -608,57 +608,82 @@ screen painel_treinamentos_md():
 
     modal True
     zorder 200
-    add Solid("#000000BB")
+    $ pessoa = subsolo_buscar_personagem_md()
+    $ disponivel = pessoa is not None and subsolo_pode_treinar_md(pessoa)
+    $ ingles = _preferences.language == "english"
 
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 900
-        padding (45, 35)
-        background Solid("#251018F5")
+    add Solid("#111111CC")
 
-        vbox:
-            spacing 24
-            text "TREINAMENTOS":
-                xalign 0.5
-                size 42
-                color "#E9C477"
+    fixed:
+        align (0.5, 0.5)
+        xysize (1250, 640)
 
-            $ pessoa = subsolo_buscar_personagem_md()
-            if pessoa is not None:
-                text __("Personagem: {}").format(pessoa["nome"]):
-                    xalign 0.5
-                    size 28
-                text "Obediencia: {}/100".format(pessoa.get("obediencia", 0)):
-                    xalign 0.5
-                    size 26
-                if not subsolo_pode_treinar_md(pessoa):
-                    text "Treino de hoje realizado. Volte amanha.":
-                        xalign 0.5
-                        size 24
-                        color "#FFB28E"
-                text "Concluidos: {} | Falhas: {}".format(pessoa.get("treinos_concluidos", 0), pessoa.get("treinos_falhos", 0)):
-                    xalign 0.5
-                    size 24
-            else:
-                text "Selecione um personagem antes de treinar.":
-                    xalign 0.5
-                    size 26
+        add "images/ui/menu/training/panel.svg"
 
-            text __("Escolha o tipo de treinamento:"):
-                xalign 0.5
-                size 27
+        text ("TRAINING" if ingles else "TREINAMENTO"):
+            xpos 625
+            ypos 68
+            xanchor 0.5
+            yanchor 0.5
+            size 46
+            bold True
+            color "#E9C477"
 
-            for tipo, dados in TREINAMENTOS_MD.items():
-                textbutton treinamento_nome_md(tipo):
-                    xalign 0.5
-                    text_size 33
-                    sensitive pessoa is not None and subsolo_pode_treinar_md(pessoa)
-                    action Function(iniciar_treinamento_md, tipo)
+        if disponivel:
+            text ("Choose the training type" if ingles else "Escolha o tipo de treinamento"):
+                xpos 625
+                ypos 139
+                xanchor 0.5
+                yanchor 0.5
+                size 23
+                color "#D9C7AD"
+        else:
+            text (("Select a character first." if ingles else "Selecione um personagem.") if pessoa is None else ("Training completed today. Come back tomorrow." if ingles else "Treino de hoje realizado. Volte amanhã.")):
+                xpos 625
+                ypos 139
+                xanchor 0.5
+                yanchor 0.5
+                size 23
+                color "#FFB28E"
 
-            textbutton __("Voltar aos personagens"):
-                xalign 0.5
-                text_size 27
-                action Function(subsolo_retornar_treino_md)
+        for indice, tipo in enumerate(TREINAMENTOS_MD):
+            textbutton treinamento_nome_md(tipo):
+                xpos 36
+                ypos (180 + indice * 112)
+                xysize (1178, 92)
+                background "images/ui/menu/training/button.svg"
+                hover_background "images/ui/menu/training/button_hover.svg"
+                insensitive_background "images/ui/menu/training/button_disabled.svg"
+                padding (12, 0)
+                text_xalign 0.5
+                text_yalign 0.5
+                text_size 40
+                text_bold True
+                text_color "#E9C477"
+                text_hover_color "#FFF0C9"
+                text_insensitive_color "#806B52"
+                sensitive disponivel
+                action Function(iniciar_treinamento_md, tipo)
+
+        add Solid("#89633E"):
+            xpos 36
+            ypos 530
+            xysize (1178, 2)
+
+        textbutton ("Back" if ingles else "Voltar"):
+            xpos 625
+            ypos 584
+            xanchor 0.5
+            yanchor 0.5
+            xysize (240, 60)
+            background None
+            hover_background None
+            text_xalign 0.5
+            text_yalign 0.5
+            text_size 23
+            text_color "#E9C477"
+            text_hover_color "#FFF0C9"
+            action Function(subsolo_retornar_treino_md)
 
     key "K_ESCAPE" action Function(subsolo_retornar_treino_md)
+    key "game_menu" action Function(subsolo_retornar_treino_md)
