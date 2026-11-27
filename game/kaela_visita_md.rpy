@@ -261,6 +261,7 @@ screen md_kaela_conversa_md():
                 textbutton __("Presentear"):
                     text_size 27
                     action [Hide("md_kaela_conversa_md"), Show("md_kaela_presentes_md")]
+                use md_botao_acoes_npc_md("kaela")
                 textbutton __("Sair"):
                     text_size 27
                     action Hide("md_kaela_conversa_md")

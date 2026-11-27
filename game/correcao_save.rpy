@@ -79,6 +79,9 @@ label after_load:
     # FECHAR EVENTOS E MENU DA DIVIDA
 
     hide screen painel_eventos_relacionamento_md
+    hide screen md_painel_acoes_npc_md
+    hide screen md_visualizador_acoes_npc_md
+    hide screen painel_acoes_silas
 
     hide screen painel_divida_md
 

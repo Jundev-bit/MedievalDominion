@@ -3122,6 +3122,7 @@ screen md_mira_loja_menu_global():
                         textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
+                        use md_botao_acoes_npc_md("mira")
             elif secao == "loja":
                 frame:
                     xsize 1080
@@ -3466,6 +3467,7 @@ screen md_loja_especializada_menu(loja):
                         textbutton __("Presentear"):
                             text_size 24
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
+                        use md_botao_acoes_npc_md(loja)
 
             elif secao == "loja":
                 frame:

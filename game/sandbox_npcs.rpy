@@ -479,12 +479,9 @@ screen conversa_silas(em_master=False):
                             size 21
                             color "#E9C477"
 
-            # Mantem acesso as acoes da Master Room sem alterar a
-            # estrutura de quatro botoes do menu principal.
+            # Silas keeps the existing Master Room restriction.
             if em_master and comodo_atual == "master_room" and secao == "conversa":
-                textbutton __("Ações da Master Room"):
-                    text_size 23
-                    action Show("painel_acoes_silas")
+                use md_botao_acoes_npc_md("silas")
 
     key "K_ESCAPE" action Hide("conversa_silas")
 
