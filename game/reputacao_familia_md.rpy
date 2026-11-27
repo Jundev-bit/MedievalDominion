@@ -177,90 +177,83 @@ screen md_botao_reputacao_md():
 
 screen painel_reputacao_valerius_md():
     modal True
-    zorder 290
+    zorder 230
+    on "show" action [Hide("painel_reputacao_valerius_md"), Show("painel_relatorio_financeiro_md", aba_inicial="reputacao")]
+
+
+screen md_financas_conteudo_reputacao_md():
     $ xp = reputacao_xp_familia_md()
     $ nivel = reputacao_nivel_familia_md()
     $ meta = reputacao_proximo_limite_md()
-    add Solid("#000000C0")
-    frame:
-        align (0.5, 0.5)
-        xysize (1350, 840)
-        padding (35, 28)
-        background Solid("#251018")
-        vbox:
-            spacing 15
-            text reputacao_texto_md("FAMÍLIA VALERIUS", "VALERIUS FAMILY"):
-                xalign 0.5
-                size 42
-                bold True
-                color "#E9C477"
-            text reputacao_progresso_texto_md():
-                xalign 0.5
-                size 32
-                color "#F4D9A0"
-            bar:
-                xysize (1250, 30)
-                value StaticValue(xp, meta)
-                left_bar Solid("#B8944E")
-                right_bar Solid("#50303A")
-            text (reputacao_texto_md("Nível máximo atingido", "Maximum level reached") if nivel == 3 else reputacao_texto_md("Faltam {} XP para o próximo nível", "{} XP to the next level").format(meta - xp)):
-                xalign 0.5
-                size 24
-            text "Lv. 1: 0 XP     |     Lv. 2: 300 XP     |     Lv. 3: 500 XP":
-                xalign 0.5
-                size 25
-                color "#E9C477"
-            hbox:
-                spacing 24
-                frame:
-                    xysize (600, 470)
-                    padding (20, 16)
-                    background Solid("#391C26")
-                    vbox:
-                        spacing 13
-                        text reputacao_texto_md("FONTES DE REPUTAÇÃO", "REPUTATION SOURCES"):
-                            size 27
-                            color "#E9C477"
-                        for fonte in ("organizacao", "lote_nobre", "coliseu"):
-                            text "{}: +{} XP".format(reputacao_fonte_nome_md(fonte), REPUTACAO_RECOMPENSAS_MD[fonte]):
-                                size 24
-                                color "#F4E8D8"
-                        text reputacao_texto_md("Revendas: integração futura", "Resales: future integration"):
-                            size 23
-                            color "#D9C7AD"
-                        text reputacao_texto_md("Contratos: igreja, guilda e casa aristocrata. Lotes: fale com Rona. O XP de reputação é separado do XP de combate.", "Contracts: church, guild and aristocratic house. Orders: talk to Rona. Reputation XP is separate from combat XP."):
-                            xmaximum 550
-                            size 22
-                            color "#D9C7AD"
-                frame:
-                    xysize (620, 470)
-                    padding (20, 16)
-                    background Solid("#391C26")
-                    vbox:
-                        spacing 12
-                        text reputacao_texto_md("HISTÓRICO", "HISTORY"):
-                            size 27
-                            color "#E9C477"
-                        viewport:
-                            xysize (570, 370)
-                            mousewheel True
-                            draggable True
-                            scrollbars "vertical"
-                            vbox:
-                                spacing 12
-                                if not reputacao_historico_md:
-                                    text reputacao_texto_md("Nenhum ganho registrado.", "No gains recorded."):
-                                        size 23
-                                for dia, fonte, ganho in reversed(reputacao_historico_md):
-                                    text "{} {} | {} | +{} XP".format(reputacao_texto_md("Dia", "Day"), dia, reputacao_fonte_nome_md(fonte), ganho):
-                                        size 22
-                                        color "#F4E8D8"
-            textbutton reputacao_texto_md("Voltar", "Back"):
-                xalign 0.5
-                text_size 26
-                action Hide("painel_reputacao_valerius_md")
-    key "K_ESCAPE" action Hide("painel_reputacao_valerius_md")
-    key "game_menu" action Hide("painel_reputacao_valerius_md")
+
+    vbox:
+        spacing 15
+        text reputacao_texto_md("FAMÍLIA VALERIUS", "VALERIUS FAMILY"):
+            xalign 0.5
+            size 42
+            bold True
+            color "#E9C477"
+        text reputacao_progresso_texto_md():
+            xalign 0.5
+            size 32
+            color "#F4D9A0"
+        bar:
+            xysize (1250, 30)
+            value StaticValue(xp, meta)
+            left_bar Solid("#B8944E")
+            right_bar Solid("#50303A")
+        text (reputacao_texto_md("Nível máximo atingido", "Maximum level reached") if nivel == 3 else reputacao_texto_md("Faltam {} XP para o próximo nível", "{} XP to the next level").format(meta - xp)):
+            xalign 0.5
+            size 24
+        text "Lv. 1: 0 XP     |     Lv. 2: 300 XP     |     Lv. 3: 500 XP":
+            xalign 0.5
+            size 25
+            color "#E9C477"
+        hbox:
+            spacing 24
+            frame:
+                xysize (600, 380)
+                padding (20, 16)
+                background Solid("#391C26")
+                vbox:
+                    spacing 13
+                    text reputacao_texto_md("FONTES DE REPUTAÇÃO", "REPUTATION SOURCES"):
+                        size 27
+                        color "#E9C477"
+                    for fonte in ("organizacao", "lote_nobre", "coliseu"):
+                        text "{}: +{} XP".format(reputacao_fonte_nome_md(fonte), REPUTACAO_RECOMPENSAS_MD[fonte]):
+                            size 24
+                            color "#F4E8D8"
+                    text reputacao_texto_md("Revendas: integração futura", "Resales: future integration"):
+                        size 23
+                        color "#D9C7AD"
+                    text reputacao_texto_md("Contratos: igreja, guilda e casa aristocrata. Lotes: fale com Rona. O XP de reputação é separado do XP de combate.", "Contracts: church, guild and aristocratic house. Orders: talk to Rona. Reputation XP is separate from combat XP."):
+                        xmaximum 550
+                        size 22
+                        color "#D9C7AD"
+            frame:
+                xysize (620, 380)
+                padding (20, 16)
+                background Solid("#391C26")
+                vbox:
+                    spacing 12
+                    text reputacao_texto_md("HISTÓRICO", "HISTORY"):
+                        size 27
+                        color "#E9C477"
+                    viewport:
+                        xysize (570, 290)
+                        mousewheel True
+                        draggable True
+                        scrollbars "vertical"
+                        vbox:
+                            spacing 12
+                            if not reputacao_historico_md:
+                                text reputacao_texto_md("Nenhum ganho registrado.", "No gains recorded."):
+                                    size 23
+                            for dia, fonte, ganho in reversed(reputacao_historico_md):
+                                text "{} {} | {} | +{} XP".format(reputacao_texto_md("Dia", "Day"), dia, reputacao_fonte_nome_md(fonte), ganho):
+                                    size 22
+                                    color "#F4E8D8"
 
 
 screen md_reputacao_contratos_npc_md(npc):

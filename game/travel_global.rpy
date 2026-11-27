@@ -115,12 +115,10 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual == "escritorio":
 
-        use md_botao_reputacao_md
         use barra_reformas_escritorio
 
-        use barra_acao_master("Dívida", "painel_divida_md", 1)
-        use barra_acao_master("Trabalhadores", "painel_trabalhadores_md", 2)
-        use barra_navegacao("Voltar ao Salão", "salao", 3)
+        use barra_acao_master(reputacao_texto_md("Trabalhadores", "Workers"), "painel_trabalhadores_md", 1)
+        use barra_navegacao(reputacao_texto_md("Voltar ao Salão", "Back to Hall"), "salao", 2)
 
     elif comodo_atual == "corredor_superior":
 

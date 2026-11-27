@@ -92,8 +92,8 @@ init python:
         "debt",
         "Dívida e Kaela",
         "Debt & Kaela",
-        "Escritório > Dívida",
-        "Office > Debt",
+        "Escritório > Relatório Financeiro > Dívida",
+        "Office > Financial Report > Debt",
         [
             [
                 "A dívida inicial é de 1.000.000 de ouro. A cobrança ocorre a cada 30 dias, com pagamento mínimo inicial de 10.000.",
@@ -491,8 +491,8 @@ init python:
         "reputation",
         "Reputação Valerius",
         "Valerius reputation",
-        "Escritório > Reputação Valerius",
-        "Office > Valerius Reputation",
+        "Escritório > Relatório Financeiro > Reputação Valerius",
+        "Office > Financial Report > Valerius Reputation",
         [
             [
                 "Ganhe XP de reputação separado do XP de combate. Nível 2 exige 300 XP acumulados e nível 3 exige 500 XP acumulados.",

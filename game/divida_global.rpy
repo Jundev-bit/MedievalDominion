@@ -234,210 +234,185 @@ init python:
 # ==========================================
 
 screen painel_divida_md():
-
     modal True
     zorder 230
+    on "show" action [Hide("painel_divida_md"), Show("painel_relatorio_financeiro_md", aba_inicial="divida")]
 
+
+screen md_financas_conteudo_divida_md():
     $ minimo = divida_minimo_md()
     $ falta = divida_falta_pagar_md()
+    $ progresso = min(100, divida_pago_mes_md * 100.0 / max(1, minimo))
 
-    $ progresso = min(
-        100,
-        divida_pago_mes_md * 100.0 / max(1, minimo)
-    )
+    vbox:
 
-    add Solid("#000000BB")
+        spacing 10
 
-    frame:
+        text reputacao_texto_md("DÍVIDA VALERIUS", "VALERIUS DEBT"):
 
-        xalign 0.5
-        yalign 0.5
+            xalign 0.5
+            size 44
+            color "#E9C477"
 
-        xsize 1200
+        text reputacao_texto_md("Sindicato da Moeda Sangrenta", "Blood Coin Syndicate"):
 
-        padding (40, 30)
+            xalign 0.5
+            size 25
+            color "#D9C7AD"
 
-        background Solid("#251018F5")
+        text reputacao_texto_md("Dívida restante: {} ouro", "Remaining debt: {} gold").format(
+            formatar_ouro(divida_saldo_md)
+        ):
 
-        vbox:
+            xalign 0.5
+            size 38
+            color "#E9C477"
 
-            spacing 14
+        text reputacao_texto_md("Ouro disponível: {}", "Available gold: {}").format(formatar_ouro(ouro)):
 
-            text __("DÍVIDA VALERIUS"):
+            size 27
 
-                xalign 0.5
-                size 44
-                color "#E9C477"
+        if divida_saldo_md > 0:
 
-            text "Sindicato da Moeda Sangrenta":
-
-                xalign 0.5
-                size 25
-                color "#D9C7AD"
-
-            text __("Dívida restante: {} ouro").format(
-                formatar_ouro(divida_saldo_md)
-            ):
-
-                xalign 0.5
-                size 38
-                color "#E9C477"
-
-            text __("Ouro disponível: {}").format(formatar_ouro(ouro)):
+            text reputacao_texto_md("Pagamento mínimo: {}", "Minimum payment: {}").format(formatar_ouro(minimo)):
 
                 size 27
 
-            if divida_saldo_md > 0:
+            text reputacao_texto_md("Pago neste mês: {}", "Paid this month: {}").format(
+                formatar_ouro(divida_pago_mes_md)
+            ):
 
-                text __("Pagamento mínimo: {}").format(formatar_ouro(minimo)):
+                size 27
+                color "#69D68B"
 
-                    size 27
+            text reputacao_texto_md("Falta pagar: {}", "Still due: {}").format(formatar_ouro(falta)):
 
-                text __("Pago neste mês: {}").format(
-                    formatar_ouro(divida_pago_mes_md)
-                ):
+                size 27
 
-                    size 27
-                    color "#69D68B"
+                color (
+                    "#FF6666"
+                    if falta > 0
+                    else "#69D68B"
+                )
 
-                text "Falta pagar: {}".format(formatar_ouro(falta)):
+            bar:
 
-                    size 27
+                value StaticValue(progresso, 100)
 
-                    color (
-                        "#FF6666"
-                        if falta > 0
-                        else "#69D68B"
-                    )
+                xsize 1100
+                ysize 25
 
-                bar:
+                left_bar Solid("#36965A")
+                right_bar Solid("#4A2930")
 
-                    value StaticValue(progresso, 100)
+            text reputacao_texto_md("Próximo vencimento: Dia {}", "Next due date: Day {}").format(
+                divida_proximo_vencimento_md
+                if divida_proximo_vencimento_md is not None
+                else dia_atual + DIVIDA_PERIODO_MD
+            ):
 
-                    xsize 1100
-                    ysize 25
+                size 27
 
-                    left_bar Solid("#36965A")
-                    right_bar Solid("#4A2930")
+            text reputacao_texto_md("Atrasos consecutivos: {} | Juros: {}%", "Consecutive missed payments: {} | Interest: {}%").format(
+                divida_atrasos_md,
+                DIVIDA_JUROS_MD
+            ):
 
-                text __("Próximo vencimento: Dia {}").format(
-                    divida_proximo_vencimento_md
-                    if divida_proximo_vencimento_md is not None
-                    else dia_atual + DIVIDA_PERIODO_MD
-                ):
+                size 25
 
-                    size 27
+            hbox:
 
-                text "Atrasos consecutivos: {} | Juros: {}%".format(
-                    divida_atrasos_md,
-                    DIVIDA_JUROS_MD
-                ):
+                xalign 0.5
+                spacing 35
 
-                    size 25
+                for valor in (1000, 5000, 10000):
 
-                hbox:
+                    $ pagamento = min(valor, divida_saldo_md)
 
-                    xalign 0.5
-                    spacing 35
+                    textbutton formatar_ouro(pagamento):
 
-                    for valor in (1000, 5000, 10000):
+                        text_size 30
 
-                        $ pagamento = min(valor, divida_saldo_md)
-
-                        textbutton formatar_ouro(pagamento):
-
-                            text_size 30
-
-                            sensitive ouro >= pagamento
-
-                            action Function(
-                                divida_pagar_md,
-                                pagamento
-                            )
-
-                hbox:
-
-                    xalign 0.5
-                    spacing 25
-
-                    textbutton __("Completar pagamento mínimo"):
-
-                        text_size 25
-
-                        sensitive falta > 0 and ouro >= falta
-
-                        action Function(
-                            divida_pagar_md, falta
-                        )
-
-                    textbutton __("Quitar dívida"):
-
-                        text_size 25
-
-                        sensitive ouro >= divida_saldo_md
+                        sensitive ouro >= pagamento
 
                         action Function(
                             divida_pagar_md,
-                            divida_saldo_md
+                            pagamento
                         )
 
-            else:
+            hbox:
 
-                text __("DÍVIDA QUITADA"):
+                xalign 0.5
+                spacing 25
 
-                    xalign 0.5
+                textbutton reputacao_texto_md("Completar pagamento mínimo", "Complete minimum payment"):
 
-                    size 36
-                    color "#69D68B"
+                    text_size 25
 
-            if divida_ultimo_resultado_md:
+                    sensitive falta > 0 and ouro >= falta
 
-                text divida_ultimo_resultado_md:
+                    action Function(
+                        divida_pagar_md, falta
+                    )
 
-                    size 23
-                    color "#D9C7AD"
+                textbutton reputacao_texto_md("Quitar dívida", "Pay off debt"):
 
-            text __("HISTÓRICO DA DÍVIDA"):
+                    text_size 25
 
-                size 26
-                color "#E9C477"
+                    sensitive ouro >= divida_saldo_md
 
-            viewport:
+                    action Function(
+                        divida_pagar_md,
+                        divida_saldo_md
+                    )
 
-                xsize 1100
-                ysize 130
+        else:
 
-                mousewheel True
-                draggable True
-
-                vbox:
-
-                    spacing 8
-
-                    for dia, origem, valor in reversed(
-                        divida_historico_md
-                    ):
-
-                        text "Dia {} - {}: {}".format(
-
-                            dia,
-
-                            origem,
-
-                            formatar_ouro(abs(valor))
-
-                        ):
-
-                            size 23
-                            color "#F4D9A0"
-
-            textbutton __("Voltar"):
+            text reputacao_texto_md("DÍVIDA QUITADA", "DEBT PAID"):
 
                 xalign 0.5
 
-                text_size 28
+                size 36
+                color "#69D68B"
 
-                action Hide("painel_divida_md")
+        if divida_ultimo_resultado_md:
 
-    key "K_ESCAPE" action Hide("painel_divida_md")
+            text divida_ultimo_resultado_md:
+
+                size 23
+                color "#D9C7AD"
+
+        text reputacao_texto_md("HISTÓRICO DA DÍVIDA", "DEBT HISTORY"):
+
+            size 26
+            color "#E9C477"
+
+        viewport:
+
+            xsize 1100
+            ysize 110
+
+            mousewheel True
+            draggable True
+
+            vbox:
+
+                spacing 8
+
+                for dia, origem, valor in reversed(
+                    divida_historico_md
+                ):
+
+                    text reputacao_texto_md("Dia {} - {}: {}", "Day {} - {}: {}").format(
+
+                        dia,
+
+                        origem,
+
+                        formatar_ouro(abs(valor))
+
+                    ):
+
+                        size 23
+                        color "#F4D9A0"
 
