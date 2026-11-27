@@ -32,10 +32,10 @@ init python:
     # Manha 06-11h | Tarde 12-16h | Evening 17-18h | Noite 19-05h.
     ARQUIVOS_OPEN_WORLD_MD = {
         "mapa_mundo": {
-            "manha": "world_map_manha.png",
-            "tarde": "world_map_tarde.png",
-            "evening": "world_map_evening.png",
-            "noite": "world_map_noite.png",
+            "manha": "world_map_manha_resultado.webp",
+            "tarde": "world_map_tarde_resultado.webp",
+            "evening": "world_map_entardecer_resultado.webp",
+            "noite": "world_map_noite_resultado.webp",
         },
         "taverna": {
             "manha": "taverna_manha_resultado.webp",
