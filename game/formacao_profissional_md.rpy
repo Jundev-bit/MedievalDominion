@@ -56,7 +56,7 @@ init python:
 
     def md_formacao_pode_aula_md(pessoa, chave):
         return (md_formacao_contexto_md(pessoa)
-                and chave in MD_FORMACAO_CATALOGO_MD
+                and chave in ("maid", "elegancia")
                 and md_formacao_valor_md(pessoa, chave) < 100
                 and ouro >= MD_FORMACAO_CATALOGO_MD[chave]["preco"])
 
@@ -88,7 +88,7 @@ init python:
         pessoa = subsolo_buscar_personagem_md(ident)
         if not md_formacao_contexto_md(pessoa):
             return False
-        if chave is not None and (chave not in ("dance", "singer") or md_formacao_renda_md(pessoa, chave) <= 0):
+        if chave is not None:
             return False
         renpy.retain_after_load()
         md_formacao_migrar_md(pessoa)
@@ -115,13 +115,7 @@ init python:
                         pessoa["md_aula_profissional"] = None
                     # A class occupies the entire production interval.
                     continue
-                if not negocio_ativo_md("escravos"):
-                    continue
-                chave = pessoa["md_atividade_profissional"]
-                renda = md_formacao_renda_md(pessoa, chave)
-                if renda > 0:
-                    ganhar_ouro(renda, "Tavern performance: " + pessoa["nome"], dia=dia)
-                    pessoa["md_popularidade_taverna"] = min(100, md_formacao_popularidade_md(pessoa) + 1 + md_formacao_valor_md(pessoa, chave) // 25)
+                pessoa["md_atividade_profissional"] = None
             s.md_formacao_ultimo_dia_md = dia
 
 screen md_formacao_profissional_painel(ident):
@@ -140,7 +134,8 @@ screen md_formacao_profissional_painel(ident):
                 text reputacao_texto_md("FORMAÇÃO PROFISSIONAL - {}", "PROFESSIONAL TRAINING - {}").format(pessoa["nome"]) size 36 color "#E9C477" xalign 0.5
                 text reputacao_texto_md("Aulas na casa aristocrata: duração de um dia. Uma aula por vez.", "Lessons at the aristocratic house: one day. One lesson at a time.") size 23
                 text reputacao_texto_md("Ouro: {} | Popularidade na taverna: {}/100", "Gold: {} | Tavern popularity: {}/100").format(formatar_ouro(ouro), md_formacao_popularidade_md(pessoa)) size 25 color "#F4D9A0"
-                for chave, dados in MD_FORMACAO_CATALOGO_MD.items():
+                for chave in ("maid", "elegancia"):
+                    $ dados = MD_FORMACAO_CATALOGO_MD[chave]
                     $ valor = md_formacao_valor_md(pessoa, chave)
                     frame:
                         xfill True
@@ -155,22 +150,6 @@ screen md_formacao_profissional_painel(ident):
                                 text_size 24
                                 sensitive md_formacao_pode_aula_md(pessoa, chave)
                                 action Function(md_formacao_encomendar_md, ident, chave)
-                $ atividade = pessoa.get("md_atividade_profissional")
-                text reputacao_texto_md("APRESENTAÇÕES NA TAVERNA", "TAVERN PERFORMANCES") size 28 color "#E9C477"
-                text reputacao_texto_md("Requisito: 20 de dança ou canto. Renda diária e popularidade aumentam com a habilidade.", "Requires 20 dance or singing skill. Daily earnings and popularity increase with skill.") size 22
-                hbox:
-                    spacing 25
-                    for chave in ("dance", "singer"):
-                        textbutton "{} | {}g / {}".format(md_formacao_nome_md(chave), md_formacao_renda_md(pessoa, chave), reputacao_texto_md("dia", "day")):
-                            text_size 24
-                            text_color ("#92D28C" if atividade == chave else "#E9C477")
-                            sensitive md_formacao_renda_md(pessoa, chave) > 0
-                            action Function(md_formacao_atividade_md, ident, chave)
-                    textbutton reputacao_texto_md("Pausar apresentações", "Pause performances"):
-                        text_size 24
-                        sensitive atividade is not None
-                        action Function(md_formacao_atividade_md, ident, None)
-                text reputacao_texto_md("Atividade atual: {}", "Current activity: {}").format(md_formacao_nome_md(atividade) if atividade in ("dance", "singer") else reputacao_texto_md("Nenhuma", "None")) size 22 color "#D9C7AD"
                 textbutton reputacao_texto_md("Voltar", "Back"):
                     xalign 0.5
                     action Hide("md_formacao_profissional_painel")
