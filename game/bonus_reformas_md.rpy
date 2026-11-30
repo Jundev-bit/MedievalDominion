@@ -41,7 +41,7 @@ init python:
         return 1 + md_bonus_reforma_percentual_md("hospedes", 2, 4)
 
     def md_hospedes_vagas_md():
-        return max(0, md_hospedes_capacidade_md() - len(set(MORADORAS_QUARTOS_MD)))
+        return max(0, md_hospedes_capacidade_md() - len(md_moradores_ids_md()))
 
     def md_descanso_percentual_md():
         return (0, 50, 75, 100)[md_bonus_reforma_nivel_md("master_room")]

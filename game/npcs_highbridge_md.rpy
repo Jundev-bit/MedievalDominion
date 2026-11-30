@@ -98,6 +98,8 @@ init python:
         s = renpy.store
         if npc not in MD_HIGHBRIDGE_NPCS:
             return
+        if md_morador_em_casa_md(npc) and not md_morador_no_quarto_md(npc):
+            return
         s.md_highbridge_confianca.setdefault(npc, 0)
         chave = (npc, tipo)
         if s.md_highbridge_interacoes.get(chave) == s.dia_atual:
@@ -116,12 +118,17 @@ init python:
         else:
             # Mesmos premios da Silas: rosa 2/1, chocolate 4/2, buque 6/3.
             premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
-            ganhos = {"conversar": 2, "flertar": 5, "presentear": premio.get("afinidade", 0)}
+            ganhos = {"conversar": md_bonus_conversa_salao_md(npc, 2) if md_morador_no_quarto_md(npc) else 2, "flertar": 5, "presentear": premio.get("afinidade", 0)}
+            renpy.retain_after_load()
             ganho = md_highbridge_afinidade_adicionar(npc, ganhos[tipo])
             ganho_confianca = 0
             if tipo == "presentear":
                 anterior_confianca = s.md_highbridge_confianca[npc]
                 s.md_highbridge_confianca[npc] = min(100, anterior_confianca + premio.get("confianca", 0))
+                ganho_confianca = s.md_highbridge_confianca[npc] - anterior_confianca
+            if tipo == "conversar" and md_morador_no_quarto_md(npc):
+                anterior_confianca = s.md_highbridge_confianca[npc]
+                s.md_highbridge_confianca[npc] = min(100, anterior_confianca + 1)
                 ganho_confianca = s.md_highbridge_confianca[npc] - anterior_confianca
             s.md_highbridge_conhecidas[npc] = True
             s.md_highbridge_interacoes[chave] = s.dia_atual
@@ -142,6 +149,8 @@ init python:
             else:
                 fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
                 fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
+                if tipo == "conversar" and md_morador_no_quarto_md(npc):
+                    fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
@@ -196,7 +205,7 @@ init python:
 # O clique funciona mesmo sem uma imagem de retrato separada.
 screen md_highbridge_hotspots(local):
     for npc, dados in MD_HIGHBRIDGE_NPCS.items():
-        if dados["local"] == local:
+        if dados["local"] == local and not md_morador_em_casa_md(npc):
             button:
                 xpos dados["x"]
                 ypos dados["y"]
@@ -223,6 +232,22 @@ screen md_highbridge_conversa(npc):
             xpos -180
             ypos 250
             zoom 2.0
+
+    if npc not in md_moradores_ids_md():
+        textbutton reputacao_texto_md("Convidar para morar", "Invite to live at the manor"):
+            xpos 1370
+            ypos 613
+            xsize 450
+            text_size 25
+            background Solid("#48202B")
+            hover_background Solid("#713344")
+            action Show("md_convite_morador_md", npc=npc)
+    else:
+        text reputacao_texto_md("Morador da mansão", "Manor resident"):
+            xpos 1370
+            ypos 630
+            size 24
+            color "#92D28C"
 
     frame:
         xpos 650

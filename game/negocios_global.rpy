@@ -2773,7 +2773,7 @@ init python:
         s.destilaria_pedidos_ingredientes_md[:] = pendentes
 
     def mansao_custo_alimentacao_md():
-        return md_alimentacao_por_morador_md() * len(set(MORADORAS_QUARTOS_MD))
+        return md_alimentacao_por_morador_md() * len(md_moradores_ids_md())
 
     def mansao_processar_alimentacao_md(dia):
         s = renpy.store
@@ -2782,17 +2782,13 @@ init python:
         renpy.retain_after_load()
         s.mansao_ultimo_dia_alimentacao_md = dia
         custo = md_alimentacao_por_morador_md()
-        for npc in dict.fromkeys(MORADORAS_QUARTOS_MD):
+        for npc in md_moradores_ids_md():
             if s.ouro >= custo:
-                gastar_ouro(custo, "Household Upkeep: " + npc.capitalize(), dia=dia)
+                gastar_ouro(custo, "Household Upkeep: " + md_morador_nome_md(npc), dia=dia)
             else:
-                afinidade = npc + "_afinidade"
-                coracoes = npc + "_coracoes"
-                if hasattr(s, afinidade) and hasattr(s, coracoes):
-                    total = max(0, min(500, 100 * getattr(s, coracoes) + getattr(s, afinidade)) - 10)
-                    setattr(s, coracoes, total // 100)
-                    setattr(s, afinidade, total % 100)
-                renpy.notify("{}: unpaid meals, Affinity -10.".format(npc.capitalize()))
+                md_morador_perder_afinidade_md(npc)
+                renpy.notify(reputacao_texto_md("{}: alimentação não paga, afinidade -10.", "{}: unpaid meals, affinity -10.").format(md_morador_nome_md(npc)))
+
 
     def destilaria_processar_dias_md(dia_anterior, novo_dia):
 

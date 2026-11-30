@@ -13,6 +13,10 @@ label after_load:
 
     # FECHAR PAINEL DE REFORMAS
     hide screen painel_reformas_mansao
+    hide screen painel_quartos_hospedes_md
+    hide screen md_convite_morador_md
+    hide screen md_confirmar_saida_morador_md
+    hide screen md_conversa_morador_md
 
     # FECHAR MENU DE MISSOES
     hide screen quest_log_mc

@@ -363,6 +363,7 @@ screen exploracao_salao():
 
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
+        use md_morador_quarto_hotspot_md
 
         # Navegação do salão: substitui o menu textual antigo.
 
