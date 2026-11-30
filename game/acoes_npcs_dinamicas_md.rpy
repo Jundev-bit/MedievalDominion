@@ -20,7 +20,7 @@ init 5 python:
         "scarlett", "sword_maiden", "valeria",
     )
 
-    MD_ACOES_EXTENSOES_MD = (".png", ".jpg", ".jpeg", ".webp", ".jfif")
+    MD_ACOES_EXTENSOES_MD = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".wepm")
     MD_ACOES_PASTA_MD = "images/cenas/npcs/"
 
     def md_acoes_texto_md(pt, en):
