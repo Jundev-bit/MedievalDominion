@@ -346,24 +346,24 @@ init python:
 
     # ==========================================================
     # CONFIGURACAO DOS FUNDOS DOS MINIGAMES (1920 x 1080).
-    # Fundos individuais: images/backgrounds/treinamentos/<id>/treino_N.webp
-    # Os caminhos abaixo sao os fundos compartilhados de reserva.
+    # Coloque as imagens em game/images/backgrounds/treinamentos/.
+    # Edite apenas os caminhos abaixo para trocar cada fundo.
     # ==========================================================
     TREINAMENTOS_MD = {
         "treino_1": {
             "nome": "Treino 1",
             "nome_en": "Training 1",
-            "imagem": "images/backgrounds/treinamentos/treino_1.webp",
+            "imagem": "images/backgrounds/trainer/",
         },
         "treino_2": {
             "nome": "Treino 2",
             "nome_en": "Training 2",
-            "imagem": "images/backgrounds/treinamentos/treino_2.webp",
+            "imagem": "images/backgrounds/trainer/treino_2.webp",
         },
         "treino_3": {
             "nome": "Treino 3",
             "nome_en": "Training 3",
-            "imagem": "images/backgrounds/treinamentos/treino_3.webp",
+            "imagem": "images/backgrounds/trainer/treino_3.webp",
         },
     }
 
@@ -377,26 +377,21 @@ init python:
         dados = treinamento_dados_md(tipo)
         return dados["nome_en"] if _preferences.language == "english" else dados["nome"]
 
-    def treinamento_fundo_md(tipo, personagem_id=None):
+    def treinamento_fundo_md(tipo):
         caminho = treinamento_dados_md(tipo)["imagem"]
+        if renpy.loadable(caminho):
+            return caminho
+
+        # Permite PNG/JPG/JPEG com o mesmo nome, sem editar o codigo.
         base = caminho.rsplit(".", 1)[0]
-        pasta, nome = base.rsplit("/", 1)
-        candidatos = []
-        # Use the session's character id, not a mutable menu selection.
-        if personagem_id:
-            ident = str(personagem_id).strip().lower().replace(" ", "_")
-            if ident and all(c.isalnum() or c in "_-" for c in ident):
-                candidatos.append("{}/{}/{}".format(pasta, ident, nome))
+        for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+            candidato = base + extensao
+            if renpy.loadable(candidato):
+                return candidato
 
-        # Neutral shared background is used if an individual asset is missing.
-        candidatos.append(base)
-        for candidato in candidatos:
-            for extensao in (".webp", ".png", ".jpg", ".jpeg"):
-                arquivo = candidato + extensao
-                if renpy.loadable(arquivo):
-                    return arquivo
-
-        return None
+        # Fundo anterior enquanto as novas artes nao estiverem instaladas.
+        anterior = "images/backgrounds/sala_tor_resultado.webp"
+        return anterior if renpy.loadable(anterior) else None
 
     def iniciar_treinamento_md(tipo):
         if renpy.store.comodo_atual != "sala_torturar":
@@ -421,8 +416,8 @@ screen minigame_treinamento_md(jogo):
     modal True
     zorder 400
 
-    # Fundo selecionado pelo personagem da sessao e pelo tipo de treino.
-    $ fundo_treino = treinamento_fundo_md(jogo.tipo, getattr(jogo, "personagem_id_md", None))
+    # Fundo selecionado pelo tipo de treino. Mantem o palco sobre a arte.
+    $ fundo_treino = treinamento_fundo_md(jogo.tipo)
     $ nome_treino = treinamento_nome_md(jogo.tipo)
     add Solid("#15131B")
     if fundo_treino:
