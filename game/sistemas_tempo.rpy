@@ -80,6 +80,7 @@ init python:
             )
 
             md_formacao_processar_dias_md(dia_anterior, dia_atual)
+            md_artistas_processar_dias_md(dia_anterior, dia_atual)
 
             # VERIFICAR VENCIMENTO DA DIVIDA
             divida_processar_dias_md(

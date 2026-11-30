@@ -157,7 +157,7 @@ init python:
 
 
     def subsolo_personagem_adquirido_md(personagem):
-        return bool(personagem is not None and personagem.get("adquirido_md", True))
+        return bool(personagem is not None and not md_artista_livre_md(personagem) and personagem.get("adquirido_md", True))
 
 
     def subsolo_personagens_disponiveis_md():
@@ -170,14 +170,14 @@ init python:
     def subsolo_personagens_catalogo_md():
         return [
             p for p in renpy.store.personagens_subsolo_md
-            if not subsolo_personagem_adquirido_md(p)
+            if not subsolo_personagem_adquirido_md(p) and not md_artista_livre_md(p)
         ]
 
 
     def subsolo_adquirir_personagem_md(personagem_id):
         """Desbloqueia um quarto individual pagando o valor do cadastro."""
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None or subsolo_personagem_adquirido_md(personagem):
+        if personagem is None or md_artista_livre_md(personagem) or subsolo_personagem_adquirido_md(personagem):
             return False
 
         # Compra apenas durante o leilao; catalogo do Subsolo e consulta.

@@ -128,6 +128,11 @@ init python:
             nomes = {"Maid": "Serviço doméstico", "Elegance": "Elegância", "Etiquette": "Etiqueta", "Dance": "Dança", "Singer": "Canto"}
             titulo = reputacao_texto_md("Aula: " + nomes.get(tipo, tipo), "Lesson: " + tipo)
             return titulo + (" | " + nome if separador else "")
+        prefixo_artista = "Artist contract: "
+        if isinstance(origem, str) and origem.startswith(prefixo_artista):
+            tipo, separador, nome = origem[len(prefixo_artista):].partition(" | ")
+            atividade = reputacao_texto_md("Dança", "Dance") if tipo == "Dance" else reputacao_texto_md("Canto", "Singer")
+            return reputacao_texto_md("Contrato de artista: ", "Artist contract: ") + atividade + (" | " + nome if separador else "")
         prefixo_alimentacao = "Household Upkeep: "
         if isinstance(origem, str) and origem.startswith(prefixo_alimentacao):
             nome = origem[len(prefixo_alimentacao):]

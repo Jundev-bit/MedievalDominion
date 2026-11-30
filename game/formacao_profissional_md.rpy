@@ -144,9 +144,13 @@ screen md_formacao_profissional_painel(ident):
                                 text_size 24
                                 sensitive md_formacao_pode_aula_md(pessoa, chave)
                                 action Function(md_formacao_encomendar_md, ident, chave)
-                textbutton reputacao_texto_md("Voltar", "Back"):
+                hbox:
                     xalign 0.5
-                    action Hide("md_formacao_profissional_painel")
+                    spacing 30
+                    textbutton reputacao_texto_md("Libertar personagem", "Emancipate character"):
+                        action Show("md_artista_libertacao_md", ident=ident)
+                    textbutton reputacao_texto_md("Voltar", "Back"):
+                        action Hide("md_formacao_profissional_painel")
     else:
         timer 0.01 action Hide("md_formacao_profissional_painel")
     key "K_ESCAPE" action Hide("md_formacao_profissional_painel")

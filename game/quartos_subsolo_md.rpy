@@ -776,10 +776,16 @@ screen painel_quartos_subsolo_md():
                                                 subsolo_entrar_quarto_md,
                                                 personagem["id"]
                                             )
+                                        textbutton reputacao_texto_md("Libertar", "Emancipate"):
+                                            text_size 24
+                                            action Show("md_artista_libertacao_md", ident=personagem["id"])
 
             hbox:
                 xalign 0.5
                 spacing 25
+                textbutton reputacao_texto_md("Artistas livres", "Free artists"):
+                    text_size 27
+                    action Show("md_artistas_painel_md")
                 textbutton __("Voltar ao Subsolo"):
                     text_size 27
                     action Hide("painel_quartos_subsolo_md")
