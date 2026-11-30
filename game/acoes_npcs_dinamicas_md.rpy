@@ -22,6 +22,8 @@ init 5 python:
 
     MD_ACOES_EXTENSOES_MD = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".webm")
     MD_ACOES_PASTA_MD = "images/cenas/npcs/"
+    # Fade through a dark frame to avoid abrupt cuts between media types.
+    MD_ACOES_TRANSICAO_MD = Fade(0.20, 0.05, 0.25, color="#120C12")
 
     # Prepare stable movie displayables during init, without starting playback.
     MD_ACOES_FILMES_MD = {
@@ -200,7 +202,7 @@ screen md_painel_acoes_npc_md(npc):
                                     text_size 26
                                     text_color "#E9C477"
                                     sensitive bool(etapas_categoria) and md_acoes_pode_abrir_md(npc, categoria)
-                                    action Show("md_visualizador_acoes_npc_md", npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
+                                    action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
                 textbutton md_acoes_texto_md("Voltar", "Back"):
                     xalign 0.5
                     text_size 28
@@ -276,12 +278,12 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
                             action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
                     elif encerramento:
                         textbutton md_acoes_texto_md("Voltar à conversa", "Return to conversation"):
-                            action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md")]
+                            action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md"), With(MD_ACOES_TRANSICAO_MD)]
                     else:
                         textbutton md_acoes_texto_md("Continuar", "Continue"):
-                            action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0)]
+                            action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
                         textbutton md_acoes_texto_md("Encerrar", "Finish"):
-                            action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0)]
+                            action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
                     textbutton md_acoes_texto_md("Voltar", "Back"):
                         action Hide("md_visualizador_acoes_npc_md")
     key "K_ESCAPE" action Hide("md_visualizador_acoes_npc_md")
