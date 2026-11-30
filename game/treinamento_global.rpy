@@ -346,7 +346,8 @@ init python:
 
     # ==========================================================
     # CONFIGURACAO DOS FUNDOS DOS MINIGAMES (1920 x 1080).
-    # Fundos individuais: images/backgrounds/treinamentos/<id>/treino_N.webp
+    # Fundos individuais: images/cenas/trainer/<id>/<id>01.webp (01, 02, 03).
+    # O caminho anterior images/backgrounds/treinamentos/<id>/treino_N continua aceito.
     # Os caminhos abaixo sao os fundos compartilhados de reserva.
     # ==========================================================
     TREINAMENTOS_MD = {
@@ -386,12 +387,15 @@ init python:
         if personagem_id:
             ident = str(personagem_id).strip().lower().replace(" ", "_")
             if ident and all(c.isalnum() or c in "_-" for c in ident):
+                # Prefer the existing per-character naming convention.
+                numero = {"treino_1": "01", "treino_2": "02", "treino_3": "03"}.get(nome, "01")
+                candidatos.append("images/cenas/trainer/{}/{}{}".format(ident, ident, numero))
                 candidatos.append("{}/{}/{}".format(pasta, ident, nome))
 
         # Neutral shared background is used if an individual asset is missing.
         candidatos.append(base)
         for candidato in candidatos:
-            for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+            for extensao in (".webp", ".png", ".jpg", ".jpeg", ".jfif"):
                 arquivo = candidato + extensao
                 if renpy.loadable(arquivo):
                     return arquivo
