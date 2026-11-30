@@ -43,7 +43,7 @@ init python:
         return getattr(s, npc + "_" + stat, 0)
 
     def md_morador_em_casa_md(npc):
-        return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and not md_taverna_ocupado_md(npc) and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
+        return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
 
     def md_morador_no_quarto_md(npc):
         return comodo_atual == "hospedes" and quarto_hospede_atual_md == npc and md_morador_em_casa_md(npc)
@@ -128,7 +128,6 @@ init python:
         if npc not in md_moradores_recrutados_md or comodo_atual != "corredor_superior":
             return False
         renpy.retain_after_load()
-        md_taverna_cancelar_md(npc)
         md_moradores_recrutados_md.remove(npc)
         if renpy.store.quarto_hospede_atual_md == npc:
             renpy.store.quarto_hospede_atual_md = "silas"
@@ -233,10 +232,6 @@ screen md_conversa_morador_md(npc):
                         sensitive md_morador_interacao_disponivel_md(npc, "presentear")
                         action Show("md_presentes_morador_md", npc=npc)
                     use md_botao_acoes_npc_md(npc)
-                    if md_taverna_disponivel_md(npc):
-                        textbutton reputacao_texto_md("Taverna", "Tavern"):
-                            text_size 24
-                            action Show("md_taverna_painel_md", npc=npc)
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action Hide("md_conversa_morador_md")
@@ -291,13 +286,6 @@ screen md_morador_quarto_hotspot_md():
                     background Solid("#48202B")
                     hover_background Solid("#713344")
                     action Show("md_conversa_morador_md", npc=npc)
-        elif md_taverna_ocupado_md(npc):
-            text reputacao_texto_md("{} está se apresentando na taverna. Retorno: {}", "{} is performing at the tavern. Returns: {}").format(md_morador_nome_md(npc), md_taverna_retorno_texto_md(npc)):
-                xalign 0.5
-                ypos 710
-                size 26
-                color "#F4D9A0"
-                outlines [(2, "#220A12", 0, 0)]
         else:
             text reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc)):
                 xalign 0.5

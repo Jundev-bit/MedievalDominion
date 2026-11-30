@@ -87,9 +87,6 @@ init python:
                 dia_atual
             )
 
-        # Complete voluntary tavern engagements at their exact due time.
-        md_taverna_processar_md()
-
         # Expira a estadia de Kaela quando o relogio avancar.
         md_kaela_verificar_visita_md()
 

@@ -340,7 +340,7 @@ screen personagem_no_quarto_md():
     if comodo_atual == "quarto_escravo":
         $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
         if subsolo_personagem_adquirido_md(pessoa) and md_formacao_em_aula_md(pessoa):
-            text reputacao_texto_md("{} está em aula na casa aristocrata. Retorno: {}.", "{} is at a lesson in the aristocratic house. Returns: {}.").format(pessoa["nome"], calendario_data_texto_md(pessoa["md_aula_profissional"]["fim"])):
+            text reputacao_texto_md("{} está em aula: {}. Retorno: {}.", "{} is attending a lesson: {}. Returns: {}.").format(pessoa["nome"], md_formacao_local_md(pessoa["md_aula_profissional"]["habilidade"]), calendario_data_texto_md(pessoa["md_aula_profissional"]["fim"])):
                 xalign 0.5
                 ypos 710
                 size 25

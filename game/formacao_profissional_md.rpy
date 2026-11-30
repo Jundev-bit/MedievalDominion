@@ -1,30 +1,37 @@
 # -*- coding: utf-8 -*-
-# Nonsexual professional lessons and tavern performances.
+# Nonsexual education: dance, singing, domestic skills, elegance and etiquette.
 # Independent of legacy dungeon training and intimate scene systems.
 default md_formacao_ultimo_dia_md = 0
 
 init python:
     MD_FORMACAO_CATALOGO_MD = {
-        "dance": {"pt": "Dança", "en": "Dance", "preco": 100, "ganho": 10},
-        "singer": {"pt": "Canto", "en": "Singer", "preco": 100, "ganho": 10},
-        "maid": {"pt": "Serviço doméstico", "en": "Maid", "preco": 80, "ganho": 10},
-        "elegancia": {"pt": "Elegância", "en": "Elegance", "preco": 150, "ganho": 10},
+        "dance": {"pt": "Dança", "en": "Dance", "preco": 0, "ganho": 5, "local": "taverna"},
+        "singer": {"pt": "Canto", "en": "Singer", "preco": 0, "ganho": 5, "local": "taverna"},
+        "maid": {"pt": "Serviço doméstico", "en": "Maid", "preco": 80, "ganho": 10, "local": "casa_aristocrata"},
+        "elegancia": {"pt": "Elegância", "en": "Elegance", "preco": 150, "ganho": 10, "local": "casa_aristocrata"},
+        "etiqueta": {"pt": "Etiqueta", "en": "Etiquette", "preco": 150, "ganho": 10, "local": "casa_aristocrata"},
     }
-    MD_FORMACAO_MIN_TAVERNA_MD = 20
+
 
     def md_formacao_nome_md(chave):
         dados = MD_FORMACAO_CATALOGO_MD[chave]
         return reputacao_texto_md(dados["pt"], dados["en"])
 
+    def md_formacao_local_md(chave):
+        dados = MD_FORMACAO_CATALOGO_MD.get(chave, {})
+        if dados.get("local") == "taverna":
+            return reputacao_texto_md("Taverna", "Tavern")
+        return reputacao_texto_md("Casa aristocrata", "Aristocratic house")
+
     def md_formacao_inicial_md(pessoa, chave):
         # Stable per-character aptitudes; never reroll on load.
         # Explicit values may be configured in this dictionary.
         personalizados = {
-            "nami": {"dance": 25, "singer": 10, "maid": 15, "elegancia": 20},
-            "robin": {"dance": 10, "singer": 20, "maid": 15, "elegancia": 25},
+            "nami": {"dance": 25, "singer": 10, "maid": 15, "elegancia": 20, "etiqueta": 10},
+            "robin": {"dance": 10, "singer": 20, "maid": 15, "elegancia": 25, "etiqueta": 20},
         }
         ident = str(pessoa.get("id", ""))
-        if ident in personalizados:
+        if chave in personalizados.get(ident, {}):
             return personalizados[ident][chave]
         numero = sum((i + 1) * ord(c) for i, c in enumerate(ident + ":" + chave))
         return 5 + numero % 21
@@ -56,7 +63,7 @@ init python:
 
     def md_formacao_pode_aula_md(pessoa, chave):
         return (md_formacao_contexto_md(pessoa)
-                and chave in ("maid", "elegancia")
+                and chave in MD_FORMACAO_CATALOGO_MD
                 and md_formacao_valor_md(pessoa, chave) < 100
                 and ouro >= MD_FORMACAO_CATALOGO_MD[chave]["preco"])
 
@@ -66,33 +73,13 @@ init python:
             return False
         dados = MD_FORMACAO_CATALOGO_MD[chave]
         renpy.retain_after_load()
-        if not gastar_ouro(dados["preco"], "Professional lesson: " + dados["en"]):
+        if dados["preco"] > 0 and not gastar_ouro(dados["preco"], "Professional lesson: " + dados["en"]):
             return False
         md_formacao_migrar_md(pessoa)
         pessoa["md_aula_profissional"] = {"habilidade": chave, "fim": dia_atual + 1}
         renpy.hide_screen("md_formacao_profissional_painel")
         renpy.hide_screen("conversa_personagem_quarto_md")
-        renpy.notify(reputacao_texto_md("{} foi para a aula na casa aristocrata. Retorno amanhã.", "{} went to a lesson at the aristocratic house. Returns tomorrow.").format(pessoa["nome"]))
-        renpy.restart_interaction()
-        return True
-
-    def md_formacao_renda_md(pessoa, chave):
-        if chave not in ("dance", "singer"):
-            return 0
-        habilidade = md_formacao_valor_md(pessoa, chave)
-        if habilidade < MD_FORMACAO_MIN_TAVERNA_MD:
-            return 0
-        return 20 + habilidade * 2 + md_formacao_popularidade_md(pessoa) // 2
-
-    def md_formacao_atividade_md(ident, chave):
-        pessoa = subsolo_buscar_personagem_md(ident)
-        if not md_formacao_contexto_md(pessoa):
-            return False
-        if chave is not None:
-            return False
-        renpy.retain_after_load()
-        md_formacao_migrar_md(pessoa)
-        pessoa["md_atividade_profissional"] = chave
+        renpy.notify(reputacao_texto_md("{} está em uma aula de {}. Local: {}. Retorno amanhã.", "{} is attending a {} lesson. Location: {}. Returns tomorrow.").format(pessoa["nome"], md_formacao_nome_md(chave), md_formacao_local_md(chave)))
         renpy.restart_interaction()
         return True
 
@@ -132,9 +119,9 @@ screen md_formacao_profissional_painel(ident):
             vbox:
                 spacing 18
                 text reputacao_texto_md("FORMAÇÃO PROFISSIONAL - {}", "PROFESSIONAL TRAINING - {}").format(pessoa["nome"]) size 36 color "#E9C477" xalign 0.5
-                text reputacao_texto_md("Aulas na casa aristocrata: duração de um dia. Uma aula por vez.", "Lessons at the aristocratic house: one day. One lesson at a time.") size 23
-                text reputacao_texto_md("Ouro: {} | Popularidade na taverna: {}/100", "Gold: {} | Tavern popularity: {}/100").format(formatar_ouro(ouro), md_formacao_popularidade_md(pessoa)) size 25 color "#F4D9A0"
-                for chave in ("maid", "elegancia"):
+                text reputacao_texto_md("Aulas não sexuais: uma por vez. Retorno no dia seguinte.", "Nonsexual lessons: one at a time. Return the next day.") size 23
+                text reputacao_texto_md("Ouro: {}", "Gold: {}").format(formatar_ouro(ouro)) size 25 color "#F4D9A0"
+                for chave in MD_FORMACAO_CATALOGO_MD:
                     $ dados = MD_FORMACAO_CATALOGO_MD[chave]
                     $ valor = md_formacao_valor_md(pessoa, chave)
                     frame:
@@ -143,10 +130,15 @@ screen md_formacao_profissional_painel(ident):
                         background Solid("#432630DE")
                         hbox:
                             spacing 20
-                            text md_formacao_nome_md(chave) size 25 xsize 260 yalign 0.5 color "#E9C477"
+                            vbox:
+                                xsize 260
+                                spacing 3
+                                text md_formacao_nome_md(chave) size 25 color "#E9C477"
+                                text md_formacao_local_md(chave) size 19 color "#D9C7AD"
                             bar value StaticValue(valor, 100) xysize (280, 24) yalign 0.5
                             text "{}/100".format(valor) size 24 xsize 130 yalign 0.5
-                            textbutton (reputacao_texto_md("Máximo", "Max") if valor >= 100 else reputacao_texto_md("Aula +{} | {} ouro", "Lesson +{} | {} gold").format(min(100 - valor, dados["ganho"]), dados["preco"])):
+                            $ custo_texto = reputacao_texto_md("Gratuito", "Free") if dados["preco"] == 0 else reputacao_texto_md("{} ouro", "{} gold").format(dados["preco"])
+                            textbutton (reputacao_texto_md("Máximo", "Max") if valor >= 100 else reputacao_texto_md("Aula +{} | {}", "Lesson +{} | {}").format(min(100 - valor, dados["ganho"]), custo_texto)):
                                 text_size 24
                                 sensitive md_formacao_pode_aula_md(pessoa, chave)
                                 action Function(md_formacao_encomendar_md, ident, chave)
