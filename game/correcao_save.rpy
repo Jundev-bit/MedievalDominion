@@ -86,6 +86,12 @@ label after_load:
     hide screen painel_cenas_banheiro_md
     hide screen visualizador_cena_banheiro_md
 
+    # Kaela's dialogs are transient; her visit state is saved separately.
+    hide screen md_kaela_cobranca_md
+    hide screen md_kaela_conversa_md
+    hide screen md_kaela_presentes_md
+    $ md_kaela_normalizar_visita_md()
+
     # FECHAR EVENTOS E MENU DA DIVIDA
 
     hide screen painel_eventos_relacionamento_md
@@ -119,5 +125,13 @@ label after_load:
     hide screen painel_personagens_subsolo_md
 
     hide screen minigame_forja_espada_md
+
+    # Rebuild the exploration background from the saved room before the
+    # first frame, without travel, time advancement or opening NPC dialogs.
+    if hud_desbloqueada and (renpy.get_screen("exploracao_salao") or renpy.get_screen("cenario_personagens_h_md", layer="master")):
+        show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
+
+    # Preserve migration/cleanup changes at the load point.
+    $ renpy.block_rollback()
 
     return

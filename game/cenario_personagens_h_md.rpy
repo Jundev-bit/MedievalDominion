@@ -26,10 +26,10 @@ image silas_respirando = "images/npcs/Silas_normal.png"
 
 screen cenario_personagens_h_md(comodo=None):
 
-    # Cada troca de comodo recebe um parametro novo. Isso evita que
-    # uma imagem antiga permaneça em cache na camada master.
+    # The saved store is authoritative. Old saves may restore an outdated
+    # screen parameter, so never use it to select the background.
     zorder 20
-    $ local_cenario = comodo if comodo is not None else comodo_atual
+    $ local_cenario = comodo_atual
 
     # Cenario atual da mansao, inclusive reformas concluidas.
     add imagem_cenario_mansao(local_cenario) xysize (1920, 1080)

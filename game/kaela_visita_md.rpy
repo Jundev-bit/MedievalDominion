@@ -67,29 +67,40 @@ init python:
             and md_kaela_instante_md() < s.md_kaela_visita_fim_md
         )
 
-    def md_kaela_visivel_md():
+    def md_kaela_cobranca_valida_md():
         s = renpy.store
-        return (
-            s.comodo_atual == "salao"
-            and int(s.dia_atual) >= 30
-            and int(s.dia_atual) % 30 == 0
-            and s.md_kaela_visita_ciclo_md == md_kaela_ciclo_md()
-            and (s.md_kaela_visita_estado_md == "cobrando"
-                 or md_kaela_presente_md())
-        )
+        return (s.comodo_atual == "salao"
+                and int(s.dia_atual) >= 30
+                and int(s.dia_atual) % 30 == 0
+                and s.md_kaela_visita_ciclo_md == md_kaela_ciclo_md()
+                and s.md_kaela_visita_estado_md == "cobrando")
+
+    def md_kaela_visivel_md():
+        return md_kaela_cobranca_valida_md() or md_kaela_presente_md()
+
+    def md_kaela_normalizar_visita_md():
+        # Pure load cleanup: no new visits, payment, rewards or time changes.
+        s = renpy.store
+        if s.md_kaela_visita_estado_md in ("presente", "cobrando"):
+            dia_valido = (int(s.dia_atual) >= 30
+                          and int(s.dia_atual) % 30 == 0
+                          and s.md_kaela_visita_ciclo_md == md_kaela_ciclo_md())
+            expirou = (s.md_kaela_visita_estado_md == "presente"
+                       and md_kaela_instante_md() >= s.md_kaela_visita_fim_md)
+            if not dia_valido or expirou:
+                renpy.retain_after_load()
+                s.md_kaela_visita_estado_md = "encerrada"
+                s.md_kaela_visita_fim_md = 0
+        if not md_kaela_cobranca_valida_md():
+            renpy.hide_screen("md_kaela_cobranca_md")
+        if not md_kaela_presente_md():
+            renpy.hide_screen("md_kaela_conversa_md")
+            renpy.hide_screen("md_kaela_presentes_md")
 
     def md_kaela_verificar_visita_md():
         """Inicia a cobranca uma unica vez ao entrar no salao no dia 30."""
         s = renpy.store
-        if s.md_kaela_visita_estado_md == "presente" and not md_kaela_presente_md():
-            # A permanencia termina apos 60 minutos do relogio do jogo.
-            # Tambem termina ao virar para o dia seguinte.
-            if (md_kaela_instante_md() >= s.md_kaela_visita_fim_md
-                    or int(s.dia_atual) % 30 != 0):
-                renpy.retain_after_load()
-                s.md_kaela_visita_estado_md = "encerrada"
-                renpy.hide_screen("md_kaela_conversa_md")
-                renpy.hide_screen("md_kaela_presentes_md")
+        md_kaela_normalizar_visita_md()
 
         if s.comodo_atual != "salao" or int(s.dia_atual) < 30 or int(s.dia_atual) % 30 != 0:
             return
@@ -194,103 +205,109 @@ init python:
 screen md_kaela_cobranca_md():
     modal True
     zorder 300
-    add Solid("#000000BB")
-    if renpy.loadable("images/npcs/kaela_fullbody.png"):
-        add Transform("images/npcs/kaela_fullbody.png", xysize=(540, 760), fit="contain") xpos 80 ypos 220
+    if not md_kaela_cobranca_valida_md():
+        timer 0.01 action Hide("md_kaela_cobranca_md")
+    else:
+        add Solid("#000000BB")
+        if renpy.loadable("images/npcs/kaela_fullbody.png"):
+            add Transform("images/npcs/kaela_fullbody.png", xysize=(540, 760), fit="contain") xpos 80 ypos 220
 
-    frame:
-        xpos 620
-        ypos 580
-        xsize 1190
-        padding (34, 28)
-        background Solid("#251018F2")
-        vbox:
-            spacing 18
-            text "Kaela Thul" size 38 color "#E9C477"
-            if divida_falta_pagar_md() > 0:
-                text __("Alaric, vim cobrar a taxa deste mes da divida Valerius. O vencimento esta proximo.") size 27
-                text __("Faltam {} moedas de ouro para cumprir a mensalidade.").format(formatar_ouro(divida_falta_pagar_md())) size 25 color "#F1E8D8"
-                hbox:
-                    spacing 24
-                    textbutton __("Pagar taxa"):
-                        text_size 27
-                        sensitive ouro >= divida_falta_pagar_md()
+        frame:
+            xpos 620
+            ypos 580
+            xsize 1190
+            padding (34, 28)
+            background Solid("#251018F2")
+            vbox:
+                spacing 18
+                text "Kaela Thul" size 38 color "#E9C477"
+                if divida_falta_pagar_md() > 0:
+                    text __("Alaric, vim cobrar a taxa deste mes da divida Valerius. O vencimento esta proximo.") size 27
+                    text __("Faltam {} moedas de ouro para cumprir a mensalidade.").format(formatar_ouro(divida_falta_pagar_md())) size 25 color "#F1E8D8"
+                    hbox:
+                        spacing 24
+                        textbutton __("Pagar taxa"):
+                            text_size 27
+                            sensitive ouro >= divida_falta_pagar_md()
+                            action Function(md_kaela_encerrar_cobranca_md, True)
+                        textbutton __("Recusar pagamento"):
+                            text_size 27
+                            action Function(md_kaela_encerrar_cobranca_md, False)
+                else:
+                    text __("Alaric, vejo que voce ja pagou a mensalidade. O Sindicato reconhece sua pontualidade.") size 27
+                    textbutton __("Confirmar pagamento"):
+                        text_size 28
                         action Function(md_kaela_encerrar_cobranca_md, True)
-                    textbutton __("Recusar pagamento"):
-                        text_size 27
-                        action Function(md_kaela_encerrar_cobranca_md, False)
-            else:
-                text __("Alaric, vejo que voce ja pagou a mensalidade. O Sindicato reconhece sua pontualidade.") size 27
-                textbutton __("Confirmar pagamento"):
-                    text_size 28
-                    action Function(md_kaela_encerrar_cobranca_md, True)
-    key "K_ESCAPE" action NullAction()
-    key "game_menu" action NullAction()
+        key "K_ESCAPE" action NullAction()
+        key "game_menu" action NullAction()
 
 
 screen md_kaela_conversa_md():
     modal True
     zorder 260
-    # Uma conversa aberta expira imediatamente ao avancar o relogio.
-    timer 0.25 repeat True action If(not md_kaela_presente_md(), Hide("md_kaela_conversa_md"), NullAction())
     default fala = "A mensalidade esta em ordem, Alaric. Posso ficar um pouco antes de partir."
-    add Solid("#0000008C")
-    if renpy.loadable("images/npcs/kaela_fullbody.png"):
-        add Transform("images/npcs/kaela_fullbody.png", xysize=(540, 760), fit="contain") xpos 80 ypos 220
+    if not md_kaela_presente_md():
+        timer 0.01 action Hide("md_kaela_conversa_md")
+    else:
+        add Solid("#0000008C")
+        if renpy.loadable("images/npcs/kaela_fullbody.png"):
+            add Transform("images/npcs/kaela_fullbody.png", xysize=(540, 760), fit="contain") xpos 80 ypos 220
 
-    frame:
-        xpos 620
-        ypos 650
-        xsize 1190
-        padding (34, 24)
-        background Solid("#251018F2")
-        vbox:
-            spacing 18
-            text "Kaela Thul" size 37 color "#E9C477"
-            text __(fala) size 26 color "#FFFFFF"
-            text __("Afinidade: {} | Confiança: {}").format(kaela_afinidade, kaela_confianca) size 23 color "#E9C477"
-            text __("Kaela permanece por mais {} minuto(s) no salao.").format(max(0, (md_kaela_visita_fim_md - md_kaela_instante_md() + 59) // 60)) size 20 color "#D9C7AD"
-            hbox:
-                spacing 22
-                textbutton __("Conversar"):
-                    text_size 27
-                    action Function(md_kaela_social_md, "conversar")
-                textbutton __("Flertar"):
-                    text_size 27
-                    action Function(md_kaela_social_md, "flertar")
-                textbutton __("Presentear"):
-                    text_size 27
-                    action [Hide("md_kaela_conversa_md"), Show("md_kaela_presentes_md")]
-                use md_botao_acoes_npc_md("kaela")
-                textbutton __("Sair"):
-                    text_size 27
-                    action Hide("md_kaela_conversa_md")
-    key "K_ESCAPE" action Hide("md_kaela_conversa_md")
+        frame:
+            xpos 620
+            ypos 650
+            xsize 1190
+            padding (34, 24)
+            background Solid("#251018F2")
+            vbox:
+                spacing 18
+                text "Kaela Thul" size 37 color "#E9C477"
+                text __(fala) size 26 color "#FFFFFF"
+                text __("Afinidade: {} | Confiança: {}").format(kaela_afinidade, kaela_confianca) size 23 color "#E9C477"
+                text __("Kaela permanece por mais {} minuto(s) no salao.").format(max(0, md_kaela_visita_fim_md - md_kaela_instante_md())) size 20 color "#D9C7AD"
+                hbox:
+                    spacing 22
+                    textbutton __("Conversar"):
+                        text_size 27
+                        action Function(md_kaela_social_md, "conversar")
+                    textbutton __("Flertar"):
+                        text_size 27
+                        action Function(md_kaela_social_md, "flertar")
+                    textbutton __("Presentear"):
+                        text_size 27
+                        action [Hide("md_kaela_conversa_md"), Show("md_kaela_presentes_md")]
+                    use md_botao_acoes_npc_md("kaela")
+                    textbutton __("Sair"):
+                        text_size 27
+                        action Hide("md_kaela_conversa_md")
+        key "K_ESCAPE" action Hide("md_kaela_conversa_md")
 
 
 screen md_kaela_presentes_md():
     modal True
     zorder 270
-    timer 0.25 repeat True action If(not md_kaela_presente_md(), Hide("md_kaela_presentes_md"), NullAction())
-    add Solid("#000000BB")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 800
-        padding (34, 28)
-        background Solid("#251018F3")
-        vbox:
-            spacing 18
-            text __("Presentear Kaela") size 38 color "#E9C477"
-            for item_id in ("rosa", "chocolate", "buque_flores"):
-                if item_id in ITENS_INVENTARIO:
-                    textbutton __("{} (Possui: {})").format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
-                        sensitive inventario_quantidades.get(item_id, 0) > 0
-                        action [
-                            Function(md_kaela_social_md, "presentear", item_id),
-                            Hide("md_kaela_presentes_md"),
-                            Show("md_kaela_conversa_md")
-                        ]
-            textbutton __("Voltar"):
-                action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
-    key "K_ESCAPE" action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
+    if not md_kaela_presente_md():
+        timer 0.01 action Hide("md_kaela_presentes_md")
+    else:
+        add Solid("#000000BB")
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 800
+            padding (34, 28)
+            background Solid("#251018F3")
+            vbox:
+                spacing 18
+                text __("Presentear Kaela") size 38 color "#E9C477"
+                for item_id in ("rosa", "chocolate", "buque_flores"):
+                    if item_id in ITENS_INVENTARIO:
+                        textbutton __("{} (Possui: {})").format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
+                            sensitive inventario_quantidades.get(item_id, 0) > 0
+                            action [
+                                Function(md_kaela_social_md, "presentear", item_id),
+                                Hide("md_kaela_presentes_md"),
+                                Show("md_kaela_conversa_md")
+                            ]
+                textbutton __("Voltar"):
+                    action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
+        key "K_ESCAPE" action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]

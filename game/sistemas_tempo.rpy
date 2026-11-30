@@ -58,9 +58,8 @@ init python:
             total, 1440
         )
 
-        if dias_passados > 0:
-
-            renpy.retain_after_load()
+        # Keep same-day time changes too, especially during an NPC visit.
+        renpy.retain_after_load()
 
         dia_atual += dias_passados
 

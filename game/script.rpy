@@ -1082,7 +1082,9 @@ label menu_mansao:
 
 label visitar_escritorio:
 
-    $ comodo_atual = "escritorio"
+    # Legacy save return point. Actual navigation is handled by
+    # trocar_comodo_10min; never overwrite the loaded location here.
+    $ renpy.retain_after_load()
 
     jump menu_mansao
 
