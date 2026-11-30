@@ -198,6 +198,10 @@ init python:
             [
                 "Configure metas de produção das receitas dominadas. A produção automática usa ingredientes do armazém e respeita a alocação de trabalhadores, a moral e o teto de 25 bebidas por dia. As vendas são processadas na virada do dia.",
                 "Set production targets for mastered recipes. Automatic production uses warehouse ingredients and respects staffing, morale and the cap of 25 drinks per day. Sales are processed at the day change."
+            ],
+            [
+                "Em Comprar ingredientes, ative a compra automática e selecione estoque-alvo de 1, 3 ou 7 dias. A reposição usa as metas de produção, desconta estoque e pedidos pendentes e respeita o limite do armazém. Se faltar ouro, nenhum pedido é feito. A entrega ocorre no dia seguinte.",
+                "In Buy Ingredients, enable automatic purchases and choose a 1, 3 or 7 day target stock. Restocking uses production targets, subtracts stock and pending orders, and respects warehouse limits. If gold is insufficient, no order is placed. Delivery is the following day."
             ]
         ]
     ],
