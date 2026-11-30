@@ -23,6 +23,15 @@ init 5 python:
     MD_ACOES_EXTENSOES_MD = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".webm")
     MD_ACOES_PASTA_MD = "images/cenas/npcs/"
 
+    # Prepare stable movie displayables during init, without starting playback.
+    MD_ACOES_FILMES_MD = {
+        arquivo: Movie(play=arquivo, loop=True)
+        for arquivo in renpy.list_files()
+        if arquivo.startswith(MD_ACOES_PASTA_MD)
+        and arquivo.lower().endswith(".webm")
+        and len(arquivo[len(MD_ACOES_PASTA_MD):].split("/")) in (2, 3)
+    }
+
     def md_acoes_texto_md(pt, en):
         return en if _preferences.language == "english" else pt
 
@@ -172,9 +181,18 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
         $ posicao = max(0, min(indice, len(arquivos) - 1))
         $ arquivo = arquivos[posicao]
         if renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/"):
-            add Transform(arquivo, xysize=(1920, 960), fit="contain"):
-                xalign 0.5
-                ypos 0
+            if arquivo in MD_ACOES_FILMES_MD:
+                add Transform(MD_ACOES_FILMES_MD[arquivo], xysize=(1920, 960), fit="contain"):
+                    xalign 0.5
+                    ypos 0
+            elif not arquivo.lower().endswith(".webm"):
+                add Transform(arquivo, xysize=(1920, 960), fit="contain"):
+                    xalign 0.5
+                    ypos 0
+            else:
+                text md_acoes_texto_md("Vídeo indisponível.", "Video unavailable."):
+                    align (0.5, 0.5)
+                    size 32
         else:
             text md_acoes_texto_md("Imagem indisponível.", "Image unavailable."):
                 align (0.5, 0.5)
