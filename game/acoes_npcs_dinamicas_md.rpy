@@ -83,7 +83,7 @@ init 5 python:
                 continue
             partes = arquivo[len(prefixo):].split("/")
             if len(partes) == 1:
-                categoria = "gallery"
+                categoria = "videos" if arquivo.lower().endswith(".webm") else "gallery"
             elif len(partes) == 2:
                 categoria = partes[0]
             else:
@@ -95,10 +95,22 @@ init 5 python:
 
     def md_acoes_categoria_nome_md(categoria):
         if categoria == "gallery":
-            return md_acoes_texto_md("Galeria", "Gallery")
+            return md_acoes_texto_md("Imagens", "Images")
+        if categoria == "videos":
+            return md_acoes_texto_md("Vídeos", "Videos")
         if categoria.lower() in ("private", "privado"):
             return md_acoes_texto_md("Privado", "Private")
         return categoria.replace("_", " ").replace("-", " ").title()
+
+    def md_acoes_dialogos_md(npc):
+        # Independent, non-explicit dialogue for freely participating NPCs.
+        nome = md_acoes_nome_md(npc)
+        protagonista = md_acoes_texto_md("Protagonista", "Protagonist")
+        return (
+            (nome, md_acoes_texto_md("Que bom poder passar um tempo com você.", "I'm glad we can spend some time together.")),
+            (protagonista, md_acoes_texto_md("Eu também. Podemos voltar quando você quiser.", "Me too. We can go back whenever you like.")),
+            (nome, md_acoes_texto_md("Obrigada por respeitar minhas escolhas.", "Thank you for respecting my choices.")),
+        )
 
     def md_acoes_pode_abrir_md(npc, categoria):
         return (md_acoes_contexto_md(npc)
@@ -141,6 +153,10 @@ screen md_painel_acoes_npc_md(npc):
                 text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
                     xalign 0.5
                     size 26
+                text md_acoes_texto_md("O que você gostaria de fazer?", "What would you like to do?"):
+                    xalign 0.5
+                    size 25
+                    color "#F1E8D8"
                 if not catalogo:
                     text md_acoes_texto_md("Nenhuma cena cadastrada.", "No scenes available."):
                         xalign 0.5
@@ -174,12 +190,15 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
     modal True
     zorder 310
     default indice = 0
+    default dialogo_indice = 0
     if not arquivos or not md_acoes_pode_abrir_md(npc, categoria):
         timer 0.01 action Hide("md_visualizador_acoes_npc_md")
     else:
         add Solid("#120C12")
         $ posicao = max(0, min(indice, len(arquivos) - 1))
         $ arquivo = arquivos[posicao]
+        $ dialogos = md_acoes_dialogos_md(npc)
+        $ fala = dialogos[max(0, min(dialogo_indice, len(dialogos) - 1))]
         if renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/"):
             if arquivo in MD_ACOES_FILMES_MD:
                 add Transform(MD_ACOES_FILMES_MD[arquivo], xysize=(1920, 960), fit="contain"):
@@ -198,24 +217,38 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
                 align (0.5, 0.5)
                 size 32
         frame:
-            xpos 0
-            ypos 960
-            xsize 1920
-            ysize 120
-            background Solid("#251018F5")
-            hbox:
-                align (0.5, 0.5)
-                spacing 45
-                textbutton md_acoes_texto_md("Anterior", "Previous"):
-                    sensitive posicao > 0
-                    action SetScreenVariable("indice", posicao - 1)
-                text "{} / {}".format(posicao + 1, len(arquivos)):
-                    yalign 0.5
-                    size 27
-                textbutton md_acoes_texto_md("Próxima", "Next"):
-                    sensitive posicao + 1 < len(arquivos)
-                    action SetScreenVariable("indice", posicao + 1)
-                textbutton md_acoes_texto_md("Voltar", "Back"):
-                    action Hide("md_visualizador_acoes_npc_md")
+            xalign 0.5
+            ypos 870
+            xsize 1320
+            ysize 165
+            padding (22, 12)
+            background Solid("#251018E8")
+            vbox:
+                spacing 7
+                text fala[0]:
+                    size 24
+                    color "#E9C477"
+                    bold True
+                text fala[1]:
+                    size 25
+                    color "#F1E8D8"
+                    xmaximum 1276
+                hbox:
+                    xalign 0.5
+                    spacing 30
+                    textbutton md_acoes_texto_md("Anterior", "Previous"):
+                        sensitive posicao > 0
+                        action [SetScreenVariable("indice", posicao - 1), SetScreenVariable("dialogo_indice", 0)]
+                    text "{} | {} / {}".format(md_acoes_categoria_nome_md(categoria), posicao + 1, len(arquivos)):
+                        yalign 0.5
+                        size 22
+                    textbutton md_acoes_texto_md("Continuar diálogo", "Continue dialogue"):
+                        sensitive dialogo_indice + 1 < len(dialogos)
+                        action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
+                    textbutton md_acoes_texto_md("Próxima", "Next"):
+                        sensitive posicao + 1 < len(arquivos)
+                        action [SetScreenVariable("indice", posicao + 1), SetScreenVariable("dialogo_indice", 0)]
+                    textbutton md_acoes_texto_md("Voltar", "Back"):
+                        action Hide("md_visualizador_acoes_npc_md")
     key "K_ESCAPE" action Hide("md_visualizador_acoes_npc_md")
     key "game_menu" action Hide("md_visualizador_acoes_npc_md")
