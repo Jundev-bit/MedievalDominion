@@ -346,8 +346,8 @@ init python:
 
     # ==========================================================
     # CONFIGURACAO DOS FUNDOS DOS MINIGAMES (1920 x 1080).
-    # Coloque as imagens em game/images/backgrounds/treinamentos/.
-    # Edite apenas os caminhos abaixo para trocar cada fundo.
+    # Fundos individuais: images/backgrounds/treinamentos/<id>/treino_N.webp
+    # Os caminhos abaixo sao os fundos compartilhados de reserva.
     # ==========================================================
     TREINAMENTOS_MD = {
         "treino_1": {
@@ -384,14 +384,23 @@ init python:
 
         # Permite PNG/JPG/JPEG com o mesmo nome, sem editar o codigo.
         base = caminho.rsplit(".", 1)[0]
-        for extensao in (".webp", ".png", ".jpg", ".jpeg"):
-            candidato = base + extensao
-            if renpy.loadable(candidato):
-                return candidato
+        pasta, nome = base.rsplit("/", 1)
+        candidatos = []
+        # Use the session's character id, not a mutable menu selection.
+        if personagem_id:
+            ident = str(personagem_id).strip().lower().replace(" ", "_")
+            if ident and all(c.isalnum() or c in "_-" for c in ident):
+                candidatos.append("{}/{}/{}".format(pasta, ident, nome))
 
-        # Fundo anterior enquanto as novas artes nao estiverem instaladas.
-        anterior = "images/backgrounds/sala_tor_resultado.webp"
-        return anterior if renpy.loadable(anterior) else None
+        # Neutral shared background is used if an individual asset is missing.
+        candidatos.append(base)
+        for candidato in candidatos:
+            for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+                arquivo = candidato + extensao
+                if renpy.loadable(arquivo):
+                    return arquivo
+
+        return None
 
     def iniciar_treinamento_md(tipo):
         if renpy.store.comodo_atual != "sala_torturar":
