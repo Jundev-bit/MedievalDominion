@@ -377,29 +377,23 @@ init python:
         dados = treinamento_dados_md(tipo)
         return dados["nome_en"] if _preferences.language == "english" else dados["nome"]
 
-    def treinamento_fundo_md(tipo):
+    def treinamento_fundo_md(tipo, personagem_id=None):
         caminho = treinamento_dados_md(tipo)["imagem"]
-        if renpy.loadable(caminho):
-            return caminho
-
-        # Permite PNG/JPG/JPEG com o mesmo nome, sem editar o codigo.
         base = caminho.rsplit(".", 1)[0]
         pasta, nome = base.rsplit("/", 1)
         candidatos = []
-        # Use the session's character id, not a mutable menu selection.
         if personagem_id:
             ident = str(personagem_id).strip().lower().replace(" ", "_")
             if ident and all(c.isalnum() or c in "_-" for c in ident):
+                numero = {"treino_1": "01", "treino_2": "02", "treino_3": "03"}.get(nome, "01")
+                candidatos.append("images/cenas/trainer/{}/{}{}".format(ident, ident, numero))
                 candidatos.append("{}/{}/{}".format(pasta, ident, nome))
-
-        # Neutral shared background is used if an individual asset is missing.
         candidatos.append(base)
         for candidato in candidatos:
-            for extensao in (".webp", ".png", ".jpg", ".jpeg"):
+            for extensao in (".webp", ".png", ".jpg", ".jpeg", ".jfif"):
                 arquivo = candidato + extensao
                 if renpy.loadable(arquivo):
                     return arquivo
-
         return None
 
     def iniciar_treinamento_md(tipo):
@@ -426,7 +420,7 @@ screen minigame_treinamento_md(jogo):
     zorder 400
 
     # Fundo selecionado pelo tipo de treino. Mantem o palco sobre a arte.
-    $ fundo_treino = treinamento_fundo_md(jogo.tipo)
+    $ fundo_treino = treinamento_fundo_md(jogo.tipo, getattr(jogo, "personagem_id_md", None))
     $ nome_treino = treinamento_nome_md(jogo.tipo)
     add Solid("#15131B")
     if fundo_treino:
