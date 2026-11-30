@@ -41,7 +41,7 @@ screen cenario_personagens_h_md(comodo=None):
         if pessoa_quarto is not None:
             $ retrato_quarto = subsolo_imagem_quarto_md(pessoa_quarto)
 
-            if retrato_quarto and subsolo_personagem_adquirido_md(pessoa_quarto):
+            if retrato_quarto and subsolo_personagem_adquirido_md(pessoa_quarto) and not md_formacao_em_aula_md(pessoa_quarto):
                 $ sx, sy, sw, sh = subsolo_visual_personagem_md(pessoa_quarto)
                 add Transform(
                     retrato_quarto,

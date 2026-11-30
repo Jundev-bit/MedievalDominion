@@ -339,7 +339,14 @@ screen personagem_no_quarto_md():
     # Personagem aparece sobre o mapa do quarto e e clicavel.
     if comodo_atual == "quarto_escravo":
         $ pessoa = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
-        if subsolo_personagem_adquirido_md(pessoa):
+        if subsolo_personagem_adquirido_md(pessoa) and md_formacao_em_aula_md(pessoa):
+            text reputacao_texto_md("{} está em aula na casa aristocrata. Retorno: {}.", "{} is at a lesson in the aristocratic house. Returns: {}.").format(pessoa["nome"], calendario_data_texto_md(pessoa["md_aula_profissional"]["fim"])):
+                xalign 0.5
+                ypos 710
+                size 25
+                color "#F4D9A0"
+                outlines [(2, "#220A12", 0, 0)]
+        elif subsolo_personagem_adquirido_md(pessoa):
             $ imagem = subsolo_imagem_quarto_md(pessoa)
             if imagem:
                 $ sx, sy, sw, sh = subsolo_visual_personagem_md(pessoa)
@@ -403,6 +410,10 @@ screen conversa_personagem_quarto_md():
                     textbutton "Conversar":
                         text_size 27
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
+                    textbutton reputacao_texto_md("Treinamento", "Training"):
+                        text_size 27
+                        sensitive md_formacao_contexto_md(pessoa)
+                        action Show("md_formacao_profissional_painel", ident=pessoa["id"])
                     textbutton "Sexo":
                         text_size 27
                         action Show("painel_intimidade_quarto_md")
