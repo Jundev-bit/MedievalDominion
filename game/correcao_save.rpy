@@ -64,7 +64,6 @@ label after_load:
 
     hide screen minigame_destilaria_md
     hide screen painel_destilaria_md
-    hide screen md_destilaria_reposicao_painel_md
     hide screen painel_ingredientes_destilaria_md
 
     # FECHAR MINIGAME DA FORJA

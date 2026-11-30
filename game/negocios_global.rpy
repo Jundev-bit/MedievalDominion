@@ -2913,9 +2913,6 @@ init python:
                     dia=dia
                 )
 
-            # Order after production and sales; deliver at the next day change.
-            md_destilaria_reposicao_executar_md(dia=dia)
-
 
 # =============================================================
 # MEDIEVAL DOMINION - LOJA DE MERCADORIAS DA MIRA
@@ -3580,24 +3577,20 @@ screen painel_ingredientes_destilaria_md():
         background Solid("#251018F5")
         vbox:
             spacing 15
-            text reputacao_texto_md("INGREDIENTES DA DESTILARIA", "DISTILLERY INGREDIENTS") size 40 color "#E9C477" xalign 0.5
-            text reputacao_texto_md("Os pedidos chegam ao armazém no dia seguinte.", "Orders arrive in the warehouse the next day.") size 24 xalign 0.5
-            text reputacao_texto_md("Ouro: {}", "Gold: {}").format(formatar_ouro(ouro)) size 26 xalign 0.5
-            textbutton reputacao_texto_md("Compra automática: {}", "Automatic purchases: {}").format(reputacao_texto_md("ATIVA", "ON") if md_destilaria_reposicao_ativa_md else reputacao_texto_md("DESATIVADA", "OFF")):
-                xalign 0.5
-                text_color "#E9C477"
-                action Show("md_destilaria_reposicao_painel_md")
+            text "DISTILLERY INGREDIENTS" size 40 color "#E9C477" xalign 0.5
+            text "Orders arrive in the warehouse the next day." size 24 xalign 0.5
+            text "Gold: {}".format(formatar_ouro(ouro)) size 26 xalign 0.5
             for item_id, preco in DESTILARIA_PRECOS_INGREDIENTES_MD.items():
                 $ pendente = sum(q for d, i, q in destilaria_pedidos_ingredientes_md if i == item_id)
                 hbox:
                     spacing 20
-                    text reputacao_texto_md("{} | Estoque: {} | Pendente: {}", "{} | Stock: {} | Pending: {}").format(__(INGREDIENTES_DESTILARIA_MD[item_id]), quantidade_armazem(item_id), pendente) size 24 xsize 510 yalign 0.5
+                    text "{} | Stock: {} | Pending: {}".format(__(INGREDIENTES_DESTILARIA_MD[item_id]), quantidade_armazem(item_id), pendente) size 24 xsize 510 yalign 0.5
                     for lote in (1, 10, 25):
                         textbutton "+{} ({}g)".format(lote, preco * lote):
                             text_size 22
                             sensitive ouro >= preco * lote and negocio_ativo_md("bebidas") and md_armazem_vagas_md(item_id) >= lote
                             action Function(destilaria_comprar_ingrediente_md, item_id, lote)
-            textbutton reputacao_texto_md("Voltar", "Back"):
+            textbutton "Back":
                 xalign 0.5
                 action Hide("painel_ingredientes_destilaria_md")
     key "K_ESCAPE" action Hide("painel_ingredientes_destilaria_md")
