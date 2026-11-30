@@ -83,7 +83,7 @@ init 5 python:
                 continue
             partes = arquivo[len(prefixo):].split("/")
             if len(partes) == 1:
-                categoria = "videos" if arquivo.lower().endswith(".webm") else "gallery"
+                categoria = "gallery"
             elif len(partes) == 2:
                 categoria = partes[0]
             else:
@@ -95,21 +95,43 @@ init 5 python:
 
     def md_acoes_categoria_nome_md(categoria):
         if categoria == "gallery":
-            return md_acoes_texto_md("Imagens", "Images")
-        if categoria == "videos":
-            return md_acoes_texto_md("Vídeos", "Videos")
+            return md_acoes_texto_md("Momentos", "Moments")
+        if categoria.lower() in ("romantic", "romantico", "romance"):
+            return md_acoes_texto_md("Romance", "Romance")
         if categoria.lower() in ("private", "privado"):
             return md_acoes_texto_md("Privado", "Private")
         return categoria.replace("_", " ").replace("-", " ").title()
 
-    def md_acoes_dialogos_md(npc):
-        # Independent, non-explicit dialogue for freely participating NPCs.
+    def md_acoes_etapas_md(arquivos):
+        # The optional farewell artwork is a neutral closing image, not a playable stage.
+        despedidas = []
+        etapas = []
+        for arquivo in arquivos:
+            nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].casefold()
+            if nome in ("farewell", "despedida") and not arquivo.lower().endswith(".webm"):
+                despedidas.append(arquivo)
+            else:
+                etapas.append(arquivo)
+        return tuple(etapas), (despedidas[0] if despedidas else None)
+
+    def md_acoes_dialogos_md(npc, etapa=0, encerramento=False):
         nome = md_acoes_nome_md(npc)
         protagonista = md_acoes_texto_md("Protagonista", "Protagonist")
+        if encerramento:
+            return (
+                (nome, md_acoes_texto_md("Gostei da sua companhia. Até a próxima.", "I enjoyed your company. Until next time.")),
+                (protagonista, md_acoes_texto_md("Até logo.", "See you soon.")),
+            )
+        if etapa:
+            return (
+                (nome, md_acoes_texto_md("Podemos conversar um pouco mais.", "We can talk a little longer.")),
+                (protagonista, md_acoes_texto_md("Claro. Estou gostando da sua companhia.", "Of course. I'm enjoying your company.")),
+                (nome, md_acoes_texto_md("Quer continuar conversando ou prefere voltar?", "Would you like to keep talking or head back?")),
+            )
         return (
-            (nome, md_acoes_texto_md("Que bom poder passar um tempo com você.", "I'm glad we can spend some time together.")),
-            (protagonista, md_acoes_texto_md("Eu também. Podemos voltar quando você quiser.", "Me too. We can go back whenever you like.")),
-            (nome, md_acoes_texto_md("Obrigada por respeitar minhas escolhas.", "Thank you for respecting my choices.")),
+            (nome, md_acoes_texto_md("Que bom passar um tempo com você.", "I'm glad to spend some time with you.")),
+            (protagonista, md_acoes_texto_md("Também estou feliz por estar aqui.", "I'm happy to be here too.")),
+            (nome, md_acoes_texto_md("Quer ficar mais um pouco?", "Would you like to stay a little longer?")),
         )
 
     def md_acoes_pode_abrir_md(npc, categoria):
@@ -172,11 +194,12 @@ screen md_painel_acoes_npc_md(npc):
                             spacing 12
                             for categoria in sorted(catalogo):
                                 $ requisito = md_acoes_requisito_md(categoria)
-                                textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(catalogo[categoria]), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
+                                $ etapas_categoria, despedida_categoria = md_acoes_etapas_md(catalogo[categoria])
+                                textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas_categoria), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
                                     xfill True
                                     text_size 26
                                     text_color "#E9C477"
-                                    sensitive md_acoes_pode_abrir_md(npc, categoria)
+                                    sensitive bool(etapas_categoria) and md_acoes_pode_abrir_md(npc, categoria)
                                     action Show("md_visualizador_acoes_npc_md", npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
                 textbutton md_acoes_texto_md("Voltar", "Back"):
                     xalign 0.5
@@ -191,31 +214,43 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
     zorder 310
     default indice = 0
     default dialogo_indice = 0
-    if not arquivos or not md_acoes_pode_abrir_md(npc, categoria):
+    default rodada = 0
+    default encerramento = False
+
+    $ etapas, despedida = md_acoes_etapas_md(arquivos)
+    if not etapas or not md_acoes_pode_abrir_md(npc, categoria):
         timer 0.01 action Hide("md_visualizador_acoes_npc_md")
     else:
         add Solid("#120C12")
-        $ posicao = max(0, min(indice, len(arquivos) - 1))
-        $ arquivo = arquivos[posicao]
-        $ dialogos = md_acoes_dialogos_md(npc)
+        $ posicao = max(0, min(indice, len(etapas) - 1))
+        $ arquivo = despedida if encerramento else etapas[posicao]
+        $ dialogos = md_acoes_dialogos_md(npc, rodada, encerramento)
         $ fala = dialogos[max(0, min(dialogo_indice, len(dialogos) - 1))]
-        if renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/"):
+        $ ultima_fala = dialogo_indice >= len(dialogos) - 1
+
+        if arquivo and renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/"):
             if arquivo in MD_ACOES_FILMES_MD:
-                add Transform(MD_ACOES_FILMES_MD[arquivo], xysize=(1920, 960), fit="contain"):
+                add Transform(MD_ACOES_FILMES_MD[arquivo], xysize=(1920, 870), fit="contain"):
                     xalign 0.5
                     ypos 0
             elif not arquivo.lower().endswith(".webm"):
-                add Transform(arquivo, xysize=(1920, 960), fit="contain"):
+                add Transform(arquivo, xysize=(1920, 870), fit="contain"):
                     xalign 0.5
                     ypos 0
             else:
                 text md_acoes_texto_md("Vídeo indisponível.", "Video unavailable."):
-                    align (0.5, 0.5)
+                    align (0.5, 0.4)
                     size 32
+        elif encerramento:
+            text md_acoes_texto_md("Até a próxima", "Until next time"):
+                align (0.5, 0.4)
+                size 48
+                color "#E9C477"
         else:
             text md_acoes_texto_md("Imagem indisponível.", "Image unavailable."):
-                align (0.5, 0.5)
+                align (0.5, 0.4)
                 size 32
+
         frame:
             xalign 0.5
             ypos 870
@@ -236,18 +271,17 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
                 hbox:
                     xalign 0.5
                     spacing 30
-                    textbutton md_acoes_texto_md("Anterior", "Previous"):
-                        sensitive posicao > 0
-                        action [SetScreenVariable("indice", posicao - 1), SetScreenVariable("dialogo_indice", 0)]
-                    text "{} | {} / {}".format(md_acoes_categoria_nome_md(categoria), posicao + 1, len(arquivos)):
-                        yalign 0.5
-                        size 22
-                    textbutton md_acoes_texto_md("Continuar diálogo", "Continue dialogue"):
-                        sensitive dialogo_indice + 1 < len(dialogos)
-                        action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
-                    textbutton md_acoes_texto_md("Próxima", "Next"):
-                        sensitive posicao + 1 < len(arquivos)
-                        action [SetScreenVariable("indice", posicao + 1), SetScreenVariable("dialogo_indice", 0)]
+                    if not ultima_fala:
+                        textbutton md_acoes_texto_md("Próximo diálogo", "Next dialogue"):
+                            action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
+                    elif encerramento:
+                        textbutton md_acoes_texto_md("Voltar à conversa", "Return to conversation"):
+                            action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md")]
+                    else:
+                        textbutton md_acoes_texto_md("Continuar", "Continue"):
+                            action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0)]
+                        textbutton md_acoes_texto_md("Encerrar", "Finish"):
+                            action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0)]
                     textbutton md_acoes_texto_md("Voltar", "Back"):
                         action Hide("md_visualizador_acoes_npc_md")
     key "K_ESCAPE" action Hide("md_visualizador_acoes_npc_md")
