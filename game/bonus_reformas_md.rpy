@@ -38,7 +38,7 @@ init python:
         return 50 * (100 - md_bonus_reforma_percentual_md("cozinha", 10, 20)) // 100
 
     def md_hospedes_capacidade_md():
-        return 1 + md_bonus_reforma_percentual_md("hospedes", 2, 4)
+        return 1 + md_bonus_reforma_percentual_md("hospedes", 2, 6)
 
     def md_hospedes_vagas_md():
         return max(0, md_hospedes_capacidade_md() - len(md_moradores_ids_md()))

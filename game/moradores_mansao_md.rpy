@@ -12,13 +12,13 @@ init python:
         "freya": ("ferreiro_cidade",),
     }
     MD_MORADORES_RETRATOS_MD = {
-        "laura": "images/npcs/Laura.jfif",
-        "sasha": "images/npcs/Sasha.jfif",
-        "thokash": "images/npcs/Thokash.jfif",
-        "valeria": "images/npcs/Valeria.jpg",
-        "mira": "images/npcs/mira_normal.jpg",
-        "lyra": "images/npcs/lyra_normal.jpg",
-        "freya": "images/npcs/freya_normal.jpg",
+        "laura": "images/npcs/Laura.png",
+        "sasha": "images/npcs/Sasha.png",
+        "thokash": "images/npcs/Thokash.png",
+        "valeria": "images/npcs/Valeria.png",
+        "mira": "images/npcs/mira_normal.png",
+        "lyra": "images/npcs/lyra_normal.png",
+        "freya": "images/npcs/freya_normal.png",
     }
     MD_MORADOR_POSICAO_MD = (1090, 300, 440, 750)
 
