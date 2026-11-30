@@ -436,45 +436,7 @@ screen minigame_treinamento_md(jogo):
     key "game_menu" action [Hide("minigame_treinamento_md"), Show("painel_treinamentos_md")]
     key "rollback" action NullAction()
 
-    # HUD superior - informacoes compactas para nao obstruir o jogo.
-    frame:
-        xpos 32
-        ypos 28
-        xsize 740
-        padding (24, 15)
-        background Solid("#1C141FEE")
-
-        vbox:
-            spacing 9
-            text nome_treino.upper():
-                size 31
-                bold True
-                color "#EBC784"
-            $ pessoa = subsolo_buscar_personagem_md()
-            if pessoa is not None:
-                text __("Personagem: {}").format(pessoa["nome"]):
-                    size 22
-                    color "#EBC784"
-            text __("Vermelho +10     Preto -10     Arraste para cortar"):
-                size 22
-                color "#F1E8D8"
-            fixed:
-                xsize 675
-                ysize 28
-                add Solid("#5A303A") xysize (675, 28)
-                if jogo.pontos > 0:
-                    add Solid("#55B779") xysize (int(675 * jogo.pontos / 100.0), 28)
-            text "Desempenho: {}/100     Acertos: {}     Pretos: {}".format(
-                jogo.pontos, jogo.cortados, jogo.bombas):
-                size 24
-                color "#FFFFFF"
-            text "Dificuldade: {}/{}     Pretos: {}%     Velocidade: {:.2f}x".format(
-                jogo.nivel, CTMD_MAX_NIVEL,
-                int(jogo.chance_preto_atual * 100 + 0.5),
-                jogo.fator_velocidade):
-                size 21
-                color "#EBC784"
-
+    # Detailed statistics are displayed only in the final result.
     frame:
         xpos 1570
         ypos 28
@@ -577,9 +539,29 @@ screen minigame_treinamento_md(jogo):
                     xalign 0.5
                     size 48
                     color "#8DF0AD"
-                text "Desempenho final: {}/100".format(jogo.pontos):
+                $ pessoa_resultado = subsolo_buscar_personagem_md(getattr(jogo, "personagem_id_md", None))
+                text nome_treino.upper():
+                    xalign 0.5
+                    size 28
+                    color "#EBC784"
+                if pessoa_resultado is not None:
+                    text __("Personagem: {}").format(pessoa_resultado["nome"]):
+                        xalign 0.5
+                        size 23
+                        color "#EBC784"
+                text reputacao_texto_md("Desempenho final: {}/100", "Final performance: {}/100").format(jogo.pontos):
                     xalign 0.5
                     size 29
+                bar:
+                    value StaticValue(jogo.pontos, 100)
+                    xysize (675, 22)
+                    xalign 0.5
+                    left_bar Solid("#55B779")
+                    right_bar Solid("#5A303A")
+                text reputacao_texto_md("Dificuldade final: {}/{} | Pretos: {}% | Velocidade: {:.2f}x", "Final difficulty: {}/{} | Black: {}% | Speed: {:.2f}x").format(jogo.nivel, CTMD_MAX_NIVEL, int(jogo.chance_preto_atual * 100 + 0.5), jogo.fator_velocidade):
+                    xalign 0.5
+                    size 21
+                    color "#EBC784"
                 text "Obediencia: {} -> {} (+{})".format(
                     jogo.obediencia_antes_md,
                     jogo.obediencia_depois_md,
