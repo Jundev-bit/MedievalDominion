@@ -190,7 +190,7 @@ screen menu_navegacao_mansao():
 
     elif comodo_atual == "sala_torturar":
 
-        use barra_acao_master("Treinamentos", "painel_treinamentos_md", 0)
+        use barra_acao_master(reputacao_texto_md("Treinamentos", "Training"), "painel_personagens_subsolo_md", 0)
 
         use barra_navegacao("Voltar ao Subsolo", "subsolo", 1)
 
