@@ -75,6 +75,8 @@ init python:
         renpy.retain_after_load()
         if dados["preco"] > 0 and not gastar_ouro(dados["preco"], "Professional lesson: {} | {}".format(dados["en"], pessoa["nome"]), dia=dia_atual):
             return False
+        if dados["preco"] > 0:
+            renpy.notify(reputacao_texto_md("Aula registrada no relatório financeiro: {} ouro.", "Lesson recorded in the financial report: {} gold.").format(formatar_ouro(dados["preco"])))
         md_formacao_migrar_md(pessoa)
         pessoa["md_aula_profissional"] = {"habilidade": chave, "fim": dia_atual + 1}
         renpy.hide_screen("md_formacao_profissional_painel")

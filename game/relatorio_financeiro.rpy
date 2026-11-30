@@ -128,6 +128,10 @@ init python:
             nomes = {"Maid": "Serviço doméstico", "Elegance": "Elegância", "Etiquette": "Etiqueta", "Dance": "Dança", "Singer": "Canto"}
             titulo = reputacao_texto_md("Aula: " + nomes.get(tipo, tipo), "Lesson: " + tipo)
             return titulo + (" | " + nome if separador else "")
+        prefixo_alimentacao = "Household Upkeep: "
+        if isinstance(origem, str) and origem.startswith(prefixo_alimentacao):
+            nome = origem[len(prefixo_alimentacao):]
+            return reputacao_texto_md("Alimentação: ", "Meals: ") + nome
         return __(origem)
 
 
@@ -227,6 +231,12 @@ screen md_financas_conteudo_resumo_md(dia_relatorio):
                 text reputacao_texto_md("Alimentação: {} ouro/dia", "Household upkeep: {} gold/day").format(formatar_ouro(mansao_custo_alimentacao_md())):
                     size 23
                     color "#F4D9A0"
+                text reputacao_texto_md("{} pessoas | {} ouro por pessoa", "{} people | {} gold per person").format(len(md_moradores_ids_md()) + len(subsolo_personagens_disponiveis_md()), formatar_ouro(md_alimentacao_por_morador_md())):
+                    size 21
+                    color "#D9C7AD"
+                text reputacao_texto_md("Aulas pagas: consulte o dia da contratação.", "Paid lessons: see the booking date."):
+                    size 20
+                    color "#D9C7AD"
                 if negocio_ativo_md("bebidas"):
                     text reputacao_texto_md("TRABALHADORES", "WORKERS"):
                         size 27

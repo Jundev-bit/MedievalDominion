@@ -2773,7 +2773,7 @@ init python:
         s.destilaria_pedidos_ingredientes_md[:] = pendentes
 
     def mansao_custo_alimentacao_md():
-        return md_alimentacao_por_morador_md() * len(md_moradores_ids_md())
+        return md_alimentacao_por_morador_md() * (len(md_moradores_ids_md()) + len(subsolo_personagens_disponiveis_md()))
 
     def mansao_processar_alimentacao_md(dia):
         s = renpy.store
@@ -2788,6 +2788,14 @@ init python:
             else:
                 md_morador_perder_afinidade_md(npc)
                 renpy.notify(reputacao_texto_md("{}: alimentação não paga, afinidade -10.", "{}: unpaid meals, affinity -10.").format(md_morador_nome_md(npc)))
+
+        # Record individual meal expenses for everyone housed in the manor.
+        # Do not deduct gold twice or impose additional relationship penalties.
+        for pessoa in subsolo_personagens_disponiveis_md():
+            if s.ouro >= custo:
+                gastar_ouro(custo, "Household Upkeep: " + pessoa["nome"], dia=dia)
+            else:
+                renpy.notify(reputacao_texto_md("{}: alimentação não paga por falta de ouro.", "{}: meal expense unpaid due to insufficient gold.").format(pessoa["nome"]))
 
 
     def destilaria_processar_dias_md(dia_anterior, novo_dia):
