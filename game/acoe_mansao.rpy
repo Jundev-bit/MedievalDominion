@@ -29,6 +29,8 @@ init python:
         # Preserva o comodo e o horario ao salvar e carregar.
         renpy.retain_after_load()
 
+        if renpy.store.comodo_atual == "master_room":
+            renpy.store.md_visitante_master_md = None
         renpy.store.comodo_atual = destino
 
         avancar_tempo(10)
@@ -177,48 +179,55 @@ screen painel_dormir_master():
 # ==========================================
 
 screen painel_chamar_npc_master():
-
     modal True
     zorder 200
-
     add Solid("#000000BB")
 
-    frame:
-        xalign 0.5
-        yalign 0.5
-
-        xsize 760
-
-        background Solid("#251018F5")
-
-        padding (45, 35)
-
-        vbox:
-            spacing 25
-
-            text "CHAMAR PERSONAGEM":
-                size 42
-                bold True
-                color "#F4D9A0"
-                xalign 0.5
-
-            text "Quem deseja chamar aos seus aposentos?":
-                size 25
-                color "#FFFFFF"
-                xalign 0.5
-
-            textbutton "Chamar Silas":
-                xalign 0.5
-                text_size 30
-
-                action [
-                    Hide("painel_chamar_npc_master"),
-                    Show("conversa_silas", em_master=True)
-                ]
-
-            textbutton "Cancelar":
-                xalign 0.5
-                text_size 28
-                action Hide("painel_chamar_npc_master")
-
+    if comodo_atual != "master_room":
+        timer 0.01 action Hide("painel_chamar_npc_master")
+    else:
+        frame:
+            align (0.5, 0.5)
+            xsize 900
+            background Solid("#251018F5")
+            padding (40, 30)
+            vbox:
+                spacing 18
+                text reputacao_texto_md("CHAMAR MORADOR", "INVITE RESIDENT"):
+                    size 38
+                    bold True
+                    color "#F4D9A0"
+                    xalign 0.5
+                text reputacao_texto_md("Quem deseja convidar aos seus aposentos?", "Who would you like to invite to your room?"):
+                    size 25
+                    xalign 0.5
+                viewport:
+                    xsize 820
+                    ysize 480
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 12
+                        for npc in md_moradores_ids_md():
+                            $ disponivel = npc == "silas" or md_morador_em_casa_md(npc)
+                            frame:
+                                xfill True
+                                padding (16, 10)
+                                background Solid("#3B2933")
+                                vbox:
+                                    spacing 4
+                                    textbutton reputacao_texto_md("Convidar {}", "Invite {}").format(md_morador_nome_md(npc)):
+                                        text_size 28
+                                        sensitive disponivel
+                                        action Function(md_morador_chamar_master_md, npc)
+                                    if not disponivel:
+                                        text reputacao_texto_md("Na cidade — retorna às 19:10.", "In town — returns at 19:10.") size 21 color "#D8BFA0"
+                                    else:
+                                        text reputacao_texto_md("Disponível", "Available") size 21 color "#92D28C"
+                textbutton reputacao_texto_md("Cancelar", "Cancel"):
+                    xalign 0.5
+                    text_size 28
+                    action Hide("painel_chamar_npc_master")
     key "K_ESCAPE" action Hide("painel_chamar_npc_master")
+    key "game_menu" action Hide("painel_chamar_npc_master")

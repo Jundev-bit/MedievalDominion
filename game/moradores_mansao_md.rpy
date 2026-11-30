@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Voluntary residence for Highbridge NPCs. Existing jobs and relationships stay intact.
 default md_moradores_recrutados_md = []
+default md_visitante_master_md = None
 
 init python:
     MD_MORADORES_CORACOES_MD = 3
@@ -45,8 +46,37 @@ init python:
     def md_morador_em_casa_md(npc):
         return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
 
+    def md_morador_visitante_master_md():
+        npc = md_visitante_master_md
+        if comodo_atual == "master_room" and npc and md_morador_em_casa_md(npc):
+            return npc
+        return None
+
     def md_morador_no_quarto_md(npc):
-        return comodo_atual == "hospedes" and quarto_hospede_atual_md == npc and md_morador_em_casa_md(npc)
+        return ((comodo_atual == "hospedes" and quarto_hospede_atual_md == npc and md_morador_em_casa_md(npc))
+                or (npc is not None and md_morador_visitante_master_md() == npc))
+
+    def md_morador_chamar_master_md(npc):
+        if comodo_atual != "master_room" or npc not in md_moradores_ids_md():
+            return False
+        if npc == "silas":
+            renpy.store.md_visitante_master_md = None
+            renpy.hide_screen("painel_chamar_npc_master")
+            renpy.show_screen("conversa_silas", em_master=True)
+        else:
+            if not md_morador_em_casa_md(npc):
+                renpy.notify(reputacao_texto_md("O morador está na cidade.", "The resident is in town."))
+                return False
+            renpy.store.md_visitante_master_md = npc
+            renpy.hide_screen("painel_chamar_npc_master")
+            renpy.show_screen("md_conversa_morador_md", npc=npc, em_master=True)
+        renpy.restart_interaction()
+        return True
+
+    def md_morador_encerrar_visita_md(npc):
+        if md_visitante_master_md == npc:
+            renpy.store.md_visitante_master_md = None
+
 
     def md_morador_sprite_md(npc):
         # Prefer dedicated transparent art, then existing portrait.
@@ -201,9 +231,12 @@ screen md_botao_convite_morador_md(npc):
                 size 24
                 color "#92D28C"
 
-screen md_conversa_morador_md(npc):
+screen md_conversa_morador_md(npc, em_master=False):
     modal True
     zorder 240
+    if em_master:
+        on "hide" action Function(md_morador_encerrar_visita_md, npc)
+        on "replaced" action Function(md_morador_encerrar_visita_md, npc)
     if md_morador_no_quarto_md(npc):
         add Solid("#00000055")
         frame:
@@ -215,7 +248,10 @@ screen md_conversa_morador_md(npc):
             vbox:
                 spacing 18
                 text md_morador_nome_md(npc) size 36 color "#E9C477"
-                text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
+                if em_master:
+                    text reputacao_texto_md("Obrigada pelo convite. Podemos conversar um pouco.", "Thank you for inviting me. We can talk for a while.") size 26
+                else:
+                    text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
                 text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
                 hbox:
                     spacing 22
@@ -234,10 +270,10 @@ screen md_conversa_morador_md(npc):
                     use md_botao_acoes_npc_md(npc)
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
-                        action Hide("md_conversa_morador_md")
+                        action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     else:
-        timer 0.01 action Hide("md_conversa_morador_md")
-    key "K_ESCAPE" action Hide("md_conversa_morador_md")
+        timer 0.01 action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
+    key "K_ESCAPE" action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
 
 screen md_presentes_morador_md(npc):
     modal True

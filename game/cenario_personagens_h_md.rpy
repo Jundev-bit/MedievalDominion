@@ -67,6 +67,16 @@ screen cenario_personagens_h_md(comodo=None):
                     background Solid("#C6A05C")
                     add Transform(imagem_morador, xysize=(mw - 12, mh - 12), fit="contain") align (0.5, 0.5)
 
+    # Temporary guest in the master room; render separately from the UI.
+    if local_cenario == "master_room":
+        $ visitante = md_morador_visitante_master_md()
+        if visitante:
+            $ imagem_visitante = md_morador_sprite_md(visitante)
+            if imagem_visitante:
+                add Transform(imagem_visitante, xysize=(550, 800), fit="contain"):
+                    xpos 100
+                    ypos 270
+
     # A rotina da mansao ja decide onde cada personagem aparece.
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():
 
