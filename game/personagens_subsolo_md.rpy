@@ -141,6 +141,7 @@ init python:
             pessoa.setdefault("treinos_concluidos", 0)
             pessoa.setdefault("treinos_falhos", 0)
             pessoa.setdefault("habilidades", {"chicote": 0})
+            md_formacao_migrar_md(pessoa)
 
         # Retira somente o placeholder nao utilizado de versoes antigas.
         personagens[:] = [
