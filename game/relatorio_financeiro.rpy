@@ -119,6 +119,18 @@ screen painel_relatorio_financeiro_md(aba_inicial="financas"):
     key "game_menu" action Hide("painel_relatorio_financeiro_md")
 
 
+init python:
+    def md_financas_origem_texto_md(origem):
+        # Localize both historical and new education expense labels.
+        prefixo = "Professional lesson: "
+        if isinstance(origem, str) and origem.startswith(prefixo):
+            tipo, separador, nome = origem[len(prefixo):].partition(" | ")
+            nomes = {"Maid": "Serviço doméstico", "Elegance": "Elegância", "Etiquette": "Etiqueta", "Dance": "Dança", "Singer": "Canto"}
+            titulo = reputacao_texto_md("Aula: " + nomes.get(tipo, tipo), "Lesson: " + tipo)
+            return titulo + (" | " + nome if separador else "")
+        return __(origem)
+
+
 screen md_financas_conteudo_resumo_md(dia_relatorio):
     $ ganhos, gastos, resultado = resumo_financeiro_md(dia_relatorio)
     $ movimentos = historico_financeiro_md.get(dia_relatorio, ())
@@ -193,7 +205,7 @@ screen md_financas_conteudo_resumo_md(dia_relatorio):
                                     padding (15, 8)
                                     background Solid("#391C26")
                                     fixed:
-                                        text __(origem):
+                                        text md_financas_origem_texto_md(origem):
                                             xpos 0
                                             yalign 0.5
                                             xmaximum 570

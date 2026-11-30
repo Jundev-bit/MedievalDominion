@@ -73,7 +73,7 @@ init python:
             return False
         dados = MD_FORMACAO_CATALOGO_MD[chave]
         renpy.retain_after_load()
-        if dados["preco"] > 0 and not gastar_ouro(dados["preco"], "Professional lesson: " + dados["en"]):
+        if dados["preco"] > 0 and not gastar_ouro(dados["preco"], "Professional lesson: {} | {}".format(dados["en"], pessoa["nome"]), dia=dia_atual):
             return False
         md_formacao_migrar_md(pessoa)
         pessoa["md_aula_profissional"] = {"habilidade": chave, "fim": dia_atual + 1}
