@@ -17,6 +17,8 @@ label after_load:
     hide screen md_convite_morador_md
     hide screen md_confirmar_saida_morador_md
     hide screen md_conversa_morador_md
+    hide screen md_presentes_morador_md
+    $ md_morador_migrar_md()
 
     # FECHAR MENU DE MISSOES
     hide screen quest_log_mc

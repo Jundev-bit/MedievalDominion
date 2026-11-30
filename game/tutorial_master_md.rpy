@@ -87,8 +87,8 @@ init python:
                 "Each resident costs 50, 45 or 40 gold per day depending on kitchen level. If food cannot be paid for, the NPC loses up to 10 affinity points."
             ],
             [
-                "Convide NPCs de Highbridge com 3 corações e 60 de confiança. Os aposentos têm 1, 3 ou 5 vagas, incluindo Silas. Os novos moradores trabalham na cidade e ficam nos quartos das 19:10 às 08:00.",
-                "Invite Highbridge NPCs with 3 hearts and 60 trust. Guest rooms have 1, 3 or 5 slots, including Silas. New residents keep their activities in town and stay in their rooms from 19:10 until 08:00."
+                "Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança. Os aposentos têm 1, 3 ou 5 vagas, incluindo Silas. Os novos moradores trabalham na cidade e ficam nos quartos das 19:10 às 08:00.",
+                "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust. Guest rooms have 1, 3 or 5 slots, including Silas. New residents keep their activities in town and stay in their rooms from 19:10 until 08:00."
             ],
             [
                 "O salário dos trabalhadores só entra em vigor após desbloquear a destilaria. Separe dinheiro para os gastos antes de avançar o dia.",

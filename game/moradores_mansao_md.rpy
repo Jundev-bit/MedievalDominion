@@ -6,39 +6,90 @@ init python:
     MD_MORADORES_CORACOES_MD = 3
     MD_MORADORES_CONFIANCA_MD = 60
 
+    MD_MORADORES_MERCADO_MD = {
+        "mira": ("loja_mercadorias", "loja_mercadoria"),
+        "lyra": ("loja_pocoes",),
+        "freya": ("ferreiro_cidade",),
+    }
+    MD_MORADORES_RETRATOS_MD = {
+        "laura": "images/npcs/Laura.jfif",
+        "sasha": "images/npcs/Sasha.jfif",
+        "thokash": "images/npcs/Thokash.jfif",
+        "valeria": "images/npcs/Valeria.jpg",
+        "mira": "images/npcs/mira_normal.jpg",
+        "lyra": "images/npcs/lyra_normal.jpg",
+        "freya": "images/npcs/freya_normal.jpg",
+    }
+    MD_MORADOR_POSICAO_MD = (1090, 300, 440, 750)
+
+    def md_morador_elegivel_md(npc):
+        return npc in MD_MORADORES_MERCADO_MD or MD_HIGHBRIDGE_NPCS.get(npc, {}).get("local") in ("taverna", "coliseu")
+
     def md_moradores_ids_md():
-        return tuple(dict.fromkeys(tuple(MORADORAS_QUARTOS_MD) + tuple(npc for npc in md_moradores_recrutados_md if npc in MD_HIGHBRIDGE_NPCS)))
+        return tuple(dict.fromkeys(tuple(MORADORAS_QUARTOS_MD) + tuple(npc for npc in md_moradores_recrutados_md if md_morador_elegivel_md(npc))))
 
     def md_morador_nome_md(npc):
         if npc == "silas":
             return "Silas Kaede"
+        if npc in MD_MORADORES_MERCADO_MD:
+            return npc.capitalize()
         return __(MD_HIGHBRIDGE_NPCS.get(npc, {}).get("nome", npc))
 
+    def md_morador_stat_md(npc, stat):
+        s = renpy.store
+        if npc in MD_HIGHBRIDGE_NPCS:
+            tabela = {"coracoes": s.md_highbridge_coracoes, "afinidade": s.md_highbridge_afinidade, "confianca": s.md_highbridge_confianca, "conhecida": s.md_highbridge_conhecidas}[stat]
+            return tabela.get(npc, 0)
+        return getattr(s, npc + "_" + stat, 0)
+
     def md_morador_em_casa_md(npc):
-        return npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
+        return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
 
     def md_morador_no_quarto_md(npc):
         return comodo_atual == "hospedes" and quarto_hospede_atual_md == npc and md_morador_em_casa_md(npc)
 
+    def md_morador_sprite_md(npc):
+        # Prefer dedicated transparent art, then existing portrait.
+        for caminho in ("images/npcs/{}/quarto.png".format(npc), "images/npcs/{}_fullbody.png".format(npc), "images/npcs/{}_normal.png".format(npc)):
+            if renpy.loadable(caminho):
+                return caminho
+        retrato = MD_MORADORES_RETRATOS_MD.get(npc)
+        return retrato if retrato and renpy.loadable(retrato) else None
+
+    def md_morador_migrar_md():
+        s = renpy.store
+        validos = list(dict.fromkeys(npc for npc in s.md_moradores_recrutados_md if md_morador_elegivel_md(npc)))
+        if validos != s.md_moradores_recrutados_md:
+            renpy.retain_after_load()
+            s.md_moradores_recrutados_md[:] = validos
+        if s.quarto_hospede_atual_md not in md_moradores_ids_md():
+            s.quarto_hospede_atual_md = "silas"
+
     def md_morador_convite_motivo_md(npc):
-        if npc not in MD_HIGHBRIDGE_NPCS:
+        if not md_morador_elegivel_md(npc):
             return reputacao_texto_md("Personagem indisponível.", "Character unavailable.")
         if npc in md_moradores_ids_md():
             return reputacao_texto_md("Já mora na mansão.", "Already lives at the manor.")
-        if not md_highbridge_conhecidas.get(npc, False):
+        if not md_morador_stat_md(npc, "conhecida"):
             return reputacao_texto_md("Conheça o personagem primeiro.", "Meet the character first.")
         if md_hospedes_vagas_md() <= 0:
             return reputacao_texto_md("Sem vagas. Reforme o quarto de hóspedes.", "No free slots. Renovate the guest rooms.")
-        if md_highbridge_coracoes.get(npc, 0) < MD_MORADORES_CORACOES_MD or md_highbridge_confianca.get(npc, 0) < MD_MORADORES_CONFIANCA_MD:
+        if md_morador_stat_md(npc, "coracoes") < MD_MORADORES_CORACOES_MD or md_morador_stat_md(npc, "confianca") < MD_MORADORES_CONFIANCA_MD:
             return reputacao_texto_md("Exige 3 corações e 60 de confiança.", "Requires 3 hearts and 60 trust.")
         return ""
+
+    def md_morador_convite_contexto_md(npc):
+        if npc in MD_MORADORES_MERCADO_MD:
+            tela = "md_mira_loja_menu_global" if npc == "mira" else "md_loja_especializada_menu"
+            return comodo_atual in MD_MORADORES_MERCADO_MD[npc] and bool(renpy.get_screen(tela))
+        return npc in MD_HIGHBRIDGE_NPCS and comodo_atual == MD_HIGHBRIDGE_NPCS[npc]["local"] and bool(renpy.get_screen("md_highbridge_conversa"))
 
     def md_morador_convidar_md(npc):
         motivo = md_morador_convite_motivo_md(npc)
         if motivo:
             renpy.notify(motivo)
             return False
-        if comodo_atual != MD_HIGHBRIDGE_NPCS[npc]["local"] or not renpy.get_screen("md_highbridge_conversa"):
+        if not md_morador_convite_contexto_md(npc):
             return False
         renpy.retain_after_load()
         md_moradores_recrutados_md.append(npc)
@@ -48,14 +99,30 @@ init python:
         return True
 
     def md_morador_perder_afinidade_md(npc):
+        s = renpy.store
+        total = max(0, min(500, 100 * md_morador_stat_md(npc, "coracoes") + md_morador_stat_md(npc, "afinidade")) - 10)
+        c, a = divmod(total, 100)
         if npc in MD_HIGHBRIDGE_NPCS:
-            total = max(0, min(500, 100 * md_highbridge_coracoes.get(npc, 0) + md_highbridge_afinidade.get(npc, 0)) - 10)
-            md_highbridge_coracoes[npc], md_highbridge_afinidade[npc] = divmod(total, 100)
+            s.md_highbridge_coracoes[npc], s.md_highbridge_afinidade[npc] = c, a
+        elif npc == "silas" or npc in MD_MORADORES_MERCADO_MD:
+            setattr(s, npc + "_coracoes", c)
+            setattr(s, npc + "_afinidade", a)
+
+    def md_morador_interacao_disponivel_md(npc, tipo):
+        if not md_morador_no_quarto_md(npc):
+            return False
+        tabela = md_highbridge_interacoes if npc in MD_HIGHBRIDGE_NPCS else romance_interacoes_diarias
+        return tabela.get((npc, tipo), -1) != dia_atual
+
+    def md_morador_social_md(npc, tipo, item_id=None):
+        if not md_morador_interacao_disponivel_md(npc, tipo):
             return
-        if npc == "silas":
-            s = renpy.store
-            total = max(0, min(500, 100 * s.silas_coracoes + s.silas_afinidade) - 10)
-            s.silas_coracoes, s.silas_afinidade = divmod(total, 100)
+        if npc in MD_HIGHBRIDGE_NPCS:
+            md_highbridge_social(npc, tipo, item_id)
+        elif npc == "mira":
+            mira_interacao_loja_md(tipo, item_id)
+        elif npc in MD_MORADORES_MERCADO_MD:
+            md_loja_social_interagir(npc, tipo, item_id)
 
     def md_morador_sair_md(npc):
         if npc not in md_moradores_recrutados_md or comodo_atual != "corredor_superior":
@@ -82,7 +149,7 @@ screen md_convite_morador_md(npc):
             spacing 20
             text reputacao_texto_md("CONVIDAR PARA MORAR", "INVITE TO LIVE AT THE MANOR") size 36 color "#E9C477"
             text md_morador_nome_md(npc) size 30 color "#FFF0D0"
-            text reputacao_texto_md("Corações: {}/5 | Confiança: {}/100", "Hearts: {}/5 | Trust: {}/100").format(md_highbridge_coracoes.get(npc, 0), md_highbridge_confianca.get(npc, 0)) size 25
+            text reputacao_texto_md("Corações: {}/5 | Confiança: {}/100", "Hearts: {}/5 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "confianca")) size 25
             text reputacao_texto_md("Vagas livres: {} | Alimentação adicional: {} ouro/dia", "Free slots: {} | Additional food: {} gold/day").format(md_hospedes_vagas_md(), md_alimentacao_por_morador_md()) size 23
             text reputacao_texto_md("O convite é voluntário. O personagem mantém suas atividades na cidade e retorna aos aposentos às 19:10.", "The invitation is voluntary. The character keeps their activities in town and returns to their room at 19:10.") size 23 xmaximum 820
             $ motivo = md_morador_convite_motivo_md(npc)
@@ -116,40 +183,109 @@ screen md_confirmar_saida_morador_md(npc):
                 action Hide("md_confirmar_saida_morador_md")
     key "K_ESCAPE" action Hide("md_confirmar_saida_morador_md")
 
+screen md_botao_convite_morador_md(npc):
+    if md_morador_elegivel_md(npc):
+        if npc not in md_moradores_ids_md():
+            textbutton reputacao_texto_md("Convidar para morar", "Invite to live at the manor"):
+                xpos 1370
+                ypos 613
+                xsize 450
+                text_size 25
+                background Solid("#48202B")
+                hover_background Solid("#713344")
+                action Show("md_convite_morador_md", npc=npc)
+        else:
+            text reputacao_texto_md("Morador da mansão", "Manor resident"):
+                xpos 1370
+                ypos 630
+                size 24
+                color "#92D28C"
+
 screen md_conversa_morador_md(npc):
     modal True
     zorder 240
     if md_morador_no_quarto_md(npc):
-        add Solid("#00000088")
+        add Solid("#00000055")
         frame:
-            align (0.5, 0.5)
-            xsize 1040
-            padding (40, 32)
-            background Solid("#251018F5")
+            xpos 650
+            ypos 690
+            xsize 1170
+            padding (30, 24)
+            background Solid("#251018EE")
             vbox:
                 spacing 18
-                text md_morador_nome_md(npc) size 38 color "#E9C477"
+                text md_morador_nome_md(npc) size 36 color "#E9C477"
                 text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
-                text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_highbridge_coracoes.get(npc, 0), md_highbridge_afinidade.get(npc, 0), md_highbridge_confianca.get(npc, 0)) size 23
-                textbutton reputacao_texto_md("Conversar", "Talk"):
-                    sensitive md_highbridge_interacoes.get((npc, "conversar")) != dia_atual
-                    action Function(md_highbridge_social, npc, "conversar")
-                textbutton reputacao_texto_md("Sair", "Leave"):
-                    action Hide("md_conversa_morador_md")
+                text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
+                hbox:
+                    spacing 22
+                    textbutton reputacao_texto_md("Conversar", "Talk"):
+                        text_size 24
+                        sensitive md_morador_interacao_disponivel_md(npc, "conversar")
+                        action Function(md_morador_social_md, npc, "conversar")
+                    textbutton reputacao_texto_md("Flertar", "Flirt"):
+                        text_size 24
+                        sensitive md_morador_interacao_disponivel_md(npc, "flertar")
+                        action Function(md_morador_social_md, npc, "flertar")
+                    textbutton reputacao_texto_md("Presentear", "Gift"):
+                        text_size 24
+                        sensitive md_morador_interacao_disponivel_md(npc, "presentear")
+                        action Show("md_presentes_morador_md", npc=npc)
+                    use md_botao_acoes_npc_md(npc)
+                    textbutton reputacao_texto_md("Sair", "Leave"):
+                        text_size 24
+                        action Hide("md_conversa_morador_md")
     else:
         timer 0.01 action Hide("md_conversa_morador_md")
     key "K_ESCAPE" action Hide("md_conversa_morador_md")
 
+screen md_presentes_morador_md(npc):
+    modal True
+    zorder 270
+    if md_morador_no_quarto_md(npc):
+        add Solid("#000000BB")
+        frame:
+            align (0.5, 0.5)
+            xsize 760
+            padding (35, 30)
+            background Solid("#251018F5")
+            vbox:
+                spacing 18
+                text reputacao_texto_md("Presentear {}", "Give a gift to {}").format(md_morador_nome_md(npc)) size 32 color "#E9C477"
+                for item_id in ("rosa", "chocolate", "buque_flores"):
+                    if item_id in ITENS_INVENTARIO:
+                        textbutton "{} ({})".format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
+                            sensitive inventario_quantidades.get(item_id, 0) > 0 and md_morador_interacao_disponivel_md(npc, "presentear")
+                            action [Function(md_morador_social_md, npc, "presentear", item_id), Hide("md_presentes_morador_md")]
+                textbutton reputacao_texto_md("Voltar", "Back"):
+                    action Hide("md_presentes_morador_md")
+    else:
+        timer 0.01 action Hide("md_presentes_morador_md")
+    key "K_ESCAPE" action Hide("md_presentes_morador_md")
+
 screen md_morador_quarto_hotspot_md():
-    if comodo_atual == "hospedes" and quarto_hospede_atual_md in md_moradores_recrutados_md:
+    if comodo_atual == "hospedes" and quarto_hospede_atual_md in md_moradores_ids_md() and quarto_hospede_atual_md != "silas":
         $ npc = quarto_hospede_atual_md
         if md_morador_no_quarto_md(npc):
-            textbutton reputacao_texto_md("Conversar com {}", "Talk to {}").format(md_morador_nome_md(npc)):
-                xpos 760
-                ypos 710
-                xsize 400
-                text_size 28
-                action Show("md_conversa_morador_md", npc=npc)
+            $ sx, sy, sw, sh = MD_MORADOR_POSICAO_MD
+            if md_morador_sprite_md(npc):
+                button:
+                    xpos sx
+                    ypos sy
+                    xysize (sw, sh)
+                    background None
+                    hover_background None
+                    action Show("md_conversa_morador_md", npc=npc)
+                    tooltip reputacao_texto_md("Conversar com {}", "Talk to {}").format(md_morador_nome_md(npc))
+            else:
+                textbutton reputacao_texto_md("Conversar com {}", "Talk to {}").format(md_morador_nome_md(npc)):
+                    xpos 1090
+                    ypos 710
+                    xsize 440
+                    text_size 28
+                    background Solid("#48202B")
+                    hover_background Solid("#713344")
+                    action Show("md_conversa_morador_md", npc=npc)
         else:
             text reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc)):
                 xalign 0.5

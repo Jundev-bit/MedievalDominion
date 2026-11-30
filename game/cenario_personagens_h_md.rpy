@@ -51,6 +51,22 @@ screen cenario_personagens_h_md(comodo=None):
                     xpos sx
                     ypos sy
 
+    # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
+    if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
+        $ imagem_morador = md_morador_sprite_md(quarto_hospede_atual_md)
+        if imagem_morador:
+            $ mx, my, mw, mh = MD_MORADOR_POSICAO_MD
+            if imagem_morador.lower().endswith(".png"):
+                add Transform(imagem_morador, xysize=(mw, mh), fit="contain") xpos mx ypos my
+            else:
+                frame:
+                    xpos mx
+                    ypos my
+                    xysize (mw, mh)
+                    padding (6, 6)
+                    background Solid("#C6A05C")
+                    add Transform(imagem_morador, xysize=(mw - 12, mh - 12), fit="contain") align (0.5, 0.5)
+
     # A rotina da mansao ja decide onde cada personagem aparece.
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():
 

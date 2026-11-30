@@ -233,21 +233,7 @@ screen md_highbridge_conversa(npc):
             ypos 250
             zoom 2.0
 
-    if npc not in md_moradores_ids_md():
-        textbutton reputacao_texto_md("Convidar para morar", "Invite to live at the manor"):
-            xpos 1370
-            ypos 613
-            xsize 450
-            text_size 25
-            background Solid("#48202B")
-            hover_background Solid("#713344")
-            action Show("md_convite_morador_md", npc=npc)
-    else:
-        text reputacao_texto_md("Morador da mansão", "Manor resident"):
-            xpos 1370
-            ypos 630
-            size 24
-            color "#92D28C"
+    use md_botao_convite_morador_md(npc)
 
     frame:
         xpos 650

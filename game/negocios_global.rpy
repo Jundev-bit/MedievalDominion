@@ -3002,7 +3002,7 @@ init python:
 
         ganho = 0
         if tipo == "conversar":
-            ganho = 2
+            ganho = md_bonus_conversa_salao_md("mira", 2) if md_morador_no_quarto_md("mira") else 2
             s.mira_confianca = min(100, s.mira_confianca + 1)
             mensagem = md_eventos_fala_md("mira", "conversar")
         elif tipo == "flertar":
@@ -3043,15 +3043,16 @@ init python:
 screen md_mira_loja_personagem_global():
     # Sem sprite extra: o retrato aparece apenas na conversa.
     zorder 30
-    button:
-        xpos 1040
-        ypos 220
-        xsize 550
-        ysize 730
-        background None
-        hover_background None
-        action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
-        tooltip "Conversar com Mira"
+    if not md_morador_em_casa_md("mira"):
+        button:
+            xpos 1040
+            ypos 220
+            xsize 550
+            ysize 730
+            background None
+            hover_background None
+            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+            tooltip "Conversar com Mira"
 
 
 screen md_mira_loja_menu_global():
@@ -3068,6 +3069,8 @@ screen md_mira_loja_menu_global():
             xpos -180
             ypos 300
             zoom 2.0
+
+    use md_botao_convite_morador_md("mira")
 
     frame:
         xpos 650
@@ -3290,7 +3293,7 @@ init python:
                 fala = "Nao foi possivel entregar o presente."
         if fala is None:
             premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
-            ganho = 2 if tipo == "conversar" else (5 if tipo == "flertar" else premio.get("afinidade", 0))
+            ganho = (md_bonus_conversa_salao_md(loja, 2) if md_morador_no_quarto_md(loja) else 2) if tipo == "conversar" else (5 if tipo == "flertar" else premio.get("afinidade", 0))
             renpy.retain_after_load()
             setattr(s, loja + "_conhecida", True)
             setattr(s, loja + "_afinidade", min(100, getattr(s, loja + "_afinidade") + ganho))
@@ -3378,19 +3381,20 @@ default md_loja_conversa_ativa = False
 
 screen md_loja_npc_especializada(loja):
     zorder 30
-    button:
-        xpos 1040
-        ypos 220
-        xsize 550
-        ysize 730
-        background None
-        hover_background None
-        action [
-            SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
-            SetVariable("md_loja_conversa_ativa", True),
-            Show("md_loja_especializada_menu", loja=loja)
-        ]
-        tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
+    if not md_morador_em_casa_md(loja):
+        button:
+            xpos 1040
+            ypos 220
+            xsize 550
+            ysize 730
+            background None
+            hover_background None
+            action [
+                SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
+                SetVariable("md_loja_conversa_ativa", True),
+                Show("md_loja_especializada_menu", loja=loja)
+            ]
+            tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
 
 
 screen md_loja_especializada_menu(loja):
@@ -3406,6 +3410,8 @@ screen md_loja_especializada_menu(loja):
             xpos -180
             ypos 300
             zoom 2.0
+
+    use md_botao_convite_morador_md(loja)
 
     frame:
         xpos 650

@@ -78,7 +78,7 @@ screen painel_quartos_hospedes_md():
                             text_size 20
                             action Show("md_confirmar_saida_morador_md", npc=npc_id)
 
-            text reputacao_texto_md("Convide personagens na cidade com 3 corações e 60 de confiança.", "Invite characters in town with 3 hearts and 60 trust."):
+            text reputacao_texto_md("Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança.", "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust."):
                 size 20
                 xmaximum 700
                 color "#E9C477"

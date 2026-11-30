@@ -47,6 +47,8 @@ init 5 python:
         if not md_acoes_npc_elegivel_md(npc):
             return False
         s = renpy.store
+        if md_morador_no_quarto_md(npc) and renpy.get_screen("md_conversa_morador_md"):
+            return True
         if npc == "silas":
             return s.comodo_atual == "master_room" and bool(renpy.get_screen("conversa_silas"))
         if npc == "kaela":
