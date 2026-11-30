@@ -40,7 +40,8 @@ init python:
         proximo = min(3, nivel + 1)
         atual = md_bonus_reforma_texto_md(comodo, nivel)
         if nivel == 1:
-            bases = {"armazem": ("250 unidades por material", "250 units per material"),
+            bases = {"salao": ("+2 afinidade por conversa na mansão (total)", "+2 affinity per manor conversation (total)"),
+                     "armazem": ("250 unidades por material", "250 units per material"),
                     "master_room": ("Sono recupera 50% de HP e mana", "Sleep restores 50% HP and mana"),
                     "hospedes": ("1 vaga de morador", "1 resident slot")}
             if comodo in bases:

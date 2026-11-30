@@ -11,18 +11,15 @@ init python:
         return (0, 0, nivel2, nivel3)[md_bonus_reforma_nivel_md(comodo)]
 
     def md_bonus_conversa_salao_md(npc, pontos):
-        # Integer affinity system: carry fractional bonuses between valid talks.
-        if renpy.store.comodo_atual != "salao" or pontos <= 0:
+        # The hall renovation grants a fixed bonus to normal conversations
+        # anywhere in the manor, not to flirting, gifts or quest rewards.
+        # Retain the existing API for compatibility with older game code.
+        if pontos <= 0:
             return pontos
-        percentual = md_bonus_reforma_percentual_md("salao", 10, 20)
-        if not percentual:
+        comodo = normalizar_comodo_reforma(renpy.store.comodo_atual)
+        if comodo not in CENARIOS_REFORMA and comodo != "subsolo":
             return pontos
-        s = renpy.store
-        total = int(pontos) * percentual + s.md_bonus_afinidade_fracao_md.get(npc, 0)
-        extra, resto = divmod(total, 100)
-        renpy.retain_after_load()
-        s.md_bonus_afinidade_fracao_md[npc] = resto
-        return pontos + extra
+        return int(pontos) + md_bonus_reforma_nivel_md("salao") - 1
 
     def md_reforma_custo_md(nivel):
         desconto = md_bonus_reforma_percentual_md("escritorio", 5, 10)
@@ -78,7 +75,7 @@ init python:
         return min(100, max(0, renpy.store.trabalhadores_moral_md + md_bonus_reforma_percentual_md("sala_refeicao", 5, 10)))
 
     MD_BONUS_REFORMAS_TEXTOS_MD = {
-        "salao": (("+10% afinidade em conversas no salão", "+10% affinity from hall conversations"), ("+20% afinidade em conversas no salão", "+20% affinity from hall conversations")),
+        "salao": (("+3 afinidade por conversa na mansão (total)", "+3 affinity per manor conversation (total)"), ("+4 afinidade por conversa na mansão (total)", "+4 affinity per manor conversation (total)")),
         "escritorio": (("-5% custo de reformas", "-5% renovation cost"), ("-10% custo de reformas", "-10% renovation cost")),
         "armazem": (("500 unidades por material", "500 units per material"), ("1.000 unidades por material", "1,000 units per material")),
         "cozinha": (("-10% alimentação dos moradores", "-10% household food cost"), ("-20% alimentação dos moradores", "-20% household food cost")),
