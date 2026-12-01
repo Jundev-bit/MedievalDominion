@@ -7,7 +7,8 @@ default vespera_confianca = 0
 default md_vespera_apresentada_md = False
 
 init 4 python:
-    MD_VESPERA_POSICAO_MD = (1100, 290, 440, 750)
+    # Hotspot over Vespera baked into the 1920x1080 basement background.
+    MD_VESPERA_POSICAO_MD = (470, 380, 320, 500)
 
     def md_vespera_trabalhando_md():
         return negocio_ativo_md("escravos") and not md_morador_em_casa_md("vespera")
@@ -100,7 +101,7 @@ screen md_vespera_hotspot_md():
     if comodo_atual == "subsolo" and negocio_ativo_md("escravos"):
         if not md_vespera_apresentada_md:
             timer 0.1 action Function(md_vespera_apresentacao_md)
-        elif md_vespera_trabalhando_md():
+        else:
             $ vx, vy, vw, vh = MD_VESPERA_POSICAO_MD
             button:
                 xpos vx

@@ -48,10 +48,8 @@ screen cenario_personagens_h_md(comodo=None):
                     xpos sx
                     ypos sy
 
-    if local_cenario == "subsolo" and negocio_ativo_md("escravos") and (md_vespera_trabalhando_md() or not md_vespera_apresentada_md):
-        $ vx, vy, vw, vh = MD_VESPERA_POSICAO_MD
-        if renpy.loadable("images/npcs/vespera.png"):
-            add Transform("images/npcs/vespera.png", xysize=(vw, vh), fit="contain") xpos vx ypos vy
+    # Vespera is already painted into the basement background.
+    # The invisible hotspot lives in md_vespera_hotspot_md.
 
     # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
     if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
