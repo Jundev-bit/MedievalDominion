@@ -53,10 +53,6 @@ init python:
             {"id": "ervas_taverna", "nome": "Ingredientes para a cozinha", "item": "erva_verde", "quantidade": 3, "ouro": 120, "afinidade": 15},
             {"id": "ervas_bebidas", "nome": "Ervas para as bebidas", "item": "erva_vermelha", "quantidade": 2, "ouro": 150, "afinidade": 20},
         ],
-        "rona": [
-            {"id": "decoracao_salao", "nome": "Materiais para o salao", "item": "cobre", "quantidade": 3, "ouro": 210, "afinidade": 15},
-            {"id": "preparar_reuniao", "nome": "Preparar reuniao aristocratica", "item": "ferro", "quantidade": 2, "ouro": 250, "afinidade": 20},
-        ],
     }
 
     def md_highbridge_preparar_npc_md(npc):
@@ -102,6 +98,8 @@ init python:
         s = renpy.store
         if npc not in MD_HIGHBRIDGE_NPCS:
             return
+        if md_morador_em_casa_md(npc) and not md_morador_no_quarto_md(npc):
+            return
         s.md_highbridge_confianca.setdefault(npc, 0)
         chave = (npc, tipo)
         if s.md_highbridge_interacoes.get(chave) == s.dia_atual:
@@ -120,12 +118,17 @@ init python:
         else:
             # Mesmos premios da Silas: rosa 2/1, chocolate 4/2, buque 6/3.
             premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
-            ganhos = {"conversar": 2, "flertar": 5, "presentear": premio.get("afinidade", 0)}
+            ganhos = {"conversar": md_bonus_conversa_salao_md(npc, 2) if md_morador_no_quarto_md(npc) else 2, "flertar": 5, "presentear": premio.get("afinidade", 0)}
+            renpy.retain_after_load()
             ganho = md_highbridge_afinidade_adicionar(npc, ganhos[tipo])
             ganho_confianca = 0
             if tipo == "presentear":
                 anterior_confianca = s.md_highbridge_confianca[npc]
                 s.md_highbridge_confianca[npc] = min(100, anterior_confianca + premio.get("confianca", 0))
+                ganho_confianca = s.md_highbridge_confianca[npc] - anterior_confianca
+            if tipo == "conversar" and md_morador_no_quarto_md(npc):
+                anterior_confianca = s.md_highbridge_confianca[npc]
+                s.md_highbridge_confianca[npc] = min(100, anterior_confianca + 1)
                 ganho_confianca = s.md_highbridge_confianca[npc] - anterior_confianca
             s.md_highbridge_conhecidas[npc] = True
             s.md_highbridge_interacoes[chave] = s.dia_atual
@@ -146,6 +149,8 @@ init python:
             else:
                 fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
                 fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
+                if tipo == "conversar" and md_morador_no_quarto_md(npc):
+                    fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
             if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
@@ -174,6 +179,10 @@ init python:
         if missao["id"] in s.md_highbridge_missoes_concluidas[npc]:
             renpy.notify(__("Missao ja concluida."))
             return
+        chave = "highbridge_" + npc + "_" + missao["id"]
+        if not s.md_quest_entregas_ativas_md.get(chave):
+            renpy.notify(reputacao_texto_md("Aceite a missão primeiro.", "Accept the quest first."))
+            return
         item_id = missao["item"]
         qtd = missao["quantidade"]
         if s.inventario_quantidades.get(item_id, 0) < qtd:
@@ -183,8 +192,11 @@ init python:
             renpy.notify(__("Nao foi possivel entregar os materiais."))
             return
         s.md_highbridge_missoes_concluidas[npc].append(missao["id"])
+        s.md_quest_entregas_ativas_md.pop(chave, None)
         ganhar_ouro(missao["ouro"], __("Missao de {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])))
         ganho = md_highbridge_afinidade_adicionar(npc, missao["afinidade"])
+        if npc == "rona":
+            reputacao_ganhar_xp_md("organizacao")
         renpy.notify(__("Missao concluida! +{} ouro e +{} afinidade.").format(missao["ouro"], ganho))
         renpy.restart_interaction()
 
@@ -193,7 +205,7 @@ init python:
 # O clique funciona mesmo sem uma imagem de retrato separada.
 screen md_highbridge_hotspots(local):
     for npc, dados in MD_HIGHBRIDGE_NPCS.items():
-        if dados["local"] == local:
+        if dados["local"] == local and not md_morador_em_casa_md(npc):
             button:
                 xpos dados["x"]
                 ypos dados["y"]
@@ -220,6 +232,8 @@ screen md_highbridge_conversa(npc):
             xpos -180
             ypos 250
             zoom 2.0
+
+    use md_botao_convite_morador_md(npc)
 
     frame:
         xpos 650
@@ -392,9 +406,14 @@ screen md_highbridge_missoes(npc):
                     size 23
                     color "#FFFFFF"
                 if not concluida:
-                    textbutton __("Entregar materiais"):
-                        sensitive qtd_atual >= missao["quantidade"]
-                        action Function(md_highbridge_entregar_missao, npc, indice)
+                    $ chave = "highbridge_" + npc + "_" + missao["id"]
+                    if md_quest_entregas_ativas_md.get(chave):
+                        textbutton reputacao_texto_md("Entregar materiais", "Deliver materials"):
+                            sensitive qtd_atual >= missao["quantidade"]
+                            action Function(md_highbridge_entregar_missao, npc, indice)
+                    else:
+                        textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
+                            action Function(md_quest_aceitar_entrega_md, chave)
             textbutton __("Voltar"):
                 action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]
     key "K_ESCAPE" action [Hide("md_highbridge_missoes"), Show("md_highbridge_conversa", npc=npc)]

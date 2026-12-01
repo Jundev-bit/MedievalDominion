@@ -25,7 +25,7 @@ init 2 python:
         # Rank F-S usa catalogo proprio, nao faz parte das missoes diarias.
         # Consultar com .get() evita KeyError no primeiro desafio.
         arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
-                 or missao_id in MD_COLISEU_CATALOGOS_MD)
+                or missao_id in MD_COLISEU_CATALOGOS_MD)
         local = "coliseu" if arena else "floresta"
         nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
@@ -178,7 +178,7 @@ init 2 python:
             s.vida_alaric = c["jogador"]
         c["ctb_inimigo"] = 0.0
         c["mensagem"] = ("O inimigo atacou: {} de dano.".format(dano)
-                         if not esquivou else "Alaric esquivou do ataque!")
+                        if not esquivou else "Alaric esquivou do ataque!")
         c["mensagem"] += mensagem_extra
         efeitos = md_ctb_efeitos_md(c)
         if efeitos.get("gelo", 0) > 0:
@@ -209,7 +209,12 @@ init 2 python:
             return
         missao_id = c["missao"]
 
+        if c.get("tipo") == "resgate_igreja":
+            md_organizacao_vitoria_resgate_md(c)
+            return
+
         if c.get("tipo") == "encontro":
+            md_organizacao_registrar_abate_md(missao_id)
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
             md_captura_registrar_vitoria_md(c)
@@ -227,6 +232,8 @@ init 2 python:
             c["fase"] = "fim"
             md_captura_registrar_vitoria_md(c)
             mensagem_rank = md_coliseu_rank_registrar_vitoria_md(c)
+            if mensagem_rank:
+                reputacao_ganhar_xp_md("coliseu")
             ganho, niveis = md_xp_recompensa_combate_md(c)
             c["mensagem"] = (
                 "Vitoria no ranking!" + mensagem_rank
@@ -249,13 +256,15 @@ init 2 python:
             return
 
         carnes = (md_missoes_registrar_carnes_md(missao_id)
-                  if quest.get("carnes_meta") else None)
+                if quest.get("carnes_meta") else None)
         if not quest.get("carnes_meta") and md_missoes_estado_md(missao_id) == "andamento":
             renpy.retain_after_load()
             s.md_missoes_diarias_md[missao_id]["estado"] = "pronta"
 
         c["resultado"] = "vitoria"
         c["fase"] = "fim"
+        if quest.get("arena"):
+            reputacao_ganhar_xp_md("coliseu")
         ganho, niveis = md_xp_recompensa_combate_md(c)
         if carnes:
             quantidade, atual, meta = carnes
@@ -327,16 +336,45 @@ init 2 python:
         return True
 
 
+    def md_ctb_chance_recuar_md(c):
+        # Base 50%; extra enemies make escape harder; agility helps.
+        vivos = sum(1 for op in c.get("oponentes_md", []) if op["vida"] > 0)
+        chance = 50 - 10 * max(0, vivos - 1)
+        if habilidade_aprendida_mc("agilidade"):
+            chance += 15
+        return max(10, min(90, chance))
+
+    def md_ctb_recuar_md():
+        c = renpy.store.md_combate_diario_md
+        if not c or c.get("resultado") != "lutando" or c.get("fase") != "jogador":
+            return False
+        chance = md_ctb_chance_recuar_md(c)
+        renpy.retain_after_load()
+        if renpy.random.randint(1, 100) <= chance:
+            c["ctb_jogador"] = 0.0
+            c["resultado"] = "fuga"
+            c["fase"] = "fim"
+            renpy.notify(reputacao_texto_md("Você conseguiu recuar!", "You escaped!"))
+            md_ctb_sair_md()
+            return True
+        aviso = reputacao_texto_md("Falha ao recuar! Você perdeu o turno.", "Escape failed! You lost your turn.")
+        c["mensagem"] = aviso
+        renpy.notify(aviso)
+        md_ctb_turno_encerrar_md(c, ofensivo=False)
+        return False
+
     def md_ctb_sair_md():
         """Finaliza CTB; conclui a coleta/movimento apenas apos vitoria."""
         s = renpy.store
         combate = s.md_combate_diario_md
+        if combate and combate.get("resultado") == "lutando":
+            return
         pendente = s.md_encontro_pendente_md
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
         if combate is not None or pendente is not None:
             renpy.retain_after_load()
         captura_pendente = (combate or {}).get("captura_pendente_md")
-        if combate and combate.get("resultado") in ("vitoria", "derrota"):
+        if combate and combate.get("resultado") in ("vitoria", "derrota", "fuga"):
             md_sobrevivencia_encerrar_combate_md(combate)
         s.md_combate_diario_md = None
         s.md_encontro_pendente_md = None
@@ -360,7 +398,7 @@ screen md_ctb_combate_md():
         $ missao_id = c["missao"]
         $ arte_alaric = md_ctb_sprite_md("alaric")
         $ arte_inimigo = md_ctb_sprite_md(missao_id)
-        $ nome_inimigo = MD_COMBATES_INIMIGOS_MD[missao_id][3]
+        $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ENCONTROS_INIMIGOS_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
 
         add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
 
@@ -493,11 +531,11 @@ screen md_ctb_combate_md():
                     for indice, op in enumerate(c["oponentes_md"]):
                         textbutton "{}: {}/{} HP{}".format(
                             op["nome"], op["vida"], op["vida_max"],
-                            " <ALVO>" if indice == c.get("alvo_md") else ""
+                            reputacao_texto_md(" <ALVO>", " <TARGET>") if indice == c.get("alvo_md") else ""
                         ):
                             text_size 19
                             sensitive (op["vida"] > 0 and c["fase"] == "jogador"
-                                       and c["resultado"] == "lutando")
+                                    and c["resultado"] == "lutando")
                             action Function(md_coliseu_alvo_mudar_md, indice)
 
                 text "CTB: {}%".format(int(c["ctb_inimigo"])):
@@ -628,9 +666,10 @@ screen md_ctb_combate_md():
                         color "#E9C477"
 
                 if c["resultado"] == "lutando":
-                    textbutton __("Recuar"):
+                    textbutton reputacao_texto_md("Recuar ({}%)", "Retreat ({}%)").format(md_ctb_chance_recuar_md(c)):
                         text_size 21
-                        action Function(md_ctb_sair_md)
+                        sensitive c["fase"] == "jogador"
+                        action Function(md_ctb_recuar_md)
 
         # A derrota nao exige clique: apos mostrar o resultado, encerra o
         # combate e chama md_ferimentos_derrota_md uma unica vez.
@@ -640,4 +679,5 @@ screen md_ctb_combate_md():
         elif c["resultado"] == "lutando":
             timer 0.1 repeat True action Function(md_ctb_tick_md)
 
-    key "K_ESCAPE" action Function(md_ctb_sair_md)
+    key "K_ESCAPE" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
+    key "game_menu" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))

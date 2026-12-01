@@ -46,7 +46,7 @@ init python:
         candidatos = [
             pessoa["id"]
             for pessoa in s.personagens_subsolo_md
-            if not subsolo_personagem_adquirido_md(pessoa)
+            if not subsolo_personagem_adquirido_md(pessoa) and not md_artista_livre_md(pessoa)
             and subsolo_imagem_quarto_md(pessoa)
         ]
 
@@ -63,7 +63,7 @@ init python:
         resultado = []
         for ident in renpy.store.md_leilao_ofertas_md:
             pessoa = subsolo_buscar_personagem_md(ident)
-            if pessoa is not None and not subsolo_personagem_adquirido_md(pessoa):
+            if pessoa is not None and not subsolo_personagem_adquirido_md(pessoa) and not md_artista_livre_md(pessoa):
                 resultado.append(pessoa)
         return resultado
 
@@ -84,7 +84,7 @@ init python:
             return False
 
         pessoa = subsolo_buscar_personagem_md(personagem_id)
-        if pessoa is None or subsolo_personagem_adquirido_md(pessoa):
+        if pessoa is None or md_artista_livre_md(pessoa) or subsolo_personagem_adquirido_md(pessoa):
             renpy.notify("Esta personagem ja foi adquirida.")
             return False
 
@@ -173,7 +173,7 @@ screen md_leilao_palco_md():
             color "#F4D9A0"
             outlines [(2, "#190C09", 0, 0)]
 
-    text "Novas ofertas no dia {}".format(md_leilao_proxima_renovacao_md()):
+    text reputacao_texto_md("Novas ofertas: {}", "New offers: {}").format(calendario_data_texto_md(md_leilao_proxima_renovacao_md())):
         xpos 950
         ypos 50
         xanchor 0.5
@@ -191,7 +191,7 @@ screen md_leilao_detalhe_md(personagem_id):
     $ retrato = subsolo_imagem_quarto_md(pessoa) if pessoa else None
     $ preco = int(pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)) if pessoa else 0
     $ quantidade_cenas = md_leilao_total_cenas_md(personagem_id) if pessoa else 0
-    $ pode_comprar = bool(pessoa and ainda_ofertada and not subsolo_personagem_adquirido_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
+    $ pode_comprar = bool(pessoa and ainda_ofertada and not md_artista_livre_md(pessoa) and not subsolo_personagem_adquirido_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
 
     add Solid("#000000B9")
 
@@ -253,7 +253,7 @@ screen md_leilao_detalhe_md(personagem_id):
                             size 25
                             color "#E9C477"
 
-                        text __("Proxima troca: dia {}").format(md_leilao_proxima_renovacao_md()):
+                        text reputacao_texto_md("Próxima troca: {}", "Next refresh: {}").format(calendario_data_texto_md(md_leilao_proxima_renovacao_md())):
                             size 23
                             color "#D6C7BB"
 

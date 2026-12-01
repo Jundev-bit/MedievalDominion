@@ -97,20 +97,11 @@ screen minigame_forja_espada_md(jogo):
                     xalign 0.5
                     yalign 0.5
 
-        # ANIMACAO DO MARTELO
+        # Hammer has its own redraw loop.
         if 0.0 <= idade_golpe < 0.40:
-            $ forja_fator = idade_golpe / 0.14 if idade_golpe < 0.14 else max(0.0, (0.40 - idade_golpe) / 0.26)
-
-            add Transform(
-                "images/minigame_forja/martelo_forja.png",
-                xysize=(210, 290),
-                fit="contain",
-                rotate=(-40 + 48 * forja_fator)
-            ):
-                xpos 250
-                ypos int(105 + 95 * forja_fator)
-                xanchor 0.5
-                yanchor 0.5            
+            add MDForjaMarteloFluidoMD(jogo):
+                xpos 0
+                ypos 0
 
     text __("FORJAMENTO - {}").format(__(CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]).upper()):
         xpos 50
@@ -127,12 +118,12 @@ screen minigame_forja_espada_md(jogo):
         color "#F4D9A0"
         outlines [(2, "#180A07", 0, 0)]
 
-    # Reutiliza o motor de precisao existente.
-    if jogo.fase in ("preparar", "jogar"):
-        timer 0.02 repeat True action Function(jogo.atualizar)
-
+    # Refresh the countdown only; marker and hammer render independently.
+    if jogo.fase == "preparar":
+        timer 0.10 repeat True action Function(jogo.atualizar)
     elif 0.0 <= idade_golpe < 1.45:
-        timer 0.02 repeat True action NullAction()     
+        # One cleanup refresh after the effects, not 50 screen rebuilds/sec.
+        timer max(0.01, 1.45 - idade_golpe) action Function(jogo.atualizar)
 
     if jogo.fase == "preparar":
         frame:
@@ -191,14 +182,9 @@ screen minigame_forja_espada_md(jogo):
                     add "images/minigame_forja/barra_precisao_sem_marcador.png":
                         xysize (900, 182)
 
-                    add Transform(
-                        "images/minigame_forja/marcador_precisao.png",
-                        xysize=(38, 118),
-                        fit="contain"
-                    ):
-                        xpos int(128 + jogo.posicao * 667)
-                        xanchor 0.5
-                        yalign 0.5
+                    add MDForjaMarcadorFluidoMD(jogo):
+                        xpos 0
+                        ypos 0
 
                 hbox:
                     xalign 0.5

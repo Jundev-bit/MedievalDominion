@@ -232,6 +232,12 @@ init python:
         if inventario_quantidades.get(item_id, 0) < quantidade:
             return False
 
+        quantidade = min(quantidade, md_armazem_vagas_md(item_id))
+        if quantidade <= 0:
+            renpy.notify(reputacao_texto_md("Armazém cheio para este material.", "Warehouse full for this material."))
+            return False
+
+        renpy.retain_after_load()
         inventario_quantidades[item_id] -= quantidade
 
         armazem_quantidades[item_id] = (
@@ -257,7 +263,8 @@ init python:
             if quantidade <= 0:
                 continue
 
-            if depositar_armazem(item_id, quantidade):
+            quantidade = min(quantidade, md_armazem_vagas_md(item_id))
+            if quantidade > 0 and depositar_armazem(item_id, quantidade):
 
                 total += quantidade
 
@@ -359,7 +366,7 @@ screen armazem_deposito():
 
     $ pode_retirar = min(armazenado, max(0, LIMITE_PESSOAL - pessoal))
 
-    $ total_depositavel = sum(inventario_quantidades.get(item_id, 0) for item_id in materiais)
+    $ total_depositavel = sum(min(inventario_quantidades.get(item_id, 0), md_armazem_vagas_md(item_id)) for item_id in materiais)
 
 
     # ==========================================
@@ -413,6 +420,12 @@ screen armazem_deposito():
                     item_id
                 )
 
+
+        text reputacao_texto_md("Limite: {}/material", "Capacity: {}/material").format(md_armazem_capacidade_md()):
+            xpos 65
+            ypos 465
+            size 18
+            color "#E9C477"
 
         # NUMERO DA PAGINA
 
@@ -472,6 +485,7 @@ screen armazem_deposito():
             sensitive (
                 item_selecionado in materiais
                 and pessoal > 0
+                and md_armazem_vagas_md(item_selecionado) > 0
             )
 
             action Function(
@@ -500,6 +514,7 @@ screen armazem_deposito():
             sensitive (
                 item_selecionado in materiais
                 and pessoal > 0
+                and md_armazem_vagas_md(item_selecionado) > 0
             )
 
             action Function(

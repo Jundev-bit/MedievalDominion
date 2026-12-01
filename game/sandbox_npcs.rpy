@@ -108,14 +108,16 @@ screen exploracao_salao():
     # A checagem so recria o screen quando o parametro estiver errado,
     # preservando a posicao das personagens e o funcionamento da tecla H.
     on "show" action [Function(sincronizar_cenario_autoreload_md), Function(md_missoes_migrar_carne_md)]
-    timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
+    if not (renpy.get_screen("minigame_forja_md") or renpy.get_screen("minigame_forja_espada_md")):
+        timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
 
     if config.developer or config.console:
 
         key "console" action Function(abrir_console_sandbox_md)
 
     # Kaela inicia a cobranca automaticamente ao chegar ao salao no dia 30.
-    timer 0.4 repeat True modal False action Function(md_kaela_verificar_visita_md)
+    if not (renpy.get_screen("minigame_forja_md") or renpy.get_screen("minigame_forja_espada_md")):
+        timer 0.4 repeat True modal False action Function(md_kaela_verificar_visita_md)
 
     if md_kaela_presente_md():
         button:
@@ -140,6 +142,15 @@ screen exploracao_salao():
     if not renpy.get_screen("conversa_silas"):
         # Navegacao entre os comodos
         use menu_navegacao_mansao
+
+        if comodo_atual == "banheiro" and md_bonus_reforma_percentual_md("banheiro", 5, 10) > 0 and not banheiro_ocupantes_md():
+            textbutton reputacao_texto_md("Tomar banho (+{}% HP/MP)", "Take a bath (+{}% HP/MP)").format(md_bonus_reforma_percentual_md("banheiro", 5, 10)):
+                xpos 35
+                ypos 870
+                xsize 420
+                text_size 24
+                sensitive md_banho_recuperacao_dia_md != dia_atual and (vida_alaric < md_sobrevivencia_max_hp_md() or mana_alaric < md_sobrevivencia_max_mana_md())
+                action Function(md_banho_recuperacao_md)
 
         # Livro de registro no quadrado azul do Armazem.
         if comodo_atual == "armazem":
@@ -214,6 +225,9 @@ screen exploracao_salao():
             "mina_deeper_2", "mina_more_deeper_3", "mina_abyss_4"
         ):
             use md_pontos_coleta_profundidade_md(comodo_atual)
+
+        if comodo_atual in ("floresta_fundo_abyss", "mina_abyss_4"):
+            use md_organizacao_resgate_mapa_md(comodo_atual)
 
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
         # Avancar pode gerar encontros; voltar continua livre de ataques.
@@ -349,6 +363,7 @@ screen exploracao_salao():
 
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
+        use md_morador_quarto_hotspot_md
 
         # Navegação do salão: substitui o menu textual antigo.
 

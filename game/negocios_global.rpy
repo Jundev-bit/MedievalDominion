@@ -644,13 +644,25 @@ init python:
             self.proxima_martelada = 0.0
 
             # VELOCIDADE PROGRESSIVA DA BARRA
-            self.tempo_travessia = 1.20
-            self.tempo_minimo = 0.45
+            fator = 1.0 - md_bonus_reforma_percentual_md("ferreiro", 10, 20) / 100.0
+            self.tempo_travessia = 1.20 / fator
+            self.tempo_minimo = 0.45 / fator
 
             # CONTROLE DO MOVIMENTO SEM SALTOS
             self.ciclo_marcador = 0.0
             self.ultimo_update = self.inicio
 
+
+        # Sample the same monotonic clock for rendering and hit detection.
+        # Rendering does not mutate gameplay or restart the screen.
+        def ciclo_no_instante_md(self, agora):
+            if self.fase != "jogar":
+                return self.ciclo_marcador
+            delta = max(0.0, agora - self.ultimo_update)
+            return (self.ciclo_marcador + delta / self.tempo_travessia) % 2.0
+
+        def posicao_no_instante_md(self, agora):
+            return 1.0 - abs(1.0 - self.ciclo_no_instante_md(agora))
 
         # MOVIMENTAR MARCADOR
 
@@ -675,17 +687,9 @@ init python:
                 self.ultimo_update = agora
                 return
 
-            # Continua se movendo em TODOS os frames da fase "jogar".
-            # Limitar o delta evita saltos apos minimizar a janela.
-            delta = min(0.10, max(0.0, agora - self.ultimo_update))
+            # Commit the sampled position before a hit changes the speed.
+            self.ciclo_marcador = self.ciclo_no_instante_md(agora)
             self.ultimo_update = agora
-
-            # Velocidade aumenta a cada martelada correta.
-            self.ciclo_marcador = (
-                self.ciclo_marcador + delta / self.tempo_travessia
-            ) % 2.0
-
-            # Vai e volta entre 0 e 1.
             self.posicao = 1.0 - abs(1.0 - self.ciclo_marcador)
 
 
@@ -787,9 +791,9 @@ screen minigame_forja_md(jogo):
 
     add Solid("#000000CC")
 
-    if jogo.fase in ("preparar", "jogar"):
+    if jogo.fase == "preparar":
 
-        timer 0.02 repeat True modal True action Function(jogo.atualizar)
+        timer 0.10 repeat True modal True action Function(jogo.atualizar)
 
 
     # CONTAGEM REGRESSIVA
@@ -923,15 +927,9 @@ screen minigame_forja_md(jogo):
 
                     # MARCADOR MOVEL
 
-                    add Solid("#FFFFFF"):
-
-                        xpos int(jogo.posicao * 900)
-                        xanchor 0.5
-
-                        yalign 0.5
-
-                        xsize 8
-                        ysize 60
+                    add MDForjaMarcadorFluidoMD(jogo, visual=False):
+                        xpos 0
+                        ypos 0
 
 
                 text __("Pressione ESPAÇO na área verde"):
@@ -2747,6 +2745,9 @@ init python:
             return False
         if item_id not in DESTILARIA_PRECOS_INGREDIENTES_MD or quantidade not in (1, 10, 25):
             return False
+        if quantidade > md_armazem_vagas_md(item_id):
+            renpy.notify(reputacao_texto_md("Sem espaço para este pedido no armazém.", "Not enough warehouse space for this order."))
+            return False
         preco = DESTILARIA_PRECOS_INGREDIENTES_MD[item_id] * quantidade
         if not gastar_ouro(preco, "Distillery Ingredients: " + INGREDIENTES_DESTILARIA_MD[item_id]):
             return False
@@ -2761,13 +2762,18 @@ init python:
         pendentes = []
         for entrega, item_id, quantidade in s.destilaria_pedidos_ingredientes_md:
             if entrega <= dia:
-                s.armazem_quantidades[item_id] = s.armazem_quantidades.get(item_id, 0) + quantidade
+                vagas = max(0, md_armazem_capacidade_md() - quantidade_armazem(item_id))
+                recebido = min(quantidade, vagas)
+                if recebido:
+                    s.armazem_quantidades[item_id] = quantidade_armazem(item_id) + recebido
+                if recebido < quantidade:
+                    pendentes.append((dia + 1, item_id, quantidade - recebido))
             else:
                 pendentes.append((entrega, item_id, quantidade))
         s.destilaria_pedidos_ingredientes_md[:] = pendentes
 
     def mansao_custo_alimentacao_md():
-        return 50 * len(set(MORADORAS_QUARTOS_MD))
+        return md_alimentacao_por_morador_md() * (len(md_moradores_ids_md()) + len(subsolo_personagens_disponiveis_md()))
 
     def mansao_processar_alimentacao_md(dia):
         s = renpy.store
@@ -2775,17 +2781,22 @@ init python:
             return
         renpy.retain_after_load()
         s.mansao_ultimo_dia_alimentacao_md = dia
-        for npc in dict.fromkeys(MORADORAS_QUARTOS_MD):
-            if s.ouro >= 50:
-                gastar_ouro(50, "Household Upkeep: " + npc.capitalize(), dia=dia)
+        custo = md_alimentacao_por_morador_md()
+        for npc in md_moradores_ids_md():
+            if s.ouro >= custo:
+                gastar_ouro(custo, "Household Upkeep: " + md_morador_nome_md(npc), dia=dia)
             else:
-                afinidade = npc + "_afinidade"
-                coracoes = npc + "_coracoes"
-                if hasattr(s, afinidade) and hasattr(s, coracoes):
-                    total = max(0, min(500, 100 * getattr(s, coracoes) + getattr(s, afinidade)) - 10)
-                    setattr(s, coracoes, total // 100)
-                    setattr(s, afinidade, total % 100)
-                renpy.notify("{}: unpaid meals, Affinity -10.".format(npc.capitalize()))
+                md_morador_perder_afinidade_md(npc)
+                renpy.notify(reputacao_texto_md("{}: alimentação não paga, afinidade -10.", "{}: unpaid meals, affinity -10.").format(md_morador_nome_md(npc)))
+
+        # Record individual meal expenses for everyone housed in the manor.
+        # Do not deduct gold twice or impose additional relationship penalties.
+        for pessoa in subsolo_personagens_disponiveis_md():
+            if s.ouro >= custo:
+                gastar_ouro(custo, "Household Upkeep: " + pessoa["nome"], dia=dia)
+            else:
+                renpy.notify(reputacao_texto_md("{}: alimentação não paga por falta de ouro.", "{}: meal expense unpaid due to insufficient gold.").format(pessoa["nome"]))
+
 
     def destilaria_processar_dias_md(dia_anterior, novo_dia):
 
@@ -2878,7 +2889,7 @@ init python:
 
                 receita_ouro += (
 
-                    quantidade * receita["preco"]
+                    quantidade * md_destilaria_preco_venda_md(bebida_id)
 
                 )
 
@@ -2999,7 +3010,7 @@ init python:
 
         ganho = 0
         if tipo == "conversar":
-            ganho = 2
+            ganho = md_bonus_conversa_salao_md("mira", 2) if md_morador_no_quarto_md("mira") else 2
             s.mira_confianca = min(100, s.mira_confianca + 1)
             mensagem = md_eventos_fala_md("mira", "conversar")
         elif tipo == "flertar":
@@ -3040,15 +3051,16 @@ init python:
 screen md_mira_loja_personagem_global():
     # Sem sprite extra: o retrato aparece apenas na conversa.
     zorder 30
-    button:
-        xpos 1040
-        ypos 220
-        xsize 550
-        ysize 730
-        background None
-        hover_background None
-        action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
-        tooltip "Conversar com Mira"
+    if not md_morador_em_casa_md("mira"):
+        button:
+            xpos 1040
+            ypos 220
+            xsize 550
+            ysize 730
+            background None
+            hover_background None
+            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+            tooltip "Conversar com Mira"
 
 
 screen md_mira_loja_menu_global():
@@ -3065,6 +3077,8 @@ screen md_mira_loja_menu_global():
             xpos -180
             ypos 300
             zoom 2.0
+
+    use md_botao_convite_morador_md("mira")
 
     frame:
         xpos 650
@@ -3287,7 +3301,7 @@ init python:
                 fala = "Nao foi possivel entregar o presente."
         if fala is None:
             premio = PRESENTES_SILAS.get(item_id, {}) if tipo == "presentear" else {}
-            ganho = 2 if tipo == "conversar" else (5 if tipo == "flertar" else premio.get("afinidade", 0))
+            ganho = (md_bonus_conversa_salao_md(loja, 2) if md_morador_no_quarto_md(loja) else 2) if tipo == "conversar" else (5 if tipo == "flertar" else premio.get("afinidade", 0))
             renpy.retain_after_load()
             setattr(s, loja + "_conhecida", True)
             setattr(s, loja + "_afinidade", min(100, getattr(s, loja + "_afinidade") + ganho))
@@ -3375,19 +3389,20 @@ default md_loja_conversa_ativa = False
 
 screen md_loja_npc_especializada(loja):
     zorder 30
-    button:
-        xpos 1040
-        ypos 220
-        xsize 550
-        ysize 730
-        background None
-        hover_background None
-        action [
-            SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
-            SetVariable("md_loja_conversa_ativa", True),
-            Show("md_loja_especializada_menu", loja=loja)
-        ]
-        tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
+    if not md_morador_em_casa_md(loja):
+        button:
+            xpos 1040
+            ypos 220
+            xsize 550
+            ysize 730
+            background None
+            hover_background None
+            action [
+                SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
+                SetVariable("md_loja_conversa_ativa", True),
+                Show("md_loja_especializada_menu", loja=loja)
+            ]
+            tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
 
 
 screen md_loja_especializada_menu(loja):
@@ -3403,6 +3418,8 @@ screen md_loja_especializada_menu(loja):
             xpos -180
             ypos 300
             zoom 2.0
+
+    use md_botao_convite_morador_md(loja)
 
     frame:
         xpos 650
@@ -3579,7 +3596,7 @@ screen painel_ingredientes_destilaria_md():
                     for lote in (1, 10, 25):
                         textbutton "+{} ({}g)".format(lote, preco * lote):
                             text_size 22
-                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas")
+                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas") and md_armazem_vagas_md(item_id) >= lote
                             action Function(destilaria_comprar_ingrediente_md, item_id, lote)
             textbutton "Back":
                 xalign 0.5

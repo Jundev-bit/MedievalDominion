@@ -50,13 +50,19 @@ init python:
             partes = arquivo.split("/")
             if len(partes) not in (3, 4) or partes[0] != "images" or partes[1] not in ("slave", "slaves"):
                 continue
-            rank = partes[2].upper() if len(partes) == 4 else "F"
+            rank = "F"
+            if len(partes) == 4:
+                rank = partes[2].strip().upper().replace("_", " ").replace("-", " ")
+                if rank.startswith("RANK"):
+                    rank = rank[4:].strip()
             if rank not in SUBSOLO_PRECOS_RANK_MD or "." not in partes[-1]:
                 continue
             nome, ext = partes[-1].rsplit(".", 1)
             extensao = "." + ext.lower()
             ident = nome.strip().lower().replace(" ", "_")
             if extensao not in extensoes or not ident or ident in ("download", "retrato", "thumbnail", "thumb"):
+                continue
+            if not renpy.loadable(arquivo):
                 continue
             prioridade = (0 if len(partes) == 4 else 1, extensoes[extensao], arquivo)
             candidato = (prioridade, nome.replace("_", " "), arquivo, rank)
@@ -135,6 +141,7 @@ init python:
             pessoa.setdefault("treinos_concluidos", 0)
             pessoa.setdefault("treinos_falhos", 0)
             pessoa.setdefault("habilidades", {"chicote": 0})
+            md_formacao_migrar_md(pessoa)
 
         # Retira somente o placeholder nao utilizado de versoes antigas.
         personagens[:] = [
@@ -150,7 +157,7 @@ init python:
 
 
     def subsolo_personagem_adquirido_md(personagem):
-        return bool(personagem is not None and personagem.get("adquirido_md", True))
+        return bool(personagem is not None and not md_artista_livre_md(personagem) and personagem.get("adquirido_md", True))
 
 
     def subsolo_personagens_disponiveis_md():
@@ -163,14 +170,14 @@ init python:
     def subsolo_personagens_catalogo_md():
         return [
             p for p in renpy.store.personagens_subsolo_md
-            if not subsolo_personagem_adquirido_md(p)
+            if not subsolo_personagem_adquirido_md(p) and not md_artista_livre_md(p)
         ]
 
 
     def subsolo_adquirir_personagem_md(personagem_id):
         """Desbloqueia um quarto individual pagando o valor do cadastro."""
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None or subsolo_personagem_adquirido_md(personagem):
+        if personagem is None or md_artista_livre_md(personagem) or subsolo_personagem_adquirido_md(personagem):
             return False
 
         # Compra apenas durante o leilao; catalogo do Subsolo e consulta.

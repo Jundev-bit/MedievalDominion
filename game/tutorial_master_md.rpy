@@ -43,6 +43,10 @@ init python:
             [
                 "A virada do dia atualiza missões, reformas, produção, encomendas, alimentação e vencimentos. NPCs também seguem horários.",
                 "Day changes update quests, renovations, production, orders, meals and due dates. NPCs also follow schedules."
+            ],
+            [
+                "O calendário tem 31 dias por mês. Após o dia 31, o HUD volta ao dia 1 do mês seguinte. Prazos e ciclos continuam contando os dias decorridos.",
+                "The calendar has 31 days per month. After day 31, the HUD returns to day 1 of the next month. Deadlines and cycles continue counting elapsed days."
             ]
         ]
     ],
@@ -79,8 +83,12 @@ init python:
                 "Use report arrows to review income, expenses and net results from previous days."
             ],
             [
-                "Cada morador cadastrado da mansão custa 50 moedas por dia. Se faltar ouro para a alimentação, o NPC perde até 10 pontos de afinidade.",
-                "Each registered mansion resident costs 50 gold per day. If food cannot be paid for, the NPC loses up to 10 affinity points."
+                "Cada morador custa 50, 45 ou 40 moedas por dia conforme o nível da cozinha. Se faltar ouro, perde até 10 pontos de afinidade.",
+                "Each resident costs 50, 45 or 40 gold per day depending on kitchen level. If food cannot be paid for, the NPC loses up to 10 affinity points."
+            ],
+            [
+                "Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança. Os aposentos têm 1, 3 ou 5 vagas, incluindo Silas. Os novos moradores trabalham na cidade e ficam nos quartos das 19:10 às 08:00.",
+                "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust. Guest rooms have 1, 3 or 5 slots, including Silas. New residents keep their activities in town and stay in their rooms from 19:10 until 08:00."
             ],
             [
                 "O salário dos trabalhadores só entra em vigor após desbloquear a destilaria. Separe dinheiro para os gastos antes de avançar o dia.",
@@ -92,8 +100,8 @@ init python:
         "debt",
         "Dívida e Kaela",
         "Debt & Kaela",
-        "Escritório > Dívida",
-        "Office > Debt",
+        "Escritório > Relatório Financeiro > Dívida",
+        "Office > Financial Report > Debt",
         [
             [
                 "A dívida inicial é de 1.000.000 de ouro. A cobrança ocorre a cada 30 dias, com pagamento mínimo inicial de 10.000.",
@@ -247,12 +255,12 @@ init python:
                 "Open Quest when talking to an NPC. Accept available tasks and track objectives in the HUD journal."
             ],
             [
-                "O limite geral é de 5 missões ativas. Entregue materiais, conclua objetivos e volte ao NPC quando necessário para receber recompensas.",
-                "The general limit is 5 active quests. Deliver materials, complete objectives and return to the NPC when required to claim rewards."
+                "O limite global é de 5 missões aceitas, incluindo contratos de organizações e encomendas de Rona. Todas aparecem no diário. Conclua e entregue uma missão para liberar uma vaga.",
+                "The global limit is 5 accepted quests, including organization contracts and Rona's orders. All appear in the journal. Complete and turn in a quest to free a slot."
             ],
             [
-                "As tarefas diárias se renovam a cada dia e só podem ser concluídas uma vez por dia. Missões de coração seguem seus próprios requisitos.",
-                "Daily tasks refresh each day and can only be completed once per day. Heart quests have their own requirements."
+                "As missões aceitas da taverna, coliseu e guilda mantêm o progresso ao dormir. A Casa Aristocrata mantém suas ofertas e materiais. Apenas o resgate da igreja deve ser concluído e entregue antes da meia-noite.",
+                "Accepted tavern, coliseum and guild quests retain progress after sleeping. The Aristocratic House retains its offers and materials. Only church rescues must be completed and turned in before midnight."
             ]
         ]
     ],
@@ -356,8 +364,8 @@ init python:
                 "Attack uses normal strikes; Special Attack opens available skills, which may consume mana. Defend and Item are also available."
             ],
             [
-                "Selecione o alvo quando houver vários adversários. Poções de vida e mana ajudam durante o combate. Recuar encerra a tentativa quando disponível.",
-                "Select a target when facing multiple opponents. Health and mana potions help in combat. Retreat ends the attempt when available."
+                "Selecione o alvo quando houver vários adversários. Poções de vida e mana ajudam durante o combate. Recuar exige a barra CTB cheia: a chance inicial é 50%, menor contra vários inimigos e maior com Agilidade. Falhar consome o turno.",
+                "Select a target when facing multiple opponents. Health and mana potions help in combat. Retreat requires a full CTB gauge: base chance is 50%, lower against multiple enemies and higher with Agility. Failure consumes your turn."
             ]
         ]
     ],
@@ -486,6 +494,27 @@ init python:
                 "The menu indicates daily availability and the Normal and Hard options. Results are shown at the end of the session."
             ]
         ]
+    ],
+    [
+        "reputation",
+        "Reputação Valerius",
+        "Valerius reputation",
+        "Escritório > Relatório Financeiro > Reputação Valerius",
+        "Office > Financial Report > Valerius Reputation",
+        [
+            [
+                "Ganhe XP de reputação separado do XP de combate. Nível 2 exige 300 XP acumulados e nível 3 exige 500 XP acumulados.",
+                "Earn reputation XP separately from combat XP. Level 2 requires 300 cumulative XP and level 3 requires 500 cumulative XP."
+            ],
+            [
+                "Contratos da guilda (3 inimigos da variante indicada) e resgates da igreja (3 ondas e 1 poção de vida) dão 60 XP. Vitórias no Coliseu dão 10 XP; lotes de bebidas e minérios preciosos para Rona dão 15 XP.",
+                "Guild contracts (3 specified enemies) and church rescues (3 waves and 1 health potion) grant 60 XP. Coliseum victories grant 10 XP; drink lots and precious minerals for Rona grant 15 XP."
+            ],
+            [
+                "A reputação libera níveis de reforma e não é consumida. Consulte o histórico no escritório. A integração de revendas está reservada para um sistema futuro.",
+                "Reputation unlocks renovation levels and is not consumed. Check the history in the office. Resale integration is reserved for a future system."
+            ]
+        ]
     ]
 ]
 
@@ -571,7 +600,7 @@ screen md_tutorial_master_md():
                                     padding (10, 7)
                                     background Solid("#624337" if indice == i else "#30202A")
                                     hover_background Solid("#79533B")
-                                    text_color "#F4D9A0" if indice == i else "#E5D3BC"
+                                    text_color ("#F4D9A0" if indice == i else "#E5D3BC")
                                     text_hover_color "#FFFFFF"
                                     text_size 22
                                     action SetScreenVariable("pagina", i)

@@ -14,28 +14,22 @@
 # Edite APENAS estes valores para ajustar a apresentacao.
 init python:
     SILAS_VISUAL_CONVERSA_MD = {
-        "imagem": "images/npcs/Silas_normal_half.png",
+        "imagem": "images/npcs/Silas_normal.png",
         "tamanho": (620, 900),
         "xpos": 100,
         "ypos": 300,
     }
 
-image silas_respirando = Movie(
-    play="videos/Silas_respirando.webm",
-    side_mask=True,
-    size=(704, 1056),
-    start_image="images/npcs/Silas_normal.png",
-    image="images/npcs/Silas_normal.png",
-    loop=True
-)
+# Use the current static portrait until a matching animation is available.
+image silas_respirando = "images/npcs/Silas_normal.png"
 
 
 screen cenario_personagens_h_md(comodo=None):
 
-    # Cada troca de comodo recebe um parametro novo. Isso evita que
-    # uma imagem antiga permaneça em cache na camada master.
+    # The saved store is authoritative. Old saves may restore an outdated
+    # screen parameter, so never use it to select the background.
     zorder 20
-    $ local_cenario = comodo if comodo is not None else comodo_atual
+    $ local_cenario = comodo_atual
 
     # Cenario atual da mansao, inclusive reformas concluidas.
     add imagem_cenario_mansao(local_cenario) xysize (1920, 1080)
@@ -47,7 +41,7 @@ screen cenario_personagens_h_md(comodo=None):
         if pessoa_quarto is not None:
             $ retrato_quarto = subsolo_imagem_quarto_md(pessoa_quarto)
 
-            if retrato_quarto and subsolo_personagem_adquirido_md(pessoa_quarto):
+            if retrato_quarto and subsolo_personagem_adquirido_md(pessoa_quarto) and not md_formacao_em_aula_md(pessoa_quarto):
                 $ sx, sy, sw, sh = subsolo_visual_personagem_md(pessoa_quarto)
                 add Transform(
                     retrato_quarto,
@@ -56,6 +50,32 @@ screen cenario_personagens_h_md(comodo=None):
                 ):
                     xpos sx
                     ypos sy
+
+    # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
+    if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
+        $ imagem_morador = md_morador_sprite_md(quarto_hospede_atual_md)
+        if imagem_morador:
+            $ mx, my, mw, mh = MD_MORADOR_POSICAO_MD
+            if imagem_morador.lower().endswith(".png"):
+                add Transform(imagem_morador, xysize=(mw, mh), fit="contain") xpos mx ypos my
+            else:
+                frame:
+                    xpos mx
+                    ypos my
+                    xysize (mw, mh)
+                    padding (6, 6)
+                    background Solid("#C6A05C")
+                    add Transform(imagem_morador, xysize=(mw - 12, mh - 12), fit="contain") align (0.5, 0.5)
+
+    # Temporary guest in the master room; render separately from the UI.
+    if local_cenario == "master_room":
+        $ visitante = md_morador_visitante_master_md()
+        if visitante:
+            $ imagem_visitante = md_morador_sprite_md(visitante)
+            if imagem_visitante:
+                add Transform(imagem_visitante, xysize=(550, 800), fit="contain"):
+                    xpos 100
+                    ypos 270
 
     # A rotina da mansao ja decide onde cada personagem aparece.
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():
@@ -80,7 +100,7 @@ screen cenario_personagens_h_md(comodo=None):
     # visivel quando H esconde a caixa de dialogo.
     if renpy.get_screen("conversa_silas"):
         add Transform(
-            "images/npcs/Silas_normal_half.png",
+            "images/npcs/Silas_normal.png",
             xysize=(620, 900),
             fit="contain"
         ):

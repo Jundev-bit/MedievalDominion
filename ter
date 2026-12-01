@@ -1,0 +1,10 @@
+[33m1bc9bf8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m)[m novs cenas +18
+[33m8bf0467[m Resolve portraits from Rank A-F folders and legacy paths
+[33mcb59353[m Merge branch 'master' of https://github.com/Jundev-bit/MedievalDominion
+[33mf295b16[m novas cenas +18
+[33m5502b3b[m Unify accepted quests in journal with shared five-quest cap
+[33m6c32a7f[m Preserve accepted quest progress across days and expire church rescues only
+[33m67da5d1[m Unify finances, debt and Valerius reputation in office ledger tabs
+[33m9ac301e[m icone para relatorio finanças
+[33meb8f0f1[m Implement faction hunts, rescue waves, rare ore orders and CTB escape chance
+[33m85a8634[m Add cumulative Valerius reputation XP, faction contracts and noble orders

@@ -18,7 +18,7 @@ define lyra = Character("Lyra", color="#ad27a2")
 # ==========================================
 
 # Sprites padronizados: utilizar arquivos reais e limitar ao espaco da tela.
-image silas normal = Transform("images/npcs/Silas_normal_half.png", xysize=(680, 900), fit="contain")
+image silas normal = Transform("images/npcs/Silas_normal.png", xysize=(680, 900), fit="contain")
 image kaela normal = Transform("images/npcs/kaela_normal.png", xysize=(680, 900), fit="contain")
 image freya normal = Transform("images/npcs/freya_normal_half.png", xysize=(680, 900), fit="contain")
 image mira normal = Transform("images/npcs/mira_normal_half.png", xysize=(680, 900), fit="contain")
@@ -94,7 +94,7 @@ init python:
 # Recompensas para a interface clicável de conversa do sandbox.
 init python:
     def sandbox_silas_conversar():
-        pontos, coracoes = ganhar_afinidade_silas(2)
+        pontos, coracoes = ganhar_afinidade_silas(md_bonus_conversa_salao_md("silas", 2))
         ganho_confianca = max(0, min(1, 100 - renpy.store.silas_confianca))
 
         if ganho_confianca > 0:
@@ -1082,7 +1082,9 @@ label menu_mansao:
 
 label visitar_escritorio:
 
-    $ comodo_atual = "escritorio"
+    # Legacy save return point. Actual navigation is handled by
+    # trocar_comodo_10min; never overwrite the loaded location here.
+    $ renpy.retain_after_load()
 
     jump menu_mansao
 
@@ -1114,7 +1116,7 @@ label menu_interacao_silas:
             alaric "Sua dedicação é admirável."
             silas "Agradeço, senhor."
 
-            $ pontos, novos_coracoes = ganhar_afinidade_silas(2)
+            $ pontos, novos_coracoes = ganhar_afinidade_silas(md_bonus_conversa_salao_md("silas", 2))
             $ pontos_confianca = min(1, 100 - silas_confianca)
             $ silas_confianca += pontos_confianca
 

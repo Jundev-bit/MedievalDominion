@@ -4,8 +4,34 @@
 
 label after_load:
 
+    # The current heart-event screen is distinct from the legacy panel.
+    # Close child dialogs before their conversation parents are restored.
+    # Completed events and NPC relationship values remain untouched.
+    hide screen md_eventos_coracoes_md
+    hide screen painel_eventos_relacionamento_md
+    hide screen painel_presentes_silas
+    hide screen conversa_silas
+
+    # Close restored protagonist UI from the saved screen stack.
+    # Child modals first, then the parent. Keep all equipped items and stats.
+    hide screen detalhe_habilidade_mc
+    hide screen arvore_habilidades_alaric
+    hide screen janela_equipamentos_mc
+    hide screen status_alaric
+
     # FECHAR PAINEL DE REFORMAS
     hide screen painel_reformas_mansao
+    hide screen painel_quartos_hospedes_md
+    hide screen md_convite_morador_md
+    hide screen md_confirmar_saida_morador_md
+    hide screen md_taverna_confirmacao_md
+    hide screen md_taverna_painel_md
+    $ md_taverna_apresentacoes_md.clear()
+    hide screen painel_chamar_npc_master
+    hide screen md_conversa_morador_md
+    $ md_visitante_master_md = None
+    hide screen md_presentes_morador_md
+    $ md_morador_migrar_md()
 
     # FECHAR MENU DE MISSOES
     hide screen quest_log_mc
@@ -26,6 +52,10 @@ label after_load:
     hide screen painel_quartos_subsolo_md
     hide screen painel_catalogo_subsolo_md
     hide screen md_leilao_detalhe_md
+    hide screen md_artista_acordo_md
+    hide screen md_artista_libertacao_md
+    hide screen md_artistas_painel_md
+    hide screen md_formacao_profissional_painel
     hide screen conversa_personagem_quarto_md
     hide screen painel_intimidade_quarto_md
     hide screen visualizador_cena_quarto_md
@@ -69,6 +99,8 @@ label after_load:
 
     hide screen painel_relatorio_financeiro_md
     hide screen md_tutorial_master_md
+    hide screen painel_reputacao_valerius_md
+    $ reputacao_migrar_md()
 
     # FECHAR MODAL DO BANHEIRO
 
@@ -77,9 +109,14 @@ label after_load:
     hide screen painel_cenas_banheiro_md
     hide screen visualizador_cena_banheiro_md
 
-    # FECHAR EVENTOS E MENU DA DIVIDA
+    # Kaela's dialogs are transient; her visit state is saved separately.
+    hide screen md_kaela_cobranca_md
+    hide screen md_kaela_conversa_md
+    hide screen md_kaela_presentes_md
+    $ md_kaela_normalizar_visita_md()
 
-    hide screen painel_eventos_relacionamento_md
+    # FECHAR ACOES E MENU DA DIVIDA
+
     hide screen md_painel_acoes_npc_md
     hide screen md_visualizador_acoes_npc_md
     hide screen painel_acoes_silas
@@ -110,5 +147,13 @@ label after_load:
     hide screen painel_personagens_subsolo_md
 
     hide screen minigame_forja_espada_md
+
+    # Rebuild the exploration background from the saved room before the
+    # first frame, without travel, time advancement or opening NPC dialogs.
+    if hud_desbloqueada and (renpy.get_screen("exploracao_salao") or renpy.get_screen("cenario_personagens_h_md", layer="master")):
+        show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
+
+    # Preserve migration/cleanup changes at the load point.
+    $ renpy.block_rollback()
 
     return

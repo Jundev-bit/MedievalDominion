@@ -10,416 +10,259 @@
 
 screen botao_relatorio_financeiro_md():
 
-    textbutton __("Relatório Financeiro"):
+    imagebutton:
+        idle Transform("images/ui/hud/livro_relatorio.png", zoom=0.1)
+        hover Transform("images/ui/hud/livro_relatorio.png", zoom=0.12)
 
-        xpos 960
+        xpos 1150
         ypos 620
 
         xanchor 0.5
         yanchor 0.5
 
-        xsize 330
-        ysize 65
-
-        background Solid("#572131")
-        hover_background Solid("#86503A")
-
-        text_size 27
-        text_color "#F4D9A0"
-
-        text_xalign 0.5
-        text_yalign 0.5
-
         action Show("painel_relatorio_financeiro_md")
 
-        tooltip "Consultar as finanças da mansão"
+        tooltip reputacao_texto_md("Consultar finanças da mansão", "View mansion finances")
 
 
 # ==========================================
 # MENU DO RELATORIO FINANCEIRO
 # ==========================================
 
-screen painel_relatorio_financeiro_md():
-
+screen painel_relatorio_financeiro_md(aba_inicial="financas"):
     modal True
-    zorder 200
-
+    zorder 230
+    default aba = aba_inicial
     default dia_relatorio = dia_atual
-
-    $ ganhos, gastos, resultado = resumo_financeiro_md(dia_relatorio)
-
-    $ movimentos = historico_financeiro_md.get(dia_relatorio, ())
-
     add Solid("#000000BB")
 
     frame:
-
-        xalign 0.5
-        yalign 0.5
-
-        xsize 1500
-        ysize 900
-
-        padding (40, 30)
-
+        align (0.5, 0.5)
+        xysize (1500, 960)
+        padding (40, 24)
         background Solid("#251018F5")
 
-        vbox:
+        fixed:
+            xysize (1420, 912)
 
-            spacing 20
-
-            # TITULO
-
-            text __("RELATÓRIO FINANCEIRO"):
-
-                xalign 0.5
-                size 46
+            text reputacao_texto_md("RELATÓRIO FINANCEIRO", "FINANCIAL REPORT"):
+                xpos 710
+                ypos 0
+                xanchor 0.5
+                size 40
                 bold True
                 color "#E9C477"
 
-            text __("Mansão Valerius"):
-
-                xalign 0.5
-                size 25
+            text reputacao_texto_md("Mansão Valerius", "Valerius Mansion"):
+                xpos 710
+                ypos 48
+                xanchor 0.5
+                size 23
                 color "#D9C7AD"
 
-
-            # SELECIONAR DIA
-
             hbox:
-
-                xalign 0.5
-                spacing 35
-
-                textbutton "<":
-
-                    text_size 32
-                    text_color "#E9C477"
-
-                    sensitive dia_relatorio > 1
-
-                    action SetScreenVariable(
-
-                        "dia_relatorio",
-                        max(1, dia_relatorio - 1)
-
-                    )
-
-                text "Dia {}".format(dia_relatorio):
-
-                    yalign 0.5
-                    size 32
-                    color "#F4D9A0"
-
-                textbutton ">":
-
-                    text_size 32
-                    text_color "#E9C477"
-
-                    sensitive dia_relatorio < dia_atual
-
-                    action SetScreenVariable(
-
-                        "dia_relatorio",
-                        min(dia_atual, dia_relatorio + 1)
-
-                    )
-
-                textbutton "Hoje":
-
-                    text_size 25
-                    text_color "#E9C477"
-
-                    action SetScreenVariable(
-                        "dia_relatorio", dia_atual
-                    )
-
-
-            # SALDO ATUAL
-
-            text __("Saldo atual: {} ouro").format(
-                formatar_ouro(ouro)
-            ):
-
-                xalign 0.5
-                size 36
-                bold True
-                color "#E9C477"
-
-
-            # ==========================================
-            # RESUMO DO DIA
-            # ==========================================
-
-            hbox:
-
-                xalign 0.5
-                spacing 20
-
-                frame:
-
-                    xysize (450, 125)
-                    background Solid("#391C26")
-                    padding (20, 15)
-
-                    vbox:
-
-                        spacing 10
-                        xalign 0.5
-
-                        text "GANHOS DO DIA":
-
-                            xalign 0.5
-                            size 25
-                            color "#F4D9A0"
-
-                        text __("+{} ouro").format(
-                            formatar_ouro(ganhos)
-                        ):
-
-                            xalign 0.5
-                            size 36
-                            color "#69D68B"
-
-
-                frame:
-
-                    xysize (450, 125)
-                    background Solid("#391C26")
-                    padding (20, 15)
-
-                    vbox:
-
-                        spacing 10
-                        xalign 0.5
-
-                        text "GASTOS DO DIA":
-
-                            xalign 0.5
-                            size 25
-                            color "#F4D9A0"
-
-                        text __("-{} ouro").format(
-                            formatar_ouro(gastos)
-                        ):
-
-                            xalign 0.5
-                            size 36
-                            color "#FF6666"
-
-
-                frame:
-
-                    xysize (450, 125)
-                    background Solid("#391C26")
-                    padding (20, 15)
-
-                    vbox:
-
-                        spacing 10
-                        xalign 0.5
-
-                        text "RESULTADO DO DIA":
-
-                            xalign 0.5
-                            size 25
-                            color "#F4D9A0"
-
-                        text __("{:+,} ouro").format(
-                            resultado
-                        ).replace(",", "."):
-
-                            xalign 0.5
-                            size 36
-
-                            color (
-                                "#69D68B"
-                                if resultado >= 0
-                                else "#FF6666"
-                            )
-
-
-            # ==========================================
-            # MOVIMENTACOES E TRABALHADORES
-            # ==========================================
-
-            hbox:
-
-                spacing 30
-
-                # COLUNA FINANCEIRA
-
-                vbox:
-
-                    xsize 880
-                    spacing 15
-
-                    text __("MOVIMENTAÇÕES FINANCEIRAS"):
-
-                        size 28
-                        color "#E9C477"
-
-                    viewport:
-
-                        xsize 870
-                        ysize 340
-
-                        mousewheel True
-                        draggable True
-                        scrollbars "vertical"
-
-                        vbox:
-
-                            spacing 8
-
-                            if movimentos:
-
-                                for origem, valor in reversed(movimentos):
-
-                                    frame:
-
-                                        xsize 840
-                                        ysize 58
-
-                                        padding (15, 8)
-
-                                        background Solid("#391C26")
-
-                                        fixed:
-
-                                            text origem:
-
-                                                xpos 0
-                                                yalign 0.5
-
-                                                xmaximum 570
-
-                                                size 23
-                                                color "#F4D9A0"
-
-                                            text "{:+,}".format(
-                                                valor
-                                            ).replace(",", "."):
-
-                                                xalign 1.0
-                                                yalign 0.5
-
-                                                size 25
-
-                                                color (
-                                                    "#69D68B"
-                                                    if valor > 0
-                                                    else "#FF6666"
-                                                )
-
-                            else:
-
-                                text __("Nenhuma movimentação registrada neste dia."):
-
-                                    size 24
-                                    color "#D9C7AD"
-
-
-                # COLUNA DOS TRABALHADORES
-
-                vbox:
-
-                    xsize 480
-                    spacing 20
-
-                    text "Household Upkeep: {} gold/day".format(formatar_ouro(mansao_custo_alimentacao_md())):
-                        size 23
-                        color "#F4D9A0"
-
-                    if negocio_ativo_md("bebidas"):
-                        text "WORKERS":
-
-                            size 28
-                            color "#E9C477"
-
-                        frame:
-
-                            xsize 480
-                            ysize 250
-
-                            padding (25, 25)
-
-                            background Solid("#391C26")
-
-                            vbox:
-
-                                spacing 20
-
-                                text "Moral dos trabalhadores":
-
-                                    size 27
-                                    color "#F4D9A0"
-
-                                text "{}% - {}".format(
-
-                                    trabalhadores_moral_md,
-
-                                    trabalhadores_estado_moral_md()
-
-                                ):
-
-                                    size 32
-
-                                    color (
-                                        "#69D68B"
-                                        if trabalhadores_moral_md >= 70
-                                        else "#E9C477"
-                                        if trabalhadores_moral_md >= 40
-                                        else "#FF6666"
-                                    )
-
-                                bar:
-
-                                    value StaticValue(
-                                        trabalhadores_moral_md, 100
-                                    )
-
-                                    xsize 400
-                                    ysize 20
-
-                                    left_bar Solid("#36965A")
-
-                                    right_bar Solid("#50303A")
-
-                                text "Workers: {}/25 | Weekly: {}".format(
-
-                                    trabalhadores_total_md,
-
-                                    formatar_ouro(
-                                        trabalhadores_salario_semanal_md()
-                                    )
-
-                                ):
-
-                                    size 23
-                                    color "#D9C7AD"
-
-    textbutton __("Dívida: {} ouro").format(
-            formatar_ouro(divida_saldo_md)
-        ):
-
-        xpos 260
-        ypos 910
-
-        text_size 28
-        text_color "#E9C477"
-
-        action Show("painel_divida_md")
-
-    textbutton __("Voltar"):
-
-        xpos 1590
-        ypos 910
-
-        text_size 30
-        text_color "#E9C477"
-
-        action Hide("painel_relatorio_financeiro_md")
-
+                xpos 0
+                ypos 85
+                spacing 14
+                for ident, pt, en in (("financas", "Finanças", "Finances"), ("divida", "Dívida", "Debt"), ("reputacao", "Reputação Valerius", "Valerius Reputation")):
+                    textbutton reputacao_texto_md(pt, en):
+                        xysize (464, 55)
+                        background Solid("#624337" if aba == ident else "#391C26")
+                        hover_background Solid("#79533B")
+                        text_xalign 0.5
+                        text_yalign 0.5
+                        text_size 27
+                        text_bold True
+                        text_color ("#FFF0C9" if aba == ident else "#E9C477")
+                        action SetScreenVariable("aba", ident)
+
+            add Solid("#89633E") xpos 0 ypos 150 xysize (1420, 2)
+
+            if aba == "financas":
+                fixed:
+                    xpos 0
+                    ypos 166
+                    xysize (1420, 680)
+                    use md_financas_conteudo_resumo_md(dia_relatorio)
+            elif aba == "divida":
+                viewport:
+                    id "md_financas_divida_view"
+                    xpos 30
+                    ypos 166
+                    xysize (1360, 680)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    use md_financas_conteudo_divida_md
+            elif aba == "reputacao":
+                viewport:
+                    id "md_financas_reputacao_view"
+                    xpos 30
+                    ypos 166
+                    xysize (1360, 680)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    use md_financas_conteudo_reputacao_md
+
+            add Solid("#89633E") xpos 0 ypos 860 xysize (1420, 2)
+            textbutton reputacao_texto_md("Voltar", "Back"):
+                xpos 710
+                ypos 886
+                xanchor 0.5
+                yanchor 0.5
+                text_size 28
+                text_color "#E9C477"
+                action Hide("painel_relatorio_financeiro_md")
 
     key "K_ESCAPE" action Hide("painel_relatorio_financeiro_md")
+    key "game_menu" action Hide("painel_relatorio_financeiro_md")
+
+
+init python:
+    def md_financas_origem_texto_md(origem):
+        # Localize both historical and new education expense labels.
+        prefixo = "Professional lesson: "
+        if isinstance(origem, str) and origem.startswith(prefixo):
+            tipo, separador, nome = origem[len(prefixo):].partition(" | ")
+            nomes = {"Maid": "Serviço doméstico", "Elegance": "Elegância", "Etiquette": "Etiqueta", "Dance": "Dança", "Singer": "Canto"}
+            titulo = reputacao_texto_md("Aula: " + nomes.get(tipo, tipo), "Lesson: " + tipo)
+            return titulo + (" | " + nome if separador else "")
+        prefixo_artista = "Artist contract: "
+        if isinstance(origem, str) and origem.startswith(prefixo_artista):
+            tipo, separador, nome = origem[len(prefixo_artista):].partition(" | ")
+            atividade = reputacao_texto_md("Dança", "Dance") if tipo == "Dance" else reputacao_texto_md("Canto", "Singer")
+            return reputacao_texto_md("Contrato de artista: ", "Artist contract: ") + atividade + (" | " + nome if separador else "")
+        prefixo_alimentacao = "Household Upkeep: "
+        if isinstance(origem, str) and origem.startswith(prefixo_alimentacao):
+            nome = origem[len(prefixo_alimentacao):]
+            return reputacao_texto_md("Alimentação: ", "Meals: ") + nome
+        return __(origem)
+
+
+screen md_financas_conteudo_resumo_md(dia_relatorio):
+    $ ganhos, gastos, resultado = resumo_financeiro_md(dia_relatorio)
+    $ movimentos = historico_financeiro_md.get(dia_relatorio, ())
+    vbox:
+        xfill True
+        spacing 14
+
+        hbox:
+            xalign 0.5
+            spacing 35
+            textbutton "<":
+                text_size 30
+                sensitive dia_relatorio > 1
+                action SetScreenVariable("dia_relatorio", max(1, dia_relatorio - 1))
+            text calendario_data_texto_md(dia_relatorio):
+                yalign 0.5
+                size 30
+                color "#F4D9A0"
+            textbutton ">":
+                text_size 30
+                sensitive dia_relatorio < dia_atual
+                action SetScreenVariable("dia_relatorio", min(dia_atual, dia_relatorio + 1))
+            textbutton reputacao_texto_md("Hoje", "Today"):
+                text_size 25
+                action SetScreenVariable("dia_relatorio", dia_atual)
+
+        text reputacao_texto_md("Saldo atual: {} ouro", "Current balance: {} gold").format(formatar_ouro(ouro)):
+            xalign 0.5
+            size 34
+            bold True
+            color "#E9C477"
+
+        hbox:
+            xalign 0.5
+            spacing 20
+            for pt, en, valor, cor in (("GANHOS DO DIA", "DAILY INCOME", ganhos, "#69D68B"), ("GASTOS DO DIA", "DAILY EXPENSES", -gastos, "#FF6666"), ("RESULTADO DO DIA", "DAILY RESULT", resultado, "#69D68B" if resultado >= 0 else "#FF6666")):
+                frame:
+                    xysize (450, 116)
+                    background Solid("#391C26")
+                    padding (20, 12)
+                    vbox:
+                        xalign 0.5
+                        spacing 7
+                        text reputacao_texto_md(pt, en):
+                            xalign 0.5
+                            size 24
+                            color "#F4D9A0"
+                        text reputacao_texto_md("{} ouro", "{} gold").format(("+" if valor > 0 else "-" if valor < 0 else "") + formatar_ouro(abs(valor))):
+                            xalign 0.5
+                            size 34
+                            color cor
+
+        hbox:
+            spacing 30
+            vbox:
+                xsize 880
+                spacing 12
+                text reputacao_texto_md("MOVIMENTAÇÕES FINANCEIRAS", "FINANCIAL TRANSACTIONS"):
+                    size 27
+                    color "#E9C477"
+                viewport:
+                    xysize (870, 348)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 8
+                        if movimentos:
+                            for origem, valor in reversed(movimentos):
+                                frame:
+                                    xysize (840, 58)
+                                    padding (15, 8)
+                                    background Solid("#391C26")
+                                    fixed:
+                                        text md_financas_origem_texto_md(origem):
+                                            xpos 0
+                                            yalign 0.5
+                                            xmaximum 570
+                                            size 23
+                                            color "#F4D9A0"
+                                        text ("+" if valor > 0 else "-" if valor < 0 else "") + formatar_ouro(abs(valor)):
+                                            xalign 1.0
+                                            yalign 0.5
+                                            size 25
+                                            color ("#69D68B" if valor >= 0 else "#FF6666")
+                        else:
+                            text reputacao_texto_md("Nenhuma movimentação registrada neste dia.", "No transactions recorded for this day."):
+                                size 24
+                                color "#D9C7AD"
+
+            vbox:
+                xsize 480
+                spacing 15
+                text reputacao_texto_md("Alimentação: {} ouro/dia", "Household upkeep: {} gold/day").format(formatar_ouro(mansao_custo_alimentacao_md())):
+                    size 23
+                    color "#F4D9A0"
+                text reputacao_texto_md("{} pessoas | {} ouro por pessoa", "{} people | {} gold per person").format(len(md_moradores_ids_md()) + len(subsolo_personagens_disponiveis_md()), formatar_ouro(md_alimentacao_por_morador_md())):
+                    size 21
+                    color "#D9C7AD"
+                text reputacao_texto_md("Aulas pagas: consulte o dia da contratação.", "Paid lessons: see the booking date."):
+                    size 20
+                    color "#D9C7AD"
+                if negocio_ativo_md("bebidas"):
+                    text reputacao_texto_md("TRABALHADORES", "WORKERS"):
+                        size 27
+                        color "#E9C477"
+                    frame:
+                        xysize (480, 245)
+                        padding (25, 20)
+                        background Solid("#391C26")
+                        vbox:
+                            spacing 17
+                            text reputacao_texto_md("Moral dos trabalhadores", "Worker morale"):
+                                size 26
+                                color "#F4D9A0"
+                            text "{}% - {}".format(md_trabalhadores_moral_efetiva_md(), __(trabalhadores_estado_moral_md())):
+                                size 29
+                                color ("#69D68B" if md_trabalhadores_moral_efetiva_md() >= 70 else "#E9C477" if md_trabalhadores_moral_efetiva_md() >= 40 else "#FF6666")
+                            bar:
+                                value StaticValue(md_trabalhadores_moral_efetiva_md(), 100)
+                                xysize (400, 20)
+                                left_bar Solid("#36965A")
+                                right_bar Solid("#50303A")
+                            text reputacao_texto_md("Trabalhadores: {}/25 | Semanal: {}", "Workers: {}/25 | Weekly: {}").format(trabalhadores_total_md, formatar_ouro(trabalhadores_salario_semanal_md())):
+                                size 23
+                                color "#D9C7AD"

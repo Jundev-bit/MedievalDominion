@@ -14,10 +14,7 @@ init python:
 
     def entrar_quarto_hospede_md(npc_id):
 
-        if npc_id not in MORADORAS_QUARTOS_MD:
-            return
-
-        if npc_id not in NPCS_ROTINA_MD:
+        if npc_id not in md_moradores_ids_md():
             return
 
         renpy.retain_after_load()
@@ -51,7 +48,7 @@ screen painel_quartos_hospedes_md():
 
         vbox:
 
-            spacing 25
+            spacing 12
 
             text "APOSENTOS DAS MORADORAS":
                 size 36
@@ -63,24 +60,28 @@ screen painel_quartos_hospedes_md():
                 size 26
                 xalign 0.5
 
-            for npc_id in MORADORAS_QUARTOS_MD:
+            text reputacao_texto_md("Moradores: {}/{} | Vagas livres: {}", "Residents: {}/{} | Free slots: {}").format(len(md_moradores_ids_md()), md_hospedes_capacidade_md(), md_hospedes_vagas_md()):
+                size 24
+                color "#E9C477"
+                xalign 0.5
 
-                if npc_id in NPCS_ROTINA_MD:
-
-                    textbutton NPCS_ROTINA_MD[npc_id]["nome"]:
-
-                        xalign 0.5
-
-                        text_size 32
+            for npc_id in md_moradores_ids_md():
+                hbox:
+                    spacing 12
+                    textbutton md_morador_nome_md(npc_id):
+                        xsize 450
+                        text_size 26
                         text_color "#E9C477"
+                        action [Hide("painel_quartos_hospedes_md"), Function(entrar_quarto_hospede_md, npc_id)]
+                    if npc_id != "silas":
+                        textbutton reputacao_texto_md("Encerrar", "End stay"):
+                            text_size 20
+                            action Show("md_confirmar_saida_morador_md", npc=npc_id)
 
-                        action [
-                            Hide("painel_quartos_hospedes_md"),
-                            Function(
-                                entrar_quarto_hospede_md,
-                                npc_id
-                            )
-                        ]
+            text reputacao_texto_md("Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança.", "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust."):
+                size 20
+                xmaximum 700
+                color "#E9C477"
 
             textbutton __("Voltar"):
 
