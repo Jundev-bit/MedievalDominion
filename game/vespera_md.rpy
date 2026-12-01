@@ -9,7 +9,7 @@ default md_vespera_apresentada_md = False
 init 4 python:
     # Hotspot over Vespera baked into the 1920x1080 basement background.
     MD_VESPERA_POSICAO_MD = (470, 380, 320, 500)
-    MD_VESPERA_VISUAL_CONVERSA_MD = (0, 160, 750, 1000)
+    MD_VESPERA_VISUAL_CONVERSA_MD = (0, 360, 750, 3000)
 
     def md_vespera_trabalhando_md():
         return negocio_ativo_md("escravos")
