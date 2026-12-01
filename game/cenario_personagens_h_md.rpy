@@ -14,15 +14,12 @@
 # Edite APENAS estes valores para ajustar a apresentacao.
 init python:
     SILAS_VISUAL_CONVERSA_MD = {
-        "imagem": "images/npcs/Silas_normal.png",
+        "imagem": "images/npcs/Silas_normal_half.png",
         "tamanho": (620, 900),
         "xpos": 100,
         "ypos": 300,
+        "zoom": 2.0
     }
-
-# Use the current static portrait until a matching animation is available.
-image silas_respirando = "images/npcs/Silas_normal.png"
-
 
 screen cenario_personagens_h_md(comodo=None):
 
@@ -74,8 +71,9 @@ screen cenario_personagens_h_md(comodo=None):
             $ imagem_visitante = md_morador_sprite_md(visitante)
             if imagem_visitante:
                 add Transform(imagem_visitante, xysize=(550, 800), fit="contain"):
-                    xpos 100
+                    xpos -100
                     ypos 270
+                    zoom 2.0
 
     # A rotina da mansao ja decide onde cada personagem aparece.
     for npc_id, dados_npc in NPCS_ROTINA_MD.items():
@@ -102,7 +100,7 @@ screen cenario_personagens_h_md(comodo=None):
         add Transform(
             "images/npcs/Silas_normal.png",
             xysize=(620, 900),
-            fit="contain"
+            fit="contain",
         ):
             xpos 100
             ypos 300
@@ -111,7 +109,7 @@ screen cenario_personagens_h_md(comodo=None):
     if local_cenario == "salao" and md_kaela_visivel_md() and not (renpy.get_screen("md_kaela_cobranca_md") or renpy.get_screen("md_kaela_conversa_md") or renpy.get_screen("md_kaela_presentes_md")):
         add Transform("images/npcs/kaela_fullbody.png", xysize=(440, 750), fit="contain"):
             xpos 1305
-            ypos 275
+            ypos 300
 
     # Rona, Mira, Lyra e Freya ja estao desenhadas nas imagens
     # dos seus respectivos cenarios, assim como as NPCs da taverna.
