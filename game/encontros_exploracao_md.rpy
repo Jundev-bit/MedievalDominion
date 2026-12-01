@@ -163,8 +163,7 @@ init 3 python:
             "resultado": "lutando",
             "mensagem": "An enemy appeared! Defeat it to continue.",
         }
-        renpy.show_screen("md_ctb_combate_md")
-        renpy.restart_interaction()
+        md_ctb_abrir_tela_md()
         return True
 
     def md_encontro_acao_erva_md(chave):

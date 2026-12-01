@@ -16,22 +16,44 @@ init 2 python:
         "thokash_coliseu": "images/battle/gladiador_estatico.png",
     }
 
+    def md_ctb_local_floresta_md(missao_id):
+        """Identify forest battles, including encounters and church rescue."""
+        s = renpy.store
+        c = s.md_combate_diario_md or {}
+        if missao_id in MD_ENCONTROS_INIMIGOS_MD:
+            pendente = s.md_encontro_pendente_md or {}
+            local = c.get("local_resgate_md") or pendente.get("origem") or s.comodo_atual
+            return local == "floresta" or local.startswith("floresta_")
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
+        return bool(quest and not quest.get("arena") and s.comodo_atual == "floresta")
+
     def md_ctb_cenario_md(missao_id):
-        """Seleciona o mapa de batalha pela hora; fallback para o mundo aberto."""
+        """Use the dedicated forest battle art at the current in-game hour."""
         periodo = periodo_cenario_mansao_md()
+        if md_ctb_local_floresta_md(missao_id):
+            candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
+            if renpy.loadable(candidato):
+                return candidato
         if missao_id in MD_ENCONTROS_INIMIGOS_MD:
             pendente = renpy.store.md_encontro_pendente_md or {}
             return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
-        # Rank F-S usa catalogo proprio, nao faz parte das missoes diarias.
-        # Consultar com .get() evita KeyError no primeiro desafio.
+        # Rank F-S uses its own catalog, not the daily quest catalog.
         arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
-                or missao_id in MD_COLISEU_CATALOGOS_MD)
+                 or missao_id in MD_COLISEU_CATALOGOS_MD)
         local = "coliseu" if arena else "floresta"
-        nome = ("coliseu" if local == "coliseu" else "floresta_inicio")
+        nome = "coliseu" if arena else "floresta_inicio"
         candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
         if renpy.loadable(candidato):
             return candidato
         return imagem_open_world_md(local)
+
+    def md_ctb_abrir_tela_md():
+        """Apply one entry fade, not a transition on every CTB refresh."""
+        c = renpy.store.md_combate_diario_md or {}
+        renpy.show_screen("md_ctb_combate_md")
+        if md_ctb_local_floresta_md(c.get("missao")):
+            renpy.transition(Fade(0.25, 0.10, 0.35))
+        renpy.restart_interaction()
 
 
     def md_ctb_sprite_md(identificador):
@@ -90,8 +112,7 @@ init 2 python:
             "resultado": "lutando",
             "mensagem": "Aguarde a barra de acao. Quando encher, escolha um comando.",
         }
-        renpy.show_screen("md_ctb_combate_md")
-        renpy.restart_interaction()
+        md_ctb_abrir_tela_md()
         return True
 
 

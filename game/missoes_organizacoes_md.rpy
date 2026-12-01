@@ -164,8 +164,7 @@ init 6 python:
         }
         s.md_combate_diario_md = c
         md_org_preparar_onda_md(c)
-        renpy.show_screen("md_ctb_combate_md")
-        renpy.restart_interaction()
+        md_ctb_abrir_tela_md()
 
     def md_org_preparar_onda_md(c):
         onda = c["onda_md"]
