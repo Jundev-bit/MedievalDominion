@@ -73,7 +73,7 @@ screen painel_quartos_hospedes_md():
                         text_size 26
                         text_color "#E9C477"
                         action [Hide("painel_quartos_hospedes_md"), Function(entrar_quarto_hospede_md, npc_id)]
-                    if npc_id != "silas":
+                    if npc_id not in ("silas", "vespera"):
                         textbutton reputacao_texto_md("Encerrar", "End stay"):
                             text_size 20
                             action Show("md_confirmar_saida_morador_md", npc=npc_id)

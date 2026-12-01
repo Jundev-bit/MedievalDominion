@@ -139,7 +139,7 @@ screen exploracao_salao():
     
     # Na conversa, o retrato fica em primeiro plano, sem os controles
     # de exploracao disputando espaco com ele.
-    if not (renpy.get_screen("conversa_silas") or renpy.get_screen("md_conversa_morador_md")):
+    if not (renpy.get_screen("conversa_silas") or renpy.get_screen("md_conversa_morador_md") or renpy.get_screen("md_vespera_intro_md")):
         # Navegacao entre os comodos
         use menu_navegacao_mansao
 
@@ -364,6 +364,7 @@ screen exploracao_salao():
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md
         use md_morador_quarto_hotspot_md
+        use md_vespera_hotspot_md
 
         # Navegação do salão: substitui o menu textual antigo.
 

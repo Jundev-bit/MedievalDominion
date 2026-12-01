@@ -20,6 +20,7 @@ init python:
         "mira": "images/npcs/mira_normal.png",
         "lyra": "images/npcs/lyra_normal.png",
         "freya": "images/npcs/freya_normal.png",
+        "vespera": "images/npcs/vespera.png",
     }
     MD_MORADOR_POSICAO_MD = (1090, 300, 440, 750)
 
@@ -27,11 +28,14 @@ init python:
         return npc in MD_MORADORES_MERCADO_MD or MD_HIGHBRIDGE_NPCS.get(npc, {}).get("local") in ("taverna", "coliseu")
 
     def md_moradores_ids_md():
-        return tuple(dict.fromkeys(tuple(MORADORAS_QUARTOS_MD) + tuple(npc for npc in md_moradores_recrutados_md if md_morador_elegivel_md(npc))))
+        fixos = tuple(MORADORAS_QUARTOS_MD) + (("vespera",) if negocio_ativo_md("escravos") else ())
+        return tuple(dict.fromkeys(fixos + tuple(npc for npc in md_moradores_recrutados_md if md_morador_elegivel_md(npc))))
 
     def md_morador_nome_md(npc):
         if npc == "silas":
             return "Silas Kaede"
+        if npc == "vespera":
+            return "Vespera"
         if npc in MD_MORADORES_MERCADO_MD:
             return npc.capitalize()
         return __(MD_HIGHBRIDGE_NPCS.get(npc, {}).get("nome", npc))
@@ -44,6 +48,8 @@ init python:
         return getattr(s, npc + "_" + stat, 0)
 
     def md_morador_em_casa_md(npc):
+        if npc == "vespera":
+            return negocio_ativo_md("escravos") and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
         return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
 
     def md_morador_visitante_master_md():
@@ -134,12 +140,12 @@ init python:
         c, a = divmod(total, 100)
         if npc in MD_HIGHBRIDGE_NPCS:
             s.md_highbridge_coracoes[npc], s.md_highbridge_afinidade[npc] = c, a
-        elif npc == "silas" or npc in MD_MORADORES_MERCADO_MD:
+        elif npc in ("silas", "vespera") or npc in MD_MORADORES_MERCADO_MD:
             setattr(s, npc + "_coracoes", c)
             setattr(s, npc + "_afinidade", a)
 
     def md_morador_interacao_disponivel_md(npc, tipo):
-        if not md_morador_no_quarto_md(npc):
+        if not (md_vespera_contexto_md() if npc == "vespera" else md_morador_no_quarto_md(npc)):
             return False
         tabela = md_highbridge_interacoes if npc in MD_HIGHBRIDGE_NPCS else romance_interacoes_diarias
         return tabela.get((npc, tipo), -1) != dia_atual
@@ -147,7 +153,9 @@ init python:
     def md_morador_social_md(npc, tipo, item_id=None):
         if not md_morador_interacao_disponivel_md(npc, tipo):
             return
-        if npc in MD_HIGHBRIDGE_NPCS:
+        if npc == "vespera":
+            md_vespera_social_md(tipo, item_id)
+        elif npc in MD_HIGHBRIDGE_NPCS:
             md_highbridge_social(npc, tipo, item_id)
         elif npc == "mira":
             mira_interacao_loja_md(tipo, item_id)
@@ -237,7 +245,7 @@ screen md_conversa_morador_md(npc, em_master=False):
     if em_master:
         on "hide" action Function(md_morador_encerrar_visita_md, npc)
         on "replaced" action Function(md_morador_encerrar_visita_md, npc)
-    if md_morador_no_quarto_md(npc):
+    if (md_vespera_contexto_md() if npc == "vespera" else md_morador_no_quarto_md(npc)):
         # Keep the resident sprite on the master layer at its original brightness.
         frame:
             xpos 650
@@ -248,7 +256,9 @@ screen md_conversa_morador_md(npc, em_master=False):
             vbox:
                 spacing 18
                 text md_morador_nome_md(npc) size 36 color "#E9C477"
-                if em_master:
+                if npc == "vespera":
+                    text reputacao_texto_md("Em que posso ajudar, Alaric?", "How can I help, Alaric?") size 26
+                elif em_master:
                     text reputacao_texto_md("Obrigada pelo convite. Podemos conversar um pouco.", "Thank you for inviting me. We can talk for a while.") size 26
                 else:
                     text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
@@ -267,7 +277,12 @@ screen md_conversa_morador_md(npc, em_master=False):
                         text_size 24
                         sensitive md_morador_interacao_disponivel_md(npc, "presentear")
                         action Show("md_presentes_morador_md", npc=npc)
-                    use md_botao_acoes_npc_md(npc)
+                    if npc == "vespera":
+                        textbutton reputacao_texto_md("Eventos", "Events"):
+                            text_size 24
+                            action Show("md_eventos_coracoes_md", npc=npc)
+                    else:
+                        use md_botao_acoes_npc_md(npc)
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
@@ -278,7 +293,7 @@ screen md_conversa_morador_md(npc, em_master=False):
 screen md_presentes_morador_md(npc):
     modal True
     zorder 270
-    if md_morador_no_quarto_md(npc):
+    if (md_vespera_contexto_md() if npc == "vespera" else md_morador_no_quarto_md(npc)):
         add Solid("#000000BB")
         frame:
             align (0.5, 0.5)

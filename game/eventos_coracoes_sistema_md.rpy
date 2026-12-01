@@ -2,11 +2,11 @@
 # Eventos de coracao por personagem: 8 NPCs, 5 cenas cada.
 # Mantem os eventos concluidos no dicionario legado dos saves.
 init 3 python:
-    MD_EVENTOS_NPCS_MD = ("silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira")
+    MD_EVENTOS_NPCS_MD = ("silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera")
     MD_EVENTOS_NOMES_MD = {
         "silas": "Silas Kaede", "sasha": "Sasha", "thokash": "Thokash",
         "laura": "Laura", "valeria": "Valeria", "freya": "Freya",
-        "lyra": "Lyra", "mira": "Mira",
+        "lyra": "Lyra", "mira": "Mira", "vespera": "Vespera",
     }
 
     def md_eventos_coracoes_atual_md(npc):
@@ -87,7 +87,7 @@ init 3 python:
                 "md_highbridge_conversa" if npc in ("laura", "sasha", "thokash", "valeria") else
                 "md_mira_loja_menu_global" if npc == "mira" else
                 "md_loja_especializada_menu")
-        if renpy.get_screen(tela):
+        if npc != "vespera" and renpy.get_screen(tela):
             renpy.set_screen_variable(
                 "fala", md_eventos_fala_md(npc, "saudacao"), screen=tela
             )

@@ -194,6 +194,8 @@ init python:
         """Lista somente NPCs conhecidos, em ordem estavel e sem repeticoes."""
         s = renpy.store
         resultado = []
+        if negocio_ativo_md("escravos") and s.vespera_conhecida:
+            resultado.append("resident:vespera")
         for npc_id in MD_HIGHBRIDGE_NPCS:
             if s.md_highbridge_conhecidas.get(npc_id, False):
                 resultado.append("highbridge:" + npc_id)
@@ -214,6 +216,9 @@ init python:
         tipo, separador, ident = chave.partition(":")
         if not separador:
             return None
+
+        if tipo == "resident" and ident == "vespera" and negocio_ativo_md("escravos") and s.vespera_conhecida:
+            return {"nome": "Vespera", "imagem": "images/npcs/vespera.png", "afinidade": s.vespera_afinidade, "confianca": s.vespera_confianca, "coracoes": s.vespera_coracoes, "descricao": reputacao_texto_md("Carcereira e moradora da mansão.", "Warden and manor resident.")}
 
         if tipo == "highbridge":
             dados = MD_HIGHBRIDGE_NPCS.get(ident)

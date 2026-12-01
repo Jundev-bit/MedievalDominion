@@ -28,6 +28,7 @@ label after_load:
     hide screen md_taverna_painel_md
     $ md_taverna_apresentacoes_md.clear()
     hide screen painel_chamar_npc_master
+    hide screen md_vespera_intro_md
     hide screen md_conversa_morador_md
     $ md_visitante_master_md = None
     hide screen md_presentes_morador_md
