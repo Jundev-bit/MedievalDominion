@@ -49,12 +49,18 @@ init python:
 
     def md_morador_em_casa_md(npc):
         if npc == "vespera":
-            return negocio_ativo_md("escravos") and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
+            # Her reserved guest room remains accessible, but she is on duty downstairs.
+            return False
         return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
+
+    def md_morador_disponivel_master_md(npc):
+        if npc == "vespera":
+            return negocio_ativo_md("escravos")
+        return npc == "silas" or md_morador_em_casa_md(npc)
 
     def md_morador_visitante_master_md():
         npc = md_visitante_master_md
-        if comodo_atual == "master_room" and npc and md_morador_em_casa_md(npc):
+        if comodo_atual == "master_room" and npc and md_morador_disponivel_master_md(npc):
             return npc
         return None
 
@@ -70,7 +76,7 @@ init python:
             renpy.hide_screen("painel_chamar_npc_master")
             renpy.show_screen("conversa_silas", em_master=True)
         else:
-            if not md_morador_em_casa_md(npc):
+            if not md_morador_disponivel_master_md(npc):
                 renpy.notify(reputacao_texto_md("O morador está na cidade.", "The resident is in town."))
                 return False
             renpy.store.md_visitante_master_md = npc
@@ -338,7 +344,7 @@ screen md_morador_quarto_hotspot_md():
                     hover_background Solid("#713344")
                     action Show("md_conversa_morador_md", npc=npc)
         else:
-            text reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc)):
+            text (reputacao_texto_md("Vespera está de serviço no subsolo.", "Vespera is on duty in the basement.") if npc == "vespera" else reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc))):
                 xalign 0.5
                 ypos 710
                 size 26

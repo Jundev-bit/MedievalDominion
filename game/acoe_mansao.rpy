@@ -210,7 +210,7 @@ screen painel_chamar_npc_master():
                     vbox:
                         spacing 12
                         for npc in md_moradores_ids_md():
-                            $ disponivel = npc == "silas" or md_morador_em_casa_md(npc)
+                            $ disponivel = md_morador_disponivel_master_md(npc)
                             frame:
                                 xfill True
                                 padding (16, 10)
@@ -222,7 +222,7 @@ screen painel_chamar_npc_master():
                                         sensitive disponivel
                                         action Function(md_morador_chamar_master_md, npc)
                                     if not disponivel:
-                                        text (reputacao_texto_md("No subsolo — retorna às 19:10.", "In the basement — returns at 19:10.") if npc == "vespera" else reputacao_texto_md("Na cidade — retorna às 19:10.", "In town — returns at 19:10.")) size 21 color "#D8BFA0"
+                                        text reputacao_texto_md("Na cidade — retorna às 19:10.", "In town — returns at 19:10.") size 21 color "#D8BFA0"
                                     else:
                                         text reputacao_texto_md("Disponível", "Available") size 21 color "#92D28C"
                 textbutton reputacao_texto_md("Cancelar", "Cancel"):
