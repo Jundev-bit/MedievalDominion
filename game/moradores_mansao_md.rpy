@@ -238,7 +238,7 @@ screen md_conversa_morador_md(npc, em_master=False):
         on "hide" action Function(md_morador_encerrar_visita_md, npc)
         on "replaced" action Function(md_morador_encerrar_visita_md, npc)
     if md_morador_no_quarto_md(npc):
-        add Solid("#00000055")
+        # Keep the resident sprite on the master layer at its original brightness.
         frame:
             xpos 650
             ypos 690
