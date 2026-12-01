@@ -71,11 +71,11 @@ init 1 python:
         "thokash": ("thokash_coliseu",),
     }
     MD_COMBATES_INIMIGOS_MD = {
-        "laura_lobo": (35, 4, 8, "Lobo"),
-        "laura_javali": (52, 6, 11, "Javali"),
-        "laura_urso": (78, 9, 15, "Urso"),
-        "sasha_coliseu": (55, 7, 12, "Combatente do Coliseu"),
-        "thokash_coliseu": (75, 9, 14, "Campeao do Coliseu"),
+        "laura_lobo": (35, 8, 14, "Lobo"),
+        "laura_javali": (52, 12, 16, "Javali"),
+        "laura_urso": (78, 15, 26, "Urso"),
+        "sasha_coliseu": (55, 15, 20, "Combatente do Coliseu"),
+        "thokash_coliseu": (75, 20, 29, "Campeao do Coliseu"),
     }
 
     # Itens de missao nao exigem novas artes.

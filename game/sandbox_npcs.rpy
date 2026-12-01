@@ -139,7 +139,7 @@ screen exploracao_salao():
     
     # Na conversa, o retrato fica em primeiro plano, sem os controles
     # de exploracao disputando espaco com ele.
-    if not renpy.get_screen("conversa_silas"):
+    if not (renpy.get_screen("conversa_silas") or renpy.get_screen("md_conversa_morador_md")):
         # Navegacao entre os comodos
         use menu_navegacao_mansao
 

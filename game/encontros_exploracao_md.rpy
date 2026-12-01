@@ -32,14 +32,14 @@ init 3 python:
 
     # HP, dano minimo, dano maximo e nome de exibicao para o CTB.
     MD_ENCONTROS_INIMIGOS_MD = {
-        "encontro_orc_m": (75, 7, 12, "Orc Warrior"),
-        "encontro_orc_f": (72, 7, 13, "Orc Huntress"),
-        "encontro_lagarto_m": (56, 6, 11, "Lizard Warrior"),
-        "encontro_lagarto_f": (60, 7, 12, "Lizard Huntress"),
-        "encontro_zumbi_m": (68, 7, 12, "Undead Warrior"),
-        "encontro_zumbi_f": (65, 8, 12, "Undead Huntress"),
-        "encontro_fantasma_f": (58, 9, 14, "Spectral Maiden"),
-        "encontro_fantasma_m": (62, 9, 14, "Spectral Warrior"),
+        "encontro_orc_m": (75, 10, 20, "Orc Warrior"),
+        "encontro_orc_f": (72, 10, 20, "Orc Huntress"),
+        "encontro_lagarto_m": (56, 11, 17, "Lizard Warrior"),
+        "encontro_lagarto_f": (60, 11, 17, "Lizard Huntress"),
+        "encontro_zumbi_m": (68, 9, 18, "Undead Warrior"),
+        "encontro_zumbi_f": (65, 9, 18, "Undead Huntress"),
+        "encontro_fantasma_f": (58, 12, 23, "Spectral Maiden"),
+        "encontro_fantasma_m": (62, 12, 23, "Spectral Warrior"),
     }
 
     # As sete artes ja estao em game/images/battle/ do repositorio.

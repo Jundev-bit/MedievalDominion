@@ -36,6 +36,7 @@ screen hud_fixo():
         or renpy.get_screen("inventario_hud")
         or renpy.get_screen("hud_em_desenvolvimento")
         or renpy.get_screen("conversa_silas")
+        or renpy.get_screen("md_conversa_morador_md")
     ):
 
         # PAINEL DE HORA< DIA E DINHEIRO
