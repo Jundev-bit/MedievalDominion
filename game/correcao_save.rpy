@@ -35,6 +35,7 @@ label after_load:
     hide screen md_prisao_oferta_captura_md
     hide screen md_prisao_md
     hide screen md_prisao_pessoa_md
+    hide screen md_galeria_monstra_md
     hide screen md_monstra_encontro_privado_md
     $ md_monstra_migrar_md()
     $ md_morador_migrar_md()

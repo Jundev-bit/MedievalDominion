@@ -311,6 +311,11 @@ screen md_conversa_morador_md(npc, em_master=False):
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
+                if npc in MD_MONSTRAS_MD:
+                    textbutton reputacao_texto_md("Galeria de lembranças", "Memory gallery"):
+                        text_size 24
+                        sensitive md_galeria_monstra_disponivel_md(npc)
+                        action Show("md_galeria_monstra_md", npc=npc)
     else:
         timer 0.01 action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     key "K_ESCAPE" action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
