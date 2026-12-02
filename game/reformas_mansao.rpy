@@ -235,6 +235,8 @@ init python:
 
     def imagem_cenario_mansao(comodo):
         """Retorna a imagem do comodo pelo nivel de reforma e horario."""
+        if comodo == "hospedes" and quarto_hospede_atual_md in md_monstros_moradoras_md:
+            return md_monstra_quarto_md(quarto_hospede_atual_md)
         comodo_reforma = normalizar_comodo_reforma(comodo)
 
         # Mundo aberto e estabelecimentos comerciais nao usam reformas.

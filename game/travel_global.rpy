@@ -181,7 +181,7 @@ screen menu_navegacao_mansao():
         # Quatro botoes, incluindo a gestao da prisao com seu mapa.
         use barra_abrir_quartos_subsolo_md(0)
         use barra_navegacao(reputacao_texto_md("Sala de Tortura", "Torture Room"), "sala_torturar", 1)
-        use barra_acao_master(reputacao_texto_md("Prisão", "Prison"), "md_prisao_md", 2)
+        use barra_acao_master(reputacao_texto_md("Aposentos", "Guest rooms"), "painel_quartos_hospedes_md", 2)
         use barra_navegacao(reputacao_texto_md("Voltar ao Salão", "Back to Hall"), "salao", 3)
 
     elif comodo_atual == "quarto_escravo":

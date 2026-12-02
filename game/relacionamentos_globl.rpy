@@ -193,7 +193,7 @@ init python:
     def md_relacionamentos_extras_md():
         """Lista somente NPCs conhecidos, em ordem estavel e sem repeticoes."""
         s = renpy.store
-        resultado = []
+        resultado = ["monstra:" + npc for npc in md_monstros_moradoras_md]
         if negocio_ativo_md("escravos") and s.vespera_conhecida:
             resultado.append("resident:vespera")
         for npc_id in MD_HIGHBRIDGE_NPCS:
@@ -216,6 +216,9 @@ init python:
         tipo, separador, ident = chave.partition(":")
         if not separador:
             return None
+
+        if tipo == "monstra" and ident in md_monstros_moradoras_md:
+            return {"nome": md_monstra_nome_md(ident), "imagem": md_morador_sprite_md(ident), "afinidade": md_morador_stat_md(ident, "afinidade"), "confianca": md_morador_stat_md(ident, "confianca"), "coracoes": md_morador_stat_md(ident, "coracoes"), "descricao": reputacao_texto_md("Aliada e moradora livre da mansão.", "Free ally and manor resident.")}
 
         if tipo == "resident" and ident == "vespera" and negocio_ativo_md("escravos") and s.vespera_conhecida:
             return {"nome": "Vespera", "imagem": "images/npcs/vespera.png", "afinidade": s.vespera_afinidade, "confianca": s.vespera_confianca, "coracoes": s.vespera_coracoes, "descricao": reputacao_texto_md("Carcereira e moradora da mansão.", "Warden and manor resident.")}

@@ -1,155 +1,222 @@
 # -*- coding: utf-8 -*-
-# Captura de inimigas e administracao nao-sexual da prisao do subsolo.
-# O mapa usa a arte ja existente: game/images/backgrounds/prisao_esc_resultado.webp.
-
+# Voluntary alliances with independent adult humanoid characters.
+# Legacy variables retained for loading old saves only.
 default md_captura_vitorias_md = {}
 default md_prisao_capturadas_md = []
+default md_monstros_moradoras_md = []
+default md_monstros_ofertas_md = []
+default encontro_orc_f_coracoes = 0
+default encontro_orc_f_afinidade = 0
+default encontro_orc_f_confianca = 0
+default encontro_orc_f_conhecida = False
+default encontro_lagarto_f_coracoes = 0
+default encontro_lagarto_f_afinidade = 0
+default encontro_lagarto_f_confianca = 0
+default encontro_lagarto_f_conhecida = False
+default encontro_zumbi_f_coracoes = 0
+default encontro_zumbi_f_afinidade = 0
+default encontro_zumbi_f_confianca = 0
+default encontro_zumbi_f_conhecida = False
+default encontro_fantasma_f_coracoes = 0
+default encontro_fantasma_f_afinidade = 0
+default encontro_fantasma_f_confianca = 0
+default encontro_fantasma_f_conhecida = False
 
 init 4 python:
-    MD_CAPTURAVEIS_MD = {
-        "encontro_orc_f": "Orc Cacadora",
-        "encontro_lagarto_f": "Lagarto Cacadora",
-        "encontro_zumbi_f": "Zumbi Cacadora",
+    MD_MONSTRAS_MD = {
+        "encontro_orc_f": ("Orc caçadora", "Orc Huntress", 1),
+        "encontro_lagarto_f": ("Mulher-lagarto", "Lizard Huntress", 2),
+        "encontro_zumbi_f": ("Morta-viva consciente", "Undead Huntress", 1),
+        "encontro_fantasma_f": ("Fantasma consciente", "Spectral Maiden", 2),
     }
 
-    def md_captura_registrar_vitoria_md(combate):
-        """Contabiliza uma vitoria por inimiga, uma unica vez por batalha."""
-        if combate.get("captura_contada_md"):
-            return
-        combate["captura_contada_md"] = True
-        identidades = []
-        if combate.get("tipo") == "encontro":
-            identidades.append(combate["missao"])
-        elif combate.get("tipo") == "rank":
-            identidades.extend(op["id"] for op in combate.get("oponentes_md", []))
+    def md_monstra_nome_md(npc):
+        pt, en, quarto = MD_MONSTRAS_MD[npc]
+        return reputacao_texto_md(pt, en)
+
+    def md_monstra_quarto_md(npc):
+        return "images/backgrounds/quarto_monstros_{}_resultado.webp".format(MD_MONSTRAS_MD[npc][2])
+
+    def md_monstra_migrar_md():
         s = renpy.store
-        for ident in identidades:
-            if ident not in MD_CAPTURAVEIS_MD or ident in s.md_prisao_capturadas_md:
+        # Release old prisoners; joining the manor is a separate voluntary decision.
+        if s.md_prisao_capturadas_md:
+            renpy.retain_after_load()
+            s.md_prisao_capturadas_md[:] = []
+        c = s.md_combate_diario_md
+        if c:
+            c.pop("captura_pendente_md", None)
+
+    def md_monstra_registrar_vitoria_md(c):
+        if c.get("alianca_contada_md") or c.get("captura_contada_md"):
+            return
+        c["alianca_contada_md"] = True
+        ids = ([c["missao"]] if c.get("tipo") == "encontro" else
+               [op["id"] for op in c.get("oponentes_md", [])] if c.get("tipo") == "rank" else [])
+        for npc in dict.fromkeys(ids):
+            if npc not in MD_MONSTRAS_MD or npc in md_monstros_moradoras_md:
                 continue
             renpy.retain_after_load()
-            s.md_captura_vitorias_md[ident] = s.md_captura_vitorias_md.get(ident, 0) + 1
-            if (s.md_captura_vitorias_md[ident] >= 3
-                    and not combate.get("captura_pendente_md")):
-                combate["captura_pendente_md"] = ident
+            md_captura_vitorias_md[npc] = min(3, md_captura_vitorias_md.get(npc, 0) + 1)
+            if md_captura_vitorias_md[npc] >= 3 and npc not in md_monstros_ofertas_md:
+                md_monstros_ofertas_md.append(npc)
 
-    def md_prisao_capturar_md(ident):
-        s = renpy.store
-        if ident not in MD_CAPTURAVEIS_MD or s.md_captura_vitorias_md.get(ident, 0) < 3:
+    def md_monstra_oferecer_md():
+        if md_monstros_ofertas_md:
+            renpy.show_screen("md_monstra_alianca_md")
+
+    def md_monstra_responder_md(npc, aceitar):
+        if not md_monstros_ofertas_md or md_monstros_ofertas_md[0] != npc:
+            return
+        renpy.retain_after_load()
+        md_monstros_ofertas_md.pop(0)
+        if aceitar and npc not in md_monstros_moradoras_md and md_captura_vitorias_md.get(npc, 0) >= 3:
+            md_monstros_moradoras_md.append(npc)
+            setattr(renpy.store, npc + "_conhecida", True)
+            renpy.notify(reputacao_texto_md("{} tornou-se uma moradora livre.", "{} became a free resident.").format(md_monstra_nome_md(npc)))
+        if not md_monstros_ofertas_md:
+            renpy.hide_screen("md_monstra_alianca_md")
+        renpy.restart_interaction()
+
+    def md_monstra_sair_md(npc):
+        if npc not in md_monstros_moradoras_md or comodo_atual != "corredor_superior":
             return False
         renpy.retain_after_load()
-        if ident not in s.md_prisao_capturadas_md:
-            s.md_prisao_capturadas_md.append(ident)
-        renpy.hide_screen("md_prisao_oferta_captura_md")
-        renpy.notify("{} foi encaminhada para a prisao do Subsolo.".format(MD_CAPTURAVEIS_MD[ident]))
+        md_monstros_moradoras_md.remove(npc)
+        if quarto_hospede_atual_md == npc:
+            renpy.store.quarto_hospede_atual_md = "silas"
+        renpy.hide_screen("md_confirmar_saida_morador_md")
         renpy.restart_interaction()
         return True
 
-    def md_prisao_libertar_md(ident):
+    def md_monstra_fala_md(npc, tipo="saudacao"):
+        falas = {
+            "encontro_orc_f": ("Gosto de desafios, mas também de uma conversa tranquila.", "I enjoy challenges, but also a quiet conversation."),
+            "encontro_lagarto_f": ("Estou me acostumando à vida na mansão.", "I am getting used to life at the manor."),
+            "encontro_zumbi_f": ("É bom ter um lugar onde posso viver em paz.", "It is good to have somewhere I can live in peace."),
+            "encontro_fantasma_f": ("As noites aqui são belas e silenciosas.", "The nights here are beautiful and quiet."),
+        }
+        if tipo == "flertar":
+            return reputacao_texto_md("Gostei do elogio, Alaric.", "I liked that compliment, Alaric.")
+        if tipo == "presentear":
+            return reputacao_texto_md("Obrigada por lembrar de mim.", "Thank you for thinking of me.")
+        return reputacao_texto_md(*falas[npc])
+
+    def md_monstra_social_md(npc, tipo, item_id=None):
+        if npc not in md_monstros_moradoras_md or not md_morador_interacao_disponivel_md(npc, tipo):
+            return
+        if not renpy.get_screen("md_conversa_morador_md"):
+            return
         s = renpy.store
-        if ident not in s.md_prisao_capturadas_md:
-            return False
+        a, c, h = [getattr(s, npc + "_" + stat) for stat in ("afinidade", "confianca", "coracoes")]
+        if tipo == "conversar":
+            ganho, conf = md_bonus_conversa_salao_md(npc, 2), 1
+        elif tipo == "flertar":
+            if h == 0 and a < 30:
+                renpy.notify(reputacao_texto_md("Requer 30 de afinidade.", "Requires 30 affinity."))
+                return
+            ganho, conf = 5, 0
+        elif tipo == "presentear":
+            premio = PRESENTES_SILAS.get(item_id)
+            if not premio or not remover_item(item_id, 1):
+                return
+            ganho, conf = premio.get("afinidade", 0), premio.get("confianca", 0)
+        else:
+            return
         renpy.retain_after_load()
-        s.md_prisao_capturadas_md.remove(ident)
-        renpy.hide_screen("md_prisao_pessoa_md")
-        renpy.notify("{} foi libertada.".format(MD_CAPTURAVEIS_MD.get(ident, ident)))
+        setattr(s, npc + "_afinidade", min(100, a + ganho))
+        setattr(s, npc + "_confianca", min(100, c + conf))
+        romance_interacoes_diarias[(npc, tipo)] = dia_atual
+        renpy.set_screen_variable("fala_monstra", md_monstra_fala_md(npc, tipo), screen="md_conversa_morador_md")
         renpy.restart_interaction()
-        return True
 
+    def md_monstra_eventos_md(npc):
+        t = reputacao_texto_md
+        nome = md_monstra_nome_md(npc)
+        base = (
+            (("Um novo lar", "A new home"), ("Obrigada por respeitar minha escolha de morar aqui.", "Thank you for respecting my choice to live here."), ("Espero que se sinta em casa.", "I hope you feel at home.")),
+            (("Amizade", "Friendship"), ("Gosto das nossas conversas.", "I enjoy our conversations."), ("Eu também.", "So do I.")),
+            (("Confiança", "Trust"), ("Sinto que posso confiar em você.", "I feel I can trust you."), ("Quero merecer essa confiança.", "I want to deserve that trust.")),
+            (("Um encontro", "A date"), ("Gostaria de passar uma noite tranquila ao seu lado.", "I would like to spend a quiet evening with you."), ("Será um prazer.", "It would be my pleasure.")),
+            (("Escolhas do coração", "Choices of the heart"), ("Quero construir um futuro ao seu lado, se você também quiser.", "I want to build a future with you, if you want that too."), ("Quero, e sempre respeitarei suas escolhas.", "I do, and I will always respect your choices.")),
+        )
+        return [(t(*titulo), [(nome, t(*fala)), ("Alaric", t(*resposta))]) for titulo, fala, resposta in base]
 
-screen md_prisao_oferta_captura_md(inimigo_id):
+    def md_monstra_encontro_disponivel_md(npc):
+        return (npc in md_monstros_moradoras_md and md_morador_no_quarto_md(npc)
+                and md_morador_stat_md(npc, "coracoes") >= 4
+                and md_morador_stat_md(npc, "confianca") >= 80
+                and romance_interacoes_diarias.get((npc, "encontro_privado"), -1) != dia_atual)
+
+    def md_monstra_encontro_concluir_md(npc):
+        if not md_monstra_encontro_disponivel_md(npc):
+            return
+        renpy.retain_after_load()
+        romance_interacoes_diarias[(npc, "encontro_privado")] = dia_atual
+        renpy.hide_screen("md_monstra_encontro_privado_md")
+        renpy.notify(reputacao_texto_md("Vocês compartilharam um momento especial.", "You shared a special moment together."))
+        renpy.restart_interaction()
+
+    MD_EVENTOS_NPCS_MD += tuple(MD_MONSTRAS_MD)
+    MD_EVENTOS_NOMES_MD.update({npc: dados[1] for npc, dados in MD_MONSTRAS_MD.items()})
+
+screen md_monstra_alianca_md():
     modal True
     zorder 320
-    add Solid("#000000C9")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 860
-        background Solid("#251018F5")
-        padding (40, 30)
-        vbox:
-            spacing 20
-            text __("CAPTURA DISPONIVEL") size 36 xalign 0.5 color "#F4D9A0"
-            text __("Voce derrotou {} pelo menos tres vezes. Capturar e levar a prisao?").format(
-                MD_CAPTURAVEIS_MD.get(inimigo_id, inimigo_id)
-            ) size 26
-            hbox:
-                spacing 35
-                xalign 0.5
-                textbutton __("Capturar"):
-                    text_size 29
-                    action Function(md_prisao_capturar_md, inimigo_id)
-                textbutton __("Deixar ir"):
-                    text_size 29
-                    action Hide("md_prisao_oferta_captura_md")
-    key "K_ESCAPE" action Hide("md_prisao_oferta_captura_md")
+    if md_monstros_ofertas_md:
+        $ npc = md_monstros_ofertas_md[0]
+        add Solid("#000000C9")
+        frame:
+            align (0.5, 0.5)
+            xsize 900
+            padding (35, 30)
+            background Solid("#251018F5")
+            vbox:
+                spacing 20
+                text md_monstra_nome_md(npc) size 36 color "#E9C477"
+                text reputacao_texto_md("Proposta de aliança", "Alliance proposal") size 28
+                text reputacao_texto_md("Reconheço sua força. Gostaria de deixar os conflitos para trás e viver na sua mansão por escolha própria, como sua aliada. Posso partir quando desejar.", "I recognize your strength. I would like to leave conflict behind and live at your manor by my own choice, as your ally. I may leave whenever I wish.") size 25 xmaximum 820
+                text reputacao_texto_md("Aposento reservado | Alimentação: {} ouro/dia", "Reserved room | Food: {} gold/day").format(md_alimentacao_por_morador_md()) size 22
+                textbutton reputacao_texto_md("Aceitar aliança", "Accept alliance"):
+                    action Function(md_monstra_responder_md, npc, True)
+                textbutton reputacao_texto_md("Recusar respeitosamente", "Respectfully decline"):
+                    action Function(md_monstra_responder_md, npc, False)
+        key "K_ESCAPE" action Function(md_monstra_responder_md, npc, False)
+    else:
+        timer 0.01 action Hide("md_monstra_alianca_md")
 
+screen md_monstra_encontro_privado_md(npc):
+    modal True
+    zorder 310
+    default etapa = 0
+    if md_monstra_encontro_disponivel_md(npc):
+        add Solid("#120C12F5" if etapa == 0 else "#000000")
+        frame:
+            align (0.5, 0.5)
+            xsize 900
+            padding (40, 35)
+            background Solid("#251018F5")
+            vbox:
+                spacing 24
+                text md_monstra_nome_md(npc) size 36 color "#E9C477"
+                if etapa == 0:
+                    text reputacao_texto_md("Gostaria de compartilhar um momento a sós com você, Alaric. Você também quer?", "I would like to share a private moment with you, Alaric. Would you like that too?") size 28
+                    textbutton reputacao_texto_md("Aceitar", "Accept"):
+                        action [SetScreenVariable("etapa", 1), With(Fade(0.25, 0.15, 0.35))]
+                    textbutton reputacao_texto_md("Agora não", "Not now"):
+                        action Hide("md_monstra_encontro_privado_md")
+                else:
+                    text reputacao_texto_md("Algum tempo depois, vocês se despedem com carinho.", "Some time later, you say a fond goodbye.") size 28
+                    textbutton reputacao_texto_md("Voltar", "Return"):
+                        action [Function(md_monstra_encontro_concluir_md, npc), With(Fade(0.25, 0.15, 0.35))]
+    else:
+        timer 0.01 action Hide("md_monstra_encontro_privado_md")
+    key "K_ESCAPE" action Hide("md_monstra_encontro_privado_md")
 
+# Legacy screen names only, so restored old screen stacks can safely close.
+screen md_prisao_oferta_captura_md(inimigo_id):
+    timer 0.01 action Hide("md_prisao_oferta_captura_md")
 screen md_prisao_md():
-    modal True
-    zorder 240
-    add "images/backgrounds/prisao_esc_resultado.webp" xysize (1920, 1080)
-    add Solid("#00000066")
-    frame:
-        xpos 80
-        ypos 65
-        xsize 850
-        ysize 890
-        background Solid("#211923E9")
-        padding (30, 25)
-        vbox:
-            spacing 18
-            text __("PRISAO DO SUBSOLO") size 38 color "#E9C477"
-            text __("Capturadas: {}").format(len(md_prisao_capturadas_md)) size 25
-            if not md_prisao_capturadas_md:
-                text __("Nenhuma inimiga capturada.") size 26 color "#FFFFFF"
-            else:
-                for ident in md_prisao_capturadas_md:
-                    $ figura = md_ctb_sprite_md(ident)
-                    hbox:
-                        spacing 18
-                        if figura:
-                            add Transform(figura, xysize=(100, 135), fit="contain")
-                        textbutton __(MD_CAPTURAVEIS_MD.get(ident, ident)):
-                            text_size 26
-                            action Show("md_prisao_pessoa_md", inimigo_id=ident)
-            textbutton __("Voltar ao Subsolo"):
-                text_size 27
-                action Hide("md_prisao_md")
-    key "K_ESCAPE" action Hide("md_prisao_md")
-
-
+    timer 0.01 action Hide("md_prisao_md")
 screen md_prisao_pessoa_md(inimigo_id):
-    modal True
-    zorder 250
-    default secao = "conversa"
-    add Solid("#000000BD")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 1060
-        background Solid("#251018F6")
-        padding (36, 28)
-        vbox:
-            spacing 18
-            text __(MD_CAPTURAVEIS_MD.get(inimigo_id, inimigo_id)) size 36 color "#E9C477"
-            hbox:
-                spacing 22
-                textbutton __("Conversar"):
-                    text_size 24
-                    action SetScreenVariable("secao", "conversa")
-                textbutton __("Historico"):
-                    text_size 24
-                    action SetScreenVariable("secao", "historico")
-                textbutton __("Libertar"):
-                    text_size 24
-                    action Function(md_prisao_libertar_md, inimigo_id)
-            if secao == "historico":
-                text __("Vitorias registradas contra esta inimiga: {}").format(
-                    md_captura_vitorias_md.get(inimigo_id, 0)
-                ) size 24
-            else:
-                text __("A prisioneira observa Alaric em silencio.") size 25
-            textbutton __("Voltar"):
-                text_size 26
-                action Hide("md_prisao_pessoa_md")
-    key "K_ESCAPE" action Hide("md_prisao_pessoa_md")
+    timer 0.01 action Hide("md_prisao_pessoa_md")

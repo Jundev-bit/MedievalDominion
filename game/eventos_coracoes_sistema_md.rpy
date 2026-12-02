@@ -48,6 +48,8 @@ init 3 python:
         ))
 
     def md_eventos_disponivel_md(npc, nivel):
+        if npc in MD_MONSTRAS_MD and (npc not in md_monstros_moradoras_md or not md_morador_no_quarto_md(npc)):
+            return False
         if npc not in MD_EVENTOS_NPCS_MD or not 1 <= nivel <= 5:
             return False
         if not md_eventos_conhecida_md(npc) or md_eventos_feito_md(npc, nivel):
@@ -87,7 +89,7 @@ init 3 python:
                 "md_highbridge_conversa" if npc in ("laura", "sasha", "thokash", "valeria") else
                 "md_mira_loja_menu_global" if npc == "mira" else
                 "md_loja_especializada_menu")
-        if npc != "vespera" and renpy.get_screen(tela):
+        if npc != "vespera" and npc not in MD_MONSTRAS_MD and renpy.get_screen(tela):
             renpy.set_screen_variable(
                 "fala", md_eventos_fala_md(npc, "saudacao"), screen=tela
             )
@@ -104,7 +106,7 @@ screen md_eventos_coracoes_md(npc):
     default nivel_aberto = 0
     default fala_indice = 0
 
-    $ roteiros = MD_EVENTOS_CORACOES_MD.get(npc, [])
+    $ roteiros = md_monstra_eventos_md(npc) if npc in MD_MONSTRAS_MD else MD_EVENTOS_CORACOES_MD.get(npc, [])
     $ coracoes = md_eventos_coracoes_atual_md(npc)
     $ afinidade = md_eventos_afinidade_md(npc)
     add Solid("#000000D0")

@@ -238,7 +238,7 @@ init 2 python:
             md_organizacao_registrar_abate_md(missao_id)
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
-            md_captura_registrar_vitoria_md(c)
+            md_monstra_registrar_vitoria_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
             c["mensagem"] = (
                 "Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
@@ -251,7 +251,7 @@ init 2 python:
             # conta uma unica vez, mesmo que a tela seja atualizada.
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
-            md_captura_registrar_vitoria_md(c)
+            md_monstra_registrar_vitoria_md(c)
             mensagem_rank = md_coliseu_rank_registrar_vitoria_md(c)
             if mensagem_rank:
                 reputacao_ganhar_xp_md("coliseu")
@@ -394,7 +394,6 @@ init 2 python:
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
         if combate is not None or pendente is not None:
             renpy.retain_after_load()
-        captura_pendente = (combate or {}).get("captura_pendente_md")
         if combate and combate.get("resultado") in ("vitoria", "derrota", "fuga"):
             md_sobrevivencia_encerrar_combate_md(combate)
         s.md_combate_diario_md = None
@@ -402,10 +401,10 @@ init 2 python:
         renpy.hide_screen("md_ctb_combate_md")
         if combate and combate.get("resultado") == "derrota":
             md_ferimentos_derrota_md(combate)
-        if captura_pendente:
-            renpy.show_screen("md_prisao_oferta_captura_md", inimigo_id=captura_pendente)
         if venceu_encontro:
             md_encontro_resolver_pendente_md(pendente)
+        if combate and combate.get("resultado") == "vitoria":
+            md_monstra_oferecer_md()
         renpy.restart_interaction()
 
 

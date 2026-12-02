@@ -65,18 +65,27 @@ screen painel_quartos_hospedes_md():
                 color "#E9C477"
                 xalign 0.5
 
-            for npc_id in md_moradores_ids_md():
-                hbox:
-                    spacing 12
-                    textbutton md_morador_nome_md(npc_id):
-                        xsize 450
-                        text_size 26
-                        text_color "#E9C477"
-                        action [Hide("painel_quartos_hospedes_md"), Function(entrar_quarto_hospede_md, npc_id)]
-                    if npc_id not in ("silas", "vespera"):
-                        textbutton reputacao_texto_md("Encerrar", "End stay"):
-                            text_size 20
-                            action Show("md_confirmar_saida_morador_md", npc=npc_id)
+            viewport:
+                xsize 700
+                ysize 480
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                vbox:
+                    spacing 10
+                    for npc_id in md_moradores_ids_md():
+                        hbox:
+                            spacing 12
+                            textbutton md_morador_nome_md(npc_id):
+                                xsize 450
+                                text_size 26
+                                text_color "#E9C477"
+                                action [Hide("painel_quartos_hospedes_md"), Function(entrar_quarto_hospede_md, npc_id)]
+                            if npc_id not in ("silas", "vespera"):
+                                textbutton reputacao_texto_md("Encerrar", "End stay"):
+                                    text_size 20
+                                    sensitive comodo_atual == "corredor_superior"
+                                    action Show("md_confirmar_saida_morador_md", npc=npc_id)
 
             text reputacao_texto_md("Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança.", "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust."):
                 size 20

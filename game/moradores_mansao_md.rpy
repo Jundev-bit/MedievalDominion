@@ -29,9 +29,11 @@ init python:
 
     def md_moradores_ids_md():
         fixos = tuple(MORADORAS_QUARTOS_MD) + (("vespera",) if negocio_ativo_md("escravos") else ())
-        return tuple(dict.fromkeys(fixos + tuple(npc for npc in md_moradores_recrutados_md if md_morador_elegivel_md(npc))))
+        return tuple(dict.fromkeys(fixos + tuple(npc for npc in md_moradores_recrutados_md if md_morador_elegivel_md(npc)) + tuple(md_monstros_moradoras_md)))
 
     def md_morador_nome_md(npc):
+        if npc in MD_MONSTRAS_MD:
+            return md_monstra_nome_md(npc)
         if npc == "silas":
             return "Silas Kaede"
         if npc == "vespera":
@@ -48,6 +50,8 @@ init python:
         return getattr(s, npc + "_" + stat, 0)
 
     def md_morador_em_casa_md(npc):
+        if npc in MD_MONSTRAS_MD:
+            return npc in md_monstros_moradoras_md
         if npc == "vespera":
             # Her reserved guest room remains accessible, but she is on duty downstairs.
             return False
@@ -91,6 +95,8 @@ init python:
 
 
     def md_morador_sprite_md(npc):
+        if npc in MD_MONSTRAS_MD:
+            return md_ctb_sprite_md(npc)
         # Prefer dedicated transparent art, then existing portrait.
         for caminho in ("images/npcs/{}/quarto.png".format(npc), "images/npcs/{}_fullbody.png".format(npc), "images/npcs/{}_normal.png".format(npc)):
             if renpy.loadable(caminho):
@@ -146,7 +152,7 @@ init python:
         c, a = divmod(total, 100)
         if npc in MD_HIGHBRIDGE_NPCS:
             s.md_highbridge_coracoes[npc], s.md_highbridge_afinidade[npc] = c, a
-        elif npc in ("silas", "vespera") or npc in MD_MORADORES_MERCADO_MD:
+        elif npc in ("silas", "vespera") or npc in MD_MORADORES_MERCADO_MD or npc in MD_MONSTRAS_MD:
             setattr(s, npc + "_coracoes", c)
             setattr(s, npc + "_afinidade", a)
 
@@ -159,7 +165,9 @@ init python:
     def md_morador_social_md(npc, tipo, item_id=None):
         if not md_morador_interacao_disponivel_md(npc, tipo):
             return
-        if npc == "vespera":
+        if npc in MD_MONSTRAS_MD:
+            md_monstra_social_md(npc, tipo, item_id)
+        elif npc == "vespera":
             md_vespera_social_md(tipo, item_id)
         elif npc in MD_HIGHBRIDGE_NPCS:
             md_highbridge_social(npc, tipo, item_id)
@@ -169,6 +177,8 @@ init python:
             md_loja_social_interagir(npc, tipo, item_id)
 
     def md_morador_sair_md(npc):
+        if npc in MD_MONSTRAS_MD:
+            return md_monstra_sair_md(npc)
         if npc not in md_moradores_recrutados_md or comodo_atual != "corredor_superior":
             return False
         renpy.retain_after_load()
@@ -246,6 +256,7 @@ screen md_botao_convite_morador_md(npc):
                 color "#92D28C"
 
 screen md_conversa_morador_md(npc, em_master=False):
+    default fala_monstra = md_monstra_fala_md(npc) if npc in MD_MONSTRAS_MD else ""
     modal True
     zorder 240
     if em_master:
@@ -262,7 +273,9 @@ screen md_conversa_morador_md(npc, em_master=False):
             vbox:
                 spacing 18
                 text md_morador_nome_md(npc) size 36 color "#E9C477"
-                if npc == "vespera":
+                if npc in MD_MONSTRAS_MD:
+                    text fala_monstra size 26
+                elif npc == "vespera":
                     text reputacao_texto_md("Em que posso ajudar, Alaric?", "How can I help, Alaric?") size 26
                 elif em_master:
                     text reputacao_texto_md("Obrigada pelo convite. Podemos conversar um pouco.", "Thank you for inviting me. We can talk for a while.") size 26
@@ -283,12 +296,18 @@ screen md_conversa_morador_md(npc, em_master=False):
                         text_size 24
                         sensitive md_morador_interacao_disponivel_md(npc, "presentear")
                         action Show("md_presentes_morador_md", npc=npc)
-                    if npc == "vespera":
+                    if npc in MD_MONSTRAS_MD or npc == "vespera":
                         textbutton reputacao_texto_md("Eventos", "Events"):
                             text_size 24
                             action Show("md_eventos_coracoes_md", npc=npc)
                     else:
                         use md_botao_acoes_npc_md(npc)
+                    if npc in MD_MONSTRAS_MD:
+                        textbutton reputacao_texto_md("Intimidade", "Intimacy"):
+                            text_size 22
+                            sensitive md_monstra_encontro_disponivel_md(npc)
+                            action Show("md_monstra_encontro_privado_md", npc=npc)
+                            tooltip reputacao_texto_md("Requer 4 corações e 80 de confiança.", "Requires 4 hearts and 80 trust.")
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
