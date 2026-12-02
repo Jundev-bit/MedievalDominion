@@ -4,15 +4,21 @@
 init 5 python:
     MD_GALERIA_MONSTRAS_RAIZ_MD = "images/galeria_moradoras/"
     MD_GALERIA_MONSTRAS_EXT_MD = (".png", ".jpg", ".jpeg", ".webp", ".webm")
+    MD_GALERIA_MONSTRAS_PASTAS_MD = {
+        "fantasma": "encontro_fantasma_f",
+        "lagarto": "encontro_lagarto_f",
+        "orc": "encontro_orc_f",
+        "zombie": "encontro_zumbi_f",
+    }
     MD_GALERIA_MONSTRAS_ARQUIVOS_MD = {}
     for arquivo in sorted(renpy.list_files(), key=lambda p: (p.casefold(), p)):
         if not arquivo.startswith(MD_GALERIA_MONSTRAS_RAIZ_MD):
             continue
         partes = arquivo[len(MD_GALERIA_MONSTRAS_RAIZ_MD):].split("/")
-        if (len(partes) != 2 or partes[0] not in MD_MONSTRAS_MD
+        if (len(partes) != 2 or partes[0] not in MD_GALERIA_MONSTRAS_PASTAS_MD
                 or not arquivo.lower().endswith(MD_GALERIA_MONSTRAS_EXT_MD)):
             continue
-        MD_GALERIA_MONSTRAS_ARQUIVOS_MD.setdefault(partes[0], []).append(arquivo)
+        MD_GALERIA_MONSTRAS_ARQUIVOS_MD.setdefault(MD_GALERIA_MONSTRAS_PASTAS_MD[partes[0]], []).append(arquivo)
     MD_GALERIA_MONSTRAS_FILMES_MD = {
         arquivo: Movie(play=arquivo, loop=True)
         for arquivos in MD_GALERIA_MONSTRAS_ARQUIVOS_MD.values()
