@@ -218,6 +218,7 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
     default dialogo_indice = 0
     default rodada = 0
     default encerramento = False
+    default interface_oculta = False
 
     $ etapas, despedida = md_acoes_etapas_md(arquivos)
     if not etapas or not md_acoes_pode_abrir_md(npc, categoria):
@@ -253,38 +254,40 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
                 align (0.5, 0.4)
                 size 32
 
-        frame:
-            xalign 0.5
-            ypos 870
-            xsize 1320
-            ysize 165
-            padding (22, 12)
-            background Solid("#251018E8")
-            vbox:
-                spacing 7
-                text fala[0]:
-                    size 24
-                    color "#E9C477"
-                    bold True
-                text fala[1]:
-                    size 25
-                    color "#F1E8D8"
-                    xmaximum 1276
-                hbox:
-                    xalign 0.5
-                    spacing 30
-                    if not ultima_fala:
-                        textbutton md_acoes_texto_md("Próximo diálogo", "Next dialogue"):
-                            action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
-                    elif encerramento:
-                        textbutton md_acoes_texto_md("Voltar à conversa", "Return to conversation"):
-                            action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md"), With(MD_ACOES_TRANSICAO_MD)]
-                    else:
-                        textbutton md_acoes_texto_md("Continuar", "Continue"):
-                            action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
-                        textbutton md_acoes_texto_md("Encerrar", "Finish"):
-                            action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
-                    textbutton md_acoes_texto_md("Voltar", "Back"):
-                        action Hide("md_visualizador_acoes_npc_md")
+        key "hide_windows" action ToggleScreenVariable("interface_oculta")
+        if not interface_oculta:
+            frame:
+                xalign 0.5
+                ypos 870
+                xsize 1320
+                ysize 165
+                padding (22, 12)
+                background Solid("#251018E8")
+                vbox:
+                    spacing 7
+                    text fala[0]:
+                        size 24
+                        color "#E9C477"
+                        bold True
+                    text fala[1]:
+                        size 25
+                        color "#F1E8D8"
+                        xmaximum 1276
+                    hbox:
+                        xalign 0.5
+                        spacing 30
+                        if not ultima_fala:
+                            textbutton md_acoes_texto_md("Próximo diálogo", "Next dialogue"):
+                                action SetScreenVariable("dialogo_indice", dialogo_indice + 1)
+                        elif encerramento:
+                            textbutton md_acoes_texto_md("Voltar à conversa", "Return to conversation"):
+                                action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md"), With(MD_ACOES_TRANSICAO_MD)]
+                        else:
+                            textbutton md_acoes_texto_md("Continuar", "Continue"):
+                                action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
+                            textbutton md_acoes_texto_md("Encerrar", "Finish"):
+                                action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
+                        textbutton md_acoes_texto_md("Voltar", "Back"):
+                            action Hide("md_visualizador_acoes_npc_md")
     key "K_ESCAPE" action Hide("md_visualizador_acoes_npc_md")
     key "game_menu" action Hide("md_visualizador_acoes_npc_md")

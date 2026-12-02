@@ -44,6 +44,7 @@ init python:
         if renpy.get_screen("cenario_personagens_h_md", layer="master"):
             renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo=destino)
 
+        md_tutorial_sala_abrir_md(destino)
         renpy.restart_interaction()
 
 

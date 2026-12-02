@@ -67,6 +67,7 @@ screen md_galeria_monstra_md(npc):
     zorder 300
     default indice = 0
     default fala_indice = 0
+    default interface_oculta = False
     if md_galeria_monstra_disponivel_md(npc):
         add Solid("#120C12")
         $ arquivos = md_galeria_monstra_arquivos_md(npc)
@@ -77,37 +78,39 @@ screen md_galeria_monstra_md(npc):
             $ falas = md_galeria_monstra_dialogos_md(npc, atual)
             $ nome, fala = falas[min(fala_indice, len(falas) - 1)]
             add Transform(midia, xysize=(1920, 1080), fit="contain") align (0.5, 0.5)
-            button:
-                xysize (1920, 1080)
-                background None
-                hover_background None
-                action If(fala_indice + 1 < len(falas), SetScreenVariable("fala_indice", fala_indice + 1), If(atual + 1 < len(arquivos), [SetScreenVariable("indice", atual + 1), SetScreenVariable("fala_indice", 0), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)], [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]))
-            frame:
-                xpos 120
-                ypos 820
-                xsize 1680
-                padding (30, 22)
-                background Solid("#251018EE")
-                vbox:
-                    spacing 12
-                    hbox:
-                        spacing 28
-                        text nome size 34 color "#E9C477"
-                        text "{} / {}".format(atual + 1, len(arquivos)) size 23 color "#E9C477" yalign 0.5
-                    text fala size 28 color "#FFFFFF" xmaximum 1600
-                    hbox:
-                        spacing 35
-                        if fala_indice + 1 < len(falas):
-                            textbutton reputacao_texto_md("Continuar", "Continue"):
-                                action SetScreenVariable("fala_indice", fala_indice + 1)
-                        elif atual + 1 < len(arquivos):
-                            textbutton reputacao_texto_md("Próxima lembrança", "Next memory"):
-                                action [SetScreenVariable("indice", atual + 1), SetScreenVariable("fala_indice", 0), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
-                        else:
-                            textbutton reputacao_texto_md("Concluir", "Finish"):
+            key "hide_windows" action ToggleScreenVariable("interface_oculta")
+            if not interface_oculta:
+                button:
+                    xysize (1920, 1080)
+                    background None
+                    hover_background None
+                    action If(fala_indice + 1 < len(falas), SetScreenVariable("fala_indice", fala_indice + 1), If(atual + 1 < len(arquivos), [SetScreenVariable("indice", atual + 1), SetScreenVariable("fala_indice", 0), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)], [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]))
+                frame:
+                    xpos 120
+                    ypos 820
+                    xsize 1680
+                    padding (30, 22)
+                    background Solid("#251018EE")
+                    vbox:
+                        spacing 12
+                        hbox:
+                            spacing 28
+                            text nome size 34 color "#E9C477"
+                            text "{} / {}".format(atual + 1, len(arquivos)) size 23 color "#E9C477" yalign 0.5
+                        text fala size 28 color "#FFFFFF" xmaximum 1600
+                        hbox:
+                            spacing 35
+                            if fala_indice + 1 < len(falas):
+                                textbutton reputacao_texto_md("Continuar", "Continue"):
+                                    action SetScreenVariable("fala_indice", fala_indice + 1)
+                            elif atual + 1 < len(arquivos):
+                                textbutton reputacao_texto_md("Próxima lembrança", "Next memory"):
+                                    action [SetScreenVariable("indice", atual + 1), SetScreenVariable("fala_indice", 0), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
+                            else:
+                                textbutton reputacao_texto_md("Concluir", "Finish"):
+                                    action [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
+                            textbutton reputacao_texto_md("Sair", "Leave"):
                                 action [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
-                        textbutton reputacao_texto_md("Sair", "Leave"):
-                            action [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
         else:
             frame:
                 align (0.5, 0.5)

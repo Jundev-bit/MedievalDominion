@@ -94,7 +94,7 @@ screen cenario_personagens_h_md(comodo=None):
             npc_presente_md(npc_id, local_cenario)
             # Silas usa retrato maior enquanto conversa; outros NPCs
             # continuam na camada master mesmo com dialogo aberto.
-            and not (npc_id == "silas" and renpy.get_screen("conversa_silas"))
+            and not (npc_id == "silas" and (renpy.get_screen("conversa_silas") or renpy.get_screen("md_tutorial_sala_md")))
         ):
             $ posicao_npc = dados_npc["posicoes"].get(local_cenario, (925, 360))
 
@@ -105,6 +105,12 @@ screen cenario_personagens_h_md(comodo=None):
             ):
                 xpos posicao_npc[0]
                 ypos posicao_npc[1]
+
+    # Silas explains each workshop on its first visit. Portrait stays on master.
+    if renpy.get_screen("md_tutorial_sala_md") and renpy.loadable("images/npcs/Silas_normal.png"):
+        add Transform("images/npcs/Silas_normal.png", xysize=(620, 900), fit="contain"):
+            xpos 100
+            ypos 180
 
     # Durante a conversa com Silas, o retrato maior tambem continua
     # visivel quando H esconde a caixa de dialogo.

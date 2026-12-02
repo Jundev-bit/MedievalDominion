@@ -38,6 +38,7 @@ screen hud_fixo():
         or renpy.get_screen("conversa_silas")
         or renpy.get_screen("md_conversa_morador_md")
         or renpy.get_screen("md_vespera_intro_md")
+        or renpy.get_screen("md_tutorial_sala_md")
     ):
 
         # PAINEL DE HORA< DIA E DINHEIRO
