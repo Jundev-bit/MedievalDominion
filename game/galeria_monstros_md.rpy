@@ -37,13 +37,30 @@ init 5 python:
     def md_galeria_monstra_dialogos_md(npc, indice):
         t = reputacao_texto_md
         nome = md_monstra_nome_md(npc)
-        falas = (
-            ((nome, t("Que bom poder compartilhar estas lembranças.", "It is nice to share these memories.")), ("Alaric", t("Gosto de conhecer melhor a sua história.", "I enjoy learning more about your story."))),
-            (("Alaric", t("Cada dia traz uma nova história.", "Every day brings a new story.")), (nome, t("E ainda temos muito para descobrir.", "And there is still so much to discover."))),
-            ((nome, t("A mansão mudou bastante desde que cheguei.", "The manor has changed quite a bit since I arrived.")), ("Alaric", t("Espero que aqui você encontre muitas boas lembranças.", "I hope you find many good memories here."))),
-            (("Alaric", t("É bom recordar nossas aventuras.", "It is good to remember our adventures.")), (nome, t("Sim. Quero guardar essas lembranças.", "Yes. I want to keep these memories."))),
-        )
-        return falas[indice % len(falas)]
+        falas = {
+            "encontro_orc_f": (
+                (("Alaric, gosto de recordar nossas aventuras.", "Alaric, I enjoy remembering our adventures."), ("Cada desafio me ensinou algo novo.", "Every challenge taught me something new.")),
+                (("Nunca imaginei encontrar um lar como este.", "I never imagined finding a home like this."), ("É bom ter um lugar para descansar depois de uma jornada.", "It is good to have a place to rest after a journey.")),
+                (("Ainda tenho muitas histórias para lhe contar.", "I still have many stories to tell you."), ("Um dia, quero conhecer outras terras.", "One day, I want to explore other lands.")),
+            ),
+            "encontro_lagarto_f": (
+                (("Alaric, há tantas coisas novas para descobrir aqui.", "Alaric, there are so many new things to discover here."), ("Gosto de observar os jardins da mansão.", "I enjoy watching the manor gardens.")),
+                (("Sinto saudade das trilhas da floresta.", "I miss the forest trails."), ("Talvez eu faça uma caminhada amanhã.", "Perhaps I will go for a walk tomorrow.")),
+                (("Estou aprendendo a apreciar a tranquilidade deste lugar.", "I am learning to appreciate the peace of this place."), ("Obrigada por ouvir minhas histórias.", "Thank you for listening to my stories.")),
+            ),
+            "encontro_zumbi_f": (
+                (("Alaric, algumas lembranças ainda estão muito claras para mim.", "Alaric, some memories are still very clear to me."), ("Gosto de guardar as boas recordações.", "I like to hold on to good memories.")),
+                (("A mansão me trouxe uma nova rotina.", "The manor has given me a new routine."), ("A cada dia descubro pequenos motivos para sorrir.", "Every day I discover little reasons to smile.")),
+                (("Ainda há muito que desejo aprender.", "There is still much I wish to learn."), ("Espero encontrar novas histórias nos livros da biblioteca.", "I hope to find new stories in the library books.")),
+            ),
+            "encontro_fantasma_f": (
+                (("Alaric, a luz da lua deixa a mansão tão bela.", "Alaric, the moonlight makes the manor so beautiful."), ("As noites tranquilas me trazem boas lembranças.", "Quiet nights bring me fond memories.")),
+                (("Já testemunhei muitas histórias ao longo dos anos.", "I have witnessed many stories over the years."), ("Algumas delas ainda gosto de recordar.", "I still enjoy remembering some of them.")),
+                (("O tempo passa de maneira curiosa para mim.", "Time passes in a curious way for me."), ("É agradável encontrar novas razões para apreciar cada dia.", "It is pleasant to find new reasons to appreciate each day.")),
+            ),
+        }
+        entradas = falas.get(npc, ((("Obrigada pela companhia.", "Thank you for your company."),),))
+        return tuple((nome, t(pt, en)) for pt, en in entradas[indice % len(entradas)])
 
 screen md_galeria_monstra_md(npc):
     modal True
