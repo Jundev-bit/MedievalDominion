@@ -398,6 +398,10 @@ screen conversa_personagem_quarto_md():
                     textbutton "Conversar":
                         text_size 27
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
+                    if md_formacao_contexto_md(pessoa):
+                        textbutton reputacao_texto_md("Formação", "Training"):
+                            text_size 27
+                            action Show("md_formacao_profissional_painel", ident=pessoa["id"])
                     textbutton "Sexo":
                         text_size 27
                         action Show("painel_intimidade_quarto_md")
