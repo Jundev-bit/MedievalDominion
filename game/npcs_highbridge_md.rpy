@@ -144,10 +144,10 @@ init python:
                 "sword_maiden": {"conversar": "Sword Maiden fala sobre a igreja e seus fieis.", "flertar": "Sword Maiden sorri discretamente.", "presentear": "Sword Maiden agradece o presente."},
             }
             if tipo == "presentear":
-                fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
+                fala_base = md_eventos_fala_md(npc, tipo) or falas[npc][tipo]
                 fala = __("{} Afinidade +{} | Confiança +{}.").format(__(fala_base), ganho, ganho_confianca)
             else:
-                fala_base = md_eventos_fala_md(npc, tipo) if npc in MD_EVENTOS_NPCS_MD and tipo in ("conversar", "flertar") else falas[npc][tipo]
+                fala_base = md_eventos_fala_md(npc, tipo) or falas[npc][tipo]
                 fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
                 if tipo == "conversar" and md_morador_no_quarto_md(npc):
                     fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
@@ -220,7 +220,7 @@ screen md_highbridge_hotspots(local):
 screen md_highbridge_conversa(npc):
     modal True
     zorder 220
-    default fala = (md_eventos_fala_md(npc, "saudacao") if npc in MD_EVENTOS_NPCS_MD else MD_HIGHBRIDGE_NPCS[npc]["fala"])
+    default fala = md_eventos_fala_md(npc, "saudacao") or MD_HIGHBRIDGE_NPCS[npc]["fala"]
     default secao = ""
 
     add Solid("#00000088")
@@ -299,7 +299,7 @@ screen md_highbridge_conversa(npc):
 
                         textbutton __("Eventos"):
                             text_size 24
-                            action (Show("md_eventos_coracoes_md", npc=npc) if npc in MD_EVENTOS_NPCS_MD else Show("md_highbridge_eventos", npc=npc))
+                            action Show("md_eventos_coracoes_md", npc=npc)
 
                         textbutton __("Conversar"):
                             text_size 24
