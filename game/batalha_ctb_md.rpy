@@ -6,6 +6,10 @@
 init 2 python:
 
     MD_CTB_CUSTO_ESPECIAL_MD = 12
+    MD_CTB_DANO_JOGADOR_VISIVEL_MD = 2.0
+    MD_CTB_DANO_INIMIGO_VISIVEL_MD = 1.2
+    MD_CTB_DANO_FADE_ENTRADA_MD = 0.18
+    MD_CTB_DANO_FADE_SAIDA_MD = 0.30
 
     MD_CTB_SPRITES_MD = {
         "alaric": "images/battle/Alaric_atk.png",
@@ -116,14 +120,20 @@ init 2 python:
         return True
 
 
+    def md_ctb_mostrar_dano_md(combate, tempo_visivel):
+        combate["feedback_dano_md"] = (combate["mensagem"], tempo_visivel)
+        combate["mensagem"] = ""
+
+
     def md_ctb_tick_md():
-        """Atualiza as duas barras sem atacar durante a escolha do jogador."""
+        """Atualiza as barras apenas entre acoes e textos de dano."""
         s = renpy.store
         c = s.md_combate_diario_md
         if not c:
             return
 
-        if c.get("resultado") != "lutando" or c.get("fase") != "carregando":
+        if (c.get("resultado") != "lutando" or c.get("fase") != "carregando"
+                or c.get("feedback_dano_md")):
             return
 
         velocidade = 2.5 + min(1.2, max(0, int(s.nivel_alaric) - 1) * 0.12)
@@ -155,7 +165,7 @@ init 2 python:
     def md_ctb_ataque_inimigo_md():
         s = renpy.store
         c = s.md_combate_diario_md
-        if not c or c.get("resultado") != "lutando":
+        if not c or c.get("resultado") != "lutando" or c.get("feedback_dano_md"):
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
@@ -204,15 +214,17 @@ init 2 python:
         efeitos = md_ctb_efeitos_md(c)
         if efeitos.get("gelo", 0) > 0:
             efeitos["gelo"] -= 1
+        vitoria_no_contra_ataque = False
         if efeitos.get("contra_ataque", 0) > 0 and c["jogador"] > 0:
             efeitos["contra_ataque"] = 0
             revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
             c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
-            if md_coliseu_alvo_validar_md(c):
-                md_ctb_concluir_vitoria_md()
-                return True
+            vitoria_no_contra_ataque = md_coliseu_alvo_validar_md(c)
 
-        if c["jogador"] <= 0:
+        md_ctb_mostrar_dano_md(c, MD_CTB_DANO_INIMIGO_VISIVEL_MD)
+        if vitoria_no_contra_ataque:
+            md_ctb_concluir_vitoria_md()
+        elif c["jogador"] <= 0:
             c["resultado"] = "derrota"
             c["fase"] = "fim"
             # Garante que o personagem nao fique travado com 0 de vida.
@@ -429,6 +441,13 @@ init 2 python:
         md_monstra_oferecer_md()
 
 
+transform md_ctb_texto_dano_md(tempo_visivel):
+    alpha 0.0
+    easein MD_CTB_DANO_FADE_ENTRADA_MD alpha 1.0
+    pause tempo_visivel
+    easeout MD_CTB_DANO_FADE_SAIDA_MD alpha 0.0
+
+
 screen md_ctb_combate_md():
     modal bool(md_combate_diario_md)
     zorder 280
@@ -436,6 +455,7 @@ screen md_ctb_combate_md():
     $ c = md_combate_diario_md
 
     if c:
+        $ feedback_dano = c.get("feedback_dano_md")
         $ missao_id = c["missao"]
         $ arte_alaric = md_ctb_sprite_md("alaric")
         $ arte_inimigo = md_ctb_sprite_md(missao_id)
@@ -601,12 +621,19 @@ screen md_ctb_combate_md():
             vbox:
                 spacing 13
 
-                text c["mensagem"]:
-                    size 25
-                    color "#FFFFFF"
-                    xmaximum 1510
+                if feedback_dano:
+                    text feedback_dano[0]:
+                        at md_ctb_texto_dano_md(feedback_dano[1])
+                        size 25
+                        color "#FFFFFF"
+                        xmaximum 1510
+                elif c["mensagem"]:
+                    text c["mensagem"]:
+                        size 25
+                        color "#FFFFFF"
+                        xmaximum 1510
 
-                if c["resultado"] != "lutando":
+                if not feedback_dano and c["resultado"] != "lutando":
                     hbox:
                         spacing 22
 
@@ -620,7 +647,7 @@ screen md_ctb_combate_md():
                             text_size 27
                             action Function(md_ctb_sair_md)
 
-                elif c["fase"] == "jogador":
+                elif not feedback_dano and c["fase"] == "jogador":
                     if c.get("submenu") == "skill":
                         $ skills_disponiveis = md_ctb_skills_disponiveis_md()
                         hbox:
@@ -701,21 +728,22 @@ screen md_ctb_combate_md():
                                 padding (12, 12)
                                 action SetDict(md_combate_diario_md, "submenu", "item")
 
-                else:
+                elif not feedback_dano:
                     text __("Carregando barras CTB..."):
                         size 25
                         color "#E9C477"
 
-                if c["resultado"] == "lutando":
+                if not feedback_dano and c["resultado"] == "lutando":
                     textbutton reputacao_texto_md("Recuar ({}%)", "Retreat ({}%)").format(md_ctb_chance_recuar_md(c)):
                         text_size 21
                         sensitive c["fase"] == "jogador"
                         action Function(md_ctb_recuar_md)
 
-        # A derrota nao exige clique: apos mostrar o resultado, encerra o
-        # combate e chama md_ferimentos_derrota_md uma unica vez.
-        # Abrange tanto dano do inimigo quanto derrota por sangramento.
-        if c["resultado"] == "derrota":
+        # So volta a carregar CTB ou mostra o resultado quando o texto sumir.
+        if feedback_dano:
+            timer (MD_CTB_DANO_FADE_ENTRADA_MD + feedback_dano[1] + MD_CTB_DANO_FADE_SAIDA_MD):
+                action SetDict(c, "feedback_dano_md", None)
+        elif c["resultado"] == "derrota":
             timer 1.2 action Function(md_ctb_sair_md)
         elif c["resultado"] == "lutando":
             timer 0.1 repeat True action Function(md_ctb_tick_md)
@@ -723,5 +751,9 @@ screen md_ctb_combate_md():
     else:
         timer 0.01 modal False action Hide("md_ctb_combate_md")
 
-    key "K_ESCAPE" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
-    key "game_menu" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
+    if c and c.get("feedback_dano_md"):
+        key "K_ESCAPE" action NullAction()
+        key "game_menu" action NullAction()
+    else:
+        key "K_ESCAPE" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
+        key "game_menu" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
