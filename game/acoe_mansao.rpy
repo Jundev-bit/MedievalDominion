@@ -43,6 +43,7 @@ init python:
         # as barras de navegacao ja mostram o novo local.
         if renpy.get_screen("cenario_personagens_h_md", layer="master"):
             renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo=destino)
+            renpy.transition(Dissolve(0.4), layer="master")
 
         md_tutorial_sala_abrir_md(destino)
         renpy.restart_interaction()
