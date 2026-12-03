@@ -16,7 +16,9 @@ init python:
     # Formato: (id, nome, x, y, largura, altura)
     PONTOS_MAPA_HIGHBRIDGE_MD = (
         ("coliseu", "Coliseu", 470, 193, 174, 57),
+        ("guilda_aventureiros", "Guilda dos Aventureiros", 70, 320, 258, 72),
         ("palacio_real", "Palacio Real", 1265, 196, 225, 57),
+        ("quartel_soldados", "Quartel dos Soldados", 1030, 298, 226, 67),
         ("casa_aristocrata", "Casa Aristocrata", 1435, 303, 225, 65),
         ("mansao_valerius", "Mansao Valerius", 839, 407, 225, 78),
         ("taverna", "Taverna", 422, 484, 213, 70),
@@ -94,6 +96,18 @@ init python:
             "tarde": "aristocrata_house_tarde_resultado.webp",
             "evening": "aristocrata_house_evening_resultado.webp",
             "noite": "aristocrata_house_noite_resultado.webp",
+        },
+        "guilda_aventureiros": {
+            "manha": "guildvent_manha.png",
+            "tarde": "guildvent_tarde.png",
+            "evening": "guildvent_evening.png",
+            "noite": "guildvent_noite.png",
+        },
+        "quartel_soldados": {
+            "manha": "quartel_manha.png",
+            "tarde": "quartel_tarde.png",
+            "evening": "quartel_evening.png",
+            "noite": "quartel_noite.png",
         },
         "guilda_assassinos": {
             "manha": "guilda_assassinos_manha_resultado.webp",
