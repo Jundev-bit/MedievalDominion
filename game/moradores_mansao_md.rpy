@@ -281,41 +281,37 @@ screen md_conversa_morador_md(npc, em_master=False):
                     text reputacao_texto_md("Obrigada pelo convite. Podemos conversar um pouco.", "Thank you for inviting me. We can talk for a while.") size 26
                 else:
                     text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
-                text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
+                if npc not in MD_MONSTRAS_MD:
+                    text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
                 hbox:
                     spacing 22
-                    textbutton reputacao_texto_md("Conversar", "Talk"):
-                        text_size 24
-                        sensitive md_morador_interacao_disponivel_md(npc, "conversar")
-                        action Function(md_morador_social_md, npc, "conversar")
-                    textbutton reputacao_texto_md("Flertar", "Flirt"):
-                        text_size 24
-                        sensitive md_morador_interacao_disponivel_md(npc, "flertar")
-                        action Function(md_morador_social_md, npc, "flertar")
-                    textbutton reputacao_texto_md("Presentear", "Gift"):
-                        text_size 24
-                        sensitive md_morador_interacao_disponivel_md(npc, "presentear")
-                        action Show("md_presentes_morador_md", npc=npc)
-                    if npc in MD_MONSTRAS_MD or npc == "vespera":
-                        textbutton reputacao_texto_md("Eventos", "Events"):
-                            text_size 24
-                            action Show("md_eventos_coracoes_md", npc=npc)
-                    else:
-                        use md_botao_acoes_npc_md(npc)
                     if npc in MD_MONSTRAS_MD:
-                        textbutton reputacao_texto_md("Intimidade", "Intimacy"):
-                            text_size 22
-                            sensitive md_monstra_encontro_disponivel_md(npc)
-                            action Show("md_monstra_encontro_privado_md", npc=npc)
-                            tooltip reputacao_texto_md("Requer 4 corações e 80 de confiança.", "Requires 4 hearts and 80 trust.")
+                        textbutton reputacao_texto_md("Galeria de lembranças", "Memory gallery"):
+                            text_size 24
+                            sensitive md_galeria_monstra_disponivel_md(npc)
+                            action Show("md_galeria_monstra_md", npc=npc)
+                    else:
+                        textbutton reputacao_texto_md("Conversar", "Talk"):
+                            text_size 24
+                            sensitive md_morador_interacao_disponivel_md(npc, "conversar")
+                            action Function(md_morador_social_md, npc, "conversar")
+                        textbutton reputacao_texto_md("Flertar", "Flirt"):
+                            text_size 24
+                            sensitive md_morador_interacao_disponivel_md(npc, "flertar")
+                            action Function(md_morador_social_md, npc, "flertar")
+                        textbutton reputacao_texto_md("Presentear", "Gift"):
+                            text_size 24
+                            sensitive md_morador_interacao_disponivel_md(npc, "presentear")
+                            action Show("md_presentes_morador_md", npc=npc)
+                        if npc == "vespera":
+                            textbutton reputacao_texto_md("Eventos", "Events"):
+                                text_size 24
+                                action Show("md_eventos_coracoes_md", npc=npc)
+                        else:
+                            use md_botao_acoes_npc_md(npc)
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
-                if npc in MD_MONSTRAS_MD:
-                    textbutton reputacao_texto_md("Galeria de lembranças", "Memory gallery"):
-                        text_size 24
-                        sensitive md_galeria_monstra_disponivel_md(npc)
-                        action Show("md_galeria_monstra_md", npc=npc)
     else:
         timer 0.01 action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     key "K_ESCAPE" action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
