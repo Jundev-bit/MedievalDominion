@@ -89,7 +89,6 @@ init 2 python:
 
     def md_ctb_turno_encerrar_md(combate, ofensivo=False):
         """Consome um turno apenas apos acao valida do jogador."""
-        # ofensivo permanece como parametro para compatibilidade com as habilidades.
         if combate.get("medo_turnos_md", 0) > 0:
             combate["medo_turnos_md"] -= 1
 
@@ -105,7 +104,9 @@ init 2 python:
                 combate["resultado"] = "derrota"
                 combate["fase"] = "fim"
                 s.vida_alaric = 1
-                combate["mensagem"] += " Alaric foi derrotado."
+                if ofensivo:
+                    md_ctb_mostrar_dano_md(combate, MD_CTB_DANO_JOGADOR_VISIVEL_MD)
+                combate["mensagem"] = (combate["mensagem"] + " Alaric foi derrotado.").strip()
                 renpy.restart_interaction()
                 return
 
@@ -124,6 +125,9 @@ init 2 python:
                 detalhes.append("{}: -{} HP".format(nome, dano))
         if detalhes:
             combate["mensagem"] += " | " + "; ".join(detalhes)
+
+        if ofensivo or detalhes:
+            md_ctb_mostrar_dano_md(combate, MD_CTB_DANO_JOGADOR_VISIVEL_MD)
 
         combate["ctb_jogador"] = 0.0
         combate["fase"] = "carregando"
