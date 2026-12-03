@@ -31,10 +31,17 @@ init python:
         negocio = negocio_do_comodo_md(local)
         return negocio is None or negocio_ativo_md(negocio)
 
+    def md_tutorial_sala_pode_abrir_md(local):
+        return (
+            comodo_atual == local
+            and md_tutorial_sala_pendente_md(local)
+            and not md_combate_diario_md
+            and not md_monstros_ofertas_md
+            and not renpy.get_screen("md_tutorial_sala_md")
+        )
+
     def md_tutorial_sala_abrir_md(local):
-        if comodo_atual != local or not md_tutorial_sala_pendente_md(local):
-            return
-        if not renpy.get_screen("md_tutorial_sala_md"):
+        if md_tutorial_sala_pode_abrir_md(local):
             renpy.show_screen("md_tutorial_sala_md", local=local)
             renpy.restart_interaction()
 
@@ -77,4 +84,4 @@ screen md_tutorial_sala_md(local):
                     textbutton reputacao_texto_md("Pular explicação", "Skip explanation"):
                         action Function(md_tutorial_sala_concluir_md, local)
     else:
-        timer 0.01 action Hide("md_tutorial_sala_md")
+        timer 0.01 modal False action Hide("md_tutorial_sala_md")
