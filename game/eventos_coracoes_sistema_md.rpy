@@ -1,29 +1,33 @@
 # -*- coding: utf-8 -*-
-# Eventos de coracao por personagem: 8 NPCs, 5 cenas cada.
+# Eventos de coracao por personagem. Cada personagem tem cinco cenas.
 # Mantem os eventos concluidos no dicionario legado dos saves.
 init 3 python:
-    MD_EVENTOS_NPCS_MD = ("silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera")
+    MD_EVENTOS_NPCS_MD = (
+        "silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera",
+        "kaela", "rona", "nocturna", "scarlett", "sword_maiden",
+    )
     MD_EVENTOS_NOMES_MD = {
         "silas": "Silas Kaede", "sasha": "Sasha", "thokash": "Thokash",
         "laura": "Laura", "valeria": "Valeria", "freya": "Freya",
-        "lyra": "Lyra", "mira": "Mira", "vespera": "Vespera",
+        "lyra": "Lyra", "mira": "Mira", "vespera": "Vespera", "kaela": "Kaela Thul",
+        "rona": "Rona", "nocturna": "Nocturna", "scarlett": "Scarlett", "sword_maiden": "Sword Maiden",
     }
 
     def md_eventos_coracoes_atual_md(npc):
         s = renpy.store
-        if npc in ("laura", "sasha", "thokash", "valeria"):
+        if npc in MD_HIGHBRIDGE_NPCS:
             return max(0, min(5, int(s.md_highbridge_coracoes.get(npc, 0))))
         return max(0, min(5, int(getattr(s, npc + "_coracoes", 0))))
 
     def md_eventos_afinidade_md(npc):
         s = renpy.store
-        if npc in ("laura", "sasha", "thokash", "valeria"):
+        if npc in MD_HIGHBRIDGE_NPCS:
             return int(s.md_highbridge_afinidade.get(npc, 0))
         return int(getattr(s, npc + "_afinidade", 0))
 
     def md_eventos_conhecida_md(npc):
         s = renpy.store
-        if npc in ("laura", "sasha", "thokash", "valeria"):
+        if npc in MD_HIGHBRIDGE_NPCS:
             return bool(s.md_highbridge_conhecidas.get(npc, False))
         return bool(getattr(s, npc + "_conhecida", False))
 
@@ -71,14 +75,14 @@ init 3 python:
         renpy.retain_after_load()
         atual = md_eventos_coracoes_atual_md(npc)
         if nivel == atual + 1 and npc != "silas":
-            if npc in ("laura", "sasha", "thokash", "valeria"):
+            if npc in MD_HIGHBRIDGE_NPCS:
                 s.md_highbridge_coracoes[npc] = min(5, atual + 1)
                 s.md_highbridge_afinidade[npc] = 0
             else:
                 setattr(s, npc + "_coracoes", min(5, atual + 1))
                 setattr(s, npc + "_afinidade", 0)
         s.eventos_relacionamento_concluidos_md[md_eventos_id_md(npc, nivel)] = True
-        if npc in ("laura", "sasha", "thokash", "valeria"):
+        if npc in MD_HIGHBRIDGE_NPCS:
             s.md_highbridge_confianca[npc] = min(100, s.md_highbridge_confianca.get(npc, 0) + 5)
         else:
             atributo = npc + "_confianca"
@@ -86,13 +90,13 @@ init 3 python:
         # Atualiza a saudacao da conversa que permaneceu aberta atras
         # do evento, sem precisar trocar de local ou fechar o menu.
         tela = ("conversa_silas" if npc == "silas" else
-                "md_highbridge_conversa" if npc in ("laura", "sasha", "thokash", "valeria") else
+                "md_highbridge_conversa" if npc in MD_HIGHBRIDGE_NPCS else
                 "md_mira_loja_menu_global" if npc == "mira" else
                 "md_loja_especializada_menu")
         if npc != "vespera" and npc not in MD_MONSTRAS_MD and renpy.get_screen(tela):
-            renpy.set_screen_variable(
-                "fala", md_eventos_fala_md(npc, "saudacao"), screen=tela
-            )
+            fala = md_eventos_fala_md(npc, "saudacao")
+            if fala:
+                renpy.set_screen_variable("fala", fala, screen=tela)
         renpy.notify("Evento de {} concluido: coracao {}! +5 confianca.".format(
             MD_EVENTOS_NOMES_MD[npc], nivel
         ))
@@ -103,10 +107,7 @@ init 3 python:
 screen md_eventos_coracoes_md(npc):
     modal True
     zorder 290
-    default nivel_aberto = 0
-    default fala_indice = 0
-
-    $ roteiros = md_monstra_eventos_md(npc) if npc in MD_MONSTRAS_MD else MD_EVENTOS_CORACOES_MD.get(npc, [])
+    $ roteiros = md_eventos_roteiro_cena_md(npc)
     $ coracoes = md_eventos_coracoes_atual_md(npc)
     $ afinidade = md_eventos_afinidade_md(npc)
     add Solid("#000000D0")
@@ -126,88 +127,38 @@ screen md_eventos_coracoes_md(npc):
             text __("Coracoes: {}/5 | Afinidade: {}/100").format(coracoes, afinidade):
                 size 24
                 color "#F4D9A0"
-            if nivel_aberto == 0:
-                text __("Escolha um evento para acompanhar a historia deste personagem."):
-                    size 23
-                    color "#F1E8D8"
-                for indice, entrada in enumerate(roteiros):
-                    $ nivel = indice + 1
-                    $ liberado = md_eventos_disponivel_md(npc, nivel)
-                    $ concluido = md_eventos_feito_md(npc, nivel)
-                    frame:
-                        xsize 1030
-                        background Solid("#432630DE")
-                        padding (13, 9)
-                        hbox:
-                            spacing 12
-                            text "♥ {}".format(nivel):
-                                size 26
-                                color "#E9C477"
-                                xsize 74
-                            vbox:
-                                xsize 680
-                                text __(entrada[0]) size 24 color "#FFFFFF"
-                                text (
-                                    __("Concluido") if concluido else
-                                    __("Disponivel") if liberado else
-                                    __("Complete a quest de Silas para obter {} coracao(oes)").format(nivel) if npc == "silas" else
-                                    __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
-                                ):
-                                    size 18
-                                    color ("#92D28C" if concluido else "#F1D296")
-                            textbutton __("Iniciar"):
-                                text_size 22
-                                sensitive liberado
-                                action [SetScreenVariable("nivel_aberto", nivel),
-                                        SetScreenVariable("fala_indice", 0)]
-            else:
-                $ entrada = roteiros[nivel_aberto - 1]
-                $ falas = entrada[1]
-                text __("CORACAO {} - {}").format(nivel_aberto, __(entrada[0])):
-                    size 28
-                    color "#E9C477"
+            for indice, entrada in enumerate(roteiros):
+                $ nivel = indice + 1
+                $ liberado = md_eventos_disponivel_md(npc, nivel)
+                $ concluido = md_eventos_feito_md(npc, nivel)
                 frame:
                     xsize 1030
-                    ysize 430
-                    background Solid("#37252EF2")
-                    padding (26, 30)
-                    vbox:
-                        spacing 24
-                        text __("Dialogo {}/{}").format(min(fala_indice + 1, len(falas)), len(falas)):
-                            size 20
+                    background Solid("#432630DE")
+                    padding (13, 9)
+                    hbox:
+                        spacing 12
+                        text "♥ {}".format(nivel):
+                            size 26
                             color "#E9C477"
-                        if fala_indice < len(falas):
-                            $ pessoa_fala, fala_texto = falas[fala_indice]
-                            text __(pessoa_fala) size 28 color "#F1D296"
-                            text __(fala_texto):
-                                size 28
-                                color "#FFFFFF"
-                                xmaximum 940
-                        else:
-                            text __("Fim do evento. Conclua para registrar o progresso."):
-                                size 27
-                                color "#92D28C"
-                if fala_indice < len(falas):
-                    textbutton __("Continuar"):
-                        text_size 27
-                        xalign 0.5
-                        action SetScreenVariable("fala_indice", fala_indice + 1)
-                else:
-                    textbutton __("Concluir evento"):
-                        text_size 27
-                        xalign 0.5
-                        sensitive md_eventos_disponivel_md(npc, nivel_aberto)
-                        action [Function(md_eventos_concluir_md, npc, nivel_aberto),
-                                SetScreenVariable("nivel_aberto", 0),
-                                SetScreenVariable("fala_indice", 0)]
+                            xsize 74
+                        vbox:
+                            xsize 680
+                            text __(entrada[0]) size 24 color "#FFFFFF"
+                            text (
+                                __("Concluido") if concluido else
+                                __("Disponivel") if liberado else
+                                __("Complete a quest de Silas para obter {} coracao(oes)").format(nivel) if npc == "silas" else
+                                __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
+                            ):
+                                size 18
+                                color ("#92D28C" if concluido else "#F1D296")
+                        textbutton (reputacao_texto_md("Rever", "Replay") if concluido else __("Iniciar")):
+                            text_size 22
+                            sensitive (liberado or concluido)
+                            action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
             textbutton __("Voltar"):
                 xalign 0.5
                 text_size 24
-                action If(nivel_aberto, [
-                    SetScreenVariable("nivel_aberto", 0),
-                    SetScreenVariable("fala_indice", 0)
-                ], Hide("md_eventos_coracoes_md"))
-    key "K_ESCAPE" action If(nivel_aberto, [
-        SetScreenVariable("nivel_aberto", 0),
-        SetScreenVariable("fala_indice", 0)
-    ], Hide("md_eventos_coracoes_md"))
+                action Hide("md_eventos_coracoes_md")
+
+    key "K_ESCAPE" action Hide("md_eventos_coracoes_md")
