@@ -32,6 +32,8 @@ label after_load:
     hide screen md_conversa_morador_md
     $ md_visitante_master_md = None
     hide screen md_presentes_morador_md
+    hide screen md_monstra_alianca_md
+    hide screen md_ctb_combate_md
     hide screen md_prisao_oferta_captura_md
     hide screen md_prisao_md
     hide screen md_prisao_pessoa_md
@@ -155,6 +157,10 @@ label after_load:
     hide screen painel_personagens_subsolo_md
 
     hide screen minigame_forja_espada_md
+
+    # Restore an actual ongoing battle or unresolved alliance only after
+    # all stale modal screens have been closed.
+    $ md_ctb_reconciliar_load_md()
 
     # Rebuild the exploration background from the saved room before the
     # first frame, without travel, time advancement or opening NPC dialogs.

@@ -384,7 +384,7 @@ init 2 python:
         md_ctb_turno_encerrar_md(c, ofensivo=False)
         return False
 
-    def md_ctb_sair_md():
+    def md_ctb_sair_md(reabrir_alianca=True, atualizar=True):
         """Finaliza CTB; conclui a coleta/movimento apenas apos vitoria."""
         s = renpy.store
         combate = s.md_combate_diario_md
@@ -403,13 +403,34 @@ init 2 python:
             md_ferimentos_derrota_md(combate)
         if venceu_encontro:
             md_encontro_resolver_pendente_md(pendente)
-        if combate and combate.get("resultado") == "vitoria":
+        if reabrir_alianca and combate and combate.get("resultado") == "vitoria":
             md_monstra_oferecer_md()
-        renpy.restart_interaction()
+        if atualizar:
+            renpy.restart_interaction()
+
+    def md_ctb_reconciliar_load_md():
+        """Rebuild transient screens from the loaded game state, not the old stack."""
+        s = renpy.store
+        renpy.hide_screen("md_monstra_alianca_md")
+        renpy.hide_screen("md_ctb_combate_md")
+        combate = s.md_combate_diario_md
+        if combate and combate.get("resultado") == "lutando":
+            renpy.show_screen("md_ctb_combate_md")
+            return
+        if combate and combate.get("resultado") in ("vitoria", "derrota", "fuga"):
+            # Rewards were processed by the battle result already. Only run
+            # the normal exit once, which clears the interrupted action.
+            md_ctb_sair_md(reabrir_alianca=False, atualizar=False)
+        elif combate is not None or s.md_encontro_pendente_md is not None:
+            # An orphaned encounter cannot be resumed without its battle.
+            renpy.retain_after_load()
+            s.md_combate_diario_md = None
+            s.md_encontro_pendente_md = None
+        md_monstra_oferecer_md()
 
 
 screen md_ctb_combate_md():
-    modal True
+    modal bool(md_combate_diario_md)
     zorder 280
 
     $ c = md_combate_diario_md
@@ -698,6 +719,9 @@ screen md_ctb_combate_md():
             timer 1.2 action Function(md_ctb_sair_md)
         elif c["resultado"] == "lutando":
             timer 0.1 repeat True action Function(md_ctb_tick_md)
+
+    else:
+        timer 0.01 modal False action Hide("md_ctb_combate_md")
 
     key "K_ESCAPE" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
     key "game_menu" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))

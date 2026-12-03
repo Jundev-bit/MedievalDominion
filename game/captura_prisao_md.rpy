@@ -46,6 +46,18 @@ init 4 python:
         c = s.md_combate_diario_md
         if c:
             c.pop("captura_pendente_md", None)
+        md_monstra_normalizar_ofertas_md()
+
+    def md_monstra_normalizar_ofertas_md():
+        """Keep only genuine unresolved offers; accepted residents never reappear."""
+        s = renpy.store
+        validas = list(dict.fromkeys(npc for npc in s.md_monstros_ofertas_md
+            if npc in MD_MONSTRAS_MD and npc not in s.md_monstros_moradoras_md
+            and s.md_captura_vitorias_md.get(npc, 0) >= 3))
+        if validas != s.md_monstros_ofertas_md:
+            renpy.retain_after_load()
+            s.md_monstros_ofertas_md = validas
+        return bool(s.md_monstros_ofertas_md)
 
     def md_monstra_registrar_vitoria_md(c):
         if c.get("alianca_contada_md") or c.get("captura_contada_md"):
@@ -62,20 +74,29 @@ init 4 python:
                 md_monstros_ofertas_md.append(npc)
 
     def md_monstra_oferecer_md():
-        if md_monstros_ofertas_md:
-            renpy.show_screen("md_monstra_alianca_md")
+        if md_monstra_normalizar_ofertas_md() and not md_combate_diario_md:
+            if not renpy.get_screen("md_monstra_alianca_md"):
+                renpy.show_screen("md_monstra_alianca_md")
+        else:
+            renpy.hide_screen("md_monstra_alianca_md")
 
     def md_monstra_responder_md(npc, aceitar):
-        if not md_monstros_ofertas_md or md_monstros_ofertas_md[0] != npc:
+        s = renpy.store
+        md_monstra_normalizar_ofertas_md()
+        if not s.md_monstros_ofertas_md or s.md_monstros_ofertas_md[0] != npc:
+            md_monstra_oferecer_md()
+            renpy.restart_interaction()
             return
         renpy.retain_after_load()
-        md_monstros_ofertas_md.pop(0)
-        if aceitar and npc not in md_monstros_moradoras_md and md_captura_vitorias_md.get(npc, 0) >= 3:
-            md_monstros_moradoras_md.append(npc)
-            setattr(renpy.store, npc + "_conhecida", True)
+        # Assign fresh rollback-aware store values rather than leaving a
+        # previously displayed modal dependent on a mutated list.
+        s.md_monstros_ofertas_md = [ident for ident in s.md_monstros_ofertas_md if ident != npc]
+        if aceitar and npc not in s.md_monstros_moradoras_md and s.md_captura_vitorias_md.get(npc, 0) >= 3:
+            s.md_monstros_moradoras_md = s.md_monstros_moradoras_md + [npc]
+            setattr(s, npc + "_conhecida", True)
             renpy.notify(reputacao_texto_md("{} tornou-se uma moradora livre.", "{} became a free resident.").format(md_monstra_nome_md(npc)))
-        if not md_monstros_ofertas_md:
-            renpy.hide_screen("md_monstra_alianca_md")
+        renpy.hide_screen("md_monstra_alianca_md")
+        md_monstra_oferecer_md()
         renpy.restart_interaction()
 
     def md_monstra_sair_md(npc):
@@ -161,9 +182,9 @@ init 4 python:
     MD_EVENTOS_NOMES_MD.update({npc: dados[1] for npc, dados in MD_MONSTRAS_MD.items()})
 
 screen md_monstra_alianca_md():
-    modal True
+    modal bool(md_monstros_ofertas_md and not md_combate_diario_md)
     zorder 320
-    if md_monstros_ofertas_md:
+    if md_monstros_ofertas_md and not md_combate_diario_md:
         $ npc = md_monstros_ofertas_md[0]
         add Solid("#000000C9")
         frame:
@@ -183,7 +204,7 @@ screen md_monstra_alianca_md():
                     action Function(md_monstra_responder_md, npc, False)
         key "K_ESCAPE" action Function(md_monstra_responder_md, npc, False)
     else:
-        timer 0.01 action Hide("md_monstra_alianca_md")
+        timer 0.01 modal False action Hide("md_monstra_alianca_md")
 
 screen md_monstra_encontro_privado_md(npc):
     modal True
