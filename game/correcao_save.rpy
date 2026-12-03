@@ -2,6 +2,12 @@
 # MEDIEVAL DOMINION - CORRECAO DO LOAD
 # ==========================================
 
+screen md_retomar_interacao_pos_load_md():
+    modal False
+    # Hide reinicia a interacao quando o jogo ja esta aceitando eventos.
+    timer 0.01 modal False action Hide("md_retomar_interacao_pos_load_md")
+
+
 label after_load:
 
     # The current heart-event screen is distinct from the legacy panel.
@@ -162,10 +168,17 @@ label after_load:
     # all stale modal screens have been closed.
     $ md_ctb_reconciliar_load_md()
 
-    # Rebuild the exploration background from the saved room before the
-    # first frame, without travel, time advancement or opening NPC dialogs.
-    if hud_desbloqueada and (renpy.get_screen("exploracao_salao") or renpy.get_screen("cenario_personagens_h_md", layer="master")):
+    # Recria o cenario e os controles a partir do comodo salvo.
+    if hud_desbloqueada and (
+        renpy.get_screen("exploracao_salao")
+        or renpy.get_screen("md_mansao_aguardar_exploracao_md")
+        or renpy.get_screen("cenario_personagens_h_md", layer="master")
+    ):
+        hide screen exploracao_salao
         show screen cenario_personagens_h_md(comodo=comodo_atual) onlayer master
+        show screen exploracao_salao
+        hide screen md_retomar_interacao_pos_load_md
+        show screen md_retomar_interacao_pos_load_md
 
     # Preserve migration/cleanup changes at the load point.
     $ renpy.block_rollback()

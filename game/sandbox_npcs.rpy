@@ -111,7 +111,7 @@ screen exploracao_salao():
     if not (renpy.get_screen("minigame_forja_md") or renpy.get_screen("minigame_forja_espada_md")):
         timer 0.35 repeat True modal False action Function(sincronizar_cenario_autoreload_md)
 
-    if md_tutorial_sala_pendente_md(comodo_atual) and not renpy.get_screen("md_tutorial_sala_md"):
+    if md_tutorial_sala_pode_abrir_md(comodo_atual):
         timer 0.1 action Function(md_tutorial_sala_abrir_md, comodo_atual)
 
     if config.developer or config.console:
