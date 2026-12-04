@@ -151,7 +151,8 @@ init python:
                 fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
                 if tipo == "conversar" and md_morador_no_quarto_md(npc):
                     fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
-            if s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5:
+            if (npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
+                    and s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5):
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
             renpy.set_screen_variable("fala", fala, screen="md_highbridge_conversa")

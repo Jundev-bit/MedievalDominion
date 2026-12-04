@@ -137,7 +137,8 @@ init 5 python:
         )
 
     def md_acoes_pode_abrir_md(npc, categoria):
-        return (md_acoes_contexto_md(npc)
+        return (npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
+                and md_acoes_contexto_md(npc)
                 and md_acoes_coracoes_md(npc) >= md_acoes_requisito_md(categoria))
 
     def md_acoes_abrir_md(npc):
@@ -157,8 +158,6 @@ screen md_botao_acoes_npc_md(npc):
 screen md_painel_acoes_npc_md(npc):
     modal True
     zorder 300
-    $ catalogo = md_acoes_catalogo_md(npc)
-    $ coracoes = md_acoes_coracoes_md(npc)
     if not md_acoes_contexto_md(npc):
         timer 0.01 action Hide("md_painel_acoes_npc_md")
     else:
@@ -174,35 +173,43 @@ screen md_painel_acoes_npc_md(npc):
                     xalign 0.5
                     size 40
                     color "#E9C477"
-                text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
-                    xalign 0.5
-                    size 26
-                text md_acoes_texto_md("O que você gostaria de fazer?", "What would you like to do?"):
-                    xalign 0.5
-                    size 25
-                    color "#F1E8D8"
-                if not catalogo:
-                    text md_acoes_texto_md("Nenhuma cena cadastrada.", "No scenes available."):
+                if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+                    text md_acoes_texto_md("Em breve", "Coming soon"):
+                        xalign 0.5
+                        size 30
+                        color "#F1D296"
+                else:
+                    $ catalogo = md_acoes_catalogo_md(npc)
+                    $ coracoes = md_acoes_coracoes_md(npc)
+                    text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
+                        xalign 0.5
+                        size 26
+                    text md_acoes_texto_md("O que você gostaria de fazer?", "What would you like to do?"):
                         xalign 0.5
                         size 25
-                else:
-                    viewport:
-                        xsize 880
-                        ysize 430
-                        mousewheel True
-                        draggable True
-                        scrollbars "vertical"
-                        vbox:
-                            spacing 12
-                            for categoria in sorted(catalogo):
-                                $ requisito = md_acoes_requisito_md(categoria)
-                                $ etapas_categoria, despedida_categoria = md_acoes_etapas_md(catalogo[categoria])
-                                textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas_categoria), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
-                                    xfill True
-                                    text_size 26
-                                    text_color "#E9C477"
-                                    sensitive bool(etapas_categoria) and md_acoes_pode_abrir_md(npc, categoria)
-                                    action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
+                        color "#F1E8D8"
+                    if not catalogo:
+                        text md_acoes_texto_md("Nenhuma cena cadastrada.", "No scenes available."):
+                            xalign 0.5
+                            size 25
+                    else:
+                        viewport:
+                            xsize 880
+                            ysize 430
+                            mousewheel True
+                            draggable True
+                            scrollbars "vertical"
+                            vbox:
+                                spacing 12
+                                for categoria in sorted(catalogo):
+                                    $ requisito = md_acoes_requisito_md(categoria)
+                                    $ etapas_categoria, despedida_categoria = md_acoes_etapas_md(catalogo[categoria])
+                                    textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas_categoria), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
+                                        xfill True
+                                        text_size 26
+                                        text_color "#E9C477"
+                                        sensitive bool(etapas_categoria) and md_acoes_pode_abrir_md(npc, categoria)
+                                        action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
                 textbutton md_acoes_texto_md("Voltar", "Back"):
                     xalign 0.5
                     text_size 28

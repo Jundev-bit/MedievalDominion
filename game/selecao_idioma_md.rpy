@@ -21,6 +21,7 @@ label splashscreen:
 screen selecao_idioma_md():
     modal True
     zorder 300
+    default idioma_escolhido = None
 
     add Solid("#140C13")
 
@@ -41,20 +42,46 @@ screen selecao_idioma_md():
                 bold True
                 color "#E9C477"
 
-            text "Escolha seu idioma / Choose your language":
-                xalign 0.5
-                text_align 0.5
-                size 31
-                color "#F1E8D8"
+            if idioma_escolhido is None:
+                text "Escolha seu idioma / Choose your language":
+                    xalign 0.5
+                    text_align 0.5
+                    size 31
+                    color "#F1E8D8"
 
-            textbutton "Português":
-                xalign 0.5
-                text_size 35
-                text_color "#E9C477"
-                action Return("portuguese")
+                textbutton "Português":
+                    xalign 0.5
+                    text_size 35
+                    text_color "#E9C477"
+                    action SetScreenVariable("idioma_escolhido", "portuguese")
 
-            textbutton "English":
-                xalign 0.5
-                text_size 35
-                text_color "#E9C477"
-                action Return("english")
+                textbutton "English":
+                    xalign 0.5
+                    text_size 35
+                    text_color "#E9C477"
+                    action SetScreenVariable("idioma_escolhido", "english")
+            else:
+                $ em_ingles = idioma_escolhido == "english"
+                text (
+                    "Some images are static, while others are already animated. The remaining images will be animated in future versions."
+                    if em_ingles else
+                    "Algumas imagens são estáticas, e outras já são animadas. Em futuras versões, as imagens estáticas também serão animadas."
+                ):
+                    xalign 0.5
+                    text_align 0.5
+                    xmaximum 790
+                    substitute False
+                    size 30
+                    color "#F1E8D8"
+
+                hbox:
+                    xalign 0.5
+                    spacing 26
+
+                    textbutton ("Back" if em_ingles else "Voltar"):
+                        text_substitute False
+                        action SetScreenVariable("idioma_escolhido", None)
+
+                    textbutton ("Continue" if em_ingles else "Continuar"):
+                        text_substitute False
+                        action Return(idioma_escolhido)

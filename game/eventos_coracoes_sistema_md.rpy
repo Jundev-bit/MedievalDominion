@@ -2,6 +2,8 @@
 # Eventos de coracao por personagem. Cada personagem tem cinco cenas.
 # Mantem os eventos concluidos no dicionario legado dos saves.
 init 3 python:
+    MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD = ("rona", "sword_maiden", "nocturna", "scarlett", "valeria")
+
     MD_EVENTOS_NPCS_MD = (
         "silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera",
         "kaela", "rona", "nocturna", "scarlett", "sword_maiden",
@@ -52,6 +54,8 @@ init 3 python:
         ))
 
     def md_eventos_disponivel_md(npc, nivel):
+        if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+            return False
         if npc in MD_MONSTRAS_MD and (npc not in md_monstros_moradoras_md or not md_morador_no_quarto_md(npc)):
             return False
         if npc not in MD_EVENTOS_NPCS_MD or not 1 <= nivel <= 5:
@@ -107,15 +111,13 @@ init 3 python:
 screen md_eventos_coracoes_md(npc):
     modal True
     zorder 290
-    $ roteiros = md_eventos_roteiro_cena_md(npc)
-    $ coracoes = md_eventos_coracoes_atual_md(npc)
-    $ afinidade = md_eventos_afinidade_md(npc)
+    $ em_breve = npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
     add Solid("#000000D0")
     frame:
         xalign 0.5
         yalign 0.5
         xsize 1120
-        ysize 880
+        ysize (300 if em_breve else 880)
         padding (36, 30)
         background Solid("#251018F7")
         vbox:
@@ -124,38 +126,47 @@ screen md_eventos_coracoes_md(npc):
                 size 36
                 xalign 0.5
                 color "#E9C477"
-            text __("Coracoes: {}/5 | Afinidade: {}/100").format(coracoes, afinidade):
-                size 24
-                color "#F4D9A0"
-            for indice, entrada in enumerate(roteiros):
-                $ nivel = indice + 1
-                $ liberado = md_eventos_disponivel_md(npc, nivel)
-                $ concluido = md_eventos_feito_md(npc, nivel)
-                frame:
-                    xsize 1030
-                    background Solid("#432630DE")
-                    padding (13, 9)
-                    hbox:
-                        spacing 12
-                        text "♥ {}".format(nivel):
-                            size 26
-                            color "#E9C477"
-                            xsize 74
-                        vbox:
-                            xsize 680
-                            text __(entrada[0]) size 24 color "#FFFFFF"
-                            text (
-                                __("Concluido") if concluido else
-                                __("Disponivel") if liberado else
-                                __("Complete a quest de Silas para obter {} coracao(oes)").format(nivel) if npc == "silas" else
-                                __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
-                            ):
-                                size 18
-                                color ("#92D28C" if concluido else "#F1D296")
-                        textbutton (reputacao_texto_md("Rever", "Replay") if concluido else __("Iniciar")):
-                            text_size 22
-                            sensitive (liberado or concluido)
-                            action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
+            if em_breve:
+                text reputacao_texto_md("Em breve", "Coming soon"):
+                    xalign 0.5
+                    size 30
+                    color "#F1D296"
+            else:
+                $ roteiros = md_eventos_roteiro_cena_md(npc)
+                $ coracoes = md_eventos_coracoes_atual_md(npc)
+                $ afinidade = md_eventos_afinidade_md(npc)
+                text __("Coracoes: {}/5 | Afinidade: {}/100").format(coracoes, afinidade):
+                    size 24
+                    color "#F4D9A0"
+                for indice, entrada in enumerate(roteiros):
+                    $ nivel = indice + 1
+                    $ liberado = md_eventos_disponivel_md(npc, nivel)
+                    $ concluido = md_eventos_feito_md(npc, nivel)
+                    frame:
+                        xsize 1030
+                        background Solid("#432630DE")
+                        padding (13, 9)
+                        hbox:
+                            spacing 12
+                            text "♥ {}".format(nivel):
+                                size 26
+                                color "#E9C477"
+                                xsize 74
+                            vbox:
+                                xsize 680
+                                text __(entrada[0]) size 24 color "#FFFFFF"
+                                text (
+                                    __("Concluido") if concluido else
+                                    __("Disponivel") if liberado else
+                                    __("Complete a quest de Silas para obter {} coracao(oes)").format(nivel) if npc == "silas" else
+                                    __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
+                                ):
+                                    size 18
+                                    color ("#92D28C" if concluido else "#F1D296")
+                            textbutton (reputacao_texto_md("Rever", "Replay") if concluido else __("Iniciar")):
+                                text_size 22
+                                sensitive (liberado or concluido)
+                                action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
             textbutton __("Voltar"):
                 xalign 0.5
                 text_size 24
