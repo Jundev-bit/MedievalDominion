@@ -1288,7 +1288,7 @@ screen status_personagens(via_hud=False):
         $ coracoes = mira_coracoes
         $ descricao = "Personagem de Aethelgard. Perfil em desenvolvimento."
 
-        add "images/npcs/mira_normal.jpg":
+        add "images/npcs/mira_normal.png":
             xpos 365
             ypos 140
             xysize (455, 700)
@@ -1301,7 +1301,7 @@ screen status_personagens(via_hud=False):
         $ coracoes = lyra_coracoes
         $ descricao = "Personagem de Aethelgard. Perfil em desenvolvimento."
 
-        add "images/npcs/lyra_normal.jpg":
+        add "images/npcs/lyra_normal.png":
             xpos 365
             ypos 140
             xysize (455, 700)
