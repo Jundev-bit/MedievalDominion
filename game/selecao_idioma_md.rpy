@@ -8,20 +8,18 @@
 # =============================================================
 
 label splashscreen:
-    call screen selecao_idioma_md
+    while True:
+        call screen selecao_idioma_md
+        $ renpy.change_language("english" if _return == "english" else None)
 
-    if _return == "english":
-        $ renpy.change_language("english")
-    else:
-        $ renpy.change_language(None)
-
-    return
+        call screen selecao_idioma_md(mostrar_aviso=True)
+        if _return:
+            return
 
 
-screen selecao_idioma_md():
+screen selecao_idioma_md(mostrar_aviso=False):
     modal True
     zorder 300
-    default idioma_escolhido = None
 
     add Solid("#140C13")
 
@@ -42,7 +40,7 @@ screen selecao_idioma_md():
                 bold True
                 color "#E9C477"
 
-            if idioma_escolhido is None:
+            if not mostrar_aviso:
                 text "Escolha seu idioma / Choose your language":
                     xalign 0.5
                     text_align 0.5
@@ -53,24 +51,21 @@ screen selecao_idioma_md():
                     xalign 0.5
                     text_size 35
                     text_color "#E9C477"
-                    action SetScreenVariable("idioma_escolhido", "portuguese")
+                    action Return("portuguese")
 
                 textbutton "English":
                     xalign 0.5
                     text_size 35
                     text_color "#E9C477"
-                    action SetScreenVariable("idioma_escolhido", "english")
+                    action Return("english")
             else:
-                $ em_ingles = idioma_escolhido == "english"
-                text (
+                text reputacao_texto_md(
+                    "Algumas imagens são estáticas, e outras já são animadas. Em futuras versões, as imagens estáticas também serão animadas.",
                     "Some images are static, while others are already animated. The remaining images will be animated in future versions."
-                    if em_ingles else
-                    "Algumas imagens são estáticas, e outras já são animadas. Em futuras versões, as imagens estáticas também serão animadas."
                 ):
                     xalign 0.5
                     text_align 0.5
                     xmaximum 790
-                    substitute False
                     size 30
                     color "#F1E8D8"
 
@@ -78,10 +73,8 @@ screen selecao_idioma_md():
                     xalign 0.5
                     spacing 26
 
-                    textbutton ("Back" if em_ingles else "Voltar"):
-                        text_substitute False
-                        action SetScreenVariable("idioma_escolhido", None)
+                    textbutton reputacao_texto_md("Voltar", "Back"):
+                        action Return(False)
 
-                    textbutton ("Continue" if em_ingles else "Continuar"):
-                        text_substitute False
-                        action Return(idioma_escolhido)
+                    textbutton reputacao_texto_md("Continuar", "Continue"):
+                        action Return(True)
