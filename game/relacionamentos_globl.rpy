@@ -174,11 +174,11 @@ init python:
             return
 
 
-# Perfis femininos adicionais, sem modificar a progressao dos NPCs originais.
+# Registro do Subsolo e perfis adicionais do menu de relacionamento.
 init python:
 
     def md_relacionamentos_registrar_subsolo_md(personagem_id):
-        """Desbloqueia o perfil ao clicar na personagem em seu quarto."""
+        """Registra o primeiro contato com a personagem em seu quarto."""
         pessoa = subsolo_buscar_personagem_md(personagem_id)
         if (pessoa is None or not subsolo_personagem_adquirido_md(pessoa)
                 or pessoa.get("genero_md", "feminino") != "feminino"):
@@ -190,65 +190,41 @@ init python:
             conhecidos[ident] = {"afinidade": 0, "confianca": 0, "coracoes": 0}
         return True
 
+    def md_relacionamentos_romance_visivel_md(npc):
+        return (
+            npc in MD_EVENTOS_NPCS_MD
+            and npc not in MD_MONSTRAS_MD
+            and md_eventos_conhecida_md(npc)
+        )
+
     def md_relacionamentos_extras_md():
-        """Lista somente NPCs conhecidos, em ordem estavel e sem repeticoes."""
-        s = renpy.store
-        resultado = ["monstra:" + npc for npc in md_monstros_moradoras_md]
-        if negocio_ativo_md("escravos") and s.vespera_conhecida:
+        """Lista os romances conhecidos que usam o perfil adicional."""
+        resultado = []
+        if negocio_ativo_md("escravos") and md_relacionamentos_romance_visivel_md("vespera"):
             resultado.append("resident:vespera")
         for npc_id in MD_HIGHBRIDGE_NPCS:
-            if s.md_highbridge_conhecidas.get(npc_id, False):
+            if md_relacionamentos_romance_visivel_md(npc_id):
                 resultado.append("highbridge:" + npc_id)
-
-        for pessoa in s.personagens_subsolo_md:
-            if (not subsolo_personagem_adquirido_md(pessoa)
-                    or pessoa.get("genero_md", "feminino") != "feminino"):
-                continue
-            ident = str(pessoa.get("id", ""))
-            if (ident and (ident in s.md_relacionamentos_subsolo_conhecidas_md
-                           or pessoa.get("ultimo_dialogo_dia_md", -1) >= 0)):
-                resultado.append("subsolo:" + ident)
         return resultado
 
     def md_relacionamentos_perfil_extra_md(chave):
-        """Obtem nome, retrato e progresso do NPC para a aba de relacionamento."""
+        """Obtém nome, retrato e progresso do romance para o menu."""
         s = renpy.store
-        tipo, separador, ident = chave.partition(":")
-        if not separador:
+        tipo, _, ident = chave.partition(":")
+        if not md_relacionamentos_romance_visivel_md(ident):
             return None
 
-        if tipo == "monstra" and ident in md_monstros_moradoras_md:
-            return {"nome": md_monstra_nome_md(ident), "imagem": md_morador_sprite_md(ident), "afinidade": md_morador_stat_md(ident, "afinidade"), "confianca": md_morador_stat_md(ident, "confianca"), "coracoes": md_morador_stat_md(ident, "coracoes"), "descricao": reputacao_texto_md("Aliada e moradora livre da mansão.", "Free ally and manor resident.")}
-
-        if tipo == "resident" and ident == "vespera" and negocio_ativo_md("escravos") and s.vespera_conhecida:
+        if tipo == "resident" and ident == "vespera" and negocio_ativo_md("escravos"):
             return {"nome": "Vespera", "imagem": "images/npcs/vespera.png", "afinidade": s.vespera_afinidade, "confianca": s.vespera_confianca, "coracoes": s.vespera_coracoes, "descricao": reputacao_texto_md("Carcereira e moradora da mansão.", "Warden and manor resident.")}
 
-        if tipo == "highbridge":
-            dados = MD_HIGHBRIDGE_NPCS.get(ident)
-            if not dados or not s.md_highbridge_conhecidas.get(ident, False):
-                return None
+        if tipo == "highbridge" and ident in MD_HIGHBRIDGE_NPCS:
             return {
-                "nome": dados["nome"],
+                "nome": MD_HIGHBRIDGE_NPCS[ident]["nome"],
                 "imagem": md_highbridge_retrato(ident),
                 "afinidade": s.md_highbridge_afinidade.get(ident, 0),
                 "confianca": s.md_highbridge_confianca.get(ident, 0),
                 "coracoes": s.md_highbridge_coracoes.get(ident, 0),
                 "descricao": "Habitante de Highbridge. Perfil de relacionamento em desenvolvimento.",
-            }
-
-        if tipo == "subsolo":
-            pessoa = subsolo_buscar_personagem_md(ident)
-            if (pessoa is None or not subsolo_personagem_adquirido_md(pessoa)
-                    or pessoa.get("genero_md", "feminino") != "feminino"):
-                return None
-            dados = s.md_relacionamentos_subsolo_conhecidas_md.get(ident, {})
-            return {
-                "nome": pessoa.get("nome", ident),
-                "imagem": subsolo_imagem_quarto_md(pessoa),
-                "afinidade": dados.get("afinidade", 0),
-                "confianca": dados.get("confianca", 0),
-                "coracoes": dados.get("coracoes", 0),
-                "descricao": "Personagem do Subsolo. Perfil de relacionamento em desenvolvimento.",
             }
 
         return None
