@@ -113,37 +113,80 @@ init 5 python:
             return md_acoes_texto_md("Privado", "Private")
         return categoria.replace("_", " ").replace("-", " ").title()
 
+    def md_acoes_nome_arquivo_md(arquivo):
+        nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].casefold()
+        return "_".join(palavra.strip() for palavra in nome.split("_"))
+
     def md_acoes_etapas_md(arquivos):
         # The optional farewell artwork is a neutral closing image, not a playable stage.
         despedidas = []
         etapas = []
         for arquivo in arquivos:
-            nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].casefold()
+            nome = md_acoes_nome_arquivo_md(arquivo)
             if nome in ("farewell", "despedida") and not arquivo.lower().endswith(".webm"):
                 despedidas.append(arquivo)
             else:
                 etapas.append(arquivo)
         return tuple(etapas), (despedidas[0] if despedidas else None)
 
-    def md_acoes_momento_arquivos_md(catalogo, fase, cena):
-        arquivos = catalogo.get("{}/cena_{}".format(fase, cena))
-        if arquivos is not None:
-            return tuple(arquivos)
-        if fase != "local":
-            return ()
-
-        etapas, despedida = md_acoes_etapas_md(catalogo.get("gallery", ()))
-        cenas_legadas = {}
+    def md_acoes_etapas_momento_md(etapas):
+        midias = {}
         for arquivo in etapas:
-            nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].casefold()
-            cenas_legadas.setdefault(nome.removesuffix("_climax"), []).append(arquivo)
+            nome = md_acoes_nome_arquivo_md(arquivo)
+            if nome not in midias or arquivo.lower().endswith(".webm"):
+                midias[nome] = arquivo
 
-        # Keep additional legacy stages together in the final original scene.
-        grupos = tuple(cenas_legadas.values())
-        inicio = cena - 1
-        fim = None if cena == len(MD_ACOES_MOMENTOS_CORACOES_MD) else cena
-        etapas_cena = tuple(arquivo for grupo in grupos[inicio:fim] for arquivo in grupo)
-        return etapas_cena + ((despedida,) if etapas_cena and despedida else ())
+        nomes = sorted(midias, key=lambda nome: nome.endswith("_climax"))
+        return tuple(midias[nome] for nome in nomes)
+
+    def md_acoes_grupos_momentos_md(etapas):
+        inicios = {}
+        finais = {}
+        for arquivo in etapas:
+            nome = md_acoes_nome_arquivo_md(arquivo)
+            if nome.endswith("_climax"):
+                finais.setdefault(nome.removesuffix("_climax"), []).append(arquivo)
+            else:
+                inicios.setdefault(nome, []).append(arquivo)
+
+        # Some older starts have a numeric order prefix that the ending omits.
+        pendentes = {}
+        for nome, arquivos in inicios.items():
+            if nome in finais:
+                arquivos.extend(finais.pop(nome))
+            else:
+                sem_numero = nome.lstrip("0123456789")
+                if sem_numero != nome:
+                    pendentes.setdefault(sem_numero.lstrip("_"), []).append(nome)
+
+        for nome, arquivos in finais.items():
+            candidatos = pendentes.get(nome, ())
+            if len(candidatos) == 1:
+                inicios[candidatos[0]].extend(arquivos)
+            else:
+                inicios[nome] = arquivos
+        return inicios
+
+    def md_acoes_momentos_md(catalogo, fase):
+        cenas = dict.fromkeys(range(1, len(MD_ACOES_MOMENTOS_CORACOES_MD) + 1), ((), None))
+        if fase == "local":
+            etapas, despedida = md_acoes_etapas_md(catalogo.get("gallery", ()))
+            grupos = md_acoes_grupos_momentos_md(etapas)
+            for cena, nome_base in enumerate(sorted(grupos), start=1):
+                cenas[cena] = (md_acoes_etapas_momento_md(grupos[nome_base]), despedida)
+
+        prefixo = fase + "/cena_"
+        for categoria, arquivos in catalogo.items():
+            if categoria.startswith(prefixo):
+                numero = categoria[len(prefixo):]
+                if numero.isdecimal() and not numero.startswith("0"):
+                    etapas, despedida = md_acoes_etapas_md(arquivos)
+                    cenas[int(numero)] = (md_acoes_etapas_momento_md(etapas), despedida)
+        return cenas
+
+    def md_acoes_requisito_momento_md(cena):
+        indice = min(cena, len(MD_ACOES_MOMENTOS_CORACOES_MD)) - 1
+        return MD_ACOES_MOMENTOS_CORACOES_MD[indice]
 
     def md_acoes_dialogos_md(npc, etapa=0, encerramento=False):
         nome = md_acoes_nome_md(npc)
@@ -171,8 +214,9 @@ init 5 python:
         coracoes = md_acoes_coracoes_md(npc)
         if categoria == "gallery":
             return (fase == md_acoes_fase_md(npc)
-                    and cena in range(1, len(MD_ACOES_MOMENTOS_CORACOES_MD) + 1)
-                    and coracoes >= MD_ACOES_MOMENTOS_CORACOES_MD[cena - 1])
+                    and isinstance(cena, int)
+                    and cena >= 1
+                    and coracoes >= md_acoes_requisito_momento_md(cena))
         return (cena is None
                 and "/" not in categoria
                 and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
@@ -213,6 +257,7 @@ screen md_painel_acoes_npc_md(npc):
                     color "#E9C477"
                 $ fase = md_acoes_fase_md(npc)
                 $ catalogo = md_acoes_catalogo_md(npc)
+                $ momentos = md_acoes_momentos_md(catalogo, fase)
                 $ coracoes = md_acoes_coracoes_md(npc)
                 text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
                     xalign 0.5
@@ -225,8 +270,7 @@ screen md_painel_acoes_npc_md(npc):
                     scrollbars "vertical"
                     vbox:
                         spacing 12
-                        $ requisitos = MD_ACOES_MOMENTOS_CORACOES_MD
-                        textbutton md_acoes_texto_md("Momentos | {} | {} corações", "Moments | {} | {} hearts").format(len(requisitos), requisitos[0]):
+                        textbutton md_acoes_texto_md("Momentos | {} | {} corações", "Moments | {} | {} hearts").format(len(momentos), md_acoes_requisito_momento_md(1)):
                             xfill True
                             text_size 26
                             text_color "#E9C477"
@@ -238,13 +282,13 @@ screen md_painel_acoes_npc_md(npc):
                                 spacing 12
                                 add Solid("#A27950"):
                                     xsize 2
-                                    ysize 126
+                                    ysize (42 * len(momentos))
                                     yalign 0.5
                                 vbox:
                                     spacing 8
-                                    for cena, requisito in enumerate(requisitos, start=1):
-                                        $ arquivos_cena = md_acoes_momento_arquivos_md(catalogo, fase, cena)
-                                        $ etapas_cena, despedida_cena = md_acoes_etapas_md(arquivos_cena)
+                                    for cena in sorted(momentos):
+                                        $ requisito = md_acoes_requisito_momento_md(cena)
+                                        $ etapas_cena = momentos[cena][0]
                                         $ titulo_cena = md_acoes_texto_md("Cena {} | {} corações", "Scene {} | {} hearts").format(cena, requisito)
                                         if not etapas_cena:
                                             $ titulo_cena += md_acoes_texto_md(" | Em breve", " | Coming soon")
@@ -284,8 +328,11 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos=(), cena=None, fase
     default interface_oculta = False
 
     $ pode_abrir = md_acoes_pode_abrir_md(npc, categoria, cena, fase)
-    $ arquivos_cena = md_acoes_momento_arquivos_md(md_acoes_catalogo_md(npc), fase, cena) if pode_abrir and cena is not None else arquivos
-    $ etapas, despedida = md_acoes_etapas_md(arquivos_cena)
+    if pode_abrir and categoria == "gallery":
+        $ momentos = md_acoes_momentos_md(md_acoes_catalogo_md(npc), fase)
+        $ etapas, despedida = momentos.get(cena, ((), None))
+    else:
+        $ etapas, despedida = md_acoes_etapas_md(arquivos)
     if not pode_abrir or not etapas:
         timer 0.01 action Hide("md_visualizador_acoes_npc_md")
     else:
@@ -348,10 +395,20 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos=(), cena=None, fase
                             textbutton md_acoes_texto_md("Voltar à conversa", "Return to conversation"):
                                 action [Hide("md_visualizador_acoes_npc_md"), Hide("md_painel_acoes_npc_md"), With(MD_ACOES_TRANSICAO_MD)]
                         else:
-                            textbutton md_acoes_texto_md("Continuar", "Continue"):
-                                action [SetScreenVariable("indice", min(posicao + 1, len(etapas) - 1)), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
-                            textbutton md_acoes_texto_md("Encerrar", "Finish"):
-                                action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
+                            $ ultima_etapa = posicao == len(etapas) - 1
+                            if categoria != "gallery" or not ultima_etapa:
+                                $ proxima = min(posicao + 1, len(etapas) - 1)
+                                $ botao_etapa = md_acoes_texto_md("Continuar", "Continue")
+                                if categoria == "gallery" and md_acoes_nome_arquivo_md(etapas[proxima]).endswith("_climax"):
+                                    $ botao_etapa = md_acoes_texto_md("Ver final", "View ending")
+                                textbutton botao_etapa:
+                                    action [SetScreenVariable("indice", proxima), SetScreenVariable("rodada", rodada + 1), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
+                            if categoria != "gallery" or ultima_etapa:
+                                textbutton md_acoes_texto_md("Encerrar", "Finish"):
+                                    if categoria == "gallery" and not despedida:
+                                        action Hide("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD)
+                                    else:
+                                        action [SetScreenVariable("encerramento", True), SetScreenVariable("dialogo_indice", 0), With(MD_ACOES_TRANSICAO_MD)]
                         textbutton md_acoes_texto_md("Voltar", "Back"):
                             action Hide("md_visualizador_acoes_npc_md")
     key "K_ESCAPE" action Hide("md_visualizador_acoes_npc_md")
