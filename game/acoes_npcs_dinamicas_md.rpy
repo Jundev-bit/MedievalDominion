@@ -133,11 +133,17 @@ init 5 python:
             return ()
 
         etapas, despedida = md_acoes_etapas_md(catalogo.get("gallery", ()))
+        cenas_legadas = {}
+        for arquivo in etapas:
+            nome = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].casefold()
+            cenas_legadas.setdefault(nome.removesuffix("_climax"), []).append(arquivo)
+
         # Keep additional legacy stages together in the final original scene.
+        grupos = tuple(cenas_legadas.values())
         inicio = cena - 1
         fim = None if cena == len(MD_ACOES_MOMENTOS_CORACOES_MD) else cena
-        etapas = etapas[inicio:fim]
-        return etapas + ((despedida,) if etapas and despedida else ())
+        etapas_cena = tuple(arquivo for grupo in grupos[inicio:fim] for arquivo in grupo)
+        return etapas_cena + ((despedida,) if etapas_cena and despedida else ())
 
     def md_acoes_dialogos_md(npc, etapa=0, encerramento=False):
         nome = md_acoes_nome_md(npc)

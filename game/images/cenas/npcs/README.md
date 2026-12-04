@@ -12,6 +12,6 @@ Os caminhos da tabela começam em `game/images/cenas/npcs/`. Troque `laura` pelo
 
 Antes da mudança, os Momentos funcionam no local do NPC. Após a mudança, o menu oferece as três cenas da mansão na conversa em um quarto. Cenas sem mídia aparecem como **Em breve**.
 
-Para cenas locais sem pasta própria, as mídias já existentes na raiz do NPC ou em `gallery/` são aproveitadas em ordem de nome. A primeira mídia fica na Cena 1, a segunda na Cena 2 e as demais são etapas da Cena 3. Pastas de outras categorias continuam disponíveis para os NPCs já habilitados. A categoria `private` ou `privado` exige quatro corações.
+Para cenas locais sem pasta própria, as mídias já existentes na raiz do NPC ou em `gallery/` são aproveitadas em ordem de nome. Arquivos com o mesmo nome-base ficam juntos, inclusive imagens com o sufixo `_climax`. Os dois primeiros grupos ficam nas Cenas 1 e 2, e os demais são etapas da Cena 3. Pastas de outras categorias continuam disponíveis para os NPCs já habilitados. A categoria `private` ou `privado` exige quatro corações.
 
 IDs existentes: `silas`, `kaela`, `mira`, `freya`, `lyra`, `laura`, `sasha`, `thokash`, `rona`, `nocturna`, `scarlett`, `sword_maiden`, `valeria`, `vespera`.
