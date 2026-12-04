@@ -190,7 +190,7 @@ screen botao_avancar_periodo_md():
         action Function(avancar_periodo_md)
 
         tooltip (
-            "Dormir"
+            __("Dormir")
             if periodo_noturno_md()
-            else "Avançar período"
+            else __("Avançar período")
         )

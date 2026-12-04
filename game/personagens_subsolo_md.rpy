@@ -322,10 +322,10 @@ screen painel_personagens_subsolo_md():
                     $ obediencia = personagem.get("obediencia", 0)
                     $ treinou_hoje = not subsolo_pode_treinar_md(personagem)
 
-                    textbutton "{}  |  Obediencia: {}/100  |  {}".format(
+                    textbutton __("{}  |  Obediencia: {}/100  |  {}").format(
                         personagem["nome"],
                         obediencia,
-                        "Ja treinou hoje" if treinou_hoje else "Disponivel"
+                        __("Ja treinou hoje") if treinou_hoje else __("Disponivel")
                     ):
                         xalign 0.5
                         text_size 26

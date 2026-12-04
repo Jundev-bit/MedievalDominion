@@ -41,7 +41,7 @@ init 3 python:
         falas = tabelas.get(tipo, {}).get(npc)
         if not falas:
             return ""
-        return falas[min(indice, len(falas) - 1)]
+        return __(falas[min(indice, len(falas) - 1)])
 
     def md_eventos_id_md(npc, nivel):
         return "{}_evento_{}".format(npc, nivel)

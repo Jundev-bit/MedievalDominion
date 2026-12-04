@@ -673,7 +673,7 @@ screen md_ctb_combate_md():
                         hbox:
                             spacing 28
 
-                            textbutton "Vida (+35) - x{}".format(inventario_quantidades.get("pocao_vida", 0)):
+                            textbutton __("Vida (+35) - x{}").format(inventario_quantidades.get("pocao_vida", 0)):
                                 text_size 25
                                 sensitive inventario_quantidades.get("pocao_vida", 0) > 0
                                 action Function(md_ctb_usar_item_md, "pocao_vida")

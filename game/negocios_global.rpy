@@ -3042,7 +3042,7 @@ init python:
         s.romance_interacoes_diarias[chave] = dia
         if renpy.get_screen("md_mira_loja_menu_global"):
             renpy.set_screen_variable("fala", mensagem, screen="md_mira_loja_menu_global")
-        renpy.notify("{} Afinidade +{}.".format(mensagem, ganho))
+        renpy.notify(__("{} Afinidade +{}.").format(__(mensagem), ganho))
         renpy.restart_interaction()
         return True
 
@@ -3174,7 +3174,7 @@ screen md_mira_loja_presentes_global():
                 color "#F1D296"
             for item_id, ganho in MIRA_PRESENTES_MD.items():
                 if item_id in ITENS_INVENTARIO:
-                    textbutton "{} ({} no inventario)".format(
+                    textbutton __("{} ({} no inventario)").format(
                         ITENS_INVENTARIO[item_id]["nome"],
                         inventario_quantidades.get(item_id, 0)
                     ):
@@ -3288,7 +3288,7 @@ init python:
         if s.romance_interacoes_diarias.get(chave, -1) == s.dia_atual:
             fala = "Voce ja realizou esta interacao hoje."
         elif tipo == "flertar" and (getattr(s, loja + "_afinidade") + 100 * getattr(s, loja + "_coracoes")) < 30:
-            fala = "Voce precisa de 30 de afinidade para flertar com {}.".format(nome)
+            fala = __("Voce precisa de 30 de afinidade para flertar com {}.").format(nome)
         elif tipo == "presentear":
             if (getattr(s, loja + "_coracoes") >= 5
                     and getattr(s, loja + "_confianca") >= 100):
@@ -3310,10 +3310,10 @@ init python:
                 setattr(s, loja + "_confianca", min(100, getattr(s, loja + "_confianca") + ganho_conf))
             s.romance_interacoes_diarias[chave] = s.dia_atual
             fala_base = md_eventos_fala_md(loja, tipo) if tipo in ("conversar", "flertar") else falas[loja][tipo]
-            fala = fala_base + " (+{} afinidade)".format(ganho)
+            fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
         if renpy.get_screen("md_loja_especializada_menu"):
-            renpy.set_screen_variable("fala", fala, screen="md_loja_especializada_menu")
-        renpy.notify(fala)
+            renpy.set_screen_variable("fala", __(fala), screen="md_loja_especializada_menu")
+        renpy.notify(__(fala))
         renpy.restart_interaction()
         return fala
 

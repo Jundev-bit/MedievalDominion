@@ -78,7 +78,7 @@ init python:
 
         indice = max(0, min(5, silas_coracoes))
 
-        return DIALOGOS_SILAS_MD[indice]
+        return __(DIALOGOS_SILAS_MD[indice])
 
 
     # CONSULTAR CORACOES DE QUALQUER PERSONAGEM

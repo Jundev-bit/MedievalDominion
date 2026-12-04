@@ -213,7 +213,7 @@ screen md_pontos_coleta_mina():
                 ysize 140
                 background None
                 hover_background None
-                tooltip "Minerar 1 {}".format(ponto["nome"])
+                tooltip __("Minerar 1 {}").format(__(ponto["nome"]))
                 action Function(md_encontro_acao_minerio_md, chave)
 
                 add Movie(

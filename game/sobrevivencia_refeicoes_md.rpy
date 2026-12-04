@@ -252,7 +252,7 @@ screen md_taverna_refeicoes_md():
             text __("Cada prato dura 2 combates. Pratos diferentes acumulam; repetir o mesmo prato so renova sua duracao.") size 22
             for ident, dados in MD_REFEICOES_BUFF_MD.items():
                 $ turnos_restantes = md_refeicoes_status_md().get(ident, 0)
-                textbutton "{} | +{}% {} | {} ouro{}".format(
+                textbutton __("{} | +{}% {} | {} ouro{}").format(
                     __(dados["nome"]), dados["bonus"], __(dados["tipo"]), dados["preco"],
                     __(" | Ativo: {} combates").format(turnos_restantes) if turnos_restantes else ""
                 ):

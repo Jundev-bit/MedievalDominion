@@ -166,7 +166,7 @@ screen painel_cenas_banheiro_md(npc_id):
                     vbox:
                         spacing 17
                         for categoria_id, titulo, arquivos in categorias:
-                            textbutton "{} ({} imagem{})".format(
+                            textbutton __("{} ({} imagem{})").format(
                                 titulo, len(arquivos),
                                 "" if len(arquivos) == 1 else "s"
                             ):

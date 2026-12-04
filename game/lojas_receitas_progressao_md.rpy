@@ -138,9 +138,9 @@ screen md_loja_lyra_receitas_md():
                     for ident, dados in MD_LYRA_RECEITAS_AVANCADAS_MD.items():
                         $ coracoes, nome, preco, ingredientes, poder, tipo = dados
                         $ comprada = md_lyra_receita_disponivel_md(ident)
-                        textbutton "{} | {} coracoes | {} ouro {}".format(
+                        textbutton __("{} | {} coracoes | {} ouro {}").format(
                             __(nome), coracoes, preco,
-                            "(Comprada)" if comprada else ""
+                            __("(Comprada)") if comprada else ""
                         ):
                             text_size 23
                             sensitive (not comprada and lyra_coracoes >= coracoes and ouro >= preco)
@@ -168,7 +168,7 @@ screen md_loja_freya_receitas_md():
             for projeto_id, dados in MD_FREYA_RECEITAS_FERRO_MD.items():
                 $ coracoes, preco = dados
                 $ comprada = md_forja_receita_disponivel_md(projeto_id)
-                textbutton "{} | {} coracoes | {} ouro{}".format(
+                textbutton __("{} | {} coracoes | {} ouro{}").format(
                     __(CATALOGO_EQUIPAMENTOS[projeto_id]["nome"]), coracoes, preco,
                     __(" | Comprada") if comprada else ""
                 ):

@@ -523,8 +523,8 @@ screen md_missoes_caca_floresta_md():
 
             for missao_id in ("laura_lobo", "laura_javali", "laura_urso"):
                 if md_missoes_estado_md(missao_id) == "andamento":
-                    textbutton "Cacar {}".format(
-                        MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["animal"].capitalize()
+                    textbutton __("Cacar {}").format(
+                        __(MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["animal"]).capitalize()
                     ):
                         text_size 23
                         action Function(md_missoes_iniciar_combate_md, missao_id)
@@ -545,7 +545,7 @@ screen md_missoes_coliseu_md():
                 color "#F4D9A0"
             for missao_id in ("sasha_coliseu", "thokash_coliseu"):
                 if md_missoes_estado_md(missao_id) == "andamento":
-                    textbutton "Lutar por {}".format(
+                    textbutton __("Lutar por {}").format(
                         MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["npc"].capitalize()
                     ):
                         text_size 23

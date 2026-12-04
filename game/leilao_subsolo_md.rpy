@@ -124,7 +124,7 @@ screen md_leilao_palco_md():
                 background None
                 hover_background Solid("#F1D29622")
                 action Show("md_leilao_detalhe_md", personagem_id=pessoa["id"])
-                tooltip "Inspecionar {}".format(pessoa["nome"])
+                tooltip __("Inspecionar {}").format(pessoa["nome"])
 
                 fixed:
                     xysize (
