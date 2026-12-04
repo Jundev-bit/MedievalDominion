@@ -97,7 +97,7 @@ init 3 python:
             fala = md_eventos_fala_md(npc, "saudacao")
             if fala:
                 renpy.set_screen_variable("fala", fala, screen=tela)
-        renpy.notify("Evento de {} concluido: coracao {}! +5 confianca.".format(
+        renpy.notify(__("Evento de {} concluido: coracao {}! +5 confianca.").format(
             MD_EVENTOS_NOMES_MD[npc], nivel
         ))
         renpy.restart_interaction()
