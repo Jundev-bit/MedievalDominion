@@ -64,11 +64,11 @@ init 4 python:
         renpy.restart_interaction()
 
     MD_EVENTOS_CORACOES_MD["vespera"] = [
-        [reputacao_texto_md("Uma nova amizade", "A new friendship"), [["Vespera", reputacao_texto_md("É agradável ter alguém com quem conversar.", "It is nice to have someone to talk to.")], ["Alaric", reputacao_texto_md("Sempre podemos conversar.", "We can always talk.")]]],
-        [reputacao_texto_md("Depois do expediente", "After work"), [["Vespera", reputacao_texto_md("Gosto da tranquilidade da mansão ao anoitecer.", "I enjoy the quiet of the manor at dusk.")], ["Alaric", reputacao_texto_md("Você merece descansar.", "You deserve some rest.")]]],
-        [reputacao_texto_md("Confiança", "Trust"), [["Vespera", reputacao_texto_md("Aprendi a confiar em você, Alaric.", "I have learned to trust you, Alaric.")], ["Alaric", reputacao_texto_md("Fico feliz por nossa amizade.", "I am glad for our friendship.")]]],
-        [reputacao_texto_md("Um convite", "An invitation"), [["Vespera", reputacao_texto_md("Gostaria de passar mais tempo juntos.", "I would like to spend more time together.")], ["Alaric", reputacao_texto_md("Eu também gostaria.", "I would like that too.")]]],
-        [reputacao_texto_md("Um novo começo", "A new beginning"), [["Vespera", reputacao_texto_md("Você se tornou muito importante para mim.", "You have become very important to me.")], ["Alaric", reputacao_texto_md("Você também é importante para mim.", "You are important to me too.")]]]
+        ["Uma nova amizade", [["Vespera", "É agradável ter alguém com quem conversar."], ["Alaric", "Sempre podemos conversar."]]],
+        ["Depois do expediente", [["Vespera", "Gosto da tranquilidade da mansão ao anoitecer."], ["Alaric", "Você merece descansar."]]],
+        ["Confiança", [["Vespera", "Aprendi a confiar em você, Alaric."], ["Alaric", "Fico feliz por nossa amizade."]]],
+        ["Um convite", [["Vespera", "Gostaria de passar mais tempo juntos."], ["Alaric", "Eu também gostaria."]]],
+        ["Um novo começo", [["Vespera", "Você se tornou muito importante para mim."], ["Alaric", "Você também é importante para mim."]]]
     ]
 
 screen md_vespera_intro_md():
