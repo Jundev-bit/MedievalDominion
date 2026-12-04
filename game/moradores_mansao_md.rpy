@@ -307,8 +307,7 @@ screen md_conversa_morador_md(npc, em_master=False):
                             textbutton reputacao_texto_md("Eventos", "Events"):
                                 text_size 24
                                 action Show("md_eventos_coracoes_md", npc=npc)
-                        else:
-                            use md_botao_acoes_npc_md(npc)
+                        use md_botao_acoes_npc_md(npc)
                     textbutton reputacao_texto_md("Sair", "Leave"):
                         text_size 24
                         action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]

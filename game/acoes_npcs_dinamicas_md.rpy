@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Shared NPC scene gallery. Only curated adult, consensual material belongs
 # in this dedicated directory; never imports prison/subsoil assets.
-# game/images/cenas/npcs/<npc_id>/<category>/<image>.
+# game/images/cenas/npcs/<npc_id>/<fase>/cena_<n>/<arquivo>.
 
 init 5 python:
 
@@ -11,6 +11,7 @@ init 5 python:
         "mira": "Mira",
         "freya": "Freya",
         "lyra": "Lyra",
+        "vespera": "Vespera",
     }
 
     # Opt-in for existing free, romanceable NPCs. Future Highbridge entries
@@ -22,6 +23,7 @@ init 5 python:
 
     MD_ACOES_EXTENSOES_MD = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".webm")
     MD_ACOES_PASTA_MD = "images/cenas/npcs/"
+    MD_ACOES_MOMENTOS_CORACOES_MD = (3, 4, 5)
     # Fade through a dark frame to avoid abrupt cuts between media types.
     MD_ACOES_TRANSICAO_MD = Fade(0.20, 0.05, 0.25, color="#120C12")
 
@@ -31,7 +33,7 @@ init 5 python:
         for arquivo in renpy.list_files()
         if arquivo.startswith(MD_ACOES_PASTA_MD)
         and arquivo.lower().endswith(".webm")
-        and len(arquivo[len(MD_ACOES_PASTA_MD):].split("/")) in (2, 3)
+        and len(arquivo[len(MD_ACOES_PASTA_MD):].split("/")) in (2, 3, 4)
     }
 
     def md_acoes_texto_md(pt, en):
@@ -54,12 +56,17 @@ init 5 python:
             return max(0, min(5, int(s.md_highbridge_coracoes.get(npc, 0))))
         return max(0, min(5, int(getattr(s, npc + "_coracoes", 0))))
 
+    def md_acoes_fase_md(npc):
+        return "mansao" if npc in md_moradores_recrutados_md else "local"
+
     def md_acoes_contexto_md(npc):
         if not md_acoes_npc_elegivel_md(npc):
             return False
         s = renpy.store
-        if md_morador_no_quarto_md(npc) and renpy.get_screen("md_conversa_morador_md"):
-            return True
+        if md_acoes_fase_md(npc) == "mansao":
+            return md_morador_no_quarto_md(npc) and bool(renpy.get_screen("md_conversa_morador_md"))
+        if npc == "vespera":
+            return s.comodo_atual == "subsolo" and md_vespera_contexto_md() and bool(renpy.get_screen("md_conversa_morador_md"))
         if npc == "silas":
             return s.comodo_atual == "master_room" and bool(renpy.get_screen("conversa_silas"))
         if npc == "kaela":
@@ -88,6 +95,8 @@ init 5 python:
                 categoria = "gallery"
             elif len(partes) == 2:
                 categoria = partes[0]
+            elif len(partes) == 3 and partes[0] in ("local", "mansao"):
+                categoria = "/".join(partes[:2])
             else:
                 continue
             if not categoria or not renpy.loadable(arquivo):
@@ -116,6 +125,20 @@ init 5 python:
                 etapas.append(arquivo)
         return tuple(etapas), (despedidas[0] if despedidas else None)
 
+    def md_acoes_momento_arquivos_md(catalogo, fase, cena):
+        arquivos = catalogo.get("{}/cena_{}".format(fase, cena))
+        if arquivos is not None:
+            return tuple(arquivos)
+        if fase != "local":
+            return ()
+
+        etapas, despedida = md_acoes_etapas_md(catalogo.get("gallery", ()))
+        # Keep additional legacy stages together in the final original scene.
+        inicio = cena - 1
+        fim = None if cena == len(MD_ACOES_MOMENTOS_CORACOES_MD) else cena
+        etapas = etapas[inicio:fim]
+        return etapas + ((despedida,) if etapas and despedida else ())
+
     def md_acoes_dialogos_md(npc, etapa=0, encerramento=False):
         nome = md_acoes_nome_md(npc)
         protagonista = md_acoes_texto_md("Protagonista", "Protagonist")
@@ -136,10 +159,18 @@ init 5 python:
             (nome, md_acoes_texto_md("Quer ficar mais um pouco?", "Would you like to stay a little longer?")),
         )
 
-    def md_acoes_pode_abrir_md(npc, categoria):
-        return (npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
-                and md_acoes_contexto_md(npc)
-                and md_acoes_coracoes_md(npc) >= md_acoes_requisito_md(categoria))
+    def md_acoes_pode_abrir_md(npc, categoria, cena=None, fase=None):
+        if not md_acoes_contexto_md(npc):
+            return False
+        coracoes = md_acoes_coracoes_md(npc)
+        if categoria == "gallery":
+            return (fase == md_acoes_fase_md(npc)
+                    and cena in range(1, len(MD_ACOES_MOMENTOS_CORACOES_MD) + 1)
+                    and coracoes >= MD_ACOES_MOMENTOS_CORACOES_MD[cena - 1])
+        return (cena is None
+                and "/" not in categoria
+                and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
+                and coracoes >= md_acoes_requisito_md(categoria))
 
     def md_acoes_abrir_md(npc):
         if not md_acoes_contexto_md(npc):
@@ -149,7 +180,7 @@ init 5 python:
 
 
 screen md_botao_acoes_npc_md(npc):
-    if md_acoes_npc_elegivel_md(npc):
+    if md_acoes_contexto_md(npc):
         textbutton md_acoes_texto_md("Ações", "Actions"):
             text_size 24
             action Function(md_acoes_abrir_md, npc)
@@ -158,6 +189,7 @@ screen md_botao_acoes_npc_md(npc):
 screen md_painel_acoes_npc_md(npc):
     modal True
     zorder 300
+    default mostrar_momentos = False
     if not md_acoes_contexto_md(npc):
         timer 0.01 action Hide("md_painel_acoes_npc_md")
     else:
@@ -173,35 +205,53 @@ screen md_painel_acoes_npc_md(npc):
                     xalign 0.5
                     size 40
                     color "#E9C477"
-                if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
-                    text md_acoes_texto_md("Em breve", "Coming soon"):
-                        xalign 0.5
-                        size 30
-                        color "#F1D296"
-                else:
-                    $ catalogo = md_acoes_catalogo_md(npc)
-                    $ coracoes = md_acoes_coracoes_md(npc)
-                    text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
-                        xalign 0.5
-                        size 26
-                    text md_acoes_texto_md("O que você gostaria de fazer?", "What would you like to do?"):
-                        xalign 0.5
-                        size 25
-                        color "#F1E8D8"
-                    if not catalogo:
-                        text md_acoes_texto_md("Nenhuma cena cadastrada.", "No scenes available."):
-                            xalign 0.5
-                            size 25
-                    else:
-                        viewport:
-                            xsize 880
-                            ysize 430
-                            mousewheel True
-                            draggable True
-                            scrollbars "vertical"
-                            vbox:
+                $ fase = md_acoes_fase_md(npc)
+                $ catalogo = md_acoes_catalogo_md(npc)
+                $ coracoes = md_acoes_coracoes_md(npc)
+                text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
+                    xalign 0.5
+                    size 26
+                viewport:
+                    xsize 880
+                    ysize 430
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 12
+                        $ requisitos = MD_ACOES_MOMENTOS_CORACOES_MD
+                        textbutton md_acoes_texto_md("Momentos | {} | {} corações", "Moments | {} | {} hearts").format(len(requisitos), requisitos[0]):
+                            xfill True
+                            text_size 26
+                            text_color "#E9C477"
+                            action ToggleScreenVariable("mostrar_momentos")
+
+                        if mostrar_momentos:
+                            hbox:
+                                xpos 26
                                 spacing 12
-                                for categoria in sorted(catalogo):
+                                add Solid("#A27950"):
+                                    xsize 2
+                                    ysize 126
+                                    yalign 0.5
+                                vbox:
+                                    spacing 8
+                                    for cena, requisito in enumerate(requisitos, start=1):
+                                        $ arquivos_cena = md_acoes_momento_arquivos_md(catalogo, fase, cena)
+                                        $ etapas_cena, despedida_cena = md_acoes_etapas_md(arquivos_cena)
+                                        $ titulo_cena = md_acoes_texto_md("Cena {} | {} corações", "Scene {} | {} hearts").format(cena, requisito)
+                                        if not etapas_cena:
+                                            $ titulo_cena += md_acoes_texto_md(" | Em breve", " | Coming soon")
+                                        textbutton titulo_cena:
+                                            text_size 24
+                                            text_color "#E9C477"
+                                            text_insensitive_color "#B69D89"
+                                            sensitive bool(etapas_cena) and md_acoes_pode_abrir_md(npc, "gallery", cena, fase)
+                                            action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria="gallery", cena=cena, fase=fase)
+
+                        if npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+                            for categoria in sorted(catalogo):
+                                if categoria != "gallery" and "/" not in categoria:
                                     $ requisito = md_acoes_requisito_md(categoria)
                                     $ etapas_categoria, despedida_categoria = md_acoes_etapas_md(catalogo[categoria])
                                     textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas_categoria), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
@@ -218,7 +268,7 @@ screen md_painel_acoes_npc_md(npc):
     key "game_menu" action Hide("md_painel_acoes_npc_md")
 
 
-screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
+screen md_visualizador_acoes_npc_md(npc, categoria, arquivos=(), cena=None, fase=None):
     modal True
     zorder 310
     default indice = 0
@@ -227,8 +277,10 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos):
     default encerramento = False
     default interface_oculta = False
 
-    $ etapas, despedida = md_acoes_etapas_md(arquivos)
-    if not etapas or not md_acoes_pode_abrir_md(npc, categoria):
+    $ pode_abrir = md_acoes_pode_abrir_md(npc, categoria, cena, fase)
+    $ arquivos_cena = md_acoes_momento_arquivos_md(md_acoes_catalogo_md(npc), fase, cena) if pode_abrir and cena is not None else arquivos
+    $ etapas, despedida = md_acoes_etapas_md(arquivos_cena)
+    if not pode_abrir or not etapas:
         timer 0.01 action Hide("md_visualizador_acoes_npc_md")
     else:
         add Solid("#120C12")

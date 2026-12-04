@@ -1,9 +1,17 @@
-# Dynamic NPC scene gallery
+# Cenas de NPCs
 
-The shared Actions menu discovers images in `game/images/cenas/npcs/<npc_id>/<category>/`. Only use this directory for curated scenes involving adults who freely consent. No files from the prison, slave market, or subsoil are imported automatically.
+Use esta pasta para cadastrar mídias do menu **Ações → Momentos** dos NPCs com romance. Reserve-a para cenas de adultos que consentem livremente.
 
-Example: `silas/gallery/01.webp`, `mira/private/01.png`. Use zero-padded numbers to control order. PNG, WEBP, JPG, JPEG, JFIF are supported. Directly placing images inside the NPC ID directory creates a Gallery category. Other folder names become category labels. Private/privado requires 4 hearts; other categories require 3. Hearts gate access, not consent.
+| Cena | Corações necessários | Local original da Laura | Laura morando na mansão |
+| --- | --- | --- | --- |
+| 1 | 3 | `laura/local/cena_1/` | `laura/mansao/cena_1/` |
+| 2 | 4 | `laura/local/cena_2/` | `laura/mansao/cena_2/` |
+| 3 | 5 | `laura/local/cena_3/` | `laura/mansao/cena_3/` |
 
-Existing eligible IDs: silas, kaela, mira, freya, lyra, laura, sasha, thokash, rona, nocturna, scarlett, sword_maiden, valeria. Future eligible Highbridge NPCs can opt in with `"acoes_npc_md": True` in their NPC metadata. Keep IDs lowercase.
+Os caminhos da tabela começam em `game/images/cenas/npcs/`. Troque `laura` pelo ID do personagem. Coloque, por exemplo, `01.webp` ou `01.webm` na pasta da cena. É possível adicionar mais etapas com nomes como `02.webp` e `03.webm`. Formatos aceitos: PNG, WEBP, JPG, JPEG, JFIF e WEBM. Uma imagem `despedida.webp` ou `farewell.webp` pode ilustrar o encerramento.
 
-Existing artwork is not copied or relocated by this change. Only the shared menu is added. Review the character's age and consent context before adding files.
+Antes da mudança, os Momentos funcionam no local do NPC. Após a mudança, o menu oferece as três cenas da mansão na conversa em um quarto. Cenas sem mídia aparecem como **Em breve**.
+
+Para cenas locais sem pasta própria, as mídias já existentes na raiz do NPC ou em `gallery/` são aproveitadas em ordem de nome. A primeira mídia fica na Cena 1, a segunda na Cena 2 e as demais são etapas da Cena 3. Pastas de outras categorias continuam disponíveis para os NPCs já habilitados. A categoria `private` ou `privado` exige quatro corações.
+
+IDs existentes: `silas`, `kaela`, `mira`, `freya`, `lyra`, `laura`, `sasha`, `thokash`, `rona`, `nocturna`, `scarlett`, `sword_maiden`, `valeria`, `vespera`.
