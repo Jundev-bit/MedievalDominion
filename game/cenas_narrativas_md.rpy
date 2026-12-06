@@ -250,7 +250,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ ultimo = atual == len(falas) - 1
         $ nome_fala, texto_fala = falas[atual]
 
-        add Solid("#000")
+        # As laterais livres da midia ficam transparentes.
         add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
             align (0.5, 0.5)
 
@@ -260,7 +260,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
                 ypos 820
                 xsize 1680
                 padding (30, 22)
-                background Solid("#251018EE")
+                background Solid("#2510184D")
                 vbox:
                     spacing 12
                     text nome_fala:
@@ -279,8 +279,8 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
                     text_xalign 0.5
                     text_size 32
                     text_color "#E9C477"
-                    background Solid("#251018F0")
-                    hover_background Solid("#54313A")
+                    background None
+                    hover_background None
                     padding (32, 18)
                     action [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
             else:
