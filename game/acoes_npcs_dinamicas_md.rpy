@@ -239,7 +239,6 @@ screen md_botao_acoes_npc_md(npc):
 screen md_painel_acoes_npc_md(npc):
     modal True
     zorder 300
-    default mostrar_momentos = False
     if not md_acoes_contexto_md(npc):
         timer 0.01 action Hide("md_painel_acoes_npc_md")
     else:
@@ -257,7 +256,6 @@ screen md_painel_acoes_npc_md(npc):
                     color "#E9C477"
                 $ fase = md_acoes_fase_md(npc)
                 $ catalogo = md_acoes_catalogo_md(npc)
-                $ momentos = md_acoes_momentos_md(catalogo, fase)
                 $ coracoes = md_acoes_coracoes_md(npc)
                 text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
                     xalign 0.5
@@ -275,35 +273,6 @@ screen md_painel_acoes_npc_md(npc):
                             text_size 26
                             text_color "#E9C477"
                             action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc")
-
-                        textbutton md_acoes_texto_md("Momentos | {} | {} corações", "Moments | {} | {} hearts").format(len(momentos), md_acoes_requisito_momento_md(1)):
-                            xfill True
-                            text_size 26
-                            text_color "#E9C477"
-                            action ToggleScreenVariable("mostrar_momentos")
-
-                        if mostrar_momentos:
-                            hbox:
-                                xpos 26
-                                spacing 12
-                                add Solid("#A27950"):
-                                    xsize 2
-                                    ysize (42 * len(momentos))
-                                    yalign 0.5
-                                vbox:
-                                    spacing 8
-                                    for cena in sorted(momentos):
-                                        $ requisito = md_acoes_requisito_momento_md(cena)
-                                        $ etapas_cena = momentos[cena][0]
-                                        $ titulo_cena = md_acoes_texto_md("Cena {} | {} corações", "Scene {} | {} hearts").format(cena, requisito)
-                                        if not etapas_cena:
-                                            $ titulo_cena += md_acoes_texto_md(" | Em breve", " | Coming soon")
-                                        textbutton titulo_cena:
-                                            text_size 24
-                                            text_color "#E9C477"
-                                            text_insensitive_color "#B69D89"
-                                            sensitive bool(etapas_cena) and md_acoes_pode_abrir_md(npc, "gallery", cena, fase)
-                                            action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria="gallery", cena=cena, fase=fase)
 
                         if npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
                             for categoria in sorted(catalogo):
