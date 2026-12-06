@@ -123,6 +123,53 @@ init python:
     def md_narrativa_midia(arquivo):
         return MD_NARRATIVA_FILMES.get(arquivo, arquivo)
 
+    # Roteiros de acontecimentos narrativos nao sexuais.
+    # Chave: (tipo, ID do personagem, numero da cena).
+    # Cada fala: (quem fala: "npc" ou "alaric", texto PT, texto EN).
+    # Cadastre exatamente 7 falas no inicio e 3 no final.
+    # Sem roteiro personalizado, usa as falas narrativas gerais abaixo.
+    MD_NARRATIVA_DIALOGOS_MD = {
+        # ("npc", "silas", 1): {
+        #     "inicio": [ ... 7 falas ... ],
+        #     "final": [ ... 3 falas ... ],
+        # },
+    }
+
+    MD_NARRATIVA_DIALOGOS_PADRAO_MD = {
+        "inicio": (
+            ("npc", "Tenho uma história sobre estas terras.", "I have a story about these lands."),
+            ("alaric", "Estou ouvindo.", "I'm listening."),
+            ("npc", "Há muito para descobrir além das muralhas.", "There is much to discover beyond the walls."),
+            ("alaric", "Cada jornada revela algo novo.", "Every journey reveals something new."),
+            ("npc", "Algumas histórias merecem ser lembradas.", "Some stories deserve to be remembered."),
+            ("alaric", "Podemos registrar o que aprendemos.", "We can write down what we've learned."),
+            ("npc", "Vamos ver como termina essa história.", "Let's see how this story ends."),
+        ),
+        "final": (
+            ("npc", "E assim termina esta lembrança.", "And so this memory ends."),
+            ("alaric", "Não vou esquecer essa história.", "I won't forget this story."),
+            ("npc", "Ainda há muitas histórias por descobrir.", "There are still many stories to discover."),
+        ),
+    }
+
+    def md_narrativa_dialogos_md(ident, numero, etapa, tipo=None, fase=None, nome_personagem=None):
+        tipo = md_narrativa_tipo(fase, tipo)
+        ident = md_narrativa_ident(ident)
+        roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, ident, numero), {})
+        if not roteiro and tipo == "monstros":
+            roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
+        falas = roteiro.get(etapa, ())
+        quantidade = 3 if etapa == "final" else 7
+        if (not isinstance(falas, (list, tuple)) or len(falas) != quantidade
+                or any(not isinstance(fala, (list, tuple)) or len(fala) != 3 for fala in falas)):
+            falas = MD_NARRATIVA_DIALOGOS_PADRAO_MD[etapa]
+        nome = nome_personagem or ident.replace("_", " ").title() or reputacao_texto_md("Personagem", "Character")
+        return tuple(
+            ("Alaric" if quem == "alaric" else nome if quem == "npc" else quem,
+             reputacao_texto_md(pt, en))
+            for quem, pt, en in falas
+        )
+
 
 screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=None):
     modal True
@@ -170,7 +217,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
                                 xalign 0.5
                                 text_size 28
                                 sensitive md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
-                                action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase, tipo=tipo)
+                                action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase, tipo=tipo, nome_personagem=nome_personagem)
 
             else:
                 text reputacao_texto_md("Nenhuma cena narrativa disponivel.", "No story scenes available."):
@@ -186,16 +233,22 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action Hide("md_cenas_narrativas_menu")
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None):
     modal True
     zorder 330
     default fase_final = False
     default ocultar = False
+    default fala_indice = 0
 
     if not md_narrativa_pode_abrir(personagem_id, fase, numero, tipo):
         timer 0.01 action Hide("md_cenas_narrativas_visualizador")
     else:
+        $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio
+        $ falas = md_narrativa_dialogos_md(personagem_id, numero, etapa, tipo, fase, nome_personagem)
+        $ atual = max(0, min(fala_indice, len(falas) - 1))
+        $ ultimo = atual == len(falas) - 1
+        $ nome_fala, texto_fala = falas[atual]
 
         add Solid("#000")
         add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
@@ -203,27 +256,40 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
 
         if not ocultar:
             frame:
-                xalign 0.5
-                yalign 0.98
-                padding (28, 18)
-                background Solid("#281C29E8")
-
-                hbox:
-                    spacing 24
-                    text reputacao_texto_md("Cena {}", "Scene {}").format(numero):
+                xpos 120
+                ypos 820
+                xsize 1680
+                padding (30, 22)
+                background Solid("#251018EE")
+                vbox:
+                    spacing 12
+                    text nome_fala:
+                        size 34
                         color "#E9C477"
-                        size 27
-                        yalign 0.5
-                    if fase_final:
-                        textbutton reputacao_texto_md("Inicio", "Start"):
-                            action SetScreenVariable("fase_final", False)
-                    else:
-                        textbutton reputacao_texto_md("Desfecho", "Ending"):
-                            action SetScreenVariable("fase_final", True)
-                    textbutton reputacao_texto_md("Ocultar (H)", "Hide (H)"):
-                        action SetScreenVariable("ocultar", True)
-                    textbutton reputacao_texto_md("Voltar", "Back"):
-                        action Hide("md_cenas_narrativas_visualizador")
+                    text texto_fala:
+                        size 28
+                        color "#FFFFFF"
+                        xmaximum 1600
+
+            # No ultimo dialogo inicial, somente o botao central avanca.
+            if not fase_final and ultimo:
+                textbutton reputacao_texto_md("Continuar", "Continue"):
+                    align (0.5, 0.5)
+                    xminimum 300
+                    text_xalign 0.5
+                    text_size 32
+                    text_color "#E9C477"
+                    background Solid("#251018F0")
+                    hover_background Solid("#54313A")
+                    padding (32, 18)
+                    action [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
+            else:
+                # A camada transparente cobre toda a tela, inclusive a caixa de fala.
+                button:
+                    xysize (1920, 1080)
+                    background None
+                    hover_background None
+                    action If(ultimo, Hide("md_cenas_narrativas_visualizador"), SetScreenVariable("fala_indice", atual + 1))
 
         key "K_h" action ToggleScreenVariable("ocultar")
     key "K_ESCAPE" action Hide("md_cenas_narrativas_visualizador")
