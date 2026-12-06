@@ -3,10 +3,11 @@
 # Galeria de acontecimentos narrativos (sem conteudo sexual).
 # Cada personagem tem seu proprio catalogo; nenhuma lista fixa de slots.
 # Recursos:
-#   images/cenas_narrativas/<id>/cena_1_inicio.png
-#   images/cenas_narrativas/<id>/cena_1_final.webp
-#   videos/cenas_narrativas/<id>/cena_2_inicio.webm
-#   videos/cenas_narrativas/<id>/cena_2_final.webm
+#   images/cenas/narrativas/<id>/cena_1_inicio.png
+#   images/cenas/narrativas/<id>/cena_1_final.webp
+#   images/cenas/narrativas/<id>/cena_2_inicio.webm
+#   images/cenas/narrativas/<id>/cena_2_final.webm
+# Caminhos anteriores permanecem aceitos para compatibilidade.
 # Somente cenas com inicio e final completos aparecem no menu.
 # "climax" tambem e aceito como nome do desfecho narrativo.
 
@@ -14,7 +15,13 @@ init python:
     import re as _md_narrativa_re
 
     MD_NARRATIVA_EXTENSOES = (".webm", ".png", ".webp", ".jpg", ".jpeg")
-    MD_NARRATIVA_PREFIXOS = ("images/cenas_narrativas/", "videos/cenas_narrativas/")
+    # Novo caminho unico para imagens e videos narrativos; os caminhos
+    # anteriores continuam aceitos para compatibilidade.
+    MD_NARRATIVA_PREFIXOS = (
+        "images/cenas/narrativas/",
+        "images/cenas_narrativas/",
+        "videos/cenas_narrativas/",
+    )
 
     def md_narrativa_ident(valor):
         return _md_narrativa_re.sub(r"[^a-z0-9]+", "_", str(valor or "").lower()).strip("_")
