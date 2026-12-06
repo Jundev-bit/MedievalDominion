@@ -448,6 +448,77 @@ transform md_ctb_texto_dano_md(tempo_visivel):
     easeout MD_CTB_DANO_FADE_SAIDA_MD alpha 0.0
 
 
+# Interface visual CTB - 1920x1080, sem alterar o estado do combate.
+# O retrato usa uma arte estatica quando disponivel. O video idle existente
+# e usado como alternativa; nenhum arquivo de imagem novo e necessario.
+init 3 python:
+    MD_CTB_RETRATO_VIDEO_MD = (
+        Movie(play="images/battle/alaric_idle.webm", loop=True)
+        if renpy.loadable("images/battle/alaric_idle.webm") else None
+    )
+
+    def md_ctb_retrato_ui_md():
+        for caminho in ("images/battle/alaric_portrait.png", "images/battle/Alaric_atk.png", "images/battle/alaric_atk.png"):
+            if renpy.loadable(caminho):
+                return caminho
+        return MD_CTB_RETRATO_VIDEO_MD
+
+
+screen md_ctb_barra_ui_md(rotulo, atual, maximo, cor, largura=285):
+    vbox:
+        spacing 3
+        hbox:
+            xsize largura
+            text rotulo:
+                size 17
+                bold True
+                color "#E9D6AC"
+            null width 12
+            text "{}/{}".format(atual, maximo):
+                size 17
+                color "#FFF8E9"
+                xalign 1.0
+        bar:
+            value StaticValue(max(0, min(atual, maximo)), max(1, maximo))
+            xsize largura
+            ysize 12
+            left_bar Solid(cor)
+            right_bar Solid("#392B2A")
+
+
+screen md_ctb_oponente_ui_md(c, nome, vida, vida_max, centro, indice=None):
+    $ selecionado = indice is not None and indice == c.get("alvo_md")
+    $ pode_alvo = indice is not None and vida > 0 and c["fase"] == "jogador" and c["resultado"] == "lutando" and not c.get("feedback_dano_md")
+    frame:
+        xpos centro
+        xanchor 0.5
+        ypos 30
+        xsize 390
+        padding (2, 2)
+        background Solid("#D7B16A" if selecionado else "#6D5940")
+        frame:
+            xfill True
+            padding (16, 10)
+            background Solid("#18171BEF")
+            vbox:
+                spacing 5
+                text nome.upper():
+                    xalign 0.5
+                    xmaximum 350
+                    textalign 0.5
+                    size 22
+                    bold True
+                    color "#F4D9A0"
+                use md_ctb_barra_ui_md("HP", vida, vida_max, "#C94A46", 350)
+                use md_ctb_barra_ui_md("CTB", int(c["ctb_inimigo"]), 100, "#C9A65B", 350)
+                if indice is not None:
+                    textbutton reputacao_texto_md("ALVO" if selecionado else "Selecionar alvo", "TARGET" if selecionado else "Select target"):
+                        xalign 0.5
+                        text_size 17
+                        sensitive pode_alvo
+                        action Function(md_coliseu_alvo_mudar_md, indice)
+
+
 screen md_ctb_combate_md():
     modal bool(md_combate_diario_md)
     zorder 280
@@ -457,287 +528,258 @@ screen md_ctb_combate_md():
     if c:
         $ feedback_dano = c.get("feedback_dano_md")
         $ missao_id = c["missao"]
-        $ arte_alaric = md_ctb_sprite_md("alaric")
         $ arte_inimigo = md_ctb_sprite_md(missao_id)
         $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ENCONTROS_INIMIGOS_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
+        $ grupo_ui = c.get("oponentes_md", [])
+        $ retrato_ui = md_ctb_retrato_ui_md()
 
+        # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.
         add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
+        add Solid("#06081018")
 
-        # Camada leve para tornar barras e personagens mais legiveis.
-        add Solid("#06081025")
+        frame:
+            xpos 24
+            ypos 30
+            xsize 258
+            padding (2, 2)
+            background Solid("#806641")
+            frame:
+                xfill True
+                padding (16, 12)
+                background Solid("#18171BEF")
+                vbox:
+                    spacing 8
+                    text reputacao_texto_md("COMBATE", "BATTLE"):
+                        color "#E9C477"
+                        size 22
+                        bold True
+                    if len(grupo_ui) > 1:
+                        text reputacao_texto_md("Inimigos: {}/{}", "Enemies: {}/{}").format(sum(1 for op in grupo_ui if op["vida"] > 0), len(grupo_ui)):
+                            color "#FFF5E1"
+                            size 18
+                    else:
+                        text reputacao_texto_md("Inimigos: {}/1", "Enemies: {}/1").format(1 if c["inimigo"] > 0 else 0):
+                            color "#FFF5E1"
+                            size 18
 
-        # Um unico PNG fixo para todas as acoes de Alaric.
-        # Mantem o tamanho/posicao da antiga alternativa estatica.
-        if arte_alaric:
-            add Transform(arte_alaric, xysize=(440, 500), fit="contain"):
-                xpos 210
-                ypos 330
-        else:
-            text "ALARIC":
-                xpos 300
-                ypos 465
-                size 58
-                bold True
-                color "#FFF0C4"
-
-        # Tamanho e posicao dos sprites individuais permanecem intactos.
-        # Somente as lutas 1v2 precisam distribuir dois sprites na arena.
-        if len(c.get("oponentes_md", [])) > 1:
-            for indice, op in enumerate(c["oponentes_md"]):
-                if op["vida"] > 0:
-                    $ imagem_op = md_ctb_sprite_md(op["id"])
+        # Arena em primeira pessoa. Alaric fica no rodape; os oponentes
+        # conservam seus sprites e a selecao de alvo original do Coliseu.
+        if len(grupo_ui) > 1:
+            for indice, op in enumerate(grupo_ui):
+                $ centro = int(1920 * (indice + 1) / (len(grupo_ui) + 1))
+                $ imagem_op = md_ctb_sprite_md(op["id"])
+                $ hp_op = c["inimigo"] if indice == c.get("alvo_md") else op["vida"]
+                if hp_op > 0:
                     if imagem_op:
-                        add Transform(imagem_op, xysize=(350, 270), fit="contain"):
-                            xpos (1090 + indice * 300)
-                            ypos 505
+                        add Transform(imagem_op, xysize=(560, 540), fit="contain"):
+                            xpos centro
+                            xanchor 0.5
+                            ypos 240
                     else:
                         text op["nome"]:
-                            xpos (1090 + indice * 300)
-                            ypos 550
-                            size 30
-        elif arte_inimigo:
-            add Transform(arte_inimigo, xysize=(850, 500), fit="contain"):
-                xpos 1190
-                ypos 300
-        else:
-            text nome_inimigo:
-                xpos 1240
-                ypos 450
-                size 58
-                bold True
-                color "#FFFFFF"
-
-        frame:
-            xpos 55
-            ypos 30
-            xsize 495
-            padding (18, 13)
-            background Solid("#21191BEF")
-
-            vbox:
-                spacing 6
-
-                text __("ALARIC - NIVEL {}").format(nivel_alaric):
-                    size 26
-                    bold True
-                    color "#F4D9A0"
-
-                text __("VIDA: {}/{}").format(c["jogador"], c["jogador_max"]):
-                    size 20
-                    color "#FFFFFF"
-
-                bar:
-                    value StaticValue(c["jogador"], c["jogador_max"])
-                    xsize 435
-                    ysize 14
-                    left_bar Solid("#6DC87C")
-                    right_bar Solid("#453737")
-
-                text __("MANA: {}/{}").format(c["mana"], c["mana_max"]):
-                    size 20
-                    color "#FFFFFF"
-
-                bar:
-                    value StaticValue(c["mana"], c["mana_max"])
-                    xsize 435
-                    ysize 13
-                    left_bar Solid("#5799E0")
-                    right_bar Solid("#453737")
-
-                text "CTB: {}%".format(int(c["ctb_jogador"])):
-                    size 19
-                    color "#E9C477"
-
-                bar:
-                    value StaticValue(int(c["ctb_jogador"]), 100)
-                    xsize 435
-                    ysize 15
-                    left_bar Solid("#E6B34C")
-                    right_bar Solid("#453737")
-
-                if md_ctb_status_jogador_md(c):
-                    text md_ctb_status_jogador_md(c):
-                        size 18
-                        color "#FFB5A5"
-                        xmaximum 440
-
-        frame:
-            xpos 1370
-            ypos 30
-            xsize 495
-            padding (18, 13)
-            background Solid("#21191BEF")
-
-            vbox:
-                spacing 6
-
-                text nome_inimigo.upper():
-                    size 26
-                    bold True
-                    color "#F4D9A0"
-
-                text __("VIDA: {}/{}").format(c["inimigo"], c["inimigo_max"]):
-                    size 20
-                    color "#FFFFFF"
-
-                bar:
-                    value StaticValue(c["inimigo"], c["inimigo_max"])
-                    xsize 435
-                    ysize 14
-                    left_bar Solid("#C9605C")
-                    right_bar Solid("#453737")
-
-                if len(c.get("oponentes_md", [])) > 1:
-                    # Jogador escolhe qual dos dois inimigos atacar.
-                    for indice, op in enumerate(c["oponentes_md"]):
-                        textbutton "{}: {}/{} HP{}".format(
-                            op["nome"], op["vida"], op["vida_max"],
-                            reputacao_texto_md(" <ALVO>", " <TARGET>") if indice == c.get("alvo_md") else ""
-                        ):
-                            text_size 19
-                            sensitive (op["vida"] > 0 and c["fase"] == "jogador"
-                                    and c["resultado"] == "lutando")
+                            xpos centro
+                            xanchor 0.5
+                            ypos 485
+                            size 36
+                            color "#FFF0C4"
+                    if c["fase"] == "jogador" and c["resultado"] == "lutando" and not feedback_dano:
+                        imagebutton:
+                            idle Solid("#00000000", xysize=(440, 500))
+                            hover Solid("#E9C47712", xysize=(440, 500))
+                            xpos centro
+                            xanchor 0.5
+                            ypos 240
                             action Function(md_coliseu_alvo_mudar_md, indice)
+                    use md_ctb_oponente_ui_md(c, op["nome"], hp_op, op["vida_max"], centro, indice)
+        else:
+            if arte_inimigo:
+                add Transform(arte_inimigo, xysize=(760, 570), fit="contain"):
+                    xpos 960
+                    xanchor 0.5
+                    ypos 210
+            else:
+                text nome_inimigo:
+                    xalign 0.5
+                    ypos 460
+                    size 52
+                    bold True
+                    color "#FFFFFF"
+            use md_ctb_oponente_ui_md(c, nome_inimigo, c["inimigo"], c["inimigo_max"], 960)
 
-                text "CTB: {}%".format(int(c["ctb_inimigo"])):
-                    size 19
-                    color "#E9C477"
-
-                bar:
-                    value StaticValue(int(c["ctb_inimigo"]), 100)
-                    xsize 435
-                    ysize 15
-                    left_bar Solid("#E6B34C")
-                    right_bar Solid("#453737")
-
+        # Painel inferior unico com separadores dourados, sem cobrir a arena.
         frame:
-            xpos 170
-            ypos 830
-            xsize 1580
-            ysize 225
-            padding (25, 18)
-            background Solid("#21191BF2")
+            xpos 20
+            ypos 810
+            xsize 1880
+            ysize 250
+            padding (2, 2)
+            background Solid("#967549")
+            frame:
+                xfill True
+                yfill True
+                padding (14, 10)
+                background Solid("#17171CF5")
+                hbox:
+                    spacing 16
 
-            vbox:
-                spacing 13
+                    # Retrato do protagonista.
+                    fixed:
+                        xsize 160
+                        ysize 220
+                        add Solid("#332B2A")
+                        if retrato_ui:
+                            add Transform(retrato_ui, xysize=(160, 220), fit="contain") align (0.5, 0.5)
+                        else:
+                            text "ALARIC":
+                                align (0.5, 0.5)
+                                size 23
+                                bold True
+                                color "#F4D9A0"
 
-                if feedback_dano:
-                    text feedback_dano[0]:
-                        at md_ctb_texto_dano_md(feedback_dano[1])
-                        size 25
-                        color "#FFFFFF"
-                        xmaximum 1510
-                elif c["mensagem"]:
-                    text c["mensagem"]:
-                        size 25
-                        color "#FFFFFF"
-                        xmaximum 1510
-
-                if not feedback_dano and c["resultado"] != "lutando":
-                    hbox:
-                        spacing 22
-
-                        text (__("VITORIA") if c["resultado"] == "vitoria" else __("DERROTA")):
-                            size 28
+                    vbox:
+                        xsize 300
+                        spacing 6
+                        text __("ALARIC - NIVEL {}").format(nivel_alaric):
+                            size 22
                             bold True
-                            color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
+                            color "#F4D9A0"
+                        use md_ctb_barra_ui_md("HP", c["jogador"], c["jogador_max"], "#C94A46", 285)
+                        use md_ctb_barra_ui_md("MP", c["mana"], c["mana_max"], "#417FC7", 285)
+                        use md_ctb_barra_ui_md("CTB", int(c["ctb_jogador"]), 100, "#C9A65B", 285)
+                        if md_ctb_status_jogador_md(c):
+                            text md_ctb_status_jogador_md(c):
+                                size 16
+                                color "#FFB5A5"
+                                xmaximum 285
 
-                        # Derrota sempre retorna a mansao, vitoria ao local atual.
-                        textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
-                            text_size 27
-                            action Function(md_ctb_sair_md)
+                    add Solid("#6D5940", xysize=(2, 220))
 
-                elif not feedback_dano and c["fase"] == "jogador":
-                    if c.get("submenu") == "skill":
-                        $ skills_disponiveis = md_ctb_skills_disponiveis_md()
-                        hbox:
-                            spacing 20
-                            viewport:
-                                xsize 1280
-                                ysize 116
-                                mousewheel True
-                                draggable True
-                                scrollbars "vertical"
-                                vbox:
-                                    spacing 5
-                                    for ident, nome, classe, custo, efeito in skills_disponiveis:
-                                        textbutton "{} ({}) - {} MP".format(__(nome), __(classe), custo):
-                                            text_size 20
-                                            sensitive c["mana"] >= custo
-                                            tooltip __(efeito)
-                                            action Function(md_ctb_skill_usar_md, ident)
-                            textbutton __("Voltar"):
-                                text_size 24
-                                action SetDict(md_combate_diario_md, "submenu", "")
-                    elif c.get("submenu") == "item":
-                        hbox:
-                            spacing 28
+                    vbox:
+                        xsize 175
+                        spacing 11
+                        text reputacao_texto_md("ATRIBUTOS", "ATTRIBUTES"):
+                            size 18
+                            bold True
+                            color "#E9C477"
+                        text reputacao_texto_md("ATQ: {}", "ATK: {}").format(md_ctb_dano_arma_md()):
+                            size 21
+                            color "#FFF5E1"
+                        text reputacao_texto_md("DEF: {}", "DEF: {}").format(md_ctb_defesa_jogador_md(c)):
+                            size 21
+                            color "#FFF5E1"
+                        text ("CTB: {}%".format(int(c["ctb_jogador"]))):
+                            size 19
+                            color "#E9C477"
 
-                            textbutton __("Vida (+35) - x{}").format(inventario_quantidades.get("pocao_vida", 0)):
-                                text_size 25
-                                sensitive inventario_quantidades.get("pocao_vida", 0) > 0
-                                action Function(md_ctb_usar_item_md, "pocao_vida")
+                    add Solid("#6D5940", xysize=(2, 220))
 
-                            textbutton "Mana (+25) - x{}".format(inventario_quantidades.get("pocao_mana", 0)):
-                                text_size 25
-                                sensitive inventario_quantidades.get("pocao_mana", 0) > 0
-                                action Function(md_ctb_usar_item_md, "pocao_mana")
+                    vbox:
+                        xsize 1170
+                        spacing 8
+                        fixed:
+                            xsize 1170
+                            ysize 56
+                            if feedback_dano:
+                                text feedback_dano[0]:
+                                    at md_ctb_texto_dano_md(feedback_dano[1])
+                                    size 23
+                                    color "#FFFFFF"
+                                    xmaximum 1160
+                            elif c["mensagem"]:
+                                text c["mensagem"]:
+                                    size 23
+                                    color "#FFF5E1"
+                                    xmaximum 1160
 
-                            textbutton __("Voltar"):
-                                text_size 25
-                                action SetDict(md_combate_diario_md, "submenu", "")
+                        if not feedback_dano and c["resultado"] != "lutando":
+                            hbox:
+                                spacing 24
+                                text (__("VITORIA") if c["resultado"] == "vitoria" else __("DERROTA")):
+                                    size 30
+                                    bold True
+                                    color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
+                                textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
+                                    text_size 25
+                                    action Function(md_ctb_sair_md)
 
-                    else:
-                        hbox:
-                            spacing 25
+                        elif not feedback_dano and c["fase"] == "jogador":
+                            if c.get("submenu") == "skill":
+                                $ skills_disponiveis = md_ctb_skills_disponiveis_md()
+                                hbox:
+                                    spacing 16
+                                    viewport:
+                                        xsize 965
+                                        ysize 108
+                                        mousewheel True
+                                        draggable True
+                                        scrollbars "vertical"
+                                        vbox:
+                                            spacing 4
+                                            for ident, nome, classe, custo, efeito in skills_disponiveis:
+                                                textbutton "{} ({}) - {} MP".format(__(nome), __(classe), custo):
+                                                    text_size 20
+                                                    sensitive c["mana"] >= custo
+                                                    tooltip __(efeito)
+                                                    action Function(md_ctb_skill_usar_md, ident)
+                                    textbutton __("Voltar"):
+                                        text_size 23
+                                        action SetDict(md_combate_diario_md, "submenu", "")
+                            elif c.get("submenu") == "item":
+                                hbox:
+                                    spacing 20
+                                    textbutton __("Vida (+35) - x{}").format(inventario_quantidades.get("pocao_vida", 0)):
+                                        text_size 23
+                                        sensitive inventario_quantidades.get("pocao_vida", 0) > 0
+                                        action Function(md_ctb_usar_item_md, "pocao_vida")
+                                    textbutton "Mana (+25) - x{}".format(inventario_quantidades.get("pocao_mana", 0)):
+                                        text_size 23
+                                        sensitive inventario_quantidades.get("pocao_mana", 0) > 0
+                                        action Function(md_ctb_usar_item_md, "pocao_mana")
+                                    textbutton __("Voltar"):
+                                        text_size 23
+                                        action SetDict(md_combate_diario_md, "submenu", "")
+                            else:
+                                hbox:
+                                    spacing 12
+                                    for titulo, comando, disponivel in [
+                                        (reputacao_texto_md("ATAQUE", "ATTACK"), Function(md_ctb_acao_md, "ataque"), True),
+                                        (reputacao_texto_md("HABILIDADES", "SKILLS"), SetDict(md_combate_diario_md, "submenu", "skill"), bool(md_ctb_skills_disponiveis_md())),
+                                        (reputacao_texto_md("DEFESA", "GUARD"), Function(md_ctb_acao_md, "defesa"), True),
+                                        (reputacao_texto_md("ITENS", "ITEMS"), SetDict(md_combate_diario_md, "submenu", "item"), True),
+                                        (reputacao_texto_md("RECUAR", "RETREAT"), Function(md_ctb_recuar_md), True)
+                                    ]:
+                                        frame:
+                                            padding (2, 2)
+                                            background Solid("#967549")
+                                            textbutton titulo:
+                                                xsize 211
+                                                ysize 106
+                                                text_xalign 0.5
+                                                text_yalign 0.5
+                                                text_size 23
+                                                text_color "#F5E1B7"
+                                                text_insensitive_color "#877A70"
+                                                background Solid("#30292A")
+                                                hover_background Solid("#574332")
+                                                insensitive_background Solid("#211E22")
+                                                sensitive disponivel
+                                                action comando
 
-                            textbutton __("ATAQUE"):
-                                xsize 310
-                                text_xalign 0.5
-                                text_size 27
-                                background Solid("#423039")
-                                hover_background Solid("#7A4D40")
-                                padding (12, 12)
-                                action Function(md_ctb_acao_md, "ataque")
+                        elif not feedback_dano:
+                            text __("Carregando barras CTB..."):
+                                size 25
+                                color "#E9C477"
 
-                            textbutton __("ATAQUE ESPECIAL"):
-                                xsize 355
-                                text_xalign 0.5
-                                text_size 26
-                                background Solid("#423039")
-                                hover_background Solid("#7A4D40")
-                                padding (12, 12)
-                                sensitive bool(md_ctb_skills_disponiveis_md())
-                                action SetDict(md_combate_diario_md, "submenu", "skill")
-
-                            textbutton __("DEFESA"):
-                                xsize 305
-                                text_xalign 0.5
-                                text_size 27
-                                background Solid("#423039")
-                                hover_background Solid("#7A4D40")
-                                padding (12, 12)
-                                action Function(md_ctb_acao_md, "defesa")
-
-                            textbutton __("ITEM"):
-                                xsize 290
-                                text_xalign 0.5
-                                text_size 27
-                                background Solid("#423039")
-                                hover_background Solid("#7A4D40")
-                                padding (12, 12)
-                                action SetDict(md_combate_diario_md, "submenu", "item")
-
-                elif not feedback_dano:
-                    text __("Carregando barras CTB..."):
-                        size 25
-                        color "#E9C477"
-
-                if not feedback_dano and c["resultado"] == "lutando":
-                    textbutton reputacao_texto_md("Recuar ({}%)", "Retreat ({}%)").format(md_ctb_chance_recuar_md(c)):
-                        text_size 21
-                        sensitive c["fase"] == "jogador"
-                        action Function(md_ctb_recuar_md)
+                        if not feedback_dano and c["resultado"] == "lutando":
+                            if c["fase"] == "jogador" and not c.get("submenu"):
+                                text reputacao_texto_md("Chance de recuar: {}%", "Retreat chance: {}%").format(md_ctb_chance_recuar_md(c)):
+                                    size 17
+                                    color "#E9C477"
+                            else:
+                                textbutton reputacao_texto_md("Recuar ({}%)", "Retreat ({}%)").format(md_ctb_chance_recuar_md(c)):
+                                    text_size 18
+                                    sensitive c["fase"] == "jogador"
+                                    action Function(md_ctb_recuar_md)
 
         # So volta a carregar CTB ou mostra o resultado quando o texto sumir.
         if feedback_dano:
