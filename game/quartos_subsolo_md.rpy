@@ -402,9 +402,6 @@ screen conversa_personagem_quarto_md():
                         textbutton reputacao_texto_md("Formação", "Training"):
                             text_size 27
                             action Show("md_formacao_profissional_painel", ident=pessoa["id"])
-                    textbutton "Sexo":
-                        text_size 27
-                        action Show("painel_intimidade_quarto_md")
                     textbutton "Sair":
                         text_size 27
                         action Hide("conversa_personagem_quarto_md")
