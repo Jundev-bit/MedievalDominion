@@ -290,6 +290,10 @@ screen md_conversa_morador_md(npc, em_master=False):
                             text_size 24
                             sensitive md_galeria_monstra_disponivel_md(npc)
                             action Show("md_galeria_monstra_md", npc=npc)
+                        textbutton reputacao_texto_md("Cenas", "Scenes"):
+                            text_size 24
+                            sensitive md_galeria_monstra_disponivel_md(npc)
+                            action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
                     else:
                         textbutton reputacao_texto_md("Conversar", "Talk"):
                             text_size 24

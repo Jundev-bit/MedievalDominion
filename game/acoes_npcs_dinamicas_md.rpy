@@ -270,11 +270,11 @@ screen md_painel_acoes_npc_md(npc):
                     scrollbars "vertical"
                     vbox:
                         spacing 12
-                        textbutton md_acoes_texto_md("Cenas narrativas", "Story scenes"):
+                        textbutton md_acoes_texto_md("Cenas", "Scenes"):
                             xfill True
                             text_size 26
                             text_color "#E9C477"
-                            action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase)
+                            action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc")
 
                         textbutton md_acoes_texto_md("Momentos | {} | {} corações", "Moments | {} | {} hearts").format(len(momentos), md_acoes_requisito_momento_md(1)):
                             xfill True

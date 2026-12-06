@@ -3,10 +3,12 @@
 # Galeria de acontecimentos narrativos (sem conteudo sexual).
 # Cada personagem tem seu proprio catalogo; nenhuma lista fixa de slots.
 # Recursos:
-#   images/cenas/narrativas/<id>/cena_1_inicio.png
-#   images/cenas/narrativas/<id>/cena_1_final.webp
-#   images/cenas/narrativas/<id>/cena_2_inicio.webm
-#   images/cenas/narrativas/<id>/cena_2_final.webm
+#   images/cenas/npc/<id>/cena_1_inicio.png
+#   images/cenas/npc/<id>/cena_1_final.webp
+#   images/cenas/escravos/<id>/cena_2_inicio.webm
+#   images/cenas/escravos/<id>/cena_2_final.webp
+#   images/cenas/monstros/<id>/cena_1_inicio.webp
+#   images/cenas/monstros/<id>/cena_1_final.webp
 # Caminhos anteriores permanecem aceitos para compatibilidade.
 # Catalogo global para cenas narrativas nao sexuais de todos os personagens.
 # NPCs podem ter variantes <id>/local/ e <id>/mansao/ com o mesmo numero.
@@ -17,18 +19,33 @@ init python:
     import re as _md_narrativa_re
 
     MD_NARRATIVA_EXTENSOES = (".webm", ".png", ".webp", ".jpg", ".jpeg", ".jfif")
-    # Novo caminho unico para imagens e videos narrativos; os caminhos
-    # anteriores continuam aceitos para compatibilidade.
-    MD_NARRATIVA_PREFIXOS = (
+    # Um catalogo, tres grupos de personagens. As raizes legadas
+    # continuam disponiveis para os pares narrativos ja instalados.
+    MD_NARRATIVA_RAIZES = {
+        "npc": "images/cenas/npc/",
+        "escravos": "images/cenas/escravos/",
+        "monstros": "images/cenas/monstros/",
+    }
+    MD_NARRATIVA_LEGADO = (
         "images/cenas/narrativas/",
         "images/cenas_narrativas/",
         "videos/cenas_narrativas/",
     )
+    MD_NARRATIVA_PREFIXOS = tuple(MD_NARRATIVA_RAIZES.values()) + MD_NARRATIVA_LEGADO
+    MD_NARRATIVA_MONSTROS = {
+        "encontro_fantasma_f": "fantasma",
+        "encontro_lagarto_f": "lagarto",
+        "encontro_orc_f": "orc",
+        "encontro_zumbi_f": "zombie",
+    }
+
+    def md_narrativa_tipo(fase=None, tipo=None):
+        return tipo if tipo in MD_NARRATIVA_RAIZES else ("npc" if fase is not None else "escravos")
 
     def md_narrativa_ident(valor):
         return _md_narrativa_re.sub(r"[^a-z0-9]+", "_", str(valor or "").lower()).strip("_")
 
-    def md_narrativa_catalogar(ident, arquivos, fase=None):
+    def md_narrativa_catalogar(ident, arquivos, fase=None, tipo=None):
         """Retorna [(numero, inicio, final)] em ordem numerica.
         Cenas gerais valem em qualquer local; pares completos da fase atual
         tem prioridade sobre pares gerais do mesmo numero.
@@ -36,13 +53,18 @@ init python:
         ident = md_narrativa_ident(ident)
         if not ident or fase not in (None, "local", "mansao"):
             return []
+        tipo = md_narrativa_tipo(fase, tipo)
+        ids = {ident}
+        if tipo == "monstros":
+            ids.add(MD_NARRATIVA_MONSTROS.get(ident, ident))
+        prefixos = (MD_NARRATIVA_RAIZES[tipo],) + MD_NARRATIVA_LEGADO
         dados = {}
         for caminho in sorted(arquivos, key=lambda p: (p.lower(), p)):
-            for ordem_prefixo, prefixo in enumerate(MD_NARRATIVA_PREFIXOS):
+            for ordem_prefixo, prefixo in enumerate(prefixos):
                 if not caminho.lower().startswith(prefixo):
                     continue
                 partes = caminho[len(prefixo):].split("/")
-                if len(partes) not in (2, 3) or md_narrativa_ident(partes[0]) != ident:
+                if len(partes) not in (2, 3) or md_narrativa_ident(partes[0]) not in ids:
                     break
                 if len(partes) == 3:
                     if fase is None or partes[1].lower() != fase:
@@ -59,14 +81,14 @@ init python:
                 if numero < 1 or extensao not in MD_NARRATIVA_EXTENSOES:
                     break
                 etapa = "inicio" if etapa in ("inicio", "start") else "final"
-                prioridade = (MD_NARRATIVA_EXTENSOES.index(extensao), ordem_prefixo)
-                grupo = dados.setdefault((especificidade, numero), {})
+                prioridade = MD_NARRATIVA_EXTENSOES.index(extensao)
+                grupo = dados.setdefault((especificidade, -ordem_prefixo, md_narrativa_ident(partes[0]), numero), {})
                 atual = grupo.get(etapa)
                 if atual is None or prioridade < atual[0]:
                     grupo[etapa] = (prioridade, caminho)
                 break
         completos = {}
-        for (especificidade, numero), etapas in sorted(dados.items()):
+        for (especificidade, ordem_raiz, pasta_id, numero), etapas in sorted(dados.items()):
             if "inicio" in etapas and "final" in etapas:
                 completos[numero] = (numero, etapas["inicio"][1], etapas["final"][1])
         return [completos[numero] for numero in sorted(completos)]
@@ -80,27 +102,32 @@ init python:
         and arquivo.lower().endswith(".webm")
     }
 
-    def md_narrativa_catalogo(ident, fase=None):
-        return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase)
+    def md_narrativa_catalogo(ident, fase=None, tipo=None):
+        return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo)
 
-    def md_narrativa_contexto(ident, fase):
-        if fase is None:
-            return True
-        return md_acoes_contexto_md(ident) and fase == md_acoes_fase_md(ident)
+    def md_narrativa_contexto(ident, fase, tipo=None):
+        tipo = md_narrativa_tipo(fase, tipo)
+        if tipo == "monstros":
+            return md_galeria_monstra_disponivel_md(ident)
+        if tipo == "npc":
+            return md_acoes_contexto_md(ident) and fase == md_acoes_fase_md(ident)
+        return True
 
-    def md_narrativa_pode_abrir(ident, fase, numero):
-        if fase is None:
-            return True
-        return md_acoes_pode_abrir_md(ident, "gallery", numero, fase)
+    def md_narrativa_pode_abrir(ident, fase, numero, tipo=None):
+        if not md_narrativa_contexto(ident, fase, tipo):
+            return False
+        if md_narrativa_tipo(fase, tipo) == "npc":
+            return md_acoes_pode_abrir_md(ident, "gallery", numero, fase)
+        return True
 
     def md_narrativa_midia(arquivo):
         return MD_NARRATIVA_FILMES.get(arquivo, arquivo)
 
 
-screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None):
+screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=None):
     modal True
     zorder 320
-    $ cenas = md_narrativa_catalogo(personagem_id, fase) if md_narrativa_contexto(personagem_id, fase) else []
+    $ cenas = md_narrativa_catalogo(personagem_id, fase, tipo) if md_narrativa_contexto(personagem_id, fase, tipo) else []
 
     add Solid("#000000C7")
     frame:
@@ -113,7 +140,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None):
         vbox:
             spacing 20
 
-            text reputacao_texto_md("CENAS NARRATIVAS", "STORY SCENES"):
+            text reputacao_texto_md("CENAS", "SCENES"):
                 xalign 0.5
                 size 40
                 bold True
@@ -142,8 +169,8 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None):
                             textbutton titulo:
                                 xalign 0.5
                                 text_size 28
-                                sensitive md_narrativa_pode_abrir(personagem_id, fase, numero)
-                                action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase)
+                                sensitive md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
+                                action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase, tipo=tipo)
 
             else:
                 text reputacao_texto_md("Nenhuma cena narrativa disponivel.", "No story scenes available."):
@@ -159,13 +186,13 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None):
     key "game_menu" action Hide("md_cenas_narrativas_menu")
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None):
     modal True
     zorder 330
     default fase_final = False
     default ocultar = False
 
-    if not md_narrativa_pode_abrir(personagem_id, fase, numero):
+    if not md_narrativa_pode_abrir(personagem_id, fase, numero, tipo):
         timer 0.01 action Hide("md_cenas_narrativas_visualizador")
     else:
         $ arquivo = final if fase_final else inicio
