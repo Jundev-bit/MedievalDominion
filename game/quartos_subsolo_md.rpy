@@ -408,6 +408,11 @@ screen conversa_personagem_quarto_md():
                     textbutton "Sair":
                         text_size 27
                         action Hide("conversa_personagem_quarto_md")
+
+                textbutton reputacao_texto_md("Cenas narrativas", "Story scenes"):
+                    xalign 0.5
+                    text_size 27
+                    action Show("md_cenas_narrativas_menu", personagem_id=pessoa["id"], nome_personagem=pessoa.get("nome", "Personagem"))
             else:
                 textbutton "Sair":
                     action Hide("conversa_personagem_quarto_md")
