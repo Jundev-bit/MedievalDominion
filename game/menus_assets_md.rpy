@@ -9,6 +9,20 @@ init python:
             matrixcolor=BrightnessMatrix(brilho)
         )
 
+    def md_botao_quarto_arte_md(nome, rotulo_ingles=None, brilho=0.0):
+        caminho = "images/menu_conversa/botao_" + nome + ".png"
+        tamanho = (186, 52)
+        imagem = Transform(caminho, crop=(295, 138, 1612, 440), xysize=tamanho)
+
+        if rotulo_ingles and _preferences.language == "english":
+            # Recobre o rotulo original com a textura do proprio botao.
+            faixa = Transform(caminho, crop=(865, 455, 920, 22), xysize=(107, 27))
+            rotulo = Text(rotulo_ingles, size=18, bold=True, color="#FFE2A2")
+            centro = Fixed(Transform(rotulo, align=(0.5, 0.5)), xysize=(107, 27))
+            imagem = Composite(tamanho, (0, 0), imagem, (65, 12), faixa, (65, 12), centro)
+
+        return Transform(imagem, matrixcolor=BrightnessMatrix(brilho))
+
     def md_fundo_barra_conversa_md():
         caminho = "images/menu_conversa/barra_inferior.png"
         return Composite(

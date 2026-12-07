@@ -393,8 +393,8 @@ screen conversa_personagem_quarto_md():
         xalign 0.5
         yalign 0.80
         xsize 1040
-        background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
-        padding (35, 28)
+        background Frame(Transform("images/menu_conversa/fundo_menu.png", xysize=(1040, 290)), 56, 45)
+        padding (35, 48, 35, 42)
         vbox:
             spacing 18
             if pessoa is not None:
@@ -426,23 +426,27 @@ screen conversa_personagem_quarto_md():
                         insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
                     if subsolo_personagem_adquirido_md(pessoa):
-                        textbutton "Status":
-                            text_size 27
+                        imagebutton:
+                            idle md_botao_quarto_arte_md("status")
+                            hover md_botao_quarto_arte_md("status", brilho=0.14)
+                            tooltip "Status"
                             action Show("md_slave_status_md", ident=pessoa["id"])
                     if md_formacao_contexto_md(pessoa):
-                        textbutton reputacao_texto_md("Formação", "Training"):
-                            text_size 27
+                        imagebutton:
+                            idle md_botao_quarto_arte_md("formation", "TRAINING")
+                            hover md_botao_quarto_arte_md("formation", "TRAINING", 0.14)
+                            tooltip reputacao_texto_md("Formação", "Training")
                             action Show("md_formacao_profissional_painel", ident=pessoa["id"])
+                    imagebutton:
+                        idle md_botao_quarto_arte_md("cena", "SCENES")
+                        hover md_botao_quarto_arte_md("cena", "SCENES", 0.14)
+                        tooltip reputacao_texto_md("Cenas", "Scenes")
+                        action Show("md_cenas_narrativas_menu", personagem_id=pessoa["id"], nome_personagem=pessoa.get("nome", "Personagem"), tipo="escravos")
                     imagebutton:
                         idle md_botao_conversa_arte_md("sair", 180)
                         hover md_botao_conversa_arte_md("sair", 180, 0.14)
                         insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                         action Hide("conversa_personagem_quarto_md")
-
-                textbutton reputacao_texto_md("Cenas", "Scenes"):
-                    xalign 0.5
-                    text_size 27
-                    action Show("md_cenas_narrativas_menu", personagem_id=pessoa["id"], nome_personagem=pessoa.get("nome", "Personagem"), tipo="escravos")
             else:
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
