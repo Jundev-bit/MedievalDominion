@@ -241,8 +241,8 @@ screen md_highbridge_conversa(npc):
         ypos 675
         xsize 1170
         ysize 365
-        background Solid("#251018EE")
-        padding (30, 24)
+        background md_painel_conversa_abas_md()
+        padding (30, 46, 30, 24)
 
         vbox:
             spacing 12
@@ -260,27 +260,31 @@ screen md_highbridge_conversa(npc):
             hbox:
                 spacing 22
 
-                textbutton __("Conversa"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("conversa", 240)
+                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
 
-                textbutton __("Missão"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("missao", 240)
+                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     if npc == "valeria":
                         action Show("md_coliseu_atendente_missoes_md")
                     else:
                         action Show("md_missoes_npc_md", npc=npc)
 
-                textbutton __("Loja"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("loja", 240)
+                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
 
-                textbutton __("Sair"):
-                    xsize 180
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("sair", 180)
+                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                    insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("md_highbridge_conversa")
 
             if npc == "valeria":
@@ -293,25 +297,33 @@ screen md_highbridge_conversa(npc):
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
 
                     hbox:
                         spacing 24
 
-                        textbutton __("Eventos"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("eventos", 170)
+                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc=npc)
 
-                        textbutton __("Conversar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("conversar", 170)
+                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(md_highbridge_social, npc, "conversar")
 
-                        textbutton __("Flertar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("flertar", 155)
+                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                            insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(md_highbridge_social, npc, "flertar")
 
-                        textbutton __("Presentear"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("presentear", 180)
+                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                            insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
 
                         use md_botao_acoes_npc_md(npc)
@@ -320,7 +332,7 @@ screen md_highbridge_conversa(npc):
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
 
                     if npc == "laura":
                         textbutton __("Comprar refeicoes"):
@@ -430,63 +442,73 @@ screen md_coliseu_atendente_missoes_md():
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 900
-        padding (35, 28)
-        background Solid("#251018F5")
+        xysize (1120, 880)
+        padding (44, 94, 44, 27)
+        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=(1120, 880))
 
-        vbox:
-            spacing 20
+        frame:
+            xfill True
+            ysize 678
+            background Solid("#251318")
+            padding (22, 20)
 
-            text __("DESAFIOS DO COLISEU"):
-                size 36
-                color "#E9C477"
-                xalign 0.5
+            vbox:
+                spacing 20
 
-            text __("Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar."):
-                size 24
-                color "#FFFFFF"
-                xmaximum 800
+                text __("DESAFIOS DO COLISEU"):
+                    size 36
+                    color "#E9C477"
+                    xalign 0.5
 
-            for missao_id in ("sasha_coliseu", "thokash_coliseu"):
-                $ estado = md_missoes_estado_md(missao_id)
-                $ nome = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["nome"]
+                text __("Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar."):
+                    size 24
+                    color "#FFFFFF"
+                    xmaximum 960
 
-                frame:
-                    xsize 810
-                    background Solid("#402B36")
-                    padding (20, 12)
+                for missao_id in ("sasha_coliseu", "thokash_coliseu"):
+                    $ estado = md_missoes_estado_md(missao_id)
+                    $ nome = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["nome"]
 
-                    vbox:
-                        spacing 10
+                    frame:
+                        xsize 964
+                        background Solid("#402B36")
+                        padding (20, 12)
 
-                        text __(nome):
-                            size 27
-                            color "#E9C477"
+                        vbox:
+                            spacing 10
 
-                        if estado == "andamento":
-                            textbutton __("Iniciar combate"):
-                                text_size 24
-                                action [
-                                    Hide("md_coliseu_atendente_missoes_md"),
-                                    Hide("md_highbridge_conversa"),
-                                    Function(md_missoes_iniciar_combate_md, missao_id)
-                                ]
-                        elif estado == "pronta":
-                            text __("Vitoria registrada! Volte a taverna para entregar."):
-                                size 22
-                                color "#92D28C"
-                        elif estado == "concluida":
-                            text __("Missao concluida hoje."):
-                                size 22
-                                color "#92D28C"
-                        else:
-                            text __("Fale primeiro com a orc na taverna."):
-                                size 22
-                                color "#FFFFFF"
+                            text __(nome):
+                                size 27
+                                color "#E9C477"
 
-            textbutton __("Voltar"):
-                text_size 26
-                xalign 0.5
-                action Hide("md_coliseu_atendente_missoes_md")
+                            if estado == "andamento":
+                                textbutton __("Iniciar combate"):
+                                    text_size 24
+                                    action [
+                                        Hide("md_coliseu_atendente_missoes_md"),
+                                        Hide("md_highbridge_conversa"),
+                                        Function(md_missoes_iniciar_combate_md, missao_id)
+                                    ]
+                            elif estado == "pronta":
+                                text __("Vitoria registrada! Volte a taverna para entregar."):
+                                    size 22
+                                    color "#92D28C"
+                            elif estado == "concluida":
+                                text __("Missao concluida hoje."):
+                                    size 22
+                                    color "#92D28C"
+                            else:
+                                text __("Fale primeiro com a orc na taverna."):
+                                    size 22
+                                    color "#FFFFFF"
+
+        button:
+            xalign 0.5
+            yalign 1.0
+            xysize (264, 46)
+            background None
+            hover_background Solid("#FFDD772A")
+            tooltip reputacao_texto_md("Voltar", "Back")
+            action Hide("md_coliseu_atendente_missoes_md")
 
     key "K_ESCAPE" action Hide("md_coliseu_atendente_missoes_md")

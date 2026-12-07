@@ -231,8 +231,10 @@ init 5 python:
 
 screen md_botao_acoes_npc_md(npc):
     if md_acoes_contexto_md(npc):
-        textbutton md_acoes_texto_md("Ações", "Actions"):
-            text_size 24
+        imagebutton:
+            idle md_botao_conversa_arte_md("acoes", 160)
+            hover md_botao_conversa_arte_md("acoes", 160, 0.14)
+            insensitive md_botao_conversa_arte_md("acoes", 160, -0.30)
             action Function(md_acoes_abrir_md, npc)
 
 

@@ -464,7 +464,7 @@ init 3 python:
         return MD_CTB_RETRATO_VIDEO_MD
 
 
-screen md_ctb_barra_ui_md(rotulo, atual, maximo, cor, largura=285):
+screen md_ctb_barra_ui_md(rotulo, atual, maximo, largura=285):
     vbox:
         spacing 3
         hbox:
@@ -481,8 +481,8 @@ screen md_ctb_barra_ui_md(rotulo, atual, maximo, cor, largura=285):
         bar:
             value StaticValue(max(0, min(atual, maximo)), max(1, maximo))
             xsize largura
-            ysize 12
-            left_bar Solid(cor)
+            ysize 16
+            left_bar Transform(MD_CTB_ARTE_UI_MD + MD_CTB_BARRAS_UI_MD[rotulo] + ".png", xysize=(largura, 16))
             right_bar Solid("#392B2A")
 
 
@@ -509,8 +509,8 @@ screen md_ctb_oponente_ui_md(c, nome, vida, vida_max, centro, indice=None):
                     size 22
                     bold True
                     color "#F4D9A0"
-                use md_ctb_barra_ui_md("HP", vida, vida_max, "#C94A46", 350)
-                use md_ctb_barra_ui_md("CTB", int(c["ctb_inimigo"]), 100, "#C9A65B", 350)
+                use md_ctb_barra_ui_md("HP", vida, vida_max, 350)
+                use md_ctb_barra_ui_md("CTB", int(c["ctb_inimigo"]), 100, 350)
                 if indice is not None:
                     textbutton reputacao_texto_md("ALVO" if selecionado else "Selecionar alvo", "TARGET" if selecionado else "Select target"):
                         xalign 0.5
@@ -612,13 +612,13 @@ screen md_ctb_combate_md():
             ypos 810
             xsize 1880
             ysize 250
-            padding (2, 2)
-            background Solid("#967549")
+            padding (12, 12)
+            background Transform(MD_CTB_ARTE_UI_MD + "hud_combate.png", crop=(0, 208, 2172, 301), xysize=(1880, 250))
             frame:
                 xfill True
                 yfill True
-                padding (14, 10)
-                background Solid("#17171CF5")
+                padding (4, 2)
+                background Solid("#17171C")
                 hbox:
                     spacing 16
 
@@ -638,14 +638,14 @@ screen md_ctb_combate_md():
 
                     vbox:
                         xsize 300
-                        spacing 6
+                        spacing 4
                         text __("ALARIC - NIVEL {}").format(nivel_alaric):
                             size 22
                             bold True
                             color "#F4D9A0"
-                        use md_ctb_barra_ui_md("HP", c["jogador"], c["jogador_max"], "#C94A46", 285)
-                        use md_ctb_barra_ui_md("MP", c["mana"], c["mana_max"], "#417FC7", 285)
-                        use md_ctb_barra_ui_md("CTB", int(c["ctb_jogador"]), 100, "#C9A65B", 285)
+                        use md_ctb_barra_ui_md("HP", c["jogador"], c["jogador_max"], 285)
+                        use md_ctb_barra_ui_md("MP", c["mana"], c["mana_max"], 285)
+                        use md_ctb_barra_ui_md("CTB", int(c["ctb_jogador"]), 100, 285)
                         if md_ctb_status_jogador_md(c):
                             text md_ctb_status_jogador_md(c):
                                 size 16
@@ -674,22 +674,22 @@ screen md_ctb_combate_md():
                     add Solid("#6D5940", xysize=(2, 220))
 
                     vbox:
-                        xsize 1170
+                        xsize 1120
                         spacing 8
                         fixed:
-                            xsize 1170
+                            xsize 1120
                             ysize 56
                             if feedback_dano:
                                 text feedback_dano[0]:
                                     at md_ctb_texto_dano_md(feedback_dano[1])
                                     size 23
                                     color "#FFFFFF"
-                                    xmaximum 1160
+                                    xmaximum 1110
                             elif c["mensagem"]:
                                 text c["mensagem"]:
                                     size 23
                                     color "#FFF5E1"
-                                    xmaximum 1160
+                                    xmaximum 1110
 
                         if not feedback_dano and c["resultado"] != "lutando":
                             hbox:
@@ -741,29 +741,33 @@ screen md_ctb_combate_md():
                             else:
                                 hbox:
                                     spacing 12
-                                    for titulo, comando, disponivel in [
-                                        (reputacao_texto_md("ATAQUE", "ATTACK"), Function(md_ctb_acao_md, "ataque"), True),
-                                        (reputacao_texto_md("HABILIDADES", "SKILLS"), SetDict(md_combate_diario_md, "submenu", "skill"), bool(md_ctb_skills_disponiveis_md())),
-                                        (reputacao_texto_md("DEFESA", "GUARD"), Function(md_ctb_acao_md, "defesa"), True),
-                                        (reputacao_texto_md("ITENS", "ITEMS"), SetDict(md_combate_diario_md, "submenu", "item"), True),
-                                        (reputacao_texto_md("RECUAR", "RETREAT"), Function(md_ctb_recuar_md), True)
+                                    for arte, titulo, comando, disponivel in [
+                                        ("ataque", reputacao_texto_md("ATAQUE", "ATTACK"), Function(md_ctb_acao_md, "ataque"), True),
+                                        ("habilidades", reputacao_texto_md("HABILIDADES", "SKILLS"), SetDict(md_combate_diario_md, "submenu", "skill"), bool(md_ctb_skills_disponiveis_md())),
+                                        ("defesa", reputacao_texto_md("DEFESA", "GUARD"), Function(md_ctb_acao_md, "defesa"), True),
+                                        ("itens", reputacao_texto_md("ITENS", "ITEMS"), SetDict(md_combate_diario_md, "submenu", "item"), True),
+                                        ("recuar", reputacao_texto_md("RECUAR", "RETREAT"), Function(md_ctb_recuar_md), True)
                                     ]:
-                                        frame:
-                                            padding (2, 2)
-                                            background Solid("#967549")
-                                            textbutton titulo:
-                                                xsize 211
-                                                ysize 106
-                                                text_xalign 0.5
-                                                text_yalign 0.5
-                                                text_size 23
-                                                text_color "#F5E1B7"
-                                                text_insensitive_color "#877A70"
-                                                background Solid("#30292A")
-                                                hover_background Solid("#574332")
-                                                insensitive_background Solid("#211E22")
-                                                sensitive disponivel
-                                                action comando
+                                        $ caminho = MD_CTB_ARTE_UI_MD + "botao_" + arte
+                                        button:
+                                            xysize (211, 106)
+                                            padding (0, 0)
+                                            background Transform(caminho + ".png", xysize=(211, 106))
+                                            hover_background Transform(caminho + "_hover.png", xysize=(211, 106))
+                                            insensitive_background Transform(caminho + ".png", xysize=(211, 106), matrixcolor=BrightnessMatrix(-0.22))
+                                            sensitive disponivel
+                                            action comando
+                                            tooltip titulo
+
+                                            fixed:
+                                                xysize (211, 106)
+                                                add Solid("#211813", xysize=(188, 36)) xalign 0.5 ypos 61
+                                                text titulo:
+                                                    xalign 0.5
+                                                    ypos 64
+                                                    size 21
+                                                    color ("#F5E1B7" if disponivel else "#877A70")
+                                                    outlines [(2, "#21171A", 0, 0)]
 
                         elif not feedback_dano:
                             text __("Carregando barras CTB..."):

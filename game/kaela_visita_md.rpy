@@ -258,7 +258,7 @@ screen md_kaela_conversa_md():
             ypos 650
             xsize 1190
             padding (34, 24)
-            background Solid("#251018F2")
+            background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
             vbox:
                 spacing 18
                 text "Kaela Thul" size 37 color "#E9C477"
@@ -266,22 +266,32 @@ screen md_kaela_conversa_md():
                 text __("Afinidade: {} | Confiança: {}").format(kaela_afinidade, kaela_confianca) size 23 color "#E9C477"
                 text __("Kaela permanece por mais {} minuto(s) no salao.").format(max(0, md_kaela_visita_fim_md - md_kaela_instante_md())) size 20 color "#D9C7AD"
                 hbox:
-                    spacing 22
-                    textbutton __("Conversar"):
-                        text_size 27
+                    spacing 14
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("conversar", 170)
+                        hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                        insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                         action Function(md_kaela_social_md, "conversar")
-                    textbutton __("Flertar"):
-                        text_size 27
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("flertar", 155)
+                        hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                        insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                         action Function(md_kaela_social_md, "flertar")
-                    textbutton __("Presentear"):
-                        text_size 27
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("presentear", 180)
+                        hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                        insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                         action [Hide("md_kaela_conversa_md"), Show("md_kaela_presentes_md")]
-                    textbutton reputacao_texto_md("Eventos", "Events"):
-                        text_size 27
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("eventos", 170)
+                        hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                        insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                         action Show("md_eventos_coracoes_md", npc="kaela")
                     use md_botao_acoes_npc_md("kaela")
-                    textbutton __("Sair"):
-                        text_size 27
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("sair", 180)
+                        hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                        insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                         action Hide("md_kaela_conversa_md")
         key "K_ESCAPE" action Hide("md_kaela_conversa_md")
 

@@ -2492,7 +2492,7 @@ init python:
 
             elif self.progresso <= 0.0:
 
-                self.falhar("A fabricação falhou.")
+                self.falhar(reputacao_texto_md("A fabricação falhou.", "Distillation failed."))
 
 
         # PRESSIONAR OU SOLTAR ESPACO
@@ -2534,7 +2534,7 @@ init python:
             )
 
             self.mensagem = (
-                "{} bebidas produzidas!".format(recompensa)
+                reputacao_texto_md("{} bebidas produzidas!", "{} drinks produced!").format(recompensa)
                 + "\nEnviadas ao estoque comercial."
             )
 
@@ -2647,111 +2647,59 @@ screen minigame_destilaria_md(jogo):
 
     elif jogo.fase == "jogar":
 
-        frame:
+        fixed:
+            xysize (1100, 739)
+            align (0.5, 0.5)
 
-            xalign 0.5
-            yalign 0.5
+            $ painel = md_arte_menu_idioma_md("images/minigame_destilaria/destilaria_minigame_painel_limpo")
+            add Transform(painel, xysize=(1100, 739))
 
-            xsize 1100
-
-            padding (45, 40)
-
-            background Solid("#251018F5")
-
-            vbox:
-
-                spacing 30
+            text __(RECEITAS_DESTILARIA_MD[jogo.bebida_id]["nome"]):
                 xalign 0.5
+                ypos 235
+                size 32
+                color "#F4D9A0"
 
-                text "DESTILARIA":
+            # Replace the example reward baked into the panel with the actual yield.
+            add Transform(painel, crop=(220, 422, 290, 78), xysize=(480, 52)) xalign 0.5 ypos 295
+            text reputacao_texto_md("Recompensa: {} bebidas", "Reward: {} drinks").format(jogo.quantidade * 2):
+                xalign 0.5
+                ypos 306
+                size 29
+                color "#E9C477"
 
+            fixed:
+                xysize (940, 80)
+                xalign 0.5
+                ypos 366
+
+                add Transform("images/minigame_destilaria/destilaria_barra_vermelha.png", xysize=(960, 78)):
                     xalign 0.5
-                    size 48
-                    bold True
-                    color "#E9C477"
+                    yalign 0.5
 
-                text __(RECEITAS_DESTILARIA_MD[jogo.bebida_id]["nome"]):
+                add Transform("images/minigame_destilaria/destilaria_area_verde.png", xysize=(max(1, int(940 * jogo.area_verde)), 61)):
+                    xpos int(jogo.centro_verde * 940)
+                    xanchor 0.5
+                    yalign 0.5
 
-                    xalign 0.5
-                    size 32
-                    color "#F4D9A0"
+                add Transform("images/minigame_destilaria/destilaria_marcador_branco.png", xysize=(18, 80)):
+                    xpos int(jogo.marcador * 940)
+                    xanchor 0.5
+                    yalign 0.5
 
-                text "Recompensa: {} bebidas".format(jogo.quantidade * 2):
+            text reputacao_texto_md("Progresso: {:.0f}%", "Progress: {:.0f}%").format(jogo.progresso):
+                xalign 0.5
+                ypos 535
+                size 35
+                color ("#FF5555" if jogo.progresso <= 20 else "#69D68B")
 
-                    xalign 0.5
-                    size 27
-                    color "#E9C477"
-
-                # BARRA DE TEMPERATURA
-
-                fixed:
-
-                    xsize 900
-                    ysize 65
-
-                    xalign 0.5
-
-                    add Solid("#983B36"):
-
-                        xysize (900, 55)
-                        yalign 0.5
-
-                    # AREA VERDE MOVEL
-
-                    add Solid("#43A55B"):
-
-                        xpos int(jogo.centro_verde * 900)
-
-                        xanchor 0.5
-                        yalign 0.5
-
-                        xsize int(900 * jogo.area_verde)
-                        ysize 55
-
-                    # MARCADOR CONTROLADO PELO JOGADOR
-
-                    add Solid("#FFFFFF"):
-
-                        xpos int(jogo.marcador * 900)
-
-                        xanchor 0.5
-                        yalign 0.5
-
-                        xsize 7
-                        ysize 65
-
-                text __("Segure ou solte ESPAÇO para controlar a temperatura"):
-
-                    xalign 0.5
-                    size 25
-                    color "#FFFFFF"
-
-                # PORCENTAGEM DE PROGRESSO
-
-                text "Progresso: {:.0f}%".format(jogo.progresso):
-
-                    xalign 0.5
-                    size 40
-
-                    color (
-                        "#FF5555"
-                        if jogo.progresso <= 20
-                        else "#69D68B"
-                    )
-
-                bar:
-
-                    value StaticValue(
-                        jogo.progresso, 100.0
-                    )
-
-                    xsize 900
-                    ysize 30
-
-                    xalign 0.5
-
-                    left_bar Solid("#36965A")
-                    right_bar Solid("#4A2930")
+            bar:
+                value StaticValue(jogo.progresso, 100.0)
+                xysize (918, 29)
+                xalign 0.5
+                ypos 595
+                left_bar Solid("#36965A")
+                right_bar Solid("#4A2930")
 
     else:
 
@@ -2772,9 +2720,9 @@ screen minigame_destilaria_md(jogo):
                 xalign 0.5
 
                 text (
-                    "SUCESSO!"
+                    reputacao_texto_md("SUCESSO!", "SUCCESS!")
                     if jogo.fase == "sucesso"
-                    else "FALHA!"
+                    else reputacao_texto_md("FALHA!", "FAILED!")
                 ):
 
                     xalign 0.5
@@ -2806,7 +2754,7 @@ screen minigame_destilaria_md(jogo):
 
         jogo.fase in ("preparar", "jogar"),
 
-        Function(jogo.falhar, "Tentativa cancelada."),
+        Function(jogo.falhar, reputacao_texto_md("Tentativa cancelada.", "Attempt canceled.")),
 
         Hide("minigame_destilaria_md")
 
@@ -3162,7 +3110,7 @@ screen md_mira_loja_menu_global():
 
     add Solid("#00000088")
 
-    $ imagem_mira = "images/npcs/mira_normal.jpg" if renpy.loadable("images/npcs/mira_normal.jpg") else None
+    $ imagem_mira = "images/npcs/mira_normal.png" if renpy.loadable("images/npcs/mira_normal.png") else None
     if imagem_mira:
         add Transform(imagem_mira, xysize=(620, 900), fit="contain"):
             xpos -180
@@ -3176,8 +3124,8 @@ screen md_mira_loja_menu_global():
         ypos 675
         xsize 1170
         ysize 365
-        background Solid("#251018EE")
-        padding (30, 24)
+        background md_painel_conversa_abas_md()
+        padding (30, 46, 30, 24)
 
         vbox:
             spacing 12
@@ -3191,48 +3139,60 @@ screen md_mira_loja_menu_global():
 
             hbox:
                 spacing 22
-                textbutton __("Conversa"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("conversa", 240)
+                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
-                textbutton __("Missão"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("missao", 240)
+                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc="mira")
-                textbutton __("Loja"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("loja", 240)
+                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
-                textbutton __("Sair"):
-                    xsize 180
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("sair", 180)
+                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                    insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("md_mira_loja_menu_global")
 
             if secao == "conversa":
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 24
-                        textbutton __("Eventos"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("eventos", 170)
+                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc="mira")
-                        textbutton __("Conversar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("conversar", 170)
+                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(mira_interacao_loja_md, "conversar")
-                        textbutton __("Flertar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("flertar", 155)
+                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                            insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(mira_interacao_loja_md, "flertar")
-                        textbutton __("Presentear"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("presentear", 180)
+                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                            insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
                         use md_botao_acoes_npc_md("mira")
             elif secao == "loja":
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 45
                         if md_missoes_estado_md("silas_pacote") == "andamento":
@@ -3521,8 +3481,8 @@ screen md_loja_especializada_menu(loja):
         ypos 675
         xsize 1170
         ysize 365
-        background Solid("#251018EE")
-        padding (30, 24)
+        background md_painel_conversa_abas_md()
+        padding (30, 46, 30, 24)
 
         vbox:
             spacing 12
@@ -3540,21 +3500,25 @@ screen md_loja_especializada_menu(loja):
 
             hbox:
                 spacing 22
-                textbutton __("Conversa"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("conversa", 240)
+                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
-                textbutton __("Missão"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("missao", 240)
+                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc=loja)
-                textbutton __("Loja"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("loja", 240)
+                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
-                textbutton __("Sair"):
-                    xsize 180
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("sair", 180)
+                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                    insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action [
                         SetVariable("md_loja_conversa_ativa", False),
                         Hide("md_loja_especializada_menu")
@@ -3564,20 +3528,28 @@ screen md_loja_especializada_menu(loja):
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 24
-                        textbutton __("Eventos"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("eventos", 170)
+                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc=loja)
-                        textbutton __("Conversar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("conversar", 170)
+                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(md_loja_social_interagir, loja, "conversar")
-                        textbutton __("Flertar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("flertar", 155)
+                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                            insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(md_loja_social_interagir, loja, "flertar")
-                        textbutton __("Presentear"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("presentear", 180)
+                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                            insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
                         use md_botao_acoes_npc_md(loja)
 
@@ -3585,7 +3557,7 @@ screen md_loja_especializada_menu(loja):
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 45
                         textbutton __("Comprar"):

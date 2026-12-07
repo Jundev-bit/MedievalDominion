@@ -323,105 +323,58 @@ screen md_missoes_npc_md(npc):
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1080
-        padding (35, 28)
-        background Solid("#251018F7")
+        xysize (1120, 880)
+        padding (40, 94, 40, 27)
+        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=(1120, 880))
 
-        vbox:
-            spacing 18
+        frame:
+            xfill True
+            ysize 678
+            background Solid("#251318")
+            padding (20, 14)
 
-            text reputacao_texto_md("MISSÕES - {}", "QUESTS - {}").format(npc.capitalize()):
-                xalign 0.5
-                size 36
-                color "#E9C477"
+            vbox:
+                spacing 10
 
-            text (reputacao_texto_md("Resgates expiram à meia-noite.", "Rescues expire at midnight.") if npc == "sword_maiden" else reputacao_texto_md("Missões aceitas permanecem após dormir.", "Accepted quests remain after sleeping.")):
-                xalign 0.5
-                size 23
-                color "#F1E8D8"
-
-            text __("Missoes ativas: {}/{}").format(
-                quest_total_ativas_mc(), LIMITE_QUESTS_MC
-            ):
-                xalign 0.5
-                size 24
-                color "#E9C477"
-
-            if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
-                text __("Limite atingido. Complete uma missao antes de aceitar outra."):
+                text npc.replace("_", " ").title():
                     xalign 0.5
-                    size 22
-                    color "#FFAAAA"
+                    size 36
+                    color "#E9C477"
 
-            viewport:
-                xsize 990
-                ysize 580
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
+                text (reputacao_texto_md("Resgates expiram à meia-noite.", "Rescues expire at midnight.") if npc == "sword_maiden" else reputacao_texto_md("Missões aceitas permanecem após dormir.", "Accepted quests remain after sleeping.")):
+                    xalign 0.5
+                    size 23
+                    color "#F1E8D8"
 
-                vbox:
-                    spacing 18
+                text reputacao_texto_md("Missões ativas: {}/{}", "Active quests: {}/{}").format(
+                    quest_total_ativas_mc(), LIMITE_QUESTS_MC
+                ):
+                    xalign 0.5
+                    size 24
+                    color "#E9C477"
 
-                    use md_reputacao_contratos_npc_md(npc)
+                if quest_total_ativas_mc() >= LIMITE_QUESTS_MC:
+                    text __("Limite atingido. Complete uma missao antes de aceitar outra."):
+                        xalign 0.5
+                        size 22
+                        color "#FFAAAA"
 
-                    for missao_id in MD_MISSOES_POR_NPC_MD.get(npc, ()):
-                        $ quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
-                        $ estado = md_missoes_estado_md(missao_id)
+                viewport:
+                    xsize 1000
+                    ysize 492
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    style_prefix "md_quest"
 
-                        frame:
-                            xsize 930
-                            padding (20, 16)
-                            background Solid("#3B2933")
+                    vbox:
+                        spacing 18
 
-                            vbox:
-                                spacing 9
+                        use md_reputacao_contratos_npc_md(npc)
 
-                                text __(quest["nome"]):
-                                    size 28
-                                    bold True
-                                    color "#E9C477"
-
-                                text __(quest["objetivo"]):
-                                    size 23
-                                    color "#FFFFFF"
-                                    xmaximum 885
-
-                                if quest.get("carnes_meta"):
-                                    text __("Carnes coletadas: {}/{}").format(md_missoes_carnes_md(missao_id), quest["carnes_meta"]):
-                                        size 22
-                                        color "#92D28C"
-
-                                text "{}  |  {} ouro  |  +{} afinidade{}".format(
-                                    md_missoes_estado_texto_md(missao_id),
-                                    quest["ouro"],
-                                    quest["afinidade"],
-                                    "  |  +1 confianca" if missao_id == "silas_pacote" else ""
-                                ):
-                                    size 21
-                                    color "#D8BE8A"
-
-                                if estado == "disponivel":
-                                    textbutton __("Aceitar missao"):
-                                        text_size 23
-                                        action Function(md_missoes_aceitar_md, missao_id)
-
-                                elif estado == "pronta":
-                                    textbutton __("Entregar e receber recompensa"):
-                                        text_size 23
-                                        action Function(md_missoes_entregar_md, missao_id)
-
-                    # Todas as missoes permanentes desse NPC ficam
-                    # no mesmo painel que os contratos diarios.
-                    if npc in MD_HIGHBRIDGE_MISSOES:
-                        text __("OUTRAS MISSOES"):
-                            size 27
-                            bold True
-                            color "#F4D9A0"
-
-                        for indice, missao in enumerate(MD_HIGHBRIDGE_MISSOES[npc]):
-                            $ concluida = missao["id"] in md_highbridge_missoes_concluidas.get(npc, [])
-                            $ qtd_atual = inventario_quantidades.get(missao["item"], 0)
+                        for missao_id in MD_MISSOES_POR_NPC_MD.get(npc, ()):
+                            $ quest = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]
+                            $ estado = md_missoes_estado_md(missao_id)
 
                             frame:
                                 xsize 930
@@ -431,41 +384,51 @@ screen md_missoes_npc_md(npc):
                                 vbox:
                                     spacing 9
 
-                                    text __(missao["nome"]):
-                                        size 27
+                                    text __(quest["nome"]):
+                                        size 28
                                         bold True
                                         color "#E9C477"
 
-                                    text "{} / {} {} | +{} ouro | +{} afinidade{}".format(
-                                        qtd_atual, missao["quantidade"],
-                                        ITENS_INVENTARIO[missao["item"]]["nome"],
-                                        missao["ouro"], missao["afinidade"],
-                                        " | Concluida" if concluida else ""
+                                    text __(quest["objetivo"]):
+                                        size 23
+                                        color "#FFFFFF"
+                                        xmaximum 885
+
+                                    if quest.get("carnes_meta"):
+                                        text __("Carnes coletadas: {}/{}").format(md_missoes_carnes_md(missao_id), quest["carnes_meta"]):
+                                            size 22
+                                            color "#92D28C"
+
+                                    text reputacao_texto_md("{}  |  {} ouro  |  +{} afinidade{}", "{}  |  {} gold  |  +{} affinity{}").format(
+                                        md_missoes_estado_texto_md(missao_id),
+                                        quest["ouro"],
+                                        quest["afinidade"],
+                                        reputacao_texto_md("  |  +1 confiança", "  |  +1 trust") if missao_id == "silas_pacote" else ""
                                     ):
                                         size 21
-                                        color "#FFFFFF"
+                                        color "#D8BE8A"
 
-                                    if not concluida:
-                                        $ chave = "highbridge_" + npc + "_" + missao["id"]
-                                        if md_quest_entregas_ativas_md.get(chave):
-                                            textbutton reputacao_texto_md("Entregar materiais", "Deliver materials"):
-                                                text_size 23
-                                                sensitive qtd_atual >= missao["quantidade"]
-                                                action Function(md_highbridge_entregar_missao, npc, indice)
-                                        else:
-                                            textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
-                                                text_size 23
-                                                action Function(md_quest_aceitar_entrega_md, chave)
+                                    if estado == "disponivel":
+                                        textbutton __("Aceitar missao"):
+                                            text_size 23
+                                            action Function(md_missoes_aceitar_md, missao_id)
 
-                    if npc == "silas":
-                        $ quest_coracao_id = quest_coracao_silas_id_mc()
-                        if quest_coracao_id is not None:
-                            $ estado_coracao = quest_estado_mc(quest_coracao_id)
-                            if estado_coracao in ("disponivel", "em_andamento", "pronta_entrega") or quest_requisito_coracao_silas_mc(quest_coracao_id):
-                                text __("MISSAO DE RELACIONAMENTO"):
-                                    size 27
-                                    bold True
-                                    color "#F4D9A0"
+                                    elif estado == "pronta":
+                                        textbutton __("Entregar e receber recompensa"):
+                                            text_size 23
+                                            action Function(md_missoes_entregar_md, missao_id)
+
+                        # Todas as missoes permanentes desse NPC ficam
+                        # no mesmo painel que os contratos diarios.
+                        if npc in MD_HIGHBRIDGE_MISSOES:
+                            text __("OUTRAS MISSOES"):
+                                size 27
+                                bold True
+                                color "#F4D9A0"
+
+                            for indice, missao in enumerate(MD_HIGHBRIDGE_MISSOES[npc]):
+                                $ concluida = missao["id"] in md_highbridge_missoes_concluidas.get(npc, [])
+                                $ qtd_atual = inventario_quantidades.get(missao["item"], 0)
 
                                 frame:
                                     xsize 930
@@ -474,35 +437,83 @@ screen md_missoes_npc_md(npc):
 
                                     vbox:
                                         spacing 9
-                                        text __(CATALOGO_QUESTS_MC[quest_coracao_id]["nome"]):
+
+                                        text __(missao["nome"]):
                                             size 27
+                                            bold True
                                             color "#E9C477"
-                                        text __(CATALOGO_QUESTS_MC[quest_coracao_id]["objetivo"]):
+
+                                        text reputacao_texto_md("{} / {} {} | +{} ouro | +{} afinidade{}", "{} / {} {} | +{} gold | +{} affinity{}").format(
+                                            qtd_atual, missao["quantidade"],
+                                            __(ITENS_INVENTARIO[missao["item"]]["nome"]),
+                                            missao["ouro"], missao["afinidade"],
+                                            reputacao_texto_md(" | Concluída", " | Completed") if concluida else ""
+                                        ):
                                             size 21
                                             color "#FFFFFF"
 
-                                        if estado_coracao in ("nao_iniciada", "disponivel"):
-                                            textbutton __("Aceitar missao de coracao"):
-                                                text_size 22
-                                                action Function(quest_iniciar_mc, quest_coracao_id)
-                                        elif estado_coracao == "pronta_entrega":
-                                            textbutton __("Concluir missao de coracao"):
-                                                text_size 22
-                                                action Function(quest_entregar_mc, quest_coracao_id)
-                                        else:
-                                            text __("Missao em andamento"):
-                                                size 22
+                                        if not concluida:
+                                            $ chave = "highbridge_" + npc + "_" + missao["id"]
+                                            if md_quest_entregas_ativas_md.get(chave):
+                                                textbutton reputacao_texto_md("Entregar materiais", "Deliver materials"):
+                                                    text_size 23
+                                                    sensitive qtd_atual >= missao["quantidade"]
+                                                    action Function(md_highbridge_entregar_missao, npc, indice)
+                                            else:
+                                                textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
+                                                    text_size 23
+                                                    action Function(md_quest_aceitar_entrega_md, chave)
+
+                        if npc == "silas":
+                            $ quest_coracao_id = quest_coracao_silas_id_mc()
+                            if quest_coracao_id is not None:
+                                $ estado_coracao = quest_estado_mc(quest_coracao_id)
+                                if estado_coracao in ("disponivel", "em_andamento", "pronta_entrega") or quest_requisito_coracao_silas_mc(quest_coracao_id):
+                                    text __("MISSAO DE RELACIONAMENTO"):
+                                        size 27
+                                        bold True
+                                        color "#F4D9A0"
+
+                                    frame:
+                                        xsize 930
+                                        padding (20, 16)
+                                        background Solid("#3B2933")
+
+                                        vbox:
+                                            spacing 9
+                                            text __(CATALOGO_QUESTS_MC[quest_coracao_id]["nome"]):
+                                                size 27
                                                 color "#E9C477"
+                                            text __(CATALOGO_QUESTS_MC[quest_coracao_id]["objetivo"]):
+                                                size 21
+                                                color "#FFFFFF"
 
-                    if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in MD_ORGANIZACAO_NPCS_MD and npc != "silas":
-                        text __("Nenhuma missao disponivel para este personagem no momento."):
-                            size 24
-                            color "#E9C477"
+                                            if estado_coracao in ("nao_iniciada", "disponivel"):
+                                                textbutton __("Aceitar missao de coracao"):
+                                                    text_size 22
+                                                    action Function(quest_iniciar_mc, quest_coracao_id)
+                                            elif estado_coracao == "pronta_entrega":
+                                                textbutton __("Concluir missao de coracao"):
+                                                    text_size 22
+                                                    action Function(quest_entregar_mc, quest_coracao_id)
+                                            else:
+                                                text __("Missao em andamento"):
+                                                    size 22
+                                                    color "#E9C477"
 
-            textbutton __("Voltar"):
-                xalign 0.5
-                text_size 27
-                action Hide("md_missoes_npc_md")
+                        if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in MD_ORGANIZACAO_NPCS_MD and npc != "silas":
+                            text __("Nenhuma missao disponivel para este personagem no momento."):
+                                size 24
+                                color "#E9C477"
+
+        button:
+            xalign 0.5
+            yalign 1.0
+            xysize (264, 46)
+            background None
+            hover_background Solid("#FFDD772A")
+            tooltip reputacao_texto_md("Voltar", "Back")
+            action Hide("md_missoes_npc_md")
 
     key "K_ESCAPE" action Hide("md_missoes_npc_md")
 

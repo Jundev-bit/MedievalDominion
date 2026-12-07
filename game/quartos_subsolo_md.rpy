@@ -393,7 +393,7 @@ screen conversa_personagem_quarto_md():
         xalign 0.5
         yalign 0.80
         xsize 1040
-        background Solid("#251018F4")
+        background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
         padding (35, 28)
         vbox:
             spacing 18
@@ -419,9 +419,11 @@ screen conversa_personagem_quarto_md():
 
                 hbox:
                     xalign 0.5
-                    spacing 22
-                    textbutton "Conversar":
-                        text_size 27
+                    spacing 14
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("conversar", 170)
+                        hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                        insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
                     if subsolo_personagem_adquirido_md(pessoa):
                         textbutton "Status":
@@ -431,8 +433,10 @@ screen conversa_personagem_quarto_md():
                         textbutton reputacao_texto_md("Formação", "Training"):
                             text_size 27
                             action Show("md_formacao_profissional_painel", ident=pessoa["id"])
-                    textbutton "Sair":
-                        text_size 27
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("sair", 180)
+                        hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                        insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                         action Hide("conversa_personagem_quarto_md")
 
                 textbutton reputacao_texto_md("Cenas", "Scenes"):
@@ -440,7 +444,10 @@ screen conversa_personagem_quarto_md():
                     text_size 27
                     action Show("md_cenas_narrativas_menu", personagem_id=pessoa["id"], nome_personagem=pessoa.get("nome", "Personagem"), tipo="escravos")
             else:
-                textbutton "Sair":
+                imagebutton:
+                    idle md_botao_conversa_arte_md("sair", 180)
+                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                    insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("conversa_personagem_quarto_md")
     key "K_ESCAPE" action Hide("conversa_personagem_quarto_md")
 

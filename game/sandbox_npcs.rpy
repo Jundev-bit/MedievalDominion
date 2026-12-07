@@ -393,8 +393,8 @@ screen conversa_silas(em_master=False):
         ypos 675
         xsize 1170
         ysize 365
-        background Solid("#251018EE")
-        padding (30, 24)
+        background md_painel_conversa_abas_md()
+        padding (30, 46, 30, 24)
 
         vbox:
             spacing 12
@@ -411,41 +411,49 @@ screen conversa_silas(em_master=False):
             hbox:
                 spacing 22
 
-                textbutton __("Conversa"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("conversa", 240)
+                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
 
-                textbutton __("Missão"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("missao", 240)
+                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc="silas")
 
-                textbutton __("Loja"):
-                    xsize 240
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("loja", 240)
+                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
+                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
 
-                textbutton __("Sair"):
-                    xsize 180
-                    text_size 27
+                imagebutton:
+                    idle md_botao_conversa_arte_md("sair", 180)
+                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
+                    insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("conversa_silas")
 
             if secao == "conversa":
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
 
                     hbox:
                         spacing 24
 
-                        textbutton __("Eventos"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("eventos", 170)
+                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc="silas")
 
-                        textbutton __("Conversar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("conversar", 170)
+                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                            insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action If(
                                 romance_pode_interagir("silas", "conversar", dia_atual),
                                 [
@@ -455,8 +463,10 @@ screen conversa_silas(em_master=False):
                                 Notify("Você já conversou com Silas hoje.")
                             )
 
-                        textbutton __("Flertar"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("flertar", 155)
+                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                            insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action If(
                                 (silas_coracoes * 100 + silas_afinidade) < 30,
                                 Notify("Você precisa de 30 de afinidade para flertar."),
@@ -470,8 +480,10 @@ screen conversa_silas(em_master=False):
                                 )
                             )
 
-                        textbutton __("Presentear"):
-                            text_size 24
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("presentear", 180)
+                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                            insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action If(
                                 romance_pode_interagir("silas", "presentear", dia_atual),
                                 Show("painel_presentes_silas"),
@@ -482,7 +494,7 @@ screen conversa_silas(em_master=False):
                 frame:
                     xsize 1080
                     padding (16, 12)
-                    background Solid("#482D37EE")
+                    background md_fundo_barra_conversa_md()
 
                     hbox:
                         spacing 35
@@ -494,7 +506,7 @@ screen conversa_silas(em_master=False):
                             text_size 24
                             sensitive False
                             action NullAction()
-                        text "Silas nao possui loja.":
+                        text __("Silas nao possui loja."):
                             size 21
                             color "#E9C477"
 

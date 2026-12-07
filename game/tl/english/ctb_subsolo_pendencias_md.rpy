@@ -49,3 +49,18 @@ translate english strings:
 
     old "Carregando barras CTB..."
     new "Charging CTB gauges..."
+
+    old "Lobo"
+    new "Wolf"
+
+    old "Javali"
+    new "Boar"
+
+    old "Urso"
+    new "Bear"
+
+    old "Combatente do Coliseu"
+    new "Coliseum Fighter"
+
+    old "Campeao do Coliseu"
+    new "Coliseum Champion"

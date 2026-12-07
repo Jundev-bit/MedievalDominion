@@ -20,9 +20,9 @@ define lyra = Character("Lyra", color="#ad27a2")
 # Sprites padronizados: utilizar arquivos reais e limitar ao espaco da tela.
 image silas normal = Transform("images/npcs/Silas_normal.png", xysize=(680, 900), fit="contain")
 image kaela normal = Transform("images/npcs/kaela_normal.png", xysize=(680, 900), fit="contain")
-image freya normal = Transform("images/npcs/freya_normal_half.png", xysize=(680, 900), fit="contain")
-image mira normal = Transform("images/npcs/mira_normal_half.png", xysize=(680, 900), fit="contain")
-image lyra normal = Transform("images/npcs/lyra_normal_half.png", xysize=(680, 900), fit="contain")
+image freya normal = Transform("images/npcs/freya_normal.png", xysize=(680, 900), fit="contain")
+image mira normal = Transform("images/npcs/mira_normal.png", xysize=(680, 900), fit="contain")
+image lyra normal = Transform("images/npcs/lyra_normal.png", xysize=(680, 900), fit="contain")
 
 # NEGÓCIOS DA MANSÃO
 
