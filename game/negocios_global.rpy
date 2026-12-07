@@ -2321,6 +2321,8 @@ init python:
             # A area verde usa velocidade media 20% maior, sem alterar o controle.
             self.fator_velocidade_verde = 1.20
             self.tempo_variacao_verde = 0.0
+            self.tempo_ate_finta_verde = renpy.random.uniform(0.55, 1.20)
+            self.tempo_finta_verde = 0.0
             self.velocidade_atual = 0.0
             self.suavidade = 0.07
 
@@ -2344,6 +2346,48 @@ init python:
                 faixas.append((centro + 0.20, 0.92))
             minimo, maximo = renpy.random.choice(faixas)
             return renpy.random.uniform(minimo, maximo)
+
+        def movimentar_area_verde(self, delta):
+            # Finta: recua sem trocar o destino original, depois retoma o percurso.
+            # Valores padrao permitem carregar partidas anteriores a esta mudanca.
+            if not hasattr(self, "tempo_ate_finta_verde"):
+                self.tempo_ate_finta_verde = renpy.random.uniform(0.55, 1.20)
+            if not hasattr(self, "tempo_finta_verde"):
+                self.tempo_finta_verde = 0.0
+
+            velocidade = self.velocidade_verde * self.fator_velocidade_verde
+            distancia = self.destino - self.centro_verde
+            direcao = 1.0 if distancia > 0.0 else -1.0
+            espaco_recuo = (self.centro_verde - 0.08 if direcao > 0
+                            else 0.92 - self.centro_verde)
+
+            if self.tempo_finta_verde <= 0.0:
+                self.tempo_ate_finta_verde = max(0.0, self.tempo_ate_finta_verde - delta)
+                if (self.tempo_ate_finta_verde <= 0.0
+                        and abs(distancia) >= 0.05 and espaco_recuo >= 0.06):
+                    self.tempo_finta_verde = renpy.random.uniform(0.22, 0.40)
+
+            if self.tempo_finta_verde > 0.0:
+                duracao = min(delta, self.tempo_finta_verde,
+                              max(0.0, espaco_recuo) / velocidade)
+                self.centro_verde -= direcao * velocidade * duracao
+                self.centro_verde = max(0.08, min(0.92, self.centro_verde))
+                self.tempo_finta_verde -= duracao
+                delta -= duracao
+
+                if self.tempo_finta_verde <= 1e-8 or espaco_recuo - velocidade * duracao <= 1e-8:
+                    self.tempo_finta_verde = 0.0
+                    self.tempo_ate_finta_verde = renpy.random.uniform(0.55, 1.20)
+                if delta <= 1e-8:
+                    return
+
+            distancia = self.destino - self.centro_verde
+            passo = velocidade * delta
+            if abs(distancia) <= passo:
+                self.centro_verde = self.destino
+                self.destino = self.sortear_destino_verde()
+            else:
+                self.centro_verde += passo if distancia > 0.0 else -passo
 
         def atualizar(self):
 
@@ -2392,19 +2436,7 @@ init python:
                 self.fator_velocidade_verde = renpy.random.uniform(1.15, 1.25)
                 self.tempo_variacao_verde = renpy.random.uniform(0.6, 1.4)
 
-            distancia = self.destino - self.centro_verde
-            passo = self.velocidade_verde * self.fator_velocidade_verde * delta
-
-            if abs(distancia) <= passo:
-
-                self.centro_verde = self.destino
-                self.destino = self.sortear_destino_verde()
-
-            else:
-
-                self.centro_verde += (
-                    passo if distancia > 0 else -passo
-                )
+            self.movimentar_area_verde(delta)
 
 
             # MOVIMENTAR O MARCADOR DO JOGADOR
