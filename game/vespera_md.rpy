@@ -9,7 +9,16 @@ default md_vespera_apresentada_md = False
 init 4 python:
     # Hotspot over Vespera baked into the 1920x1080 basement background.
     MD_VESPERA_POSICAO_MD = (470, 380, 320, 500)
-    MD_VESPERA_VISUAL_CONVERSA_MD = (0, 360, 750, 3000)
+
+    def md_vespera_dialogo_aberto_md():
+        return (
+            negocio_ativo_md("escravos")
+            and renpy.loadable("images/npcs/vespera.png")
+            and (
+                renpy.get_screen("md_vespera_intro_md") is not None
+                or renpy.get_screen("md_conversa_morador_md") is not None
+            )
+        )
 
     def md_vespera_trabalhando_md():
         return negocio_ativo_md("escravos")
@@ -71,6 +80,13 @@ init 4 python:
         ["Um novo começo", [["Vespera", "Você se tornou muito importante para mim."], ["Alaric", "Você também é importante para mim."]]]
     ]
 
+style md_vespera_painel_md is frame:
+    ypos 669
+    xysize (1170, 350)
+    padding (34, 52, 34, 36)
+    background Transform("images/menu_conversa/fundo_menu.png", xysize=(1170, 350))
+
+
 screen md_vespera_intro_md():
     modal True
     zorder 250
@@ -83,10 +99,7 @@ screen md_vespera_intro_md():
     )
     frame:
         xpos 650
-        ypos 690
-        xsize 1170
-        padding (30, 24)
-        background Solid("#251018F5")
+        style "md_vespera_painel_md"
         vbox:
             spacing 18
             text "Vespera" size 36 color "#E9C477"

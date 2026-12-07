@@ -266,10 +266,13 @@ screen md_conversa_morador_md(npc, em_master=False):
         # Keep the resident sprite on the master layer at its original brightness.
         frame:
             xpos 650
-            ypos 690
-            xsize 1170
-            padding (30, 24)
-            background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
+            if npc == "vespera" and comodo_atual == "subsolo":
+                style "md_vespera_painel_md"
+            else:
+                ypos 690
+                xsize 1170
+                padding (30, 24)
+                background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
             vbox:
                 spacing 18
                 text md_morador_nome_md(npc) size 36 color "#E9C477"

@@ -48,17 +48,14 @@ screen cenario_personagens_h_md(comodo=None):
                     xpos sx
                     ypos sy
 
-    # Vespera is already painted into the basement background.
-    # The invisible hotspot lives in md_vespera_hotspot_md.
-    # During dialogue, dim the baked background BEFORE drawing the full portrait.
-    # Both stay on the master layer so H hides the dialogue, not the character.
-    if local_cenario == "subsolo" and negocio_ativo_md("escravos") and (renpy.get_screen("md_vespera_intro_md") or renpy.get_screen("md_conversa_morador_md")):
-        $ vx, vy, vw, vh = MD_VESPERA_VISUAL_CONVERSA_MD
-        if renpy.loadable("images/npcs/vespera.png"):
-            add Solid("#00000088")
-            add Transform("images/npcs/vespera.png", xysize=(vw, vh), fit="contain"):
-                xpos vx
-                ypos vy
+    # A Vespera pintada no corredor fica sob o fundo do retrato de conversa.
+    # O retrato permanece na camada master quando H esconde a interface.
+    if local_cenario == "subsolo" and md_vespera_dialogo_aberto_md():
+        add Solid("#00000035")
+        add Transform("images/ui/menu/foco_vespera.png", xysize=(1100, 1080))
+        add Transform("images/npcs/vespera.png", xysize=(640, 960), fit="contain"):
+            xpos 125
+            ypos 120
 
     # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
     if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
