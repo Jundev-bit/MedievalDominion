@@ -424,12 +424,6 @@ screen conversa_silas(em_master=False):
                     action Show("md_missoes_npc_md", npc="silas")
 
                 imagebutton:
-                    idle md_botao_conversa_arte_md("loja", 240)
-                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
-                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
-                    action SetScreenVariable("secao", "loja")
-
-                imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
                     hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
@@ -489,26 +483,6 @@ screen conversa_silas(em_master=False):
                                 Show("painel_presentes_silas"),
                                 Notify("Você já presenteou Silas hoje.")
                             )
-
-            elif secao == "loja":
-                frame:
-                    xsize 1080
-                    padding (16, 12)
-                    background md_fundo_barra_conversa_md()
-
-                    hbox:
-                        spacing 35
-                        textbutton __("Comprar"):
-                            text_size 24
-                            sensitive False
-                            action NullAction()
-                        textbutton __("Vender"):
-                            text_size 24
-                            sensitive False
-                            action NullAction()
-                        text __("Silas nao possui loja."):
-                            size 21
-                            color "#E9C477"
 
             # Silas keeps the existing Master Room restriction.
             if em_master and comodo_atual == "master_room" and secao == "conversa":

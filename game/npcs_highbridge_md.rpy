@@ -17,7 +17,8 @@ init python:
     # x/y/w/h determinam SOMENTE a area invisivel de clique.
     MD_HIGHBRIDGE_NPCS = {
         "laura": {"nome": "Laura", "local": "taverna", "x": 1550, "y": 350, "w": 240, "h": 300,
-                "fala": "Bem-vindo a taverna! Precisa de alguma coisa?"},
+                "fala": "Bem-vindo a taverna! Precisa de alguma coisa?",
+                "loja": ("Comprar refeicoes", "md_taverna_refeicoes_md")},
         "sasha": {"nome": "Sasha", "local": "taverna", "x": 355, "y": 510, "w": 510, "h": 535,
                 "fala": "Esta mesa ja tem dona... mas pode sentar."},
         "thokash": {"nome": "Thokash", "local": "taverna", "x": 1235, "y": 425, "w": 295, "h": 455,
@@ -40,7 +41,8 @@ init python:
         "sword_maiden": {"nome": "Sword Maiden", "local": "igreja",
                 "x": 1080, "y": 230, "w": 430, "h": 745,
                 "retrato": "images/npcs/sword_maiden.jpg",
-                "fala": "Que a luz ilumine seu caminho em Highbridge."},
+                "fala": "Que a luz ilumine seu caminho em Highbridge.",
+                "loja": ("Servicos de cura", "md_sword_maiden_cura_md")},
 
         # Coliseu: mulher que organiza as lutas e conecta as missoes.
         "valeria": {"nome": "Gladiadora", "local": "coliseu",
@@ -223,6 +225,7 @@ screen md_highbridge_conversa(npc):
     zorder 220
     default fala = md_eventos_fala_md(npc, "saudacao") or MD_HIGHBRIDGE_NPCS[npc]["fala"]
     default secao = ""
+    $ loja = MD_HIGHBRIDGE_NPCS[npc].get("loja")
 
     add Solid("#00000088")
 
@@ -256,7 +259,6 @@ screen md_highbridge_conversa(npc):
                 color "#FFFFFF"
                 xmaximum 1090
 
-            # Somente quatro entradas principais.
             hbox:
                 spacing 22
 
@@ -275,11 +277,12 @@ screen md_highbridge_conversa(npc):
                     else:
                         action Show("md_missoes_npc_md", npc=npc)
 
-                imagebutton:
-                    idle md_botao_conversa_arte_md("loja", 240)
-                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
-                    insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
-                    action SetScreenVariable("secao", "loja")
+                if loja:
+                    imagebutton:
+                        idle md_botao_conversa_arte_md("loja", 240)
+                        hover md_botao_conversa_arte_md("loja", 240, 0.14)
+                        insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
+                        action SetScreenVariable("secao", "loja")
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
@@ -328,24 +331,16 @@ screen md_highbridge_conversa(npc):
 
                         use md_botao_acoes_npc_md(npc)
 
-            elif secao == "loja":
+            elif secao == "loja" and loja:
                 frame:
                     xsize 1080
                     padding (16, 12)
                     background md_fundo_barra_conversa_md()
 
-                    if npc == "laura":
-                        textbutton __("Comprar refeicoes"):
-                            text_size 27
-                            action [Hide("md_highbridge_conversa"), Show("md_taverna_refeicoes_md")]
-                    elif npc == "sword_maiden":
-                        textbutton __("Servicos de cura"):
-                            text_size 27
-                            action [Hide("md_highbridge_conversa"), Show("md_sword_maiden_cura_md")]
-                    else:
-                        text __("Loja indisponivel para este personagem."):
-                            size 21
-                            color "#E9C477"
+                    $ rotulo, tela_loja = loja
+                    textbutton __(rotulo):
+                        text_size 27
+                        action [Hide("md_highbridge_conversa"), Show(tela_loja)]
 
     key "K_ESCAPE" action Hide("md_highbridge_conversa")
 
