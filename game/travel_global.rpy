@@ -27,6 +27,12 @@ init python:
     }
 
 
+transform md_ampliar_barra_subsolo_md(posicao):
+    # Mantém a borda inferior da pilha na posição original.
+    ypos (781 + posicao * 66)
+    zoom 1.10
+
+
 screen barra_navegacao(nome, destino, posicao):
 
     # Verificar se o negocio esta bloqueado
@@ -36,9 +42,8 @@ screen barra_navegacao(nome, destino, posicao):
     button:
         xpos 35
         # Cinco escolhas da Praca devem caber em 1920x1080.
-        ypos (600 + posicao * 90 if comodo_atual == "mercado" else
-            805 + posicao * 60 if comodo_atual == "subsolo"
-            else 800 + posicao * 65)
+        ypos (600 + posicao * 90 if comodo_atual == "mercado" else 800 + posicao * 65)
+        at ([md_ampliar_barra_subsolo_md(posicao)] if comodo_atual == "subsolo" else [])
 
         xsize 420
         ysize (60 if comodo_atual == "subsolo" else 90)
@@ -202,8 +207,8 @@ screen menu_navegacao_mansao():
 screen barra_abrir_quartos_subsolo_md(posicao):
     button:
         xpos 35
-        ypos (805 + posicao * 60 if comodo_atual == "subsolo" else
-            800 + posicao * 65)
+        ypos (800 + posicao * 65)
+        at ([md_ampliar_barra_subsolo_md(posicao)] if comodo_atual == "subsolo" else [])
         xsize 420
         ysize (60 if comodo_atual == "subsolo" else 90)
         background None

@@ -86,8 +86,8 @@ screen barra_acao_master(nome, tela, posicao):
 
     button:
         xpos 35
-        ypos (805 + posicao * 60 if comodo_atual == "subsolo" else
-              800 + posicao * 65)
+        ypos (800 + posicao * 65)
+        at ([md_ampliar_barra_subsolo_md(posicao)] if comodo_atual == "subsolo" else [])
 
         xsize 420
         ysize (60 if comodo_atual == "subsolo" else 90)

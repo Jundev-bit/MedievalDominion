@@ -49,6 +49,31 @@ init python:
         return None
 
 
+    # Ajustes para os retratos cujo rosto fica mais baixo no sprite.
+    SUBSOLO_TOPO_ROSTO_MD = {
+        "android_18": 0.046,
+        "belle": 0.037,
+        "chi": 0.042,
+        "hinata": 0.042,
+        "mikasa": 0.024,
+        "nicole": 0.035,
+        "noelle": 0.028,
+        "shinobu": 0.047,
+        "yamato": 0.058,
+    }
+
+    def subsolo_retrato_rosto_quarto_md(retrato):
+        nome = retrato.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()
+        topo = SUBSOLO_TOPO_ROSTO_MD.get(nome, 0.014)
+        return Transform(
+            retrato,
+            crop=(0.392, topo, 0.216, 0.158),
+            crop_relative=True,
+            xysize=(100, 110),
+            fit="cover",
+        )
+
+
     def subsolo_visual_personagem_md(personagem):
         """Posicao e tamanho individuais, compartilhados por sprite e clique."""
         if personagem is None:
@@ -398,6 +423,10 @@ screen conversa_personagem_quarto_md():
                     textbutton "Conversar":
                         text_size 27
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
+                    if subsolo_personagem_adquirido_md(pessoa):
+                        textbutton "Status":
+                            text_size 27
+                            action Show("md_slave_status_md", ident=pessoa["id"])
                     if md_formacao_contexto_md(pessoa):
                         textbutton reputacao_texto_md("Formação", "Training"):
                             text_size 27
@@ -668,113 +697,116 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
     ]
 
 screen painel_quartos_subsolo_md():
-
     modal True
     zorder 220
 
+    default pagina_quartos = 0
+
+    $ pessoas = subsolo_personagens_disponiveis_md()
+    $ por_pagina = 5
+    $ total_paginas = max(1, (len(pessoas) + por_pagina - 1) // por_pagina)
+    $ pagina = min(pagina_quartos, total_paginas - 1)
+    $ personagens_visiveis = pessoas[pagina * por_pagina:(pagina + 1) * por_pagina]
+    $ fechar = Hide("painel_quartos_subsolo_md")
+    $ arte = reputacao_texto_md("images/ui/menu/esc_menu.png", "images/ui/menu/esc_menu_eng.png")
+
+    # Reaproveita a primeira linha da arte apenas para quartos ocupados.
+    $ altura_cabecalho = 335 if personagens_visiveis else 257
+    $ altura_linha = 168
+    $ altura_lista = len(personagens_visiveis) * altura_linha if personagens_visiveis else 104
+    $ rodape_y = altura_cabecalho + altura_lista
+
     add Solid("#000000C9")
 
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 1120
-        background Solid("#251018F7")
-        padding (40, 32)
+    fixed:
+        xysize (1122, rodape_y + 224)
+        at md_painel_arte_central_md(0.76)
 
-        vbox:
-            spacing 20
+        add Transform(arte, crop=(0, 0, 1122, altura_cabecalho))
 
-            text "QUARTOS DO SUBSOLO":
-                xalign 0.5
-                size 43
-                bold True
-                color "#E9C477"
+        if not personagens_visiveis:
+            add Transform(arte, crop=(0, 304, 1122, 31), xysize=(1122, altura_lista)):
+                ypos altura_cabecalho
+            vbox:
+                pos (561, altura_cabecalho + altura_lista // 2)
+                anchor (0.5, 0.5)
+                spacing 7
 
-            text __("Selecione um personagem para visitar seu quarto."):
-                xalign 0.5
-                size 26
-                color "#F1E8D8"
-
-            if not subsolo_personagens_disponiveis_md():
-                text "Nenhum personagem disponivel.":
+                text reputacao_texto_md("Nenhum personagem adquirido.", "No characters acquired."):
+                    style "md_painel_arte_text"
+                    size 34
                     xalign 0.5
-                    size 29
-                    color "#FFFFFF"
+                text reputacao_texto_md("Compre personagens no Mercado de Escravos de Highbridge.", "Buy characters at the Highbridge Slave Market."):
+                    style "md_painel_arte_text"
+                    size 25
+                    xalign 0.5
 
-            else:
-                viewport:
-                    xsize 1015
-                    ysize 620
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
+        for indice, pessoa in enumerate(personagens_visiveis):
+            $ nome = pessoa.get("nome", reputacao_texto_md("Sem nome", "Unnamed"))
+            $ retrato = subsolo_imagem_quarto_md(pessoa)
+            $ obediencia = max(0, min(100, pessoa.get("obediencia", 0)))
+            $ treino_disponivel = subsolo_pode_treinar_md(pessoa)
+            $ descricao = reputacao_texto_md("Entrar no quarto de {}", "Enter {}'s room").format(nome)
 
-                    vbox:
-                        spacing 15
+            fixed:
+                ypos (altura_cabecalho + indice * altura_linha)
+                xysize (1122, altura_linha)
 
-                        for personagem in subsolo_personagens_disponiveis_md():
-                            $ imagem = subsolo_imagem_quarto_md(personagem)
-                            $ obediencia = personagem.get("obediencia", 0)
-                            $ disponivel_treino = subsolo_pode_treinar_md(personagem)
+                add Transform(arte, crop=(0, 335, 1122, altura_linha))
 
-                            frame:
-                                xsize 980
-                                background Solid("#3B2933")
-                                padding (15, 15)
+                if retrato:
+                    add subsolo_retrato_rosto_quarto_md(retrato):
+                        pos (168, 84)
+                        anchor (0.5, 0.5)
 
-                                hbox:
-                                    spacing 24
+                vbox:
+                    pos (293, 82)
+                    yanchor 0.5
+                    xsize 386
+                    spacing 4
 
-                                    if imagem:
-                                        add Transform(
-                                            imagem,
-                                            xysize=(165, 205),
-                                            fit="contain"
-                                        )
-                                    else:
-                                        frame:
-                                            xsize 165
-                                            ysize 205
-                                            background Solid("#59414B")
-                                            text "Sem retrato":
-                                                xalign 0.5
-                                                yalign 0.5
-                                                size 22
-                                                color "#E9C477"
+                    text nome:
+                        style "md_painel_arte_text"
+                        substitute False
+                        size 35
+                        bold True
+                    text reputacao_texto_md("Obediência: {}/100", "Obedience: {}/100").format(obediencia):
+                        style "md_painel_arte_text"
+                        size 25
+                    text (reputacao_texto_md("Treinamento disponível hoje", "Training available today") if treino_disponivel else reputacao_texto_md("Treinamento realizado hoje", "Training completed today")):
+                        style "md_painel_arte_text"
+                        size 22
+                        color "#E6D2BD"
 
-                                    vbox:
-                                        spacing 13
+                use md_painel_arte_botao_md((701, 50, 344, 64), Function(subsolo_entrar_quarto_md, pessoa["id"]), descricao)
 
-                                        text personagem.get("nome", "Sem nome"):
-                                            size 33
-                                            bold True
-                                            color "#FFFFFF"
+        add Transform(arte, crop=(0, 1134, 1122, 224)):
+            ypos rodape_y
 
-                                        text __("Obediencia: {}/100").format(obediencia):
-                                            size 26
-                                            color "#E9C477"
+        if total_paginas > 1:
+            textbutton reputacao_texto_md("‹ Anterior", "‹ Previous"):
+                pos (77, rodape_y + 73)
+                xysize (192, 56)
+                text_size 24
+                sensitive pagina > 0
+                action SetScreenVariable("pagina_quartos", pagina - 1)
+            textbutton reputacao_texto_md("Próxima ›", "Next ›"):
+                pos (854, rodape_y + 73)
+                xysize (192, 56)
+                text_size 24
+                sensitive pagina + 1 < total_paginas
+                action SetScreenVariable("pagina_quartos", pagina + 1)
+            text "{}/{}".format(pagina + 1, total_paginas):
+                style "md_painel_arte_text"
+                pos (561, rodape_y + 49)
+                anchor (0.5, 0.5)
+                size 22
 
-                                        text ("Treinamento disponivel hoje"
-                                            if disponivel_treino else
-                                            "Treinamento realizado hoje"):
-                                            size 22
-                                            color "#D6C7BB"
+        use md_painel_arte_botao_md((1000, 153, 97, 98), fechar, reputacao_texto_md("Fechar", "Close"))
+        use md_painel_arte_botao_md((294, rodape_y + 60, 536, 88), fechar, reputacao_texto_md("Voltar ao Subsolo", "Return to Underground"))
 
-                                        textbutton __("Entrar no quarto"):
-                                            text_size 27
-                                            action Function(
-                                                subsolo_entrar_quarto_md,
-                                                personagem["id"]
-                                            )
-
-            hbox:
-                xalign 0.5
-                spacing 25
-                textbutton __("Voltar ao Subsolo"):
-                    text_size 27
-                    action Hide("painel_quartos_subsolo_md")
-
-    key "K_ESCAPE" action Hide("painel_quartos_subsolo_md")
+    key "K_ESCAPE" action fechar
+    key "game_menu" action fechar
 
 
 # Catalogo automatico de novos personagens com quarto bloqueado.

@@ -110,47 +110,66 @@ init python:
 screen md_formacao_profissional_painel(ident):
     modal True
     zorder 285
+
     $ pessoa = subsolo_buscar_personagem_md(ident)
+    $ fechar = Hide("md_formacao_profissional_painel")
     if md_formacao_contexto_md(pessoa):
+        # The artwork with the _eng suffix contains the Portuguese lettering.
+        $ arte = reputacao_texto_md("images/ui/menu/panel_trainer_esc_eng.png", "images/ui/menu/panel_trainer_esc.png")
         add Solid("#000000BB")
-        frame:
-            align (0.5, 0.5)
-            xsize 1330
-            padding (35, 28)
-            background Solid("#251018F5")
-            vbox:
-                spacing 18
-                text reputacao_texto_md("FORMAÇÃO PROFISSIONAL - {}", "PROFESSIONAL TRAINING - {}").format(pessoa["nome"]) size 36 color "#E9C477" xalign 0.5
-                text reputacao_texto_md("Aulas não sexuais: uma por vez. Retorno no dia seguinte.", "Nonsexual lessons: one at a time. Return the next day.") size 23
-                text reputacao_texto_md("Ouro: {}", "Gold: {}").format(formatar_ouro(ouro)) size 25 color "#F4D9A0"
-                for chave in MD_FORMACAO_CATALOGO_MD:
-                    $ dados = MD_FORMACAO_CATALOGO_MD[chave]
-                    $ valor = md_formacao_valor_md(pessoa, chave)
-                    frame:
-                        xfill True
-                        padding (16, 12)
-                        background Solid("#432630DE")
-                        hbox:
-                            spacing 20
-                            vbox:
-                                xsize 260
-                                spacing 3
-                                text md_formacao_nome_md(chave) size 25 color "#E9C477"
-                                text md_formacao_local_md(chave) size 19 color "#D9C7AD"
-                            bar value StaticValue(valor, 100) xysize (280, 24) yalign 0.5
-                            text "{}/100".format(valor) size 24 xsize 130 yalign 0.5
-                            $ custo_texto = reputacao_texto_md("Gratuito", "Free") if dados["preco"] == 0 else reputacao_texto_md("{} ouro", "{} gold").format(dados["preco"])
-                            textbutton (reputacao_texto_md("Máximo", "Max") if valor >= 100 else reputacao_texto_md("Aula +{} | {}", "Lesson +{} | {}").format(min(100 - valor, dados["ganho"]), custo_texto)):
-                                text_size 24
-                                sensitive md_formacao_pode_aula_md(pessoa, chave)
-                                action Function(md_formacao_encomendar_md, ident, chave)
-                hbox:
-                    xalign 0.5
-                    spacing 30
-                    textbutton reputacao_texto_md("Libertar personagem", "Emancipate character"):
-                        action Show("md_artista_libertacao_md", ident=ident)
-                    textbutton reputacao_texto_md("Voltar", "Back"):
-                        action Hide("md_formacao_profissional_painel")
+        fixed:
+            xysize (1122, 1300)
+            at md_painel_arte_central_md(0.76)
+
+            add Transform(arte, crop=(0, 0, 1122, 1300))
+
+            add Solid("#2E0910"):
+                pos (103, 170)
+                xysize (887, 58)
+            text reputacao_texto_md("FORMAÇÃO PROFISSIONAL – {}", "PROFESSIONAL TRAINING – {}").format(pessoa["nome"]):
+                style "md_painel_arte_text"
+                substitute False
+                pos (547, 199)
+                anchor (0.5, 0.5)
+                xmaximum 870
+                text_align 0.5
+                size 34
+                bold True
+
+            text formatar_ouro(ouro):
+                style "md_painel_arte_text"
+                pos (579, 374)
+                yanchor 0.5
+                size 35
+                xmaximum 184
+
+            # Keep the five illustrated rows aligned with the lesson catalog.
+            for chave, linha_y in zip(MD_FORMACAO_CATALOGO_MD, (473, 589, 706, 820, 934)):
+                $ dados = MD_FORMACAO_CATALOGO_MD[chave]
+                $ valor = md_formacao_valor_md(pessoa, chave)
+                $ custo = reputacao_texto_md("Gratuito", "Free") if dados["preco"] == 0 else reputacao_texto_md("{} ouro", "{} gold").format(dados["preco"])
+                $ rotulo = reputacao_texto_md("Máximo", "Max") if valor >= 100 else reputacao_texto_md("Aula +{} | {}", "Lesson +{} | {}").format(min(100 - valor, dados["ganho"]), custo)
+
+                text "{}/100".format(valor):
+                    style "md_painel_arte_text"
+                    pos (598, linha_y + 17)
+                    anchor (0.5, 0.5)
+                    size 25
+                bar:
+                    value StaticValue(valor, 100)
+                    pos (521, linha_y + 37)
+                    xysize (154, 12)
+                    left_bar Solid("#D9A538")
+                    right_bar Solid("#4B242A")
+                    thumb None
+
+                use md_painel_arte_botao_md((709, linha_y, 350, 63), Function(md_formacao_encomendar_md, ident, chave), md_formacao_nome_md(chave) + " — " + rotulo, md_formacao_pode_aula_md(pessoa, chave), rotulo)
+
+            use md_painel_arte_botao_md((1008, 151, 90, 92), fechar, reputacao_texto_md("Fechar", "Close"))
+            use md_painel_arte_botao_md((141, 1101, 457, 83), Show("md_artista_libertacao_md", ident=ident), reputacao_texto_md("Libertar personagem", "Release Character"))
+            use md_painel_arte_botao_md((626, 1101, 363, 83), fechar, reputacao_texto_md("Voltar", "Back"))
     else:
-        timer 0.01 action Hide("md_formacao_profissional_painel")
-    key "K_ESCAPE" action Hide("md_formacao_profissional_painel")
+        timer 0.01 action fechar
+
+    key "K_ESCAPE" action fechar
+    key "game_menu" action fechar

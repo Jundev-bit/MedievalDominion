@@ -3577,28 +3577,54 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
 screen painel_ingredientes_destilaria_md():
     modal True
     zorder 240
+
+    $ ingles = _preferences.language == "english"
+    $ fechar = Hide("painel_ingredientes_destilaria_md")
+    $ pode_comprar = negocio_ativo_md("bebidas") and comodo_atual == "destilaria"
+
     add Solid("#000000B9")
-    frame:
-        align (0.5, 0.5)
-        xsize 1220
-        padding (35, 30)
-        background Solid("#251018F5")
-        vbox:
-            spacing 15
-            text "DISTILLERY INGREDIENTS" size 40 color "#E9C477" xalign 0.5
-            text "Orders arrive in the warehouse the next day." size 24 xalign 0.5
-            text "Gold: {}".format(formatar_ouro(ouro)) size 26 xalign 0.5
-            for item_id, preco in DESTILARIA_PRECOS_INGREDIENTES_MD.items():
-                $ pendente = sum(q for d, i, q in destilaria_pedidos_ingredientes_md if i == item_id)
-                hbox:
-                    spacing 20
-                    text "{} | Stock: {} | Pending: {}".format(__(INGREDIENTES_DESTILARIA_MD[item_id]), quantidade_armazem(item_id), pendente) size 24 xsize 510 yalign 0.5
-                    for lote in (1, 10, 25):
-                        textbutton "+{} ({}g)".format(lote, preco * lote):
-                            text_size 22
-                            sensitive ouro >= preco * lote and negocio_ativo_md("bebidas") and md_armazem_vagas_md(item_id) >= lote
-                            action Function(destilaria_comprar_ingrediente_md, item_id, lote)
-            textbutton "Back":
-                xalign 0.5
-                action Hide("painel_ingredientes_destilaria_md")
-    key "K_ESCAPE" action Hide("painel_ingredientes_destilaria_md")
+    fixed:
+        xysize (1122, 1338)
+        at md_painel_arte_central_md(0.76)
+
+        add Transform("images/ui/menu/distillery_menu_ingred_eng.png" if ingles else "images/ui/menu/distillery_menu_ingred.png", crop=(0, 0, 1122, 1338))
+
+        add Solid("#1F080A"):
+            pos (437, 357)
+            xysize (326, 52)
+        text reputacao_texto_md("Ouro: {}", "Gold: {}").format(formatar_ouro(ouro)):
+            style "md_painel_arte_text"
+            pos (451, 383)
+            yanchor 0.5
+            size 30
+            xmaximum 303
+
+        # The ingredient icons and names are printed in this order.
+        for item_id, linha_y in zip(("mel", "agua", "cevada", "lupulo", "uvas", "acucar"), (475, 583, 689, 796, 904, 1012)):
+            $ preco = DESTILARIA_PRECOS_INGREDIENTES_MD[item_id]
+            $ estoque = quantidade_armazem(item_id)
+            $ pendente = md_armazem_pendentes_md(item_id)
+            $ vagas = md_armazem_vagas_md(item_id)
+            $ nome = __(INGREDIENTES_DESTILARIA_MD[item_id])
+
+            add Solid("#2B1216"):
+                pos (180, linha_y + 28)
+                xysize (345, 37)
+            text reputacao_texto_md("Estoque: {}  |  Pendente: {}", "Stock: {}  |  Pending: {}").format(estoque, pendente):
+                style "md_painel_arte_text"
+                pos (183, linha_y + 46)
+                yanchor 0.5
+                size 24
+                xmaximum 340
+
+            for lote, botao_x, largura in ((1, 538, 155), (10, 707, 158), (25, 880, 172)):
+                $ custo = preco * lote
+                $ rotulo = "+{} ({}g)".format(lote, custo)
+                $ descricao = reputacao_texto_md("Comprar {} de {} por {} ouro", "Buy {} {} for {} gold").format(lote, nome, custo)
+                use md_painel_arte_botao_md((botao_x, linha_y, largura, 57), Function(destilaria_comprar_ingrediente_md, item_id, lote), descricao, pode_comprar and ouro >= custo and vagas >= lote, rotulo)
+
+        use md_painel_arte_botao_md((1007, 156, 92, 89), fechar, reputacao_texto_md("Fechar", "Close"))
+        use md_painel_arte_botao_md((369, 1160, 383, 97), fechar, reputacao_texto_md("Voltar", "Back"))
+
+    key "K_ESCAPE" action fechar
+    key "game_menu" action fechar

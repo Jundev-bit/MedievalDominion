@@ -72,6 +72,7 @@ label after_load:
     hide screen md_artista_libertacao_md
     hide screen md_artistas_painel_md
     hide screen md_formacao_profissional_painel
+    hide screen md_slave_status_md
     hide screen conversa_personagem_quarto_md
     hide screen painel_intimidade_quarto_md
     hide screen visualizador_cena_quarto_md
