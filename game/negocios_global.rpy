@@ -2298,7 +2298,7 @@ init python:
             self.marcador = 0.5
             self.centro_verde = 0.5
 
-            self.destino = 0.85
+            self.destino = self.sortear_destino_verde()
 
             self.aquecendo = False
 
@@ -2318,6 +2318,9 @@ init python:
                 self.velocidade_verde + 0.13
             )
 
+            # A area verde usa velocidade media 20% maior, sem alterar o controle.
+            self.fator_velocidade_verde = 1.20
+            self.tempo_variacao_verde = 0.0
             self.velocidade_atual = 0.0
             self.suavidade = 0.07
 
@@ -2330,6 +2333,17 @@ init python:
             self.ultimo_tick = agora
             self.contagem = 3
 
+
+        def sortear_destino_verde(self):
+            # Sorteia qualquer lado com espaco para um deslocamento perceptivel.
+            centro = self.centro_verde
+            faixas = []
+            if centro - 0.20 >= 0.08:
+                faixas.append((0.08, centro - 0.20))
+            if centro + 0.20 <= 0.92:
+                faixas.append((centro + 0.20, 0.92))
+            minimo, maximo = renpy.random.choice(faixas)
+            return renpy.random.uniform(minimo, maximo)
 
         def atualizar(self):
 
@@ -2371,27 +2385,20 @@ init python:
             self.ultimo_tick = agora
 
 
-            # MOVIMENTAR A AREA VERDE
+            # MOVIMENTAR A AREA VERDE: 15% a 25% mais rapida, media de 20%.
+            # getattr permite retomar saves anteriores a esta alteracao.
+            self.tempo_variacao_verde = getattr(self, "tempo_variacao_verde", 0.0) - delta
+            if self.tempo_variacao_verde <= 0.0:
+                self.fator_velocidade_verde = renpy.random.uniform(1.15, 1.25)
+                self.tempo_variacao_verde = renpy.random.uniform(0.6, 1.4)
 
             distancia = self.destino - self.centro_verde
-
-            passo = self.velocidade_verde * delta
+            passo = self.velocidade_verde * self.fator_velocidade_verde * delta
 
             if abs(distancia) <= passo:
 
                 self.centro_verde = self.destino
-
-                if self.destino > 0.5:
-
-                    self.destino = renpy.random.uniform(
-                        0.08, 0.30
-                    )
-
-                else:
-
-                    self.destino = renpy.random.uniform(
-                        0.70, 0.92
-                    )
+                self.destino = self.sortear_destino_verde()
 
             else:
 
