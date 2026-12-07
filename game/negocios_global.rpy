@@ -2433,7 +2433,7 @@ init python:
             # getattr permite retomar saves anteriores a esta alteracao.
             self.tempo_variacao_verde = getattr(self, "tempo_variacao_verde", 0.0) - delta
             if self.tempo_variacao_verde <= 0.0:
-                self.fator_velocidade_verde = renpy.random.uniform(1.15, 1.25)
+                self.fator_velocidade_verde = renpy.random.uniform(1.60, 1.80)
                 self.tempo_variacao_verde = renpy.random.uniform(0.6, 1.4)
 
             self.movimentar_area_verde(delta)
