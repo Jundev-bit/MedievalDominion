@@ -968,7 +968,7 @@ label intro_parte3:
         "Reativar o antigo comércio de escravos":
 
             $ ouro -= 10000
-            $ negocio_escravos_ativo = True
+            $ subsolo_ativar_negocio_md()
             $ primeiro_negocio = "escravos"
 
             alaric "Meu tio construiu parte de sua fortuna nesse mercado."

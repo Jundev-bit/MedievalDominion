@@ -46,7 +46,7 @@ init python:
         candidatos = [
             pessoa["id"]
             for pessoa in s.personagens_subsolo_md
-            if not subsolo_personagem_adquirido_md(pessoa) and not md_artista_livre_md(pessoa)
+            if subsolo_personagem_comercializavel_md(pessoa)
             and subsolo_imagem_quarto_md(pessoa)
         ]
 
@@ -59,11 +59,11 @@ init python:
         renpy.restart_interaction()
 
     def md_leilao_ofertas_visiveis_md():
-        """Nao mostra ofertas que ja foram compradas."""
+        """Mostra apenas as ofertas ainda disponiveis para compra."""
         resultado = []
         for ident in renpy.store.md_leilao_ofertas_md:
             pessoa = subsolo_buscar_personagem_md(ident)
-            if pessoa is not None and not subsolo_personagem_adquirido_md(pessoa) and not md_artista_livre_md(pessoa):
+            if subsolo_personagem_comercializavel_md(pessoa):
                 resultado.append(pessoa)
         return resultado
 
@@ -79,12 +79,12 @@ init python:
         if s.comodo_atual != "mercado_escravos":
             return False
 
-        if personagem_id not in s.md_leilao_ofertas_md:
+        if personagem_id == SUBSOLO_BONUS_ID_MD or personagem_id not in s.md_leilao_ofertas_md:
             renpy.notify("Esta oferta ja nao esta disponivel.")
             return False
 
         pessoa = subsolo_buscar_personagem_md(personagem_id)
-        if pessoa is None or md_artista_livre_md(pessoa) or subsolo_personagem_adquirido_md(pessoa):
+        if not subsolo_personagem_comercializavel_md(pessoa):
             renpy.notify("Esta personagem ja foi adquirida.")
             return False
 
@@ -186,12 +186,12 @@ screen md_leilao_detalhe_md(personagem_id):
     modal True
     zorder 250
 
-    $ pessoa = subsolo_buscar_personagem_md(personagem_id)
+    $ pessoa = subsolo_buscar_personagem_md(personagem_id) if personagem_id != SUBSOLO_BONUS_ID_MD else None
     $ ainda_ofertada = personagem_id in md_leilao_ofertas_md
     $ retrato = subsolo_imagem_quarto_md(pessoa) if pessoa else None
     $ preco = int(pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)) if pessoa else 0
-    $ quantidade_cenas = md_leilao_total_cenas_md(personagem_id) if pessoa else 0
-    $ pode_comprar = bool(pessoa and ainda_ofertada and not md_artista_livre_md(pessoa) and not subsolo_personagem_adquirido_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
+    $ quantidade_cenas = md_leilao_total_cenas_md(personagem_id) if pessoa else 0 if pessoa else 0
+    $ pode_comprar = bool(ainda_ofertada and subsolo_personagem_comercializavel_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
 
     add Solid("#000000B9")
 

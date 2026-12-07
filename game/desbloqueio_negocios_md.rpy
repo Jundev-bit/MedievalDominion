@@ -55,7 +55,7 @@ init python:
             renpy.store.negocio_bebidas_ativo = True
             trabalhadores_iniciar_semana_md(renpy.store.dia_atual)
         else:
-            renpy.store.negocio_escravos_ativo = True
+            subsolo_ativar_negocio_md()
 
         renpy.hide_screen("painel_desbloqueio_negocio_md")
         renpy.notify("{} desbloqueado! Acesse novamente para entrar.".format(

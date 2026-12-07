@@ -40,6 +40,7 @@ init python:
     # Valor inicial editavel dos novos personagens descobertos por retrato.
     # Os personagens dos saves existentes permanecem disponiveis.
     PRECO_NOVO_PERSONAGEM_SUBSOLO_MD = 500
+    SUBSOLO_BONUS_ID_MD = "chi"
     SUBSOLO_PRECOS_RANK_MD = {"A": 10000, "B": 7500, "C": 5000, "D": 3000, "E": 1500, "F": 500}
 
     def subsolo_catalogo_retratos_md():
@@ -141,7 +142,15 @@ init python:
             pessoa.setdefault("treinos_concluidos", 0)
             pessoa.setdefault("treinos_falhos", 0)
             pessoa.setdefault("habilidades", {"chicote": 0})
+            if (pessoa["id"] == SUBSOLO_BONUS_ID_MD
+                    and negocio_ativo_md("escravos") and not md_artista_livre_md(pessoa)):
+                pessoa["adquirido_md"] = True
             md_formacao_migrar_md(pessoa)
+
+        # Saves da mesma semana podem ainda conter a oferta antiga.
+        ofertas = renpy.store.md_leilao_ofertas_md
+        if SUBSOLO_BONUS_ID_MD in ofertas:
+            ofertas[:] = [ident for ident in ofertas if ident != SUBSOLO_BONUS_ID_MD]
 
         # Retira somente o placeholder nao utilizado de versoes antigas.
         personagens[:] = [
@@ -156,8 +165,26 @@ init python:
         ]
 
 
+    def subsolo_ativar_negocio_md():
+        renpy.store.negocio_escravos_ativo = True
+        subsolo_sincronizar_personagens_md()
+
+
     def subsolo_personagem_adquirido_md(personagem):
-        return bool(personagem is not None and not md_artista_livre_md(personagem) and personagem.get("adquirido_md", True))
+        if personagem is None or md_artista_livre_md(personagem):
+            return False
+        if personagem["id"] == SUBSOLO_BONUS_ID_MD and not negocio_ativo_md("escravos"):
+            return False
+        return bool(personagem.get("adquirido_md", True))
+
+
+    def subsolo_personagem_comercializavel_md(personagem):
+        return (
+            personagem is not None
+            and personagem["id"] != SUBSOLO_BONUS_ID_MD
+            and not md_artista_livre_md(personagem)
+            and not subsolo_personagem_adquirido_md(personagem)
+        )
 
 
     def subsolo_personagens_disponiveis_md():
@@ -170,14 +197,14 @@ init python:
     def subsolo_personagens_catalogo_md():
         return [
             p for p in renpy.store.personagens_subsolo_md
-            if not subsolo_personagem_adquirido_md(p) and not md_artista_livre_md(p)
+            if subsolo_personagem_comercializavel_md(p)
         ]
 
 
     def subsolo_adquirir_personagem_md(personagem_id):
         """Desbloqueia um quarto individual pagando o valor do cadastro."""
         personagem = subsolo_buscar_personagem_md(personagem_id)
-        if personagem is None or md_artista_livre_md(personagem) or subsolo_personagem_adquirido_md(personagem):
+        if not subsolo_personagem_comercializavel_md(personagem):
             return False
 
         # Compra apenas durante o leilao; catalogo do Subsolo e consulta.
