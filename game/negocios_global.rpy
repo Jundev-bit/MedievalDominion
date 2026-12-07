@@ -1440,6 +1440,7 @@ screen painel_blacksmith_md():
 # MEDIEVAL DOMINION - DESTILARIA
 # ==========================================
 
+default destilaria_receita_cerveja_md = False
 default destilaria_dominadas_md = {}
 default destilaria_metas_md = {}
 default destilaria_estoque_md = {}
@@ -1520,6 +1521,33 @@ init 1 python:
     # CONFIGURACAO DA DESTILARIA
 
     DESTILARIA_LIMITE_MANUAL_MD = 15
+    DESTILARIA_REPUTACAO_BEBIDAS_MD = {"hidromel": 1, "cerveja": 1, "vinho": 2, "whisky": 3}
+    DESTILARIA_PRECO_RECEITA_CERVEJA_MD = 1500
+
+    def destilaria_bebida_liberada_md(bebida_id):
+        nivel = DESTILARIA_REPUTACAO_BEBIDAS_MD.get(bebida_id)
+        if nivel is None or reputacao_nivel_familia_md() < nivel:
+            return False
+        return bebida_id != "cerveja" or renpy.store.destilaria_receita_cerveja_md
+
+    def destilaria_requisito_bebida_md(bebida_id):
+        nivel = DESTILARIA_REPUTACAO_BEBIDAS_MD[bebida_id]
+        texto = reputacao_texto_md("Reputação Valerius: Nv. {}", "Valerius Reputation: Lv. {}").format(nivel)
+        if bebida_id == "cerveja" and not renpy.store.destilaria_receita_cerveja_md:
+            texto += reputacao_texto_md(" | Receita na loja da Mira: 1.500 ouro", " | Recipe at Mira's shop: 1,500 gold")
+        return texto
+
+    def destilaria_comprar_receita_cerveja_md():
+        s = renpy.store
+        if s.comodo_atual != "loja_mercadorias" or s.destilaria_receita_cerveja_md:
+            return False
+        if not gastar_ouro(DESTILARIA_PRECO_RECEITA_CERVEJA_MD, "Beer Recipe - Mira's Shop"):
+            return False
+        renpy.retain_after_load()
+        s.destilaria_receita_cerveja_md = True
+        renpy.notify(reputacao_texto_md("Receita de cerveja adquirida!", "Beer recipe acquired!"))
+        renpy.restart_interaction()
+        return True
 
 
     # CAPACIDADE AUTOMATICA POR NIVEL
@@ -1551,6 +1579,9 @@ init 1 python:
 
     def destilaria_possiveis_md(bebida_id):
 
+        if not destilaria_bebida_liberada_md(bebida_id):
+            return 0
+
         receita = RECEITAS_DESTILARIA_MD[bebida_id]
 
         return min(
@@ -1566,7 +1597,7 @@ init 1 python:
 
     def destilaria_ajustar_meta_md(bebida_id, ajuste):
 
-        if not destilaria_dominadas_md.get(bebida_id, False):
+        if not destilaria_bebida_liberada_md(bebida_id) or not destilaria_dominadas_md.get(bebida_id, False):
             return
 
         atual = destilaria_metas_md.get(bebida_id, 0)
@@ -1577,7 +1608,7 @@ init 1 python:
 
             for chave, quantidade in destilaria_metas_md.items()
 
-            if chave != bebida_id
+            if chave != bebida_id and destilaria_bebida_liberada_md(chave)
 
         )
 
@@ -1642,11 +1673,12 @@ screen painel_destilaria_md():
     # INFORMACOES DA RECEITA
 
     $ receita = RECEITAS_DESTILARIA_MD[bebida_selecionada]
-    $ dominada = destilaria_dominadas_md.get(bebida_selecionada, False)
+    $ liberada = destilaria_bebida_liberada_md(bebida_selecionada)
+    $ dominada = liberada and destilaria_dominadas_md.get(bebida_selecionada, False)
     $ meta = destilaria_metas_md.get(bebida_selecionada, 0)
     $ possiveis = destilaria_possiveis_md(bebida_selecionada)
     $ capacidade = destilaria_limite_metas_md()
-    $ total_metas = sum(destilaria_metas_md.values())
+    $ total_metas = sum(qtd for chave, qtd in destilaria_metas_md.items() if destilaria_bebida_liberada_md(chave))
     $ estoque = destilaria_estoque_md.get(bebida_selecionada, 0)
 
     # PAGINACAO DAS BEBIDAS
@@ -1704,7 +1736,8 @@ screen painel_destilaria_md():
             if indice < len(bebidas_visiveis):
 
                 $ bebida_id = bebidas_visiveis[indice]
-                $ aprendida = destilaria_dominadas_md.get(bebida_id, False)
+                $ desbloqueada = destilaria_bebida_liberada_md(bebida_id)
+                $ aprendida = desbloqueada and destilaria_dominadas_md.get(bebida_id, False)
 
                 button:
 
@@ -1764,9 +1797,9 @@ screen painel_destilaria_md():
                         # STATUS DA RECEITA
 
                         text (
-                            __("Receita dominada")
-                            if aprendida
-                            else __("Não dominada")
+                            reputacao_texto_md("Bloqueada", "Locked")
+                            if not desbloqueada
+                            else (__("Receita dominada") if aprendida else __("Não dominada"))
                         ):
 
                             xpos 24
@@ -1783,7 +1816,14 @@ screen painel_destilaria_md():
 
                         # INDICADOR DA BEBIDA SELECIONADA
 
-                        if bebida_selecionada == bebida_id:
+                        if not desbloqueada:
+                            fixed:
+                                xpos 350
+                                ypos 18
+                                xysize (48, 48)
+                                use cadeado_negocio_md(tamanho=48)
+
+                        elif bebida_selecionada == bebida_id:
 
                             text "◆":
 
@@ -2051,7 +2091,7 @@ screen painel_destilaria_md():
             text_xalign 0.5
             text_yalign 0.5
 
-            sensitive possiveis >= lote_manual
+            sensitive liberada and possiveis >= lote_manual
 
             action Function(
 
@@ -2163,6 +2203,15 @@ screen painel_destilaria_md():
                 ypos 790
 
                 size 26
+                color "#E9C477"
+
+        elif not liberada:
+
+            text destilaria_requisito_bebida_md(bebida_selecionada):
+                xpos 510
+                ypos 790
+                xmaximum 680
+                size 23
                 color "#E9C477"
 
         else:
@@ -2483,7 +2532,7 @@ init python:
         if renpy.get_screen("minigame_destilaria_md"):
             return
 
-        if bebida_id not in RECEITAS_DESTILARIA_MD:
+        if bebida_id not in RECEITAS_DESTILARIA_MD or not destilaria_bebida_liberada_md(bebida_id):
             return
 
         if not 1 <= quantidade <= DESTILARIA_LIMITE_MANUAL_MD:
@@ -2833,6 +2882,9 @@ init python:
             # PRODUCAO AUTOMATICA
 
             for bebida_id, receita in RECEITAS_DESTILARIA_MD.items():
+
+                if not destilaria_bebida_liberada_md(bebida_id):
+                    continue
 
                 if not destilaria_dominadas_md.get(
                     bebida_id, False
@@ -3202,6 +3254,10 @@ screen md_mira_loja_comercio_global(modo="comprar"):
             text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 25
                 color "#F1D296"
+            if modo == "comprar":
+                textbutton (reputacao_texto_md("Receita de cerveja | Adquirida", "Beer Recipe | Purchased") if destilaria_receita_cerveja_md else reputacao_texto_md("Receita de cerveja | 1.500 ouro", "Beer Recipe | 1,500 gold")):
+                    sensitive (not destilaria_receita_cerveja_md and ouro >= DESTILARIA_PRECO_RECEITA_CERVEJA_MD and comodo_atual == "loja_mercadorias")
+                    action Function(destilaria_comprar_receita_cerveja_md)
             for item_id in mira_itens_mercado_md():
                 $ dados = ITENS_INVENTARIO[item_id]
                 $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
