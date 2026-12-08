@@ -3148,7 +3148,7 @@ screen md_mira_loja_menu_global():
                     idle md_botao_conversa_arte_md("missao", 240)
                     hover md_botao_conversa_arte_md("missao", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
-                    action Show("md_missoes_npc_md", npc="mira")
+                    action [Function(md_mira_renovar_entrega_md), Show("md_missoes_npc_md", npc="mira")]
                 imagebutton:
                     idle md_botao_conversa_arte_md("loja", 240)
                     hover md_botao_conversa_arte_md("loja", 240, 0.14)

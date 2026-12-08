@@ -460,6 +460,8 @@ screen md_coliseu_atendente_missoes_md():
                     color "#FFFFFF"
                     xmaximum 960
 
+                use md_loja_missao_npc_md("valeria")
+
                 for missao_id in ("sasha_coliseu", "thokash_coliseu"):
                     $ estado = md_missoes_estado_md(missao_id)
                     $ nome = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["nome"]

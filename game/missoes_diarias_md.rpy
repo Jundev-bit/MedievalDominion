@@ -153,10 +153,12 @@ init 1 python:
         return reputacao_texto_md(pt, en)
 
     def md_missoes_virada_dia_md():
-        """Preserva contratos pendentes e expira somente resgates da igreja."""
+        """Preserva contratos pendentes e renova as missões com prazo diário."""
         s = renpy.store
         # Called on calendar changes and after loading old saves.
         md_org_expirar_resgate_md()
+        if "mira" in s.md_lojas_missoes_md:
+            md_mira_renovar_entrega_md()
         if s.md_missoes_ultimo_dia_md == s.dia_atual:
             return
         renpy.retain_after_load()
@@ -341,10 +343,11 @@ screen md_missoes_npc_md(npc):
                     size 36
                     color "#E9C477"
 
-                text (reputacao_texto_md("Resgates expiram à meia-noite.", "Rescues expire at midnight.") if npc == "sword_maiden" else reputacao_texto_md("Missões aceitas permanecem após dormir.", "Accepted quests remain after sleeping.")):
-                    xalign 0.5
-                    size 23
-                    color "#F1E8D8"
+                if npc != "mira" and not md_mira_destino_ativo_md(npc):
+                    text (reputacao_texto_md("Resgates expiram à meia-noite.", "Rescues expire at midnight.") if npc == "sword_maiden" else reputacao_texto_md("Missões aceitas permanecem após dormir.", "Accepted quests remain after sleeping.")):
+                        xalign 0.5
+                        size 23
+                        color "#F1E8D8"
 
                 text reputacao_texto_md("Missões ativas: {}/{}", "Active quests: {}/{}").format(
                     quest_total_ativas_mc(), LIMITE_QUESTS_MC
@@ -370,6 +373,7 @@ screen md_missoes_npc_md(npc):
                     vbox:
                         spacing 18
 
+                        use md_loja_missao_npc_md(npc)
                         use md_reputacao_contratos_npc_md(npc)
 
                         for missao_id in MD_MISSOES_POR_NPC_MD.get(npc, ()):
@@ -501,7 +505,7 @@ screen md_missoes_npc_md(npc):
                                                     size 22
                                                     color "#E9C477"
 
-                        if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in MD_ORGANIZACAO_NPCS_MD and npc != "silas":
+                        if not MD_MISSOES_POR_NPC_MD.get(npc, ()) and npc not in MD_HIGHBRIDGE_MISSOES and npc not in MD_ORGANIZACAO_NPCS_MD and npc not in MD_LOJAS_MISSOES_MD and not md_mira_destino_ativo_md(npc):
                             text __("Nenhuma missao disponivel para este personagem no momento."):
                                 size 24
                                 color "#E9C477"

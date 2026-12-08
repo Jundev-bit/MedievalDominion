@@ -14,6 +14,8 @@ init 7 python:
 
     md_quest_registrar_externa_md("org_guilda", "org", "Caçada da Scarlett", "Scarlett's Hunt", 3, 350, org="guilda", xp=60)
     md_quest_registrar_externa_md("org_igreja", "org", "Resgate da Igreja", "Church Rescue", 1, 250, org="igreja", xp=60)
+    for npc, (ident, nome, nome_en, quantidade) in MD_LOJAS_MISSOES_MD.items():
+        md_quest_registrar_externa_md(ident, "loja", nome, nome_en, quantidade, 0, npc=npc)
     for npc, missoes in MD_HIGHBRIDGE_MISSOES.items():
         for missao in missoes:
             ident = "highbridge_" + npc + "_" + missao["id"]
@@ -32,6 +34,8 @@ init 7 python:
         s = renpy.store
         dados = CATALOGO_QUESTS_MC[ident]
         tipo = dados["externa_md"]
+        if tipo == "loja":
+            return md_loja_missao_progresso_md(dados["npc"])
         if tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
@@ -46,6 +50,8 @@ init 7 python:
         s = renpy.store
         dados = CATALOGO_QUESTS_MC[ident]
         tipo = dados["externa_md"]
+        if tipo == "loja":
+            return md_loja_missao_estado_md(dados["npc"])
         if tipo == "org":
             return {"ativa": "em_andamento", "pronta": "pronta_entrega", "concluida": "concluida"}.get(md_org_missao_atual_md(dados["org"]).get("estado"), "nao_iniciada")
         if s.md_quest_entregas_ativas_md.get(ident):
@@ -82,7 +88,11 @@ init 7 python:
             return dados
         dados["nome"] = reputacao_texto_md(dados["nome"], dados["nome_en"])
         dados["categoria"] = reputacao_texto_md("Organização", "Organization")
-        if tipo == "org":
+        dados["descricao"] = reputacao_texto_md("Prazo: mesmo dia.", "Deadline: same day.") if ident == "org_igreja" else reputacao_texto_md("Sem prazo diário.", "No daily deadline.")
+        if tipo == "loja":
+            dados["categoria"] = reputacao_texto_md("Comércio", "Commerce")
+            dados.update(md_loja_missao_dados_md(dados["npc"]))
+        elif tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
                 dados["quantidade"] = md_org_meta_abates_md(d)
@@ -95,7 +105,6 @@ init 7 python:
             dados["objetivo"] = reputacao_texto_md("Colete {} no penúltimo mapa da mina e entregue a Rona.", "Collect {} on the penultimate mine map and deliver to Rona.").format(md_organizacao_minerio_nome_md(dados["item"]))
         else:
             dados["objetivo"] = reputacao_texto_md("Entregue {} bebidas do tipo {} a Rona usando o estoque comercial.", "Deliver {} drinks of type {} to Rona from commercial stock.").format(dados["quantidade"], __(RECEITAS_DESTILARIA_MD[dados["item"]]["nome"]))
-        dados["descricao"] = reputacao_texto_md("Prazo: mesmo dia.", "Deadline: same day.") if ident == "org_igreja" else reputacao_texto_md("Sem prazo diário.", "No daily deadline.")
         dados["recompensa_texto_md"] = reputacao_texto_md("Recompensa: {} ouro", "Reward: {} gold").format(formatar_ouro(dados["recompensa_ouro"]))
         if dados.get("xp"):
             dados["recompensa_texto_md"] += reputacao_texto_md(" +{} XP de reputação", " +{} Reputation XP").format(dados["xp"])
