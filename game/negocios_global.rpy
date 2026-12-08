@@ -3301,7 +3301,8 @@ init python:
             },
             "venda": {
                 "espada_cobre": 850,
-                # Projetos de ferro sao liberados com receitas de Freya.
+                "espada_ferro": 1400,
+                # Receitas de ferro sao adquiridas separadamente para a forja.
                 # Aco/obsidiana ficam reservados para versoes futuras.
             },
         },
