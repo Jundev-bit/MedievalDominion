@@ -69,20 +69,16 @@ init python:
             "manha": "loja_pocoes_manha_1920x1080_resultado.webp",
             "tarde": "loja_pocoes_tarde_1920x1080_resultado.webp",
             "evening": "loja_pocoes_evening_1920x1080_resultado.webp",
-            "noite": "loja_pocoes_noite_1920x1080_resultado.webp",
         },
         "ferreiro_cidade": {
             "manha": "ferreiro_manha_resultado.webp",
             "tarde": "ferreiro_tarde_resultado.webp",
             "evening": "ferreiro_evening_resultado.webp",
-            # Ainda nao existe ferreiro_noite.webp no repositorio.
-            "noite": "ferreiro_evening_resultado.webp",
         },
         "loja_mercadorias": {
             "manha": "loja_mercadorias_gerais_manha_1920x1080_resultado.webp",
             "tarde": "loja_mercadorias_gerais_tarde_1920x1080_resultado.webp",
             "evening": "loja_mercadorias_gerais_evening_1920x1080_resultado.webp",
-            "noite": "loja_mercadorias_gerais_noite_1920x1080_resultado.webp",
         },
         # Novos cenarios do push "mais cenas" (22/11/2026).
         "coliseu": {
