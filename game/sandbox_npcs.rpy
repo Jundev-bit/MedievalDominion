@@ -232,6 +232,9 @@ screen exploracao_salao():
         if comodo_atual in ("floresta_fundo_abyss", "mina_abyss_4"):
             use md_organizacao_resgate_mapa_md(comodo_atual)
 
+        if comodo_atual == MD_ORG_LOCAL_CHEFE_MD:
+            use md_organizacao_chefe_mapa_md
+
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
         # Avancar pode gerar encontros; voltar continua livre de ataques.
         if comodo_atual in (

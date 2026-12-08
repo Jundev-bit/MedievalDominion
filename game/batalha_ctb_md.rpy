@@ -38,6 +38,8 @@ init 2 python:
             candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
             if renpy.loadable(candidato):
                 return candidato
+        if missao_id == MD_ORG_CHEFE_MD:
+            return imagem_cenario_mansao(MD_ORG_LOCAL_CHEFE_MD)
         if missao_id in MD_ENCONTROS_INIMIGOS_MD:
             pendente = renpy.store.md_encontro_pendente_md or {}
             return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
@@ -246,16 +248,20 @@ init 2 python:
             md_organizacao_vitoria_resgate_md(c)
             return
 
-        if c.get("tipo") == "encontro":
+        if c.get("tipo") in ("encontro", "chefe_guilda"):
             md_organizacao_registrar_abate_md(missao_id)
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
-            md_monstra_registrar_vitoria_md(c)
+            if c["tipo"] == "encontro":
+                md_monstra_registrar_vitoria_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
-            c["mensagem"] = (
-                "Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
-                + " Return to exploration to complete your interrupted action."
-            )
+            if c["tipo"] == "chefe_guilda":
+                c["mensagem"] = reputacao_texto_md("Chefe derrotado! Volte à Scarlett. {}", "Boss defeated! Return to Scarlett. {}").format(md_xp_mensagem_vitoria_md(ganho, niveis))
+            else:
+                c["mensagem"] = (
+                    "Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
+                    + " Return to exploration to complete your interrupted action."
+                )
             return
 
         if c.get("tipo") == "rank" or missao_id in MD_COLISEU_CATALOGOS_MD:
@@ -727,7 +733,7 @@ screen md_ctb_combate_md():
         $ feedback_dano = c.get("feedback_dano_md")
         $ missao_id = c["missao"]
         $ arte_inimigo = md_ctb_sprite_md(missao_id)
-        $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ENCONTROS_INIMIGOS_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
+        $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ORG_INIMIGOS_NOMES_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
         $ grupo_ui = c.get("oponentes_md", [])
 
         # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.

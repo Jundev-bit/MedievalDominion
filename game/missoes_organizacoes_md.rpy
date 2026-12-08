@@ -5,6 +5,14 @@ default md_org_minerios_vendidos_md = {}
 
 init 6 python:
     MD_ORGANIZACAO_NPCS_MD = ("nocturna", "scarlett", "sword_maiden", "rona")
+    MD_ORG_RESPONSAVEIS_MD = {
+        "guilda": ("scarlett", "guilda_assassinos"),
+        "igreja": ("sword_maiden", "igreja"),
+    }
+    MD_ORG_CHEFE_MD = "chefe_abissal"
+    MD_ORG_LOCAL_CHEFE_MD = "mina_abyss_4"
+    MD_COMBATES_INIMIGOS_MD[MD_ORG_CHEFE_MD] = (175, 16, 28, "Chefe Abissal")
+    MD_CTB_SPRITES_MD[MD_ORG_CHEFE_MD] = "images/battle/boss_abissal.png"
     MD_ORG_INIMIGOS_NOMES_MD = {
         "encontro_orc_m": ("Orc masculino", "Male Orc"),
         "encontro_orc_f": ("Orc feminina", "Female Orc"),
@@ -14,6 +22,7 @@ init 6 python:
         "encontro_zumbi_f": ("Zumbi feminina", "Female Zombie"),
         "encontro_fantasma_m": ("Fantasma masculino", "Male Ghost"),
         "encontro_fantasma_f": ("Fantasma feminina", "Female Ghost"),
+        MD_ORG_CHEFE_MD: ("Chefe Abissal", "Abyssal Boss"),
     }
     # Percentage per successful sparkle: 12% ruby, 8% emerald, 5% gold.
     # Remaining 75% gives the original resource.
@@ -80,19 +89,29 @@ init 6 python:
         if dado.get("estado") in ("ativa", "pronta"):
             renpy.notify(reputacao_texto_md("A missão de resgate da igreja expirou.", "The church rescue mission has expired."))
 
-    def md_org_aceitar_md(tipo):
+    def md_org_no_responsavel_md(tipo):
+        npc, local = MD_ORG_RESPONSAVEIS_MD[tipo]
+        tela = "md_missoes_npc_md"
+        return (renpy.store.comodo_atual == local and renpy.get_screen(tela)
+                and renpy.get_screen_variable("npc", screen=tela) == npc)
+
+    def md_org_meta_abates_md(dado):
+        return 1 if dado.get("alvo") == MD_ORG_CHEFE_MD else 3
+
+    def md_org_objetivo_caca_md(dado):
+        if dado.get("alvo") == MD_ORG_CHEFE_MD:
+            return reputacao_texto_md("Derrote o Chefe Abissal no último mapa da mina e volte à Scarlett.", "Defeat the Abyssal Boss on the final mine map and return to Scarlett.")
+        alvo = md_organizacao_inimigo_nome_md(dado.get("alvo", ""))
+        return reputacao_texto_md("Derrote 3 monstros da variante indicada ({}). Depois, volte à Scarlett.", "Defeat 3 monsters of the specified variant ({}). Then return to Scarlett.").format(alvo)
+
+    def md_org_aceitar_md(tipo, chefe=False):
         s = renpy.store
-        if md_org_missao_atual_md(tipo):
-            return
-        if not md_quest_tem_vaga_md():
-            return
-        local = "guilda_assassinos" if tipo == "guilda" else "igreja"
-        if s.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
+        if not md_org_no_responsavel_md(tipo) or md_org_missao_atual_md(tipo) or not md_quest_tem_vaga_md():
             return
         renpy.retain_after_load()
         dado = {"estado": "ativa", "semana": reputacao_semana_md(), "dia": s.dia_atual, "progresso": 0}
         if tipo == "guilda":
-            dado["alvo"] = renpy.random.choice(tuple(MD_ORG_INIMIGOS_NOMES_MD))
+            dado["alvo"] = MD_ORG_CHEFE_MD if chefe else renpy.random.choice(tuple(MD_ENCONTROS_INIMIGOS_MD))
         else:
             dado["local"] = renpy.random.choice(("floresta_fundo_abyss", "mina_abyss_4"))
         s.md_org_missoes_md[tipo] = dado
@@ -104,15 +123,15 @@ init 6 python:
         if dado.get("estado") != "ativa" or dado.get("alvo") != ident:
             return
         renpy.retain_after_load()
-        dado["progresso"] = min(3, dado["progresso"] + 1)
-        if dado["progresso"] >= 3:
+        meta = md_org_meta_abates_md(dado)
+        dado["progresso"] = min(meta, dado["progresso"] + 1)
+        if dado["progresso"] >= meta:
             dado["estado"] = "pronta"
-        renpy.notify(reputacao_texto_md("Contrato da guilda: {}/3", "Guild contract: {}/3").format(dado["progresso"]))
+        renpy.notify(reputacao_texto_md("Caça da Scarlett: {}/{}", "Scarlett's hunt: {}/{}").format(dado["progresso"], meta))
 
     def md_org_entregar_md(tipo):
         dado = md_org_missao_atual_md(tipo)
-        local = "guilda_assassinos" if tipo == "guilda" else "igreja"
-        if dado.get("estado") != "pronta" or renpy.store.comodo_atual != local or not renpy.get_screen("md_missoes_npc_md"):
+        if dado.get("estado") != "pronta" or not md_org_no_responsavel_md(tipo):
             return
         renpy.retain_after_load()
         dado["estado"] = "concluida"
@@ -139,6 +158,20 @@ init 6 python:
 
     def md_org_local_nome_md(local):
         return reputacao_texto_md("Último mapa da floresta", "Final forest map") if local == "floresta_fundo_abyss" else reputacao_texto_md("Último mapa da mina", "Final mine map")
+
+    def md_org_chefe_disponivel_md():
+        dado = md_org_missao_atual_md("guilda")
+        return dado.get("estado") == "ativa" and dado.get("alvo") == MD_ORG_CHEFE_MD
+
+    def md_org_iniciar_chefe_md():
+        s = renpy.store
+        if s.comodo_atual != MD_ORG_LOCAL_CHEFE_MD or not md_org_chefe_disponivel_md() or s.vida_alaric <= 0:
+            return
+        if s.md_combate_diario_md or s.md_encontro_pendente_md is not None:
+            return
+        renpy.retain_after_load()
+        mensagem = reputacao_texto_md("O Chefe Abissal apareceu!", "The Abyssal Boss appeared!")
+        md_encontro_iniciar_combate_md(MD_ORG_CHEFE_MD, 0, "chefe_guilda", mensagem)
 
     def md_org_resgate_disponivel_md(local):
         dado = md_org_missao_atual_md("igreja")
@@ -218,8 +251,31 @@ screen md_organizacao_resgate_mapa_md(local):
             action Function(md_org_iniciar_resgate_md, local)
 
 
+screen md_organizacao_chefe_mapa_md():
+    if md_org_chefe_disponivel_md():
+        textbutton reputacao_texto_md("Enfrentar o Chefe Abissal", "Fight the Abyssal Boss"):
+            xpos 720
+            ypos 760
+            xsize 480
+            text_size 28
+            text_xalign 0.5
+            background Solid("#391C26")
+            hover_background Solid("#624337")
+            padding (15, 12)
+            action Function(md_org_iniciar_chefe_md)
+
+
 screen md_missoes_organizacoes_npc_md(npc):
-    if npc in ("nocturna", "scarlett", "sword_maiden"):
+    if npc == "nocturna":
+        frame:
+            xsize 930
+            padding (20, 16)
+            background Solid("#3B2933")
+            text reputacao_texto_md("Contratos contra inimigos humanos estarão disponíveis em uma versão futura.", "Contracts against human enemies will be available in a future version."):
+                size 23
+                xmaximum 880
+
+    elif npc in ("scarlett", "sword_maiden"):
         $ tipo = "igreja" if npc == "sword_maiden" else "guilda"
         $ dado = md_org_missao_atual_md(tipo)
         frame:
@@ -228,23 +284,31 @@ screen md_missoes_organizacoes_npc_md(npc):
             background Solid("#3B2933")
             vbox:
                 spacing 10
-                text (reputacao_texto_md("RESGATE DA IGREJA", "CHURCH RESCUE") if tipo == "igreja" else reputacao_texto_md("CONTRATO DA GUILDA", "GUILD CONTRACT")):
+                text (reputacao_texto_md("RESGATE DA IGREJA", "CHURCH RESCUE") if tipo == "igreja" else reputacao_texto_md("CAÇADAS DA SCARLETT", "SCARLETT'S HUNTS")):
                     size 27
                     bold True
                     color "#E9C477"
-                text "+60 XP | {} gold".format(250 if tipo == "igreja" else 350):
+                text reputacao_texto_md("+60 XP | {} ouro", "+60 XP | {} gold").format(250 if tipo == "igreja" else 350):
                     size 23
                 if not dado:
-                    textbutton reputacao_texto_md("Aceitar missão", "Accept mission"):
-                        action Function(md_org_aceitar_md, tipo)
+                    if tipo == "guilda":
+                        text reputacao_texto_md("Escolha uma caçada por semana.", "Choose one hunt per week."):
+                            size 22
+                        textbutton reputacao_texto_md("Caçar monstros comuns", "Hunt common monsters"):
+                            action Function(md_org_aceitar_md, tipo)
+                        textbutton reputacao_texto_md("Caçar o Chefe Abissal", "Hunt the Abyssal Boss"):
+                            action Function(md_org_aceitar_md, tipo, chefe=True)
+                    else:
+                        textbutton reputacao_texto_md("Aceitar missão", "Accept mission"):
+                            action Function(md_org_aceitar_md, tipo)
                 elif dado.get("estado") == "concluida":
                     text (reputacao_texto_md("Concluída hoje.", "Completed today.") if tipo == "igreja" else reputacao_texto_md("Concluída nesta semana.", "Completed this week.")):
                         size 23
                 else:
                     if tipo == "guilda":
-                        text "{}: {}/3".format(md_organizacao_inimigo_nome_md(dado["alvo"]), dado["progresso"]):
+                        text "{}: {}/{}".format(md_organizacao_inimigo_nome_md(dado["alvo"]), dado["progresso"], md_org_meta_abates_md(dado)):
                             size 25
-                        text reputacao_texto_md("Derrote três inimigos da variante indicada em encontros de exploração.", "Defeat three enemies of the specified variant in exploration encounters."):
+                        text md_org_objetivo_caca_md(dado):
                             size 22
                             xmaximum 880
                     else:

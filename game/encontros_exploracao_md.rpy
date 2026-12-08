@@ -135,9 +135,7 @@ init 3 python:
             return True
 
         inimigo_id = renpy.random.choice(md_encontro_pool_md(local))
-        base = MD_ENCONTROS_INIMIGOS_MD[inimigo_id]
         profundidade = MD_PROFUNDIDADE_ENCONTRO_MD.get(local, 0)
-        vida_inimigo = base[0] + profundidade * 12
         renpy.retain_after_load()
         s.md_encontro_pendente_md = {
             "tipo": tipo,
@@ -145,9 +143,15 @@ init 3 python:
             "origem": s.comodo_atual,
             "destino": local if tipo == "avancar" else None,
         }
+        md_encontro_iniciar_combate_md(inimigo_id, profundidade, "encontro", "An enemy appeared! Defeat it to continue.")
+        return True
+
+    def md_encontro_iniciar_combate_md(inimigo_id, profundidade, tipo, mensagem):
+        s = renpy.store
+        vida_inimigo = MD_COMBATES_INIMIGOS_MD[inimigo_id][0] + profundidade * 12
         s.md_combate_diario_md = {
             "missao": inimigo_id,
-            "tipo": "encontro",
+            "tipo": tipo,
             "jogador": max(1, min(int(s.vida_alaric), md_sobrevivencia_max_hp_md())),
             "jogador_max": md_sobrevivencia_max_hp_md(),
             "mana": max(0, min(int(s.mana_alaric), md_sobrevivencia_max_mana_md())),
@@ -161,10 +165,9 @@ init 3 python:
             "defendendo": False,
             "submenu": "",
             "resultado": "lutando",
-            "mensagem": "An enemy appeared! Defeat it to continue.",
+            "mensagem": mensagem,
         }
         md_ctb_abrir_tela_md()
-        return True
 
     def md_encontro_acao_erva_md(chave):
         md_atualizar_respawn_ervas()

@@ -12,7 +12,7 @@ init 7 python:
     def md_quest_registrar_externa_md(ident, tipo, nome, nome_en, quantidade, ouro, **dados):
         CATALOGO_QUESTS_MC[ident] = dict(dados, externa_md=tipo, nome=nome, nome_en=nome_en, categoria="Organização", quantidade=quantidade, recompensa_ouro=ouro, descricao="", objetivo="", teste=False)
 
-    md_quest_registrar_externa_md("org_guilda", "org", "Contrato da Guilda", "Guild Contract", 3, 350, org="guilda", xp=60)
+    md_quest_registrar_externa_md("org_guilda", "org", "Caçada da Scarlett", "Scarlett's Hunt", 3, 350, org="guilda", xp=60)
     md_quest_registrar_externa_md("org_igreja", "org", "Resgate da Igreja", "Church Rescue", 1, 250, org="igreja", xp=60)
     for npc, missoes in MD_HIGHBRIDGE_MISSOES.items():
         for missao in missoes:
@@ -35,7 +35,7 @@ init 7 python:
         if tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
-                return min(3, int(d.get("progresso", 0)))
+                return min(md_org_meta_abates_md(d), int(d.get("progresso", 0)))
             return int(d.get("estado") in ("pronta", "concluida"))
         if not s.md_quest_entregas_ativas_md.get(ident):
             return 0
@@ -85,8 +85,8 @@ init 7 python:
         if tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
-                alvo = md_organizacao_inimigo_nome_md(d.get("alvo", ""))
-                dados["objetivo"] = reputacao_texto_md("Derrote 3 inimigos: {}. Volte à Guilda.", "Defeat 3 enemies: {}. Return to the Guild.").format(alvo)
+                dados["quantidade"] = md_org_meta_abates_md(d)
+                dados["objetivo"] = md_org_objetivo_caca_md(d)
             else:
                 dados["objetivo"] = reputacao_texto_md("Resgate o NPC em {}. Leve uma poção de vida e vença as 3 ondas. Entregue antes da meia-noite.", "Rescue the NPC at {}. Bring a health potion and win all 3 waves. Turn in before midnight.").format(md_org_local_nome_md(d.get("local")))
         elif tipo == "material":

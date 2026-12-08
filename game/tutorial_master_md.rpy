@@ -507,8 +507,8 @@ init python:
                 "Earn reputation XP separately from combat XP. Level 2 requires 300 cumulative XP and level 3 requires 500 cumulative XP."
             ],
             [
-                "Contratos da guilda (3 inimigos da variante indicada) e resgates da igreja (3 ondas e 1 poção de vida) dão 60 XP. Vitórias no Coliseu dão 10 XP; lotes de bebidas e minérios preciosos para Rona dão 15 XP.",
-                "Guild contracts (3 specified enemies) and church rescues (3 waves and 1 health potion) grant 60 XP. Coliseum victories grant 10 XP; drink lots and precious minerals for Rona grant 15 XP."
+                "Caçadas da Scarlett (3 monstros comuns da variante indicada ou 1 chefe) e resgates da igreja (3 ondas e 1 poção de vida) dão 60 XP. Vitórias no Coliseu dão 10 XP; lotes de bebidas e minérios preciosos para Rona dão 15 XP.",
+                "Scarlett's hunts (3 common monsters of the specified variant or 1 boss) and church rescues (3 waves and 1 health potion) grant 60 XP. Coliseum victories grant 10 XP; drink lots and precious minerals for Rona grant 15 XP."
             ],
             [
                 "A reputação libera níveis de reforma e não é consumida. Consulte o histórico no escritório. A integração de revendas está reservada para um sistema futuro.",
