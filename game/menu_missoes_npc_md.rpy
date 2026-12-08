@@ -29,7 +29,7 @@ init 8 python:
         linhas = []
         if md_mira_destino_ativo_md(npc):
             linhas.append((reputacao_texto_md("Encomenda da Mira", "Package from Mira"), "",
-                reputacao_texto_md("Entregar pacote", "Deliver package"), Function(md_loja_entregar_missao_md, "mira")))
+                reputacao_texto_md("Entregar pacote", "Deliver package"), Function(md_loja_entregar_missao_md, "mira_entrega")))
 
         if npc == "valeria":
             for ident in ("sasha_coliseu", "thokash_coliseu"):
@@ -45,10 +45,9 @@ init 8 python:
                 linhas.append((titulo, resumo, reputacao_texto_md("Iniciar combate", "Start fight") if acao else "", acao))
             return linhas
 
-        if npc in MD_LOJAS_MISSOES_MD:
-            ident = MD_LOJAS_MISSOES_MD[npc][0]
-            linhas.append(md_missao_npc_linha_md(ident, Function(md_loja_aceitar_missao_md, npc),
-                Function(md_loja_entregar_missao_md, npc), reputacao_texto_md("Vender lote", "Sell batch")))
+        for ident in md_loja_missoes_do_npc_md(npc):
+            linhas.append(md_missao_npc_linha_md(ident, Function(md_loja_aceitar_missao_md, ident),
+                Function(md_loja_entregar_missao_md, ident), reputacao_texto_md("Vender lote", "Sell batch")))
 
         if npc == "nocturna":
             linhas.append((reputacao_texto_md("Contratos contra humanos", "Contracts against humans"),

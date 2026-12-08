@@ -246,7 +246,7 @@ init python:
         "floresta_fundo_abyss": ((290, 575), (895, 435), (1505, 530)),
         "mina_deeper_2": ((320, 500), (900, 400), (1480, 580)),
         "mina_more_deeper_3": ((360, 570), (975, 400), (1500, 520)),
-        "mina_abyss_4": ((325, 520), (890, 370), (1475, 585)),
+        "mina_abyss_4": ((325, 520), (890, 370), (1475, 585), (1185, 505)),
     }
     # Compatibilidade com saves que ainda usam o nome anterior.
     MD_POSICOES_COLETA_PROFUNDA["mina_fundo"] = MD_POSICOES_COLETA_PROFUNDA["mina_deeper_2"]
@@ -259,7 +259,6 @@ init python:
 screen md_pontos_coleta_profundidade_md(local):
     zorder 25
 
-    # Os tres brilhos de cada nivel profundo agora entregam recursos reais.
     # Cada ponto reaparece apos 120 minutos do tempo do jogo.
     for indice, posicao in enumerate(MD_POSICOES_COLETA_PROFUNDA.get(local, ())):
         if md_ponto_profundo_ativo_md(local, indice):

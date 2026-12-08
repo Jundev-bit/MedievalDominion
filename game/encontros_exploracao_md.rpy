@@ -93,6 +93,7 @@ init 3 python:
             ("bronze", "Bronze"),
             ("ferro", "Iron"),
             ("cobre", "Copper"),
+            ("aco", "Aço"),
         ),
     }
 
@@ -210,7 +211,7 @@ init 3 python:
             md_tempo_total_minutos() + 120
         )
         avancar_tempo(10)
-        renpy.notify(reputacao_texto_md("Coletou 1 {}.", "Collected 1 {}.").format(nome))
+        renpy.notify(reputacao_texto_md("Coletou 1 {}.", "Collected 1 {}.").format(__(nome)))
         renpy.restart_interaction()
         return True
 

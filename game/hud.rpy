@@ -250,7 +250,7 @@ screen inventario_hud():
 
             $ item = ITENS_INVENTARIO[item_selecionado]
 
-            text item["descricao"]:
+            text __(item["descricao"]):
                 xpos 130
                 ypos 635
                 xsize 475
@@ -261,7 +261,7 @@ screen inventario_hud():
             # INFERIOR - UTILIDADE DO ITEM
             # =================================
 
-            text item["utilidade"]:
+            text __(item["utilidade"]):
                 xpos 130
                 ypos 770
                 xsize 475

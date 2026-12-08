@@ -14,8 +14,9 @@ init 7 python:
 
     md_quest_registrar_externa_md("org_guilda", "org", "Caçada da Scarlett", "Scarlett's Hunt", 3, 350, org="guilda", xp=60)
     md_quest_registrar_externa_md("org_igreja", "org", "Resgate da Igreja", "Church Rescue", 1, 250, org="igreja", xp=60)
-    for npc, (ident, nome, nome_en, quantidade) in MD_LOJAS_MISSOES_MD.items():
-        md_quest_registrar_externa_md(ident, "loja", nome, nome_en, quantidade, 0, npc=npc)
+    for ident, (npc, item, quantidade) in MD_LOJAS_MISSOES_MD.items():
+        nome = "Venda de " + ITENS_INVENTARIO[item]["nome"] if item else "Entrega diária da Mira"
+        md_quest_registrar_externa_md(ident, "loja", nome, nome, quantidade, 0, npc=npc)
     for npc, missoes in MD_HIGHBRIDGE_MISSOES.items():
         for missao in missoes:
             ident = "highbridge_" + npc + "_" + missao["id"]
@@ -35,7 +36,7 @@ init 7 python:
         dados = CATALOGO_QUESTS_MC[ident]
         tipo = dados["externa_md"]
         if tipo == "loja":
-            return md_loja_missao_progresso_md(dados["npc"])
+            return md_loja_missao_progresso_md(ident)
         if tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
@@ -51,7 +52,7 @@ init 7 python:
         dados = CATALOGO_QUESTS_MC[ident]
         tipo = dados["externa_md"]
         if tipo == "loja":
-            return md_loja_missao_estado_md(dados["npc"])
+            return md_loja_missao_estado_md(ident)
         if tipo == "org":
             return {"ativa": "em_andamento", "pronta": "pronta_entrega", "concluida": "concluida"}.get(md_org_missao_atual_md(dados["org"]).get("estado"), "nao_iniciada")
         if s.md_quest_entregas_ativas_md.get(ident):
@@ -93,7 +94,7 @@ init 7 python:
         dados["descricao"] = reputacao_texto_md("Prazo: mesmo dia.", "Deadline: same day.") if ident == "org_igreja" else reputacao_texto_md("Sem prazo diário.", "No daily deadline.")
         if tipo == "loja":
             dados["categoria"] = reputacao_texto_md("Comércio", "Commerce")
-            dados.update(md_loja_missao_dados_md(dados["npc"]))
+            dados.update(md_loja_missao_dados_md(ident))
         elif tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":

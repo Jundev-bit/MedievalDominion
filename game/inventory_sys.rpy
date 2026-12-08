@@ -53,6 +53,14 @@ init python:
             "categoria": "Material"
         },
 
+        "aco": {
+            "nome": "Aço",
+            "curto": "Aço",
+            "descricao": "Barras de aço recolhidas no último mapa da mina.",
+            "utilidade": "Entregue o aço a Freya na missão de venda.",
+            "categoria": "Material"
+        },
+
         "rosa": {
             "nome": "Rosa",
             "curto": "Rosa",
@@ -87,6 +95,7 @@ init python:
         "ferro": "images/items/materials/ferro.png",
         "cobre": "images/items/materials/cobre.png",
         "bronze": "images/items/materials/bronze.png",
+        "aco": "images/items/materials/Aco.png",
 
         "rosa": "images/items/materials/rosa.png",
         "chocolate": "images/items/materials/choco.png",

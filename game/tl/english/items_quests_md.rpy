@@ -136,6 +136,15 @@ translate english strings:
     old "Permite fabricar armas, armaduras e componentes."
     new "Used to craft weapons, armor, and components."
 
+    old "Aço"
+    new "Steel"
+
+    old "Barras de aço recolhidas no último mapa da mina."
+    new "Steel bars recovered on the final mine map."
+
+    old "Entregue o aço a Freya na missão de venda."
+    new "Turn in the steel to Freya to complete the sale quest."
+
     old "Rosa"
     new "Rose"
 
