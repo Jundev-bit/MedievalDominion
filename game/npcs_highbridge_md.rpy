@@ -437,9 +437,9 @@ screen md_coliseu_atendente_missoes_md():
     frame:
         xalign 0.5
         yalign 0.5
-        xysize (1120, 880)
+        xysize MD_MISSOES_NPC_TAMANHO_MD
         padding (44, 94, 44, 27)
-        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=(1120, 880))
+        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=MD_MISSOES_NPC_TAMANHO_MD)
 
         frame:
             xfill True
@@ -499,13 +499,5 @@ screen md_coliseu_atendente_missoes_md():
                                     size 22
                                     color "#FFFFFF"
 
-        button:
-            xalign 0.5
-            yalign 1.0
-            xysize (264, 46)
-            background None
-            hover_background Solid("#FFDD772A")
-            tooltip reputacao_texto_md("Voltar", "Back")
-            action Hide("md_coliseu_atendente_missoes_md")
-
+    use md_missoes_npc_voltar_md("md_coliseu_atendente_missoes_md")
     key "K_ESCAPE" action Hide("md_coliseu_atendente_missoes_md")

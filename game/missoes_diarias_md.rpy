@@ -8,6 +8,7 @@
 default md_missoes_diarias_md = {}
 default md_missoes_ultimo_dia_md = 1
 default md_combate_diario_md = None
+define MD_MISSOES_NPC_TAMANHO_MD = (1120, 880)
 
 init 1 python:
 
@@ -316,6 +317,22 @@ init 1 python:
         return True
 
 
+screen md_missoes_npc_voltar_md(tela):
+    # Align the hitbox to the artwork, independently of the content padding.
+    fixed:
+        align (0.5, 0.5)
+        xysize MD_MISSOES_NPC_TAMANHO_MD
+
+        button:
+            xalign 0.5
+            ypos 781
+            xysize (272, 60)
+            background None
+            hover_background Solid("#FFDD772A")
+            tooltip reputacao_texto_md("Voltar", "Back")
+            action Hide(tela)
+
+
 screen md_missoes_npc_md(npc):
     modal True
     zorder 250
@@ -325,9 +342,9 @@ screen md_missoes_npc_md(npc):
     frame:
         xalign 0.5
         yalign 0.5
-        xysize (1120, 880)
+        xysize MD_MISSOES_NPC_TAMANHO_MD
         padding (40, 94, 40, 27)
-        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=(1120, 880))
+        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=MD_MISSOES_NPC_TAMANHO_MD)
 
         frame:
             xfill True
@@ -510,15 +527,7 @@ screen md_missoes_npc_md(npc):
                                 size 24
                                 color "#E9C477"
 
-        button:
-            xalign 0.5
-            yalign 1.0
-            xysize (264, 46)
-            background None
-            hover_background Solid("#FFDD772A")
-            tooltip reputacao_texto_md("Voltar", "Back")
-            action Hide("md_missoes_npc_md")
-
+    use md_missoes_npc_voltar_md("md_missoes_npc_md")
     key "K_ESCAPE" action Hide("md_missoes_npc_md")
 
 
