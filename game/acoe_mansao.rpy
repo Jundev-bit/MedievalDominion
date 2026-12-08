@@ -11,7 +11,8 @@ init python:
         return comodo in MD_LOJAS_COM_HORARIO_MD and periodo_noturno_md()
 
     def md_aviso_loja_fechada_md():
-        renpy.notify(reputacao_texto_md("Fechado. Volte amanhã.", "Closed. Come back tomorrow."))
+        renpy.show_screen("md_loja_fechada_aviso_md")
+        renpy.restart_interaction()
 
     def md_atualizar_cenario_comodo_md(comodo):
         if renpy.get_screen("cenario_personagens_h_md", layer="master"):
@@ -115,6 +116,48 @@ init python:
         )
 
         renpy.restart_interaction()
+
+
+screen md_loja_fechada_aviso_md():
+    modal True
+    zorder 420
+
+    $ fechar = Hide("md_loja_fechada_aviso_md")
+
+    add "gui/overlay/confirm.png"
+
+    frame:
+        align (0.5, 0.5)
+        xysize (680, 240)
+        padding (44, 43, 44, 36)
+        background Transform("images/menu_conversa/fundo_menu.png", xysize=(680, 240))
+
+        vbox:
+            align (0.5, 0.5)
+            spacing 23
+
+            text reputacao_texto_md("Fechado. Volte amanhã.", "Closed. Come back tomorrow."):
+                xalign 0.5
+                textalign 0.5
+                size 32
+                color "#FFF0D2"
+
+            frame:
+                xalign 0.5
+                padding (2, 2)
+                background Solid("#B88740")
+
+                textbutton reputacao_texto_md("Fechar", "Close"):
+                    xysize (210, 54)
+                    background Solid("#3F2320")
+                    hover_background Solid("#693E2B")
+                    text_xalign 0.5
+                    text_yalign 0.5
+                    text_size 25
+                    text_color "#FFE6B6"
+                    action fechar
+
+    key "game_menu" action fechar
 
 
 # ==========================================
