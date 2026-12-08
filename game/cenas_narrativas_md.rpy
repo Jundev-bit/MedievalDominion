@@ -106,15 +106,20 @@ init python:
     def md_narrativa_catalogo(ident, fase=None, tipo=None, incluir_cena_zero=False):
         return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo, incluir_cena_zero=incluir_cena_zero)
 
-    def md_narrativa_cena_coracao_md(npc, nivel):
-        # Os pares 0-N pertencem ao evento N e ficam fora do catálogo de Ações.
-        base = "{}{}/cena_0-{}_".format(MD_NARRATIVA_RAIZES["npc"], md_narrativa_ident(npc), nivel)
-        inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES
-                       if renpy.loadable(base + "inicio" + ext)), None)
-        final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES
-                      if renpy.loadable(base + "final" + ext)), None)
-        if inicio and final:
-            return (nivel, inicio, final)
+    def md_narrativa_cena_coracao_md(npc, nivel, parte=None):
+        # Os pares exclusivos ficam fora do catálogo de Ações.
+        pasta = "{}{}/".format(MD_NARRATIVA_RAIZES["npc"], md_narrativa_ident(npc))
+        nomes = ("cena_0-{}_".format(nivel),) if parte is None else (
+            "cena_{}-{}_".format(nivel, parte), "cena_0-{}-{}_".format(nivel, parte),
+        )
+        for nome in nomes:
+            base = pasta + nome
+            inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES
+                           if renpy.loadable(base + "inicio" + ext)), None)
+            final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES
+                          if renpy.loadable(base + "final" + ext)), None)
+            if inicio and final:
+                return (nivel, inicio, final)
         return None
 
     def md_narrativa_contexto(ident, fase, tipo=None):

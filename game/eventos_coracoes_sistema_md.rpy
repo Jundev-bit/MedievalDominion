@@ -140,9 +140,18 @@ screen md_eventos_coracoes_md(npc):
                     color "#F4D9A0"
                 for indice, entrada in enumerate(roteiros):
                     $ nivel = indice + 1
-                    $ liberado = md_eventos_disponivel_md(npc, nivel)
-                    $ concluido = md_eventos_feito_md(npc, nivel)
-                    $ rever = concluido and not md_narrativa_cena_coracao_md(npc, nivel)
+                    $ usa_poses = (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD
+                    if usa_poses:
+                        $ concluido = md_eventos_poses_vistas_md(npc, nivel)
+                        $ pode_assistir = md_eventos_poses_pode_abrir_md(npc, nivel)
+                        $ liberado = pode_assistir and bool(md_eventos_poses_etapas_md(npc, nivel))
+                        $ arte_pendente = pode_assistir and not liberado
+                        $ rever = False
+                    else:
+                        $ liberado = md_eventos_disponivel_md(npc, nivel)
+                        $ concluido = md_eventos_feito_md(npc, nivel)
+                        $ arte_pendente = False
+                        $ rever = concluido and not md_narrativa_cena_coracao_md(npc, nivel)
                     frame:
                         xsize 1030
                         background Solid("#432630DE")
@@ -159,6 +168,7 @@ screen md_eventos_coracoes_md(npc):
                                 text (
                                     __("Concluido") if concluido else
                                     __("Disponivel") if liberado else
+                                    reputacao_texto_md("Aguardando as artes da cena.", "Waiting for scene artwork.") if arte_pendente else
                                     __("Complete a quest de Silas para obter {} coracao(oes)").format(nivel) if npc == "silas" else
                                     __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
                                 ):
@@ -168,7 +178,9 @@ screen md_eventos_coracoes_md(npc):
                                 textbutton (reputacao_texto_md("Rever", "Replay") if rever else __("Iniciar")):
                                     text_size 22
                                     sensitive (liberado or rever)
-                                    if md_evento_narrativo_dados_md(npc, nivel):
+                                    if usa_poses:
+                                        action Show("md_evento_coracao_poses_md", md_eventos_fade_poses_md, npc=npc, nivel=nivel)
+                                    elif md_evento_narrativo_dados_md(npc, nivel):
                                         action Show("md_evento_narrativo_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
                                     else:
                                         action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)

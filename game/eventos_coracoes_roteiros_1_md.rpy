@@ -1,6 +1,105 @@
 # -*- coding: utf-8 -*-
 # Eventos romanticos: cinco cenas dialogadas por personagem.
 # Parte 1: Silas, Sasha, Thokash e Laura.
+
+# Cenas de coração com mídias exclusivas. Cada parte aponta para um par
+# de imagens e tem falas próprias para a pose inicial e para a final.
+define MD_EVENTOS_CORACOES_POSES_MD = {
+    ("silas", 3): (
+        (
+            ("images/cenas/narrativas/quarto_silas_3.png", (
+                ("Silas", "Entra, Alaric. Encontrei uma coisa enquanto arrumava meu quarto.", "Come in, Alaric. I found something while tidying my room."),
+                ("Alaric", "Espero que não seja mais uma lista de reparos.", "I hope it isn't another list of repairs."),
+            )),
+            ("images/cenas/narrativas/quarto_silas_3-1.png", (
+                ("Silas", "É um bilhete de quando você chegou. Perguntava se eu tinha conseguido descansar.", "It's a note from when you arrived. You asked if I'd managed to get some rest."),
+                ("Alaric", "Você guardou aquilo? Eu nem sabia se já podia chamá-la pelo nome.", "You kept it? I wasn't even sure if I could call you by your first name yet."),
+            )),
+            ("images/cenas/narrativas/quarto_silas_3-2.png", (
+                ("Silas", "Foi a primeira vez em muito tempo que alguém me perguntou isso.", "It was the first time in a long while anyone had asked me that."),
+                ("Alaric", "E hoje? Conseguiu descansar?", "And today? Did you get some rest?"),
+            )),
+            ("images/cenas/narrativas/quarto_silas_3-3.png", (
+                ("Silas", "Consegui. E agora, se você puder ficar, quero lhe mostrar os outros bilhetes.", "I did. And if you can stay, I'd like to show you the other notes."),
+            )),
+        ),
+        (
+            (None, (
+                ("Alaric", "Quantos bilhetes você guardou?", "How many notes did you keep?"),
+                ("Silas", "Os que me fizeram sorrir. Quer ver o seu favorito?", "The ones that made me smile. Want to see your favorite?"),
+                ("Alaric", "Como sabe qual é o meu favorito?", "How do you know which one is my favorite?"),
+                ("Silas", "Porque você voltou para perguntar se eu vinha tomar chá. Duas vezes.", "Because you came back to ask whether I was joining you for tea. Twice."),
+            ), (
+                ("Alaric", "Eu queria ver você, não o chá.", "I wanted to see you, not have tea."),
+                ("Silas", "Eu sabia. Foi por isso que aceitei.", "I knew. That's why I came."),
+                ("Silas", "Fique até a vela apagar. Amanhã a gente lê os outros.", "Stay until the candle burns out. We can read the others tomorrow."),
+            )),
+        ),
+    ),
+    ("silas", 4): (
+        (
+            ("images/cenas/narrativas/banho_silas_4.png", (
+                ("Alaric", "O trovão fez tremer as janelas. Você quer que eu feche a veneziana?", "The thunder shook the windows. Would you like me to close the shutter?"),
+                ("Silas", "Deixe uma fresta. Gosto de ouvir a chuva quando tenho companhia.", "Leave it open a little. I like listening to the rain when I have company."),
+            )),
+        ),
+        (
+            (None, (
+                ("Silas", "Antes, eu passava noites assim andando pela casa para conferir as portas.", "I used to spend nights like this walking around the manor to check the doors."),
+                ("Alaric", "Eu as conferi antes de vir. Agora podemos ficar aqui.", "I checked them before I came. We can stay here now."),
+                ("Silas", "É bom poder dividir essas pequenas preocupações com alguém.", "It's good to have someone to share those little worries with."),
+                ("Alaric", "Posso segurar sua mão até a tempestade passar?", "May I hold your hand until the storm passes?"),
+                ("Silas", "Pode. Mesmo depois que passar.", "You may. Even after it passes."),
+            ), (
+                ("Alaric", "A chuva está ficando mais fraca.", "The rain is letting up."),
+                ("Silas", "Dá para ouvir a água pingando do telhado novo.", "You can hear the water dripping from the new roof."),
+                ("Alaric", "Quer que eu fique mais um pouco?", "Would you like me to stay a little longer?"),
+                ("Silas", "Quero. A veneziana pode esperar.", "I would. The shutter can wait."),
+            )),
+        ),
+    ),
+    ("silas", 5): (
+        (
+            ("images/cenas/narrativas/quarto_final_5.png", (
+                ("Silas", "Deixei a última tarefa para amanhã. Esta noite é nossa, se você quiser.", "I left the last task for tomorrow. Tonight is ours, if you want it."),
+                ("Alaric", "Quero, Silas. O que tinha em mente?", "I do, Silas. What did you have in mind?"),
+            )),
+        ),
+        (
+            (1, (
+                ("Silas", "Quando você chegou, eu esperava que fosse embora assim que visse o estado da mansão.", "When you arrived, I expected you to leave as soon as you saw the state of the manor."),
+                ("Alaric", "Pensei nisso uma vez. Na manhã seguinte, você já tinha posto duas xícaras na mesa.", "I thought about it once. The next morning, you'd already set two cups on the table."),
+                ("Silas", "Eu também pensei em partir. Ainda bem que esperei pelo chá.", "I thought about leaving too. I'm glad I stayed for tea."),
+                ("Alaric", "Posso chegar mais perto?", "May I come closer?"),
+            ), (
+                ("Silas", "Pode. Eu queria ouvir você dizer meu nome mais uma vez.", "You may. I wanted to hear you say my name once more."),
+                ("Alaric", "Silas. Amanhã, eu ponho as duas xícaras na mesa.", "Silas. Tomorrow, I'll be the one to set out the two cups."),
+                ("Silas", "A minha com mel. Você sempre esquece.", "Mine with honey. You always forget."),
+            )),
+            (2, (
+                ("Alaric", "Você ainda pensa em como seria se tivesse ido embora?", "Do you ever think about what would have happened if you'd left?"),
+                ("Silas", "Às vezes. Eu teria encontrado outro trabalho, talvez outra cidade.", "Sometimes. I'd have found another job, perhaps another town."),
+                ("Silas", "O que eu queria mesmo era poder escolher onde ficar. Hoje eu escolho ficar aqui.", "What I really wanted was to choose where to stay. Today I choose to stay here."),
+                ("Alaric", "Fico feliz que tenha me contado. O que posso fazer para que a casa seja sua também?", "I'm glad you told me. What can I do to make this home yours, too?"),
+            ), (
+                ("Silas", "Comece reservando uma manhã para nós no jardim. Quero plantar alecrim perto da janela.", "Start by setting aside a morning for us in the garden. I want to plant rosemary by the window."),
+                ("Alaric", "Vou guardar a pá e as luvas para o primeiro dia de sol.", "I'll set aside the spade and gloves for the first sunny day."),
+                ("Silas", "E hoje, fique perto de mim mais um pouco.", "And tonight, stay close to me a little longer."),
+            )),
+            (3, (
+                ("Silas", "Já está quase amanhecendo. Feche os olhos um instante.", "It's almost dawn. Close your eyes for a moment."),
+                ("Alaric", "Estou esperando.", "I'm waiting."),
+                ("Silas", "Quero que você lembre desta noite quando o trabalho voltar a tomar conta do dia.", "I want you to remember tonight when work starts taking over your days again."),
+                ("Alaric", "Vou lembrar. E, quando eu me perder nas tarefas, pode me chamar para o chá.", "I will. And when I get lost in my work, you can call me away for tea."),
+            ), (
+                ("Silas", "Então abra os olhos. Quero ver a luz chegar com você.", "Then open your eyes. I want to watch the light come in with you."),
+                ("Alaric", "Bom dia, Silas.", "Good morning, Silas."),
+                ("Silas", "Bom dia, Alaric. Ainda pode ficar mais um pouco.", "Good morning, Alaric. You can still stay a little longer."),
+            )),
+        ),
+    ),
+}
+
 init 2 python:
     MD_EVENTOS_CORACOES_MD = {
         "silas": [

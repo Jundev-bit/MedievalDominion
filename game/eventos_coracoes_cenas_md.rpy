@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Cenas de coração e mídia opcional por personagem e nível.
 define md_eventos_fade_cena_md = Fade(0.30, 0.06, 0.36)
+define md_eventos_fade_poses_md = Fade(0.50, 0.10, 0.60)
+default md_eventos_coracoes_poses_vistos_md = {}
 
 init 3 python:
     MD_EVENTOS_CENAS_ADICIONAIS_MD = {
@@ -128,6 +130,97 @@ init 3 python:
         md_eventos_concluir_md(npc, nivel)
         renpy.hide_screen(tela)
         renpy.transition(md_eventos_fade_cena_md)
+
+    def md_eventos_poses_etapas_md(npc, nivel):
+        roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
+        if roteiro is None:
+            return ()
+        abertura, partes = roteiro
+        etapas = [(arquivo, falas) for arquivo, falas in abertura if renpy.loadable(arquivo)]
+        for parte, falas_inicio, falas_final in partes:
+            par = md_narrativa_cena_coracao_md(npc, nivel, parte)
+            if par is None:
+                return ()
+            etapas.extend(((par[1], falas_inicio), (par[2], falas_final)))
+        return tuple(etapas)
+
+    def md_eventos_poses_vistas_md(npc, nivel):
+        return bool(renpy.store.md_eventos_coracoes_poses_vistos_md.get(md_eventos_id_md(npc, nivel)))
+
+    def md_eventos_poses_pode_abrir_md(npc, nivel):
+        if md_eventos_poses_vistas_md(npc, nivel):
+            return False
+        return md_eventos_disponivel_md(npc, nivel) or (
+            md_eventos_feito_md(npc, nivel) and md_eventos_conhecida_md(npc)
+            and md_eventos_coracoes_atual_md(npc) >= nivel
+        )
+
+    def md_eventos_poses_avancar_md(etapa, indice, nova_midia=False):
+        tela = "md_evento_coracao_poses_md"
+        renpy.set_screen_variable("etapa", etapa, screen=tela)
+        renpy.set_screen_variable("indice", indice, screen=tela)
+        if nova_midia:
+            renpy.transition(md_eventos_fade_poses_md)
+        renpy.restart_interaction()
+
+    def md_eventos_poses_finalizar_md(npc, nivel):
+        if not md_eventos_poses_pode_abrir_md(npc, nivel):
+            return
+        renpy.retain_after_load()
+        renpy.store.md_eventos_coracoes_poses_vistos_md[md_eventos_id_md(npc, nivel)] = True
+        md_eventos_finalizar_cena_md(npc, nivel, tela="md_evento_coracao_poses_md")
+
+
+screen md_evento_coracao_poses_md(npc, nivel):
+    modal True
+    zorder 380
+    default etapa = 0
+    default indice = 0
+    default ocultar = False
+    $ etapas = md_eventos_poses_etapas_md(npc, nivel)
+    $ fechar = Hide("md_evento_coracao_poses_md", md_eventos_fade_poses_md)
+
+    if not etapas or not md_eventos_poses_pode_abrir_md(npc, nivel):
+        timer 0.01 action fechar
+    else:
+        $ arquivo, falas = etapas[etapa]
+        $ nome, pt, en = falas[indice]
+
+        add Solid("#000000")
+        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
+            align (0.5, 0.5)
+
+        if not ocultar:
+            if indice + 1 < len(falas):
+                $ avancar = Function(md_eventos_poses_avancar_md, etapa, indice + 1)
+            elif etapa + 1 < len(etapas):
+                $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
+            else:
+                $ avancar = Function(md_eventos_poses_finalizar_md, npc, nivel)
+
+            frame:
+                xpos 120
+                ypos 820
+                xsize 1680
+                padding (30, 22)
+                background Solid("#25101890")
+                vbox:
+                    spacing 12
+                    text nome size 34 color "#E9C477"
+                    text reputacao_texto_md(pt, en) size 28 color "#FFFFFF" xmaximum 1600
+
+            button:
+                xysize (1920, 1080)
+                background None
+                hover_background None
+                action avancar
+
+            key "dismiss" action avancar
+
+        key "K_h" action ToggleScreenVariable("ocultar")
+
+    key "K_ESCAPE" action fechar
+    key "game_menu" action fechar
 
 
 screen md_evento_coracao_cena_md(npc, nivel):

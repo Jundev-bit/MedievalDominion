@@ -18,6 +18,7 @@ label after_load:
     $ renpy.hide_screen("md_evento_silas_armazem_md", immediately=True)
     hide screen md_evento_narrativo_continuacao_md
     hide screen md_evento_narrativo_md
+    hide screen md_evento_coracao_poses_md
     hide screen md_evento_coracao_cena_md
     hide screen md_eventos_coracoes_md
     hide screen painel_eventos_relacionamento_md

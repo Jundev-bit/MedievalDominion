@@ -3196,15 +3196,12 @@ screen md_mira_loja_menu_global():
                     hbox:
                         spacing 45
                         if md_missoes_estado_md("silas_pacote") == "andamento":
-                            textbutton "Pacote de Silas":
+                            textbutton __("Pacote de Silas"):
+                                yalign 0.5
                                 text_size 23
                                 action Function(md_missoes_pegar_pacote_md)
-                        textbutton __("Comprar"):
-                            text_size 25
-                            action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="comprar")]
-                        textbutton __("Vender"):
-                            text_size 25
-                            action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo="vender")]
+                        for modo in ("comprar", "vender", "receitas"):
+                            use md_botao_loja_arte_md(modo, [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo=modo)])
 
     key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
 
@@ -3247,23 +3244,29 @@ screen md_mira_loja_comercio_global(modo="comprar"):
         padding (35, 30)
         vbox:
             spacing 15
-            text ("Comprar mercadorias" if modo == "comprar" else "Vender mercadorias"):
+            $ titulos = {
+                "comprar": reputacao_texto_md("Comprar mercadorias", "Buy goods"),
+                "vender": reputacao_texto_md("Vender mercadorias", "Sell goods"),
+                "receitas": reputacao_texto_md("Receitas", "Recipes"),
+            }
+            text titulos[modo]:
                 size 38
                 color "#F1D296"
             text __("Ouro: {}").format(formatar_ouro(ouro)):
                 size 25
                 color "#F1D296"
-            if modo == "comprar":
+            if modo == "receitas":
                 textbutton (reputacao_texto_md("Receita de cerveja | Adquirida", "Beer Recipe | Purchased") if destilaria_receita_cerveja_md else reputacao_texto_md("Receita de cerveja | 1.500 ouro", "Beer Recipe | 1,500 gold")):
                     sensitive (not destilaria_receita_cerveja_md and ouro >= DESTILARIA_PRECO_RECEITA_CERVEJA_MD and comodo_atual == "loja_mercadorias")
                     action Function(destilaria_comprar_receita_cerveja_md)
-            for item_id in mira_itens_mercado_md():
-                $ dados = ITENS_INVENTARIO[item_id]
-                $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
-                $ qtd = inventario_quantidades.get(item_id, 0)
-                textbutton __("{} | {} ouro | Possui: {}").format(dados["nome"], preco, qtd):
-                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
-                    action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
+            else:
+                for item_id in mira_itens_mercado_md():
+                    $ dados = ITENS_INVENTARIO[item_id]
+                    $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
+                    $ qtd = inventario_quantidades.get(item_id, 0)
+                    textbutton __("{} | {} ouro | Possui: {}").format(__(dados["nome"]), preco, qtd):
+                        sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
+                        action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
             textbutton __("Voltar"):
                 action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
     key "K_ESCAPE" action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
@@ -3561,20 +3564,9 @@ screen md_loja_especializada_menu(loja):
                     background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 45
-                        textbutton __("Comprar"):
-                            text_size 25
-                            action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")]
-                        textbutton __("Vender"):
-                            text_size 25
-                            action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="vender")]
-                        if loja == "lyra":
-                            textbutton __("Receitas"):
-                                text_size 25
-                                action [Hide("md_loja_especializada_menu"), Show("md_loja_lyra_receitas_md")]
-                        elif loja == "freya":
-                            textbutton __("Receitas"):
-                                text_size 25
-                                action [Hide("md_loja_especializada_menu"), Show("md_loja_freya_receitas_md")]
+                        for modo in ("comprar", "vender"):
+                            use md_botao_loja_arte_md(modo, [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo=modo)])
+                        use md_botao_loja_arte_md("receitas", [Hide("md_loja_especializada_menu"), Show("md_loja_{}_receitas_md".format(loja))])
 
     key "K_ESCAPE" action [
         SetVariable("md_loja_conversa_ativa", False),

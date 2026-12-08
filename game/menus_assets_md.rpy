@@ -44,6 +44,14 @@ init python:
         )
 
 
+screen md_botao_loja_arte_md(nome, acao):
+    imagebutton:
+        idle md_botao_conversa_arte_md(nome, 192)
+        hover md_botao_conversa_arte_md(nome, 192, 0.14)
+        insensitive md_botao_conversa_arte_md(nome, 192, -0.30)
+        action acao
+
+
 define MD_CTB_ARTE_UI_MD = "images/menu_combat/medieval_dominion_"
 define MD_CTB_BARRAS_UI_MD = {
     "HP": "barra_hp_vermelha",
