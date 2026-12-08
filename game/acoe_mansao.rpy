@@ -5,10 +5,51 @@
 
 init python:
 
+    MD_LOJAS_COM_HORARIO_MD = ("loja_mercadorias", "ferreiro_cidade", "loja_pocoes")
+
+    def md_loja_fechada_md(comodo):
+        return comodo in MD_LOJAS_COM_HORARIO_MD and periodo_noturno_md()
+
+    def md_aviso_loja_fechada_md():
+        renpy.notify(reputacao_texto_md("Fechado. Volte amanhã.", "Closed. Come back tomorrow."))
+
+    def md_atualizar_cenario_comodo_md(comodo):
+        if renpy.get_screen("cenario_personagens_h_md", layer="master"):
+            renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo=comodo)
+            renpy.transition(Dissolve(0.4), layer="master")
+
+    def md_lojas_verificar_fechamento_md(passou_pela_noite=False, ao_carregar=False):
+        s = renpy.store
+        if s.comodo_atual not in MD_LOJAS_COM_HORARIO_MD:
+            return
+        if not (passou_pela_noite or periodo_noturno_md()):
+            return
+
+        renpy.retain_after_load()
+        s.comodo_atual = "mercado"
+        s.md_loja_conversa_ativa = False
+        for tela in (
+            "md_mira_loja_menu_global", "md_mira_loja_presentes_global", "md_mira_loja_comercio_global",
+            "md_loja_especializada_menu", "md_loja_especializada_presentes", "md_loja_especializada_comercio",
+            "md_loja_lyra_receitas_md", "md_loja_freya_receitas_md",
+            "md_painel_acoes_npc_md", "md_visualizador_acoes_npc_md",
+            "md_cenas_narrativas_menu", "md_cenas_narrativas_visualizador",
+            "md_evento_narrativo_continuacao_md", "md_evento_narrativo_md",
+            "md_evento_coracao_cena_md", "md_eventos_coracoes_md",
+        ):
+            renpy.hide_screen(tela)
+        if not ao_carregar:
+            md_atualizar_cenario_comodo_md(s.comodo_atual)
+        md_aviso_loja_fechada_md()
+
     # TROCAR DE COMODO - GASTA 10 MINUTOS
     def trocar_comodo_10min(destino, banheiro_confirmado=False):
 
         if renpy.store.comodo_atual == destino:
+            return
+
+        if md_loja_fechada_md(destino):
+            md_aviso_loja_fechada_md()
             return
 
         # Impede entrada em negocios nao comprados, inclusive por atalhos.
@@ -38,13 +79,11 @@ init python:
         # Atualiza as reformas concluidas.
         concluir_reformas()
 
-        # A camada master precisa receber o novo comodo explicitamente.
-        # Caso contrario, ela mantem o cenario anterior mesmo quando
-        # as barras de navegacao ja mostram o novo local.
-        if renpy.get_screen("cenario_personagens_h_md", layer="master"):
-            renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo=destino)
-            renpy.transition(Dissolve(0.4), layer="master")
+        # A loja pode fechar durante os dez minutos de deslocamento.
+        if renpy.store.comodo_atual != destino:
+            return
 
+        md_atualizar_cenario_comodo_md(destino)
         md_tutorial_sala_abrir_md(destino)
         renpy.restart_interaction()
 

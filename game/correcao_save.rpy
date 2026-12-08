@@ -175,6 +175,8 @@ label after_load:
     # all stale modal screens have been closed.
     $ md_ctb_reconciliar_load_md()
 
+    $ md_lojas_verificar_fechamento_md(ao_carregar=True)
+
     # Recria o cenario e os controles a partir do comodo salvo.
     if hud_desbloqueada and (
         renpy.get_screen("exploracao_salao")

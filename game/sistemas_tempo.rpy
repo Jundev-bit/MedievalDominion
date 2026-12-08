@@ -14,6 +14,7 @@ init python:
 
     # Internal days never reset: gameplay cycles and old saves stay compatible.
     DIAS_MES_CALENDARIO_MD = 31
+    HORA_INICIO_NOITE_MD = 19
 
     def calendario_dia_md(dia=None):
         absoluto = max(1, int(dia_atual if dia is None else dia))
@@ -52,7 +53,9 @@ init python:
 
         dia_anterior = dia_atual
 
-        total = hora_atual * 60 + minuto_atual + minutos
+        horario_anterior = hora_atual * 60 + minuto_atual
+        total = horario_anterior + minutos
+        passou_pela_noite = periodo_noturno_md() or horario_anterior < HORA_INICIO_NOITE_MD * 60 <= total
 
         dias_passados, minutos_restantes = divmod(
             total, 1440
@@ -90,6 +93,7 @@ init python:
 
         # Expira a estadia de Kaela quando o relogio avancar.
         md_kaela_verificar_visita_md()
+        md_lojas_verificar_fechamento_md(passou_pela_noite)
 
 
     # =========================================
@@ -127,7 +131,7 @@ init python:
 
     def periodo_noturno_md():
 
-        return hora_atual >= 19 or hora_atual < 6
+        return hora_atual >= HORA_INICIO_NOITE_MD or hora_atual < 6
 
 
     # AVANCAR PERIODO OU IR DORMIR
