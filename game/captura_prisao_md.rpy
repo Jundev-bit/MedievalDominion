@@ -151,18 +151,6 @@ init 4 python:
         renpy.set_screen_variable("fala_monstra", md_monstra_fala_md(npc, tipo), screen="md_conversa_morador_md")
         renpy.restart_interaction()
 
-    def md_monstra_eventos_md(npc):
-        t = reputacao_texto_md
-        nome = md_monstra_nome_md(npc)
-        base = (
-            (("Um novo lar", "A new home"), ("Obrigada por respeitar minha escolha de morar aqui.", "Thank you for respecting my choice to live here."), ("Espero que se sinta em casa.", "I hope you feel at home.")),
-            (("Amizade", "Friendship"), ("Gosto das nossas conversas.", "I enjoy our conversations."), ("Eu também.", "So do I.")),
-            (("Confiança", "Trust"), ("Sinto que posso confiar em você.", "I feel I can trust you."), ("Quero merecer essa confiança.", "I want to deserve that trust.")),
-            (("Um encontro", "A date"), ("Gostaria de passar uma noite tranquila ao seu lado.", "I would like to spend a quiet evening with you."), ("Será um prazer.", "It would be my pleasure.")),
-            (("Escolhas do coração", "Choices of the heart"), ("Quero construir um futuro ao seu lado, se você também quiser.", "I want to build a future with you, if you want that too."), ("Quero, e sempre respeitarei suas escolhas.", "I do, and I will always respect your choices.")),
-        )
-        return [(t(*titulo), [(nome, t(*fala)), ("Alaric", t(*resposta))]) for titulo, fala, resposta in base]
-
     def md_monstra_encontro_disponivel_md(npc):
         return (npc in md_monstros_moradoras_md and md_morador_no_quarto_md(npc)
                 and md_morador_stat_md(npc, "coracoes") >= 4

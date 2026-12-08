@@ -106,22 +106,6 @@ init python:
     def md_narrativa_catalogo(ident, fase=None, tipo=None, incluir_cena_zero=False):
         return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo, incluir_cena_zero=incluir_cena_zero)
 
-    def md_narrativa_cena_coracao_md(npc, nivel, parte=None):
-        # Os pares exclusivos ficam fora do catálogo de Ações.
-        pasta = "{}{}/".format(MD_NARRATIVA_RAIZES["npc"], md_narrativa_ident(npc))
-        nomes = ("cena_0-{}_".format(nivel),) if parte is None else (
-            "cena_{}-{}_".format(nivel, parte), "cena_0-{}-{}_".format(nivel, parte),
-        )
-        for nome in nomes:
-            base = pasta + nome
-            inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES
-                           if renpy.loadable(base + "inicio" + ext)), None)
-            final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES
-                          if renpy.loadable(base + "final" + ext)), None)
-            if inicio and final:
-                return (nivel, inicio, final)
-        return None
-
     def md_narrativa_contexto(ident, fase, tipo=None):
         tipo = md_narrativa_tipo(fase, tipo)
         if tipo == "monstros":
@@ -165,8 +149,7 @@ init python:
             if not roteiro and tipo == "monstros":
                 roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
         falas = roteiro.get(etapa, ())
-        quantidade = 3 if etapa == "final" else 7
-        if (not isinstance(falas, (list, tuple)) or len(falas) != quantidade
+        if (not isinstance(falas, (list, tuple)) or not falas
                 or any(not isinstance(fala, (list, tuple)) or len(fala) != 3 for fala in falas)):
             falas = MD_NARRATIVA_DIALOGOS_PADRAO_MD[etapa]
         nome = nome_personagem or ident.replace("_", " ").title() or reputacao_texto_md("Personagem", "Character")
