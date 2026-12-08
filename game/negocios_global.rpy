@@ -2369,7 +2369,7 @@ init python:
 
             if self.tempo_finta_verde > 0.0:
                 duracao = min(delta, self.tempo_finta_verde,
-                              max(0.0, espaco_recuo) / velocidade)
+                            max(0.0, espaco_recuo) / velocidade)
                 self.centro_verde -= direcao * velocidade * duracao
                 self.centro_verde = max(0.08, min(0.92, self.centro_verde))
                 self.tempo_finta_verde -= duracao
