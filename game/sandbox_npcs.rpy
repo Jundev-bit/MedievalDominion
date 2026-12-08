@@ -484,9 +484,8 @@ screen conversa_silas(em_master=False):
                                 Notify("Você já presenteou Silas hoje.")
                             )
 
-            # Silas keeps the existing Master Room restriction.
-            if em_master and comodo_atual == "master_room" and secao == "conversa":
-                use md_botao_acoes_npc_md("silas")
+                        if em_master and comodo_atual == "master_room":
+                            use md_botao_acoes_npc_md("silas")
 
     key "K_ESCAPE" action Hide("conversa_silas")
 
