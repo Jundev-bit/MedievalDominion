@@ -142,6 +142,7 @@ screen md_eventos_coracoes_md(npc):
                     $ nivel = indice + 1
                     $ liberado = md_eventos_disponivel_md(npc, nivel)
                     $ concluido = md_eventos_feito_md(npc, nivel)
+                    $ rever = concluido and not md_narrativa_cena_coracao_md(npc, nivel)
                     frame:
                         xsize 1030
                         background Solid("#432630DE")
@@ -163,13 +164,14 @@ screen md_eventos_coracoes_md(npc):
                                 ):
                                     size 18
                                     color ("#92D28C" if concluido else "#F1D296")
-                            textbutton (reputacao_texto_md("Rever", "Replay") if concluido else __("Iniciar")):
-                                text_size 22
-                                sensitive (liberado or concluido)
-                                if md_evento_narrativo_dados_md(npc, nivel):
-                                    action Show("md_evento_narrativo_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
-                                else:
-                                    action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
+                            if not concluido or rever:
+                                textbutton (reputacao_texto_md("Rever", "Replay") if rever else __("Iniciar")):
+                                    text_size 22
+                                    sensitive (liberado or rever)
+                                    if md_evento_narrativo_dados_md(npc, nivel):
+                                        action Show("md_evento_narrativo_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
+                                    else:
+                                        action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
             textbutton __("Voltar"):
                 xalign 0.5
                 text_size 24

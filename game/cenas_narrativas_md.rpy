@@ -106,6 +106,17 @@ init python:
     def md_narrativa_catalogo(ident, fase=None, tipo=None, incluir_cena_zero=False):
         return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo, incluir_cena_zero=incluir_cena_zero)
 
+    def md_narrativa_cena_coracao_md(npc, nivel):
+        # Os pares 0-N pertencem ao evento N e ficam fora do catálogo de Ações.
+        base = "{}{}/cena_0-{}_".format(MD_NARRATIVA_RAIZES["npc"], md_narrativa_ident(npc), nivel)
+        inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES
+                       if renpy.loadable(base + "inicio" + ext)), None)
+        final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES
+                      if renpy.loadable(base + "final" + ext)), None)
+        if inicio and final:
+            return (nivel, inicio, final)
+        return None
+
     def md_narrativa_contexto(ident, fase, tipo=None):
         tipo = md_narrativa_tipo(fase, tipo)
         if tipo == "monstros":
@@ -236,7 +247,9 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ fechar = Hide("md_evento_silas_continuacao_md")
     elif evento_coracao is not None:
         $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
-        $ permitido = bool(evento and numero in evento.get("cenas_continuacao", ()) and md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao))
+        $ exclusiva = md_narrativa_cena_coracao_md(personagem_id, evento_coracao)
+        $ par_valido = (exclusiva == (numero, inicio, final) if exclusiva else evento and numero in evento.get("cenas_continuacao", ()))
+        $ permitido = par_valido and md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
         $ fechar = Hide("md_evento_narrativo_continuacao_md", md_eventos_fade_cena_md)
         $ concluir = Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
         $ roteiro = evento.get("roteiro_continuacao") if evento else None

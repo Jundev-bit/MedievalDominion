@@ -140,9 +140,13 @@ screen md_evento_coracao_cena_md(npc, nivel):
     $ video = pasta + "final.webm"
     $ imagem_final = pasta + "final.webp"
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
+    $ exclusiva = md_narrativa_cena_coracao_md(npc, nivel)
+    $ pode_abrir = not exclusiva or md_evento_narrativo_pode_abrir_md(npc, nivel)
 
     add Solid("#000")
-    if indice < len(falas):
+    if not pode_abrir:
+        timer 0.01 action fechar_cena
+    elif indice < len(falas):
         add Transform(md_eventos_cenario_cena_md(pasta, nivel), xysize=(1920, 1080), fit="cover")
         $ retrato = md_eventos_retrato_cena_md(npc)
         if retrato and renpy.loadable(retrato):
@@ -160,6 +164,8 @@ screen md_evento_coracao_cena_md(npc, nivel):
         $ nome, fala = falas[indice]
         if indice + 1 < len(falas):
             $ avancar = SetScreenVariable("indice", indice + 1)
+        elif exclusiva:
+            $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md")
         elif renpy.loadable(video):
             $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel, video)
         elif renpy.loadable(imagem_final):
@@ -192,6 +198,7 @@ screen md_evento_coracao_cena_md(npc, nivel):
             padding (22, 12)
             action avancar
 
-    key "dismiss" action avancar
+    if pode_abrir:
+        key "dismiss" action avancar
     key "K_ESCAPE" action fechar_cena
     key "game_menu" action fechar_cena

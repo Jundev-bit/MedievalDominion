@@ -51,25 +51,30 @@ init python:
         return None
 
     def md_evento_narrativo_pode_abrir_md(npc, nivel):
-        return md_eventos_disponivel_md(npc, nivel) or md_eventos_feito_md(npc, nivel)
+        return (
+            md_eventos_disponivel_md(npc, nivel)
+            or (md_eventos_feito_md(npc, nivel) and not md_narrativa_cena_coracao_md(npc, nivel))
+        )
 
-    def md_evento_narrativo_transicao_final_md(npc, nivel, evento):
+    def md_evento_narrativo_transicao_final_md(npc, nivel, evento=None, tela="md_evento_narrativo_md"):
+        evento = evento or {}
+        cena = md_narrativa_cena_coracao_md(npc, nivel)
         numeros = evento.get("cenas_continuacao", ())
-        if numeros:
+        if cena is None and numeros:
             catalogo = md_narrativa_catalogo(npc, tipo="npc", incluir_cena_zero=0 in numeros)
-            pares = {numero: (inicio, final) for numero, inicio, final in catalogo}
+            pares = {par[0]: par for par in catalogo}
+            cena = next((pares[numero] for numero in numeros if numero in pares), None)
+        if cena:
+            numero, inicio, final = cena
             nome = evento.get("nome_continuacao", MD_EVENTOS_NOMES_MD.get(npc, npc))
-            for numero in numeros:
-                if numero in pares:
-                    inicio, final = pares[numero]
-                    return [
-                        Hide("md_evento_narrativo_md"),
-                        Show("md_cenas_narrativas_visualizador", md_eventos_fade_cena_md,
-                             _tag="md_evento_narrativo_continuacao_md", numero=numero, inicio=inicio, final=final,
-                             personagem_id=npc, tipo="npc", nome_personagem=nome,
-                             evento_coracao=nivel)
-                    ]
-        return Function(md_eventos_finalizar_cena_md, npc, nivel, tela="md_evento_narrativo_md")
+            return [
+                Hide(tela),
+                Show("md_cenas_narrativas_visualizador", md_eventos_fade_cena_md,
+                     _tag="md_evento_narrativo_continuacao_md", numero=numero, inicio=inicio, final=final,
+                     personagem_id=npc, tipo="npc", nome_personagem=nome,
+                     evento_coracao=nivel)
+            ]
+        return Function(md_eventos_finalizar_cena_md, npc, nivel, tela=tela)
 
 
 screen md_evento_narrativo_md(npc, nivel):
