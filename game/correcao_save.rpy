@@ -13,6 +13,8 @@ label after_load:
     # The current heart-event screen is distinct from the legacy panel.
     # Close child dialogs before their conversation parents are restored.
     # Completed events and NPC relationship values remain untouched.
+    hide screen md_evento_silas_continuacao_md
+    hide screen md_evento_silas_armazem_md
     hide screen md_evento_coracao_cena_md
     hide screen md_eventos_coracoes_md
     hide screen painel_eventos_relacionamento_md

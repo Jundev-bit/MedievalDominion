@@ -121,12 +121,12 @@ init 3 python:
             return md_highbridge_retrato(npc)
         return md_morador_sprite_md(npc)
 
-    def md_eventos_finalizar_cena_md(npc, nivel, video=None):
+    def md_eventos_finalizar_cena_md(npc, nivel, video=None, tela="md_evento_coracao_cena_md"):
         # Replays usam a mesma cena sem conceder progresso pela segunda vez.
         if video and renpy.loadable(video):
             renpy.invoke_in_new_context(renpy.movie_cutscene, video, stop_music=False)
         md_eventos_concluir_md(npc, nivel)
-        renpy.hide_screen("md_evento_coracao_cena_md")
+        renpy.hide_screen(tela)
         renpy.transition(md_eventos_fade_cena_md)
 
 

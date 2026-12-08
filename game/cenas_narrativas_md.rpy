@@ -152,12 +152,13 @@ init python:
         ),
     }
 
-    def md_narrativa_dialogos_md(ident, numero, etapa, tipo=None, fase=None, nome_personagem=None):
+    def md_narrativa_dialogos_md(ident, numero, etapa, tipo=None, fase=None, nome_personagem=None, roteiro=None):
         tipo = md_narrativa_tipo(fase, tipo)
         ident = md_narrativa_ident(ident)
-        roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, ident, numero), {})
-        if not roteiro and tipo == "monstros":
-            roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
+        if roteiro is None:
+            roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, ident, numero), {})
+            if not roteiro and tipo == "monstros":
+                roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
         falas = roteiro.get(etapa, ())
         quantidade = 3 if etapa == "final" else 7
         if (not isinstance(falas, (list, tuple)) or len(falas) != quantidade
@@ -233,19 +234,32 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action Hide("md_cenas_narrativas_menu")
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_silas=False):
     modal True
     zorder 330
     default fase_final = False
     default ocultar = False
     default fala_indice = 0
 
-    if not md_narrativa_pode_abrir(personagem_id, fase, numero, tipo):
-        timer 0.01 action Hide("md_cenas_narrativas_visualizador")
+    if evento_silas:
+        $ permitido = personagem_id == "silas" and numero == 1 and md_evento_silas_armazem_disponivel_md()
+        $ fechar = Hide("md_evento_silas_continuacao_md", md_eventos_fade_cena_md)
+        $ concluir = Function(md_eventos_finalizar_cena_md, "silas", 1, tela="md_evento_silas_continuacao_md")
+        $ roteiro = MD_EVENTO_SILAS_CONTINUACAO_MD
     else:
+        $ permitido = md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
+        $ fechar = Hide("md_cenas_narrativas_visualizador")
+        $ concluir = fechar
+        $ roteiro = None
+
+    if not permitido:
+        timer 0.01 action fechar
+    else:
+        if evento_silas:
+            add Solid("#000000")
         $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio
-        $ falas = md_narrativa_dialogos_md(personagem_id, numero, etapa, tipo, fase, nome_personagem)
+        $ falas = md_narrativa_dialogos_md(personagem_id, numero, etapa, tipo, fase, nome_personagem, roteiro)
         $ atual = max(0, min(fala_indice, len(falas) - 1))
         $ ultimo = atual == len(falas) - 1
         $ nome_fala, texto_fala = falas[atual]
@@ -273,6 +287,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
 
             # No ultimo dialogo inicial, somente o botao central avanca.
             if not fase_final and ultimo:
+                $ mudar_etapa = [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
                 textbutton reputacao_texto_md("Continuar", "Continue"):
                     align (0.5, 0.5)
                     xminimum 300
@@ -282,15 +297,15 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
                     background None
                     hover_background None
                     padding (32, 18)
-                    action [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
+                    action (mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_silas else mudar_etapa)
             else:
                 # A camada transparente cobre toda a tela, inclusive a caixa de fala.
                 button:
                     xysize (1920, 1080)
                     background None
                     hover_background None
-                    action If(ultimo, Hide("md_cenas_narrativas_visualizador"), SetScreenVariable("fala_indice", atual + 1))
+                    action If(ultimo, concluir, SetScreenVariable("fala_indice", atual + 1))
 
         key "K_h" action ToggleScreenVariable("ocultar")
-    key "K_ESCAPE" action Hide("md_cenas_narrativas_visualizador")
-    key "game_menu" action Hide("md_cenas_narrativas_visualizador")
+    key "K_ESCAPE" action fechar
+    key "game_menu" action fechar
