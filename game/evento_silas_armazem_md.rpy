@@ -1,4 +1,4 @@
-# O primeiro coração da Silas começa no armazém e usa a cena 1 como desfecho.
+# O primeiro coração da Silas usa a cena 0, ou a cena 1 se a zero estiver incompleta.
 define MD_EVENTO_SILAS_IMAGENS_MD = (
     "images/cenas/narrativas/armazem_silas_1.png",
     "images/cenas/narrativas/armazem_silas_2.png",
@@ -62,7 +62,8 @@ screen md_evento_silas_armazem_md():
             elif etapa == 0:
                 $ avancar = [SetScreenVariable("etapa", 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
             else:
-                $ cena = next((par for par in md_narrativa_catalogo("silas", tipo="npc") if par[0] == 1), None)
+                $ cenas = md_narrativa_catalogo("silas", tipo="npc", incluir_cena_zero=True)
+                $ cena = next((par for par in cenas if par[0] in (0, 1)), None)
                 if cena:
                     $ numero, inicio, final = cena
                     $ avancar = [

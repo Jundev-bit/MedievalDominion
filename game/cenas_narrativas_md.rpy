@@ -45,10 +45,11 @@ init python:
     def md_narrativa_ident(valor):
         return _md_narrativa_re.sub(r"[^a-z0-9]+", "_", str(valor or "").lower()).strip("_")
 
-    def md_narrativa_catalogar(ident, arquivos, fase=None, tipo=None):
+    def md_narrativa_catalogar(ident, arquivos, fase=None, tipo=None, incluir_cena_zero=False):
         """Retorna [(numero, inicio, final)] em ordem numerica.
         Cenas gerais valem em qualquer local; pares completos da fase atual
         tem prioridade sobre pares gerais do mesmo numero.
+        A cena zero fica reservada para chamadas explicitas de eventos.
         """
         ident = md_narrativa_ident(ident)
         if not ident or fase not in (None, "local", "mansao"):
@@ -78,7 +79,7 @@ init python:
                     break
                 numero, etapa, extensao = m.groups()
                 numero = int(numero)
-                if numero < 1 or extensao not in MD_NARRATIVA_EXTENSOES:
+                if (numero == 0 and not incluir_cena_zero) or extensao not in MD_NARRATIVA_EXTENSOES:
                     break
                 etapa = "inicio" if etapa in ("inicio", "start") else "final"
                 prioridade = MD_NARRATIVA_EXTENSOES.index(extensao)
@@ -102,8 +103,8 @@ init python:
         and arquivo.lower().endswith(".webm")
     }
 
-    def md_narrativa_catalogo(ident, fase=None, tipo=None):
-        return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo)
+    def md_narrativa_catalogo(ident, fase=None, tipo=None, incluir_cena_zero=False):
+        return md_narrativa_catalogar(ident, MD_NARRATIVA_ARQUIVOS, fase, tipo, incluir_cena_zero=incluir_cena_zero)
 
     def md_narrativa_contexto(ident, fase, tipo=None):
         tipo = md_narrativa_tipo(fase, tipo)
@@ -242,7 +243,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
     default fala_indice = 0
 
     if evento_silas:
-        $ permitido = personagem_id == "silas" and numero == 1 and md_evento_silas_armazem_disponivel_md()
+        $ permitido = personagem_id == "silas" and numero in (0, 1) and md_evento_silas_armazem_disponivel_md()
         $ fechar = Hide("md_evento_silas_continuacao_md", md_eventos_fade_cena_md)
         $ concluir = Function(md_eventos_finalizar_cena_md, "silas", 1, tela="md_evento_silas_continuacao_md")
         $ roteiro = MD_EVENTO_SILAS_CONTINUACAO_MD
