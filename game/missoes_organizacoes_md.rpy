@@ -4,7 +4,6 @@ default md_org_missoes_md = {}
 default md_org_minerios_vendidos_md = {}
 
 init 6 python:
-    MD_ORGANIZACAO_NPCS_MD = ("nocturna", "scarlett", "sword_maiden", "rona")
     MD_ORG_RESPONSAVEIS_MD = {
         "guilda": ("scarlett", "guilda_assassinos"),
         "igreja": ("sword_maiden", "igreja"),
@@ -263,93 +262,3 @@ screen md_organizacao_chefe_mapa_md():
             hover_background Solid("#624337")
             padding (15, 12)
             action Function(md_org_iniciar_chefe_md)
-
-
-screen md_missoes_organizacoes_npc_md(npc):
-    if npc == "nocturna":
-        frame:
-            xsize 930
-            padding (20, 16)
-            background Solid("#3B2933")
-            text reputacao_texto_md("Contratos contra inimigos humanos estarão disponíveis em uma versão futura.", "Contracts against human enemies will be available in a future version."):
-                size 23
-                xmaximum 880
-
-    elif npc in ("scarlett", "sword_maiden"):
-        $ tipo = "igreja" if npc == "sword_maiden" else "guilda"
-        $ dado = md_org_missao_atual_md(tipo)
-        frame:
-            xsize 930
-            padding (20, 16)
-            background Solid("#3B2933")
-            vbox:
-                spacing 10
-                text (reputacao_texto_md("RESGATE DA IGREJA", "CHURCH RESCUE") if tipo == "igreja" else reputacao_texto_md("CAÇADAS DA SCARLETT", "SCARLETT'S HUNTS")):
-                    size 27
-                    bold True
-                    color "#E9C477"
-                text reputacao_texto_md("+60 XP | {} ouro", "+60 XP | {} gold").format(250 if tipo == "igreja" else 350):
-                    size 23
-                if not dado:
-                    if tipo == "guilda":
-                        text reputacao_texto_md("Escolha uma caçada por semana.", "Choose one hunt per week."):
-                            size 22
-                        textbutton reputacao_texto_md("Caçar monstros comuns", "Hunt common monsters"):
-                            action Function(md_org_aceitar_md, tipo)
-                        textbutton reputacao_texto_md("Caçar o Chefe Abissal", "Hunt the Abyssal Boss"):
-                            action Function(md_org_aceitar_md, tipo, chefe=True)
-                    else:
-                        textbutton reputacao_texto_md("Aceitar missão", "Accept mission"):
-                            action Function(md_org_aceitar_md, tipo)
-                elif dado.get("estado") == "concluida":
-                    text (reputacao_texto_md("Concluída hoje.", "Completed today.") if tipo == "igreja" else reputacao_texto_md("Concluída nesta semana.", "Completed this week.")):
-                        size 23
-                else:
-                    if tipo == "guilda":
-                        text "{}: {}/{}".format(md_organizacao_inimigo_nome_md(dado["alvo"]), dado["progresso"], md_org_meta_abates_md(dado)):
-                            size 25
-                        text md_org_objetivo_caca_md(dado):
-                            size 22
-                            xmaximum 880
-                    else:
-                        text md_org_local_nome_md(dado["local"]):
-                            size 25
-                        text reputacao_texto_md("Leve 1 poção de vida. Ondas: 1v1, 1v2, 1v1.", "Bring 1 health potion. Waves: 1v1, 1v2, 1v1."):
-                            size 23
-                        text reputacao_texto_md("Prazo: hoje, antes da meia-noite. Entregue a missão no mesmo dia.", "Deadline: today, before midnight. Turn in the quest today."):
-                            size 22
-                            color "#FFB28E"
-                            xmaximum 880
-                    if dado.get("estado") == "pronta":
-                        textbutton reputacao_texto_md("Receber recompensa", "Claim reward"):
-                            action Function(md_org_entregar_md, tipo)
-
-    if npc == "rona":
-        frame:
-            xsize 930
-            padding (20, 16)
-            background Solid("#3B2933")
-            vbox:
-                spacing 10
-                text reputacao_texto_md("MINÉRIOS PRECIOSOS", "PRECIOUS MINERALS"):
-                    size 27
-                    bold True
-                    color "#E9C477"
-                text reputacao_texto_md("Encontrados nos brilhos do penúltimo mapa da mina. Uma venda de cada minério por semana.", "Found at sparkles on the penultimate mine map. One sale of each mineral per week."):
-                    size 22
-                    xmaximum 880
-                for ident, dados in MD_ORG_MINERIOS_MD.items():
-                    $ chave = "nobre_minerio_" + ident
-                    $ ativa = md_quest_entregas_ativas_md.get(chave, False)
-                    text "{} | {}/1 | {} gold | +15 XP".format(md_organizacao_minerio_nome_md(ident), inventario_quantidades.get(ident, 0), dados[3]):
-                        size 23
-                    if ativa:
-                        textbutton reputacao_texto_md("Entregar minério", "Deliver mineral"):
-                            sensitive inventario_quantidades.get(ident, 0) > 0
-                            action Function(md_org_vender_minerio_md, ident)
-                    elif md_org_minerios_vendidos_md.get(ident) != reputacao_semana_md():
-                        textbutton reputacao_texto_md("Aceitar missão", "Accept quest"):
-                            action Function(md_quest_aceitar_entrega_md, chave)
-                    else:
-                        text reputacao_texto_md("Concluída nesta semana.", "Completed this week."):
-                            size 21

@@ -429,75 +429,10 @@ screen md_highbridge_missoes(npc):
 
 # A gladiadora do Coliseu substitui a lista solta sobre o cenario.
 # Somente batalhas das missoes aceitas na taverna podem iniciar.
+
+
 screen md_coliseu_atendente_missoes_md():
     modal True
     zorder 252
-    add Solid("#000000BB")
-
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xysize MD_MISSOES_NPC_TAMANHO_MD
-        padding (44, 94, 44, 27)
-        background Transform(md_arte_menu_idioma_md("images/ui/menu/quest_npc"), xysize=MD_MISSOES_NPC_TAMANHO_MD)
-
-        frame:
-            xfill True
-            ysize 678
-            background Solid("#251318")
-            padding (22, 20)
-
-            vbox:
-                spacing 20
-
-                text __("DESAFIOS DO COLISEU"):
-                    size 36
-                    color "#E9C477"
-                    xalign 0.5
-
-                text __("Aceite uma missao com Sasha ou Thokash na taverna e volte para lutar."):
-                    size 24
-                    color "#FFFFFF"
-                    xmaximum 960
-
-                use md_loja_missao_npc_md("valeria")
-
-                for missao_id in ("sasha_coliseu", "thokash_coliseu"):
-                    $ estado = md_missoes_estado_md(missao_id)
-                    $ nome = MD_MISSOES_DIARIAS_CATALOGO_MD[missao_id]["nome"]
-
-                    frame:
-                        xsize 964
-                        background Solid("#402B36")
-                        padding (20, 12)
-
-                        vbox:
-                            spacing 10
-
-                            text __(nome):
-                                size 27
-                                color "#E9C477"
-
-                            if estado == "andamento":
-                                textbutton __("Iniciar combate"):
-                                    text_size 24
-                                    action [
-                                        Hide("md_coliseu_atendente_missoes_md"),
-                                        Hide("md_highbridge_conversa"),
-                                        Function(md_missoes_iniciar_combate_md, missao_id)
-                                    ]
-                            elif estado == "pronta":
-                                text __("Vitoria registrada! Volte a taverna para entregar."):
-                                    size 22
-                                    color "#92D28C"
-                            elif estado == "concluida":
-                                text __("Missao concluida hoje."):
-                                    size 22
-                                    color "#92D28C"
-                            else:
-                                text __("Fale primeiro com a orc na taverna."):
-                                    size 22
-                                    color "#FFFFFF"
-
-    use md_missoes_npc_voltar_md("md_coliseu_atendente_missoes_md")
-    key "K_ESCAPE" action Hide("md_coliseu_atendente_missoes_md")
+    default pagina = 0
+    use md_painel_missoes_npc_md("valeria", "md_coliseu_atendente_missoes_md", pagina)

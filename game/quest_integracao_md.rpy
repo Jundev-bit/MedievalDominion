@@ -85,6 +85,8 @@ init 7 python:
         dados = dict(CATALOGO_QUESTS_MC[ident])
         tipo = dados.get("externa_md")
         if not tipo:
+            if dados.get("missao_diaria_md"):
+                dados["descricao"] = reputacao_texto_md("A missão aceita fica ativa após dormir.", "An accepted quest stays active after sleeping.")
             return dados
         dados["nome"] = reputacao_texto_md(dados["nome"], dados["nome_en"])
         dados["categoria"] = reputacao_texto_md("Organização", "Organization")
@@ -97,14 +99,17 @@ init 7 python:
             if dados["org"] == "guilda":
                 dados["quantidade"] = md_org_meta_abates_md(d)
                 dados["objetivo"] = md_org_objetivo_caca_md(d)
+                dados["descricao"] = reputacao_texto_md("Uma caçada por semana. A missão aceita fica ativa até a entrega.", "One hunt per week. An accepted quest stays active until turned in.")
             else:
                 dados["objetivo"] = reputacao_texto_md("Resgate o NPC em {}. Leve uma poção de vida e vença as 3 ondas. Entregue antes da meia-noite.", "Rescue the NPC at {}. Bring a health potion and win all 3 waves. Turn in before midnight.").format(md_org_local_nome_md(d.get("local")))
         elif tipo == "material":
             dados["objetivo"] = reputacao_texto_md("Entregue {} x {} a {}.", "Deliver {} x {} to {}.").format(dados["quantidade"], __(ITENS_INVENTARIO[dados["item"]]["nome"]), dados["npc"].capitalize())
         elif tipo == "minerio":
             dados["objetivo"] = reputacao_texto_md("Colete {} no penúltimo mapa da mina e entregue a Rona.", "Collect {} on the penultimate mine map and deliver to Rona.").format(md_organizacao_minerio_nome_md(dados["item"]))
+            dados["descricao"] = reputacao_texto_md("Uma venda de cada minério por semana.", "One sale of each mineral per week.")
         else:
             dados["objetivo"] = reputacao_texto_md("Entregue {} bebidas do tipo {} a Rona usando o estoque comercial.", "Deliver {} drinks of type {} to Rona from commercial stock.").format(dados["quantidade"], __(RECEITAS_DESTILARIA_MD[dados["item"]]["nome"]))
+            dados["descricao"] = reputacao_texto_md("Uma encomenda concluída por dia. O pedido aceito fica ativo até a entrega.", "One order can be completed each day. An accepted order stays open until delivery.")
         dados["recompensa_texto_md"] = reputacao_texto_md("Recompensa: {} ouro", "Reward: {} gold").format(formatar_ouro(dados["recompensa_ouro"]))
         if dados.get("xp"):
             dados["recompensa_texto_md"] += reputacao_texto_md(" +{} XP de reputação", " +{} Reputation XP").format(dados["xp"])
