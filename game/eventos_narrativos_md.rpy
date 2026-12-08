@@ -58,23 +58,30 @@ define MD_NARRATIVA_DIALOGOS_MD = {}
 
 
 # Roteiros cinematograficos por personagem, coracao e pose.
+# Uma abertura com arquivo None mostra apenas o fundo preto e o diálogo.
 define MD_EVENTOS_CORACOES_POSES_MD = {
     ("silas", 3): (
         (
+            (None, (
+                ("Alaric", "Hm... quem está me cutucando?", "Mm... who's poking me?"),
+            )),
             ("images/cenas/narrativas/quarto_silas_3.png", (
-                ("Silas", "Entra, Alaric. Encontrei uma coisa enquanto arrumava meu quarto.", "Come in, Alaric. I found something while tidying my room."),
-                ("Alaric", "Espero que não seja mais uma lista de reparos.", "I hope it isn't another list of repairs."),
+                ("Silas", "Alaric? Acorde... sou eu.", "Alaric? Wake up... it's me."),
+            )),
+            (None, (
+                ("Alaric", "Silas? Só mais um instante... meus olhos mal abriram.", "Silas? Just a moment... I've barely opened my eyes."),
+            )),
+            ("images/cenas/narrativas/quarto_silas_3.png", (
+                ("Silas", "Se fechar os olhos de novo, vou ter que cutucar você outra vez.", "If you close your eyes again, I'll have to poke you one more time."),
             )),
             ("images/cenas/narrativas/quarto_silas_3-1.png", (
-                ("Silas", "É um bilhete de quando você chegou. Perguntava se eu tinha conseguido descansar.", "It's a note from when you arrived. You asked if I'd managed to get some rest."),
-                ("Alaric", "Você guardou aquilo? Eu nem sabia se já podia chamá-la pelo nome.", "You kept it? I wasn't even sure if I could call you by your first name yet."),
+                ("Alaric", "Pronto, acordei. O que trouxe você aqui tão cedo?", "All right, I'm awake. What brings you here so early?"),
             )),
             ("images/cenas/narrativas/quarto_silas_3-2.png", (
-                ("Silas", "Foi a primeira vez em muito tempo que alguém me perguntou isso.", "It was the first time in a long while anyone had asked me that."),
-                ("Alaric", "E hoje? Conseguiu descansar?", "And today? Did you get some rest?"),
+                ("Silas", "Encontrei os bilhetes que você me escrevia. Queria mostrar um antes de começar o dia.", "I found the notes you used to leave me. I wanted to show you one before the day got started."),
             )),
             ("images/cenas/narrativas/quarto_silas_3-3.png", (
-                ("Silas", "Consegui. E agora, se você puder ficar, quero lhe mostrar os outros bilhetes.", "I did. And if you can stay, I'd like to show you the other notes."),
+                ("Alaric", "Então fique aqui comigo. Agora estou acordado.", "Then stay here with me. I'm wide awake now."),
             )),
         ),
         (
@@ -1804,7 +1811,7 @@ init 3 python:
         if roteiro is None:
             return ()
         abertura, partes = roteiro
-        etapas = [(arquivo, falas) for arquivo, falas in abertura if renpy.loadable(arquivo)]
+        etapas = [(arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo)]
         for parte, falas_inicio, falas_final in partes:
             par = md_narrativa_cena_coracao_md(npc, nivel, parte)
             if par is None:
@@ -1855,8 +1862,9 @@ screen md_evento_coracao_poses_md(npc, nivel):
         $ nome, pt, en = falas[indice]
 
         add Solid("#000000")
-        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
-            align (0.5, 0.5)
+        if arquivo is not None:
+            add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
+                align (0.5, 0.5)
 
         if not ocultar:
             if indice + 1 < len(falas):
