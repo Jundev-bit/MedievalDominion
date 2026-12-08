@@ -5,7 +5,7 @@
 
 init python:
 
-    MD_LOJAS_COM_HORARIO_MD = ("loja_mercadorias", "ferreiro_cidade", "loja_pocoes")
+    MD_LOJAS_COM_HORARIO_MD = ("loja_mercadorias", "ferreiro_cidade", "loja_pocoes", "mercado_escravos")
 
     def md_loja_fechada_md(comodo):
         return comodo in MD_LOJAS_COM_HORARIO_MD and periodo_noturno_md()
@@ -33,6 +33,7 @@ init python:
             "md_mira_loja_menu_global", "md_mira_loja_presentes_global", "md_mira_loja_comercio_global",
             "md_loja_especializada_menu", "md_loja_especializada_presentes", "md_loja_especializada_comercio",
             "md_loja_lyra_receitas_md", "md_loja_freya_receitas_md",
+            "md_leilao_detalhe_md",
             "md_painel_acoes_npc_md", "md_visualizador_acoes_npc_md",
             "md_cenas_narrativas_menu", "md_cenas_narrativas_visualizador",
             "md_evento_narrativo_continuacao_md", "md_evento_narrativo_md",
