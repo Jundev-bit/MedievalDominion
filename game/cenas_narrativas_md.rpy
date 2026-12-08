@@ -124,18 +124,6 @@ init python:
     def md_narrativa_midia(arquivo):
         return MD_NARRATIVA_FILMES.get(arquivo, arquivo)
 
-    # Roteiros de acontecimentos narrativos nao sexuais.
-    # Chave: (tipo, ID do personagem, numero da cena).
-    # Cada fala: (quem fala: "npc" ou "alaric", texto PT, texto EN).
-    # Cadastre exatamente 7 falas no inicio e 3 no final.
-    # Sem roteiro personalizado, usa as falas narrativas gerais abaixo.
-    MD_NARRATIVA_DIALOGOS_MD = {
-        # ("npc", "silas", 1): {
-        #     "inicio": [ ... 7 falas ... ],
-        #     "final": [ ... 3 falas ... ],
-        # },
-    }
-
     MD_NARRATIVA_DIALOGOS_PADRAO_MD = {
         "inicio": (
             ("npc", "Tenho uma história sobre estas terras.", "I have a story about these lands."),
@@ -235,7 +223,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action Hide("md_cenas_narrativas_menu")
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_silas=False):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False):
     modal True
     zorder 330
     default fase_final = False
@@ -243,10 +231,15 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
     default fala_indice = 0
 
     if evento_silas:
-        $ permitido = personagem_id == "silas" and numero in (0, 1) and md_evento_silas_armazem_disponivel_md()
-        $ fechar = Hide("md_evento_silas_continuacao_md", md_eventos_fade_cena_md)
-        $ concluir = Function(md_eventos_finalizar_cena_md, "silas", 1, tela="md_evento_silas_continuacao_md")
-        $ roteiro = MD_EVENTO_SILAS_CONTINUACAO_MD
+        # A tela de um save anterior pode ser avaliada enquanto é removida.
+        $ permitido = False
+        $ fechar = Hide("md_evento_silas_continuacao_md")
+    elif evento_coracao is not None:
+        $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
+        $ permitido = bool(evento and numero in evento.get("cenas_continuacao", ()) and md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao))
+        $ fechar = Hide("md_evento_narrativo_continuacao_md", md_eventos_fade_cena_md)
+        $ concluir = Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
+        $ roteiro = evento.get("roteiro_continuacao") if evento else None
     else:
         $ permitido = md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
         $ fechar = Hide("md_cenas_narrativas_visualizador")
@@ -256,7 +249,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
     if not permitido:
         timer 0.01 action fechar
     else:
-        if evento_silas:
+        if evento_coracao is not None:
             add Solid("#000000")
         $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio
@@ -298,7 +291,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
                     background None
                     hover_background None
                     padding (32, 18)
-                    action (mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_silas else mudar_etapa)
+                    action (mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_coracao is not None else mudar_etapa)
             else:
                 # A camada transparente cobre toda a tela, inclusive a caixa de fala.
                 button:

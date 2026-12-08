@@ -166,8 +166,8 @@ screen md_eventos_coracoes_md(npc):
                             textbutton (reputacao_texto_md("Rever", "Replay") if concluido else __("Iniciar")):
                                 text_size 22
                                 sensitive (liberado or concluido)
-                                if npc == "silas" and nivel == 1 and all(renpy.loadable(arquivo) for arquivo in MD_EVENTO_SILAS_IMAGENS_MD):
-                                    action Show("md_evento_silas_armazem_md", md_eventos_fade_cena_md)
+                                if md_evento_narrativo_dados_md(npc, nivel):
+                                    action Show("md_evento_narrativo_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
                                 else:
                                     action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
             textbutton __("Voltar"):
