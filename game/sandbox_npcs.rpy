@@ -426,6 +426,9 @@ screen conversa_silas(em_master=False):
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc="silas")
 
+                if comodo_atual == "banheiro":
+                    use md_botao_acoes_npc_md("silas")
+
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
                     hover md_botao_conversa_arte_md("sair", 180, 0.14)

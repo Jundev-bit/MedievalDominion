@@ -196,9 +196,9 @@ init python:
         return "noite"
 
 
-    def variante_cenario_por_horario_md(comodo, nivel, imagem_original):
+    def variante_cenario_por_horario_md(comodo, nivel, imagem_original, periodo=None):
         """Seleciona a arte por hora, com fallback seguro para a original."""
-        periodo = periodo_cenario_mansao_md()
+        periodo = periodo or periodo_cenario_mansao_md()
         candidatos = []
 
         # Primeiro tenta a convencao usada nas novas artes enviadas.

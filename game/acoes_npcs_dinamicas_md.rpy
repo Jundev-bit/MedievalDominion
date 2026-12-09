@@ -57,18 +57,25 @@ init 5 python:
         return max(0, min(5, int(getattr(s, npc + "_coracoes", 0))))
 
     def md_acoes_fase_md(npc):
+        if npc == "silas" and renpy.store.comodo_atual == "banheiro":
+            return "banheiro"
         return "mansao" if npc in md_moradores_recrutados_md else "local"
 
     def md_acoes_contexto_md(npc):
         if not md_acoes_npc_elegivel_md(npc):
             return False
         s = renpy.store
+        if npc == "silas":
+            return bool(renpy.get_screen("conversa_silas")) and (
+                s.comodo_atual == "master_room" or (
+                    banheiro_npc_disponivel_cena_md(npc)
+                    and banheiro_coracoes_md(npc) >= MD_BANHEIRO_CORACOES_MIN_MD
+                )
+            )
         if md_acoes_fase_md(npc) == "mansao":
             return md_morador_no_quarto_md(npc) and bool(renpy.get_screen("md_conversa_morador_md"))
         if npc == "vespera":
             return s.comodo_atual == "subsolo" and md_vespera_contexto_md() and bool(renpy.get_screen("md_conversa_morador_md"))
-        if npc == "silas":
-            return s.comodo_atual == "master_room" and bool(renpy.get_screen("conversa_silas"))
         if npc == "kaela":
             return md_kaela_presente_md() and bool(renpy.get_screen("md_kaela_conversa_md"))
         if npc == "mira":
@@ -184,7 +191,9 @@ init 5 python:
                     cenas[int(numero)] = (md_acoes_etapas_momento_md(etapas), despedida)
         return cenas
 
-    def md_acoes_requisito_momento_md(cena):
+    def md_acoes_requisito_momento_md(cena, fase=None):
+        if fase == "banheiro":
+            return MD_BANHEIRO_CORACOES_MIN_MD
         indice = min(cena, len(MD_ACOES_MOMENTOS_CORACOES_MD)) - 1
         return MD_ACOES_MOMENTOS_CORACOES_MD[indice]
 
@@ -216,8 +225,9 @@ init 5 python:
             return (fase == md_acoes_fase_md(npc)
                     and isinstance(cena, int)
                     and cena >= 1
-                    and coracoes >= md_acoes_requisito_momento_md(cena))
+                    and coracoes >= md_acoes_requisito_momento_md(cena, fase))
         return (cena is None
+                and md_acoes_fase_md(npc) != "banheiro"
                 and "/" not in categoria
                 and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
                 and coracoes >= md_acoes_requisito_md(categoria))
@@ -257,7 +267,6 @@ screen md_painel_acoes_npc_md(npc):
                     size 40
                     color "#E9C477"
                 $ fase = md_acoes_fase_md(npc)
-                $ catalogo = md_acoes_catalogo_md(npc)
                 $ coracoes = md_acoes_coracoes_md(npc)
                 text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
                     xalign 0.5
@@ -276,7 +285,8 @@ screen md_painel_acoes_npc_md(npc):
                             text_color "#E9C477"
                             action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc")
 
-                        if npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+                        if fase != "banheiro" and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+                            $ catalogo = md_acoes_catalogo_md(npc)
                             for categoria in sorted(catalogo):
                                 if categoria != "gallery" and "/" not in categoria:
                                     $ requisito = md_acoes_requisito_md(categoria)

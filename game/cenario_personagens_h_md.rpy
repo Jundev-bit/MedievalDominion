@@ -29,7 +29,9 @@ screen cenario_personagens_h_md(comodo=None):
     $ local_cenario = comodo_atual
 
     # Cenario atual da mansao, inclusive reformas concluidas.
-    add imagem_cenario_mansao(local_cenario) xysize (1920, 1080)
+    $ fundo = imagem_cenario_mansao(local_cenario)
+    $ fundo_silas = md_silas_arte_cenario_md(local_cenario, fundo)
+    add (fundo_silas or fundo) xysize (1920, 1080)
 
     # Personagem escolhido no quarto do subsolo.
     if local_cenario == "quarto_escravo":
@@ -91,7 +93,7 @@ screen cenario_personagens_h_md(comodo=None):
             npc_presente_md(npc_id, local_cenario)
             # Silas usa retrato maior enquanto conversa; outros NPCs
             # continuam na camada master mesmo com dialogo aberto.
-            and not (npc_id == "silas" and (renpy.get_screen("conversa_silas") or renpy.get_screen("md_tutorial_sala_md")))
+            and not (npc_id == "silas" and (fundo_silas or renpy.get_screen("conversa_silas") or renpy.get_screen("md_tutorial_sala_md")))
         ):
             $ posicao_npc = dados_npc["posicoes"].get(local_cenario, (925, 360))
 

@@ -5,6 +5,7 @@
 # Recursos:
 #   images/cenas/npc/<id>/cena_1_inicio.png
 #   images/cenas/npc/<id>/cena_1_final.webp
+#   images/cenas/npc/silas/bcena_1_inicio.png e bcena_1_final.png (banheiro)
 #   images/cenas/escravos/<id>/cena_2_inicio.webm
 #   images/cenas/escravos/<id>/cena_2_final.webp
 #   images/cenas/monstros/<id>/cena_1_inicio.webp
@@ -52,13 +53,20 @@ init python:
         A cena zero fica reservada para chamadas explicitas de eventos.
         """
         ident = md_narrativa_ident(ident)
-        if not ident or fase not in (None, "local", "mansao"):
+        if not ident or fase not in (None, "local", "mansao", "banheiro"):
             return []
         tipo = md_narrativa_tipo(fase, tipo)
+        no_banheiro = fase == "banheiro"
+        if no_banheiro and tipo != "npc":
+            return []
         ids = {ident}
         if tipo == "monstros":
             ids.add(MD_NARRATIVA_MONSTROS.get(ident, ident))
-        prefixos = (MD_NARRATIVA_RAIZES[tipo],) + MD_NARRATIVA_LEGADO
+        prefixos = (MD_NARRATIVA_RAIZES[tipo],)
+        if not no_banheiro:
+            prefixos += MD_NARRATIVA_LEGADO
+        prefixo_cena = "bcena" if no_banheiro else r"(?:cena|scene)"
+        padrao_cena = _md_narrativa_re.compile(prefixo_cena + r"_(\d+)_(inicio|start|final|end|climax)(\.[a-z0-9]+)$")
         dados = {}
         for caminho in sorted(arquivos, key=lambda p: (p.lower(), p)):
             for ordem_prefixo, prefixo in enumerate(prefixos):
@@ -74,7 +82,7 @@ init python:
                 else:
                     especificidade = 0
                 arquivo = partes[-1].lower()
-                m = _md_narrativa_re.match(r"^(?:cena|scene)_(\d+)_(inicio|start|final|end|climax)(\.[a-z0-9]+)$", arquivo)
+                m = padrao_cena.fullmatch(arquivo)
                 if not m:
                     break
                 numero, etapa, extensao = m.groups()
@@ -145,7 +153,8 @@ init python:
         tipo = md_narrativa_tipo(fase, tipo)
         ident = md_narrativa_ident(ident)
         if roteiro is None:
-            roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, ident, numero), {})
+            grupo = "banheiro" if fase == "banheiro" else tipo
+            roteiro = MD_NARRATIVA_DIALOGOS_MD.get((grupo, ident, numero), {})
             if not roteiro and tipo == "monstros":
                 roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
         falas = roteiro.get(etapa, ())
@@ -163,7 +172,10 @@ init python:
 screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=None):
     modal True
     zorder 320
-    $ cenas = md_narrativa_catalogo(personagem_id, fase, tipo) if md_narrativa_contexto(personagem_id, fase, tipo) else []
+    $ contexto = md_narrativa_contexto(personagem_id, fase, tipo)
+    $ cenas = md_narrativa_catalogo(personagem_id, fase, tipo) if contexto else []
+    if fase == "banheiro" and not contexto:
+        timer 0.01 action Hide("md_cenas_narrativas_menu")
 
     add Solid("#000000C7")
     frame:
@@ -201,7 +213,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
                         for numero, inicio, final in cenas:
                             $ titulo = reputacao_texto_md("Cena {}", "Scene {}").format(numero)
                             if fase is not None:
-                                $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero))
+                                $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero, fase))
                             textbutton titulo:
                                 xalign 0.5
                                 text_size 28
@@ -242,7 +254,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ concluir = Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
         $ roteiro = evento.get("roteiro_continuacao") if evento else None
     else:
-        $ permitido = md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
+        $ permitido = (md_narrativa_pode_abrir(personagem_id, fase, numero, tipo) and (numero, inicio, final) in md_narrativa_catalogo(personagem_id, fase, tipo))
         $ fechar = Hide("md_cenas_narrativas_visualizador")
         $ concluir = fechar
         $ roteiro = None

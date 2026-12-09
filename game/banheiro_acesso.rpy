@@ -4,6 +4,8 @@
 
 init python:
 
+    MD_BANHEIRO_CORACOES_MIN_MD = 2
+
     # IDENTIFICAR QUEM ESTA UTILIZANDO O BANHEIRO
     def banheiro_ocupantes_md():
 
@@ -29,7 +31,7 @@ init python:
     def banheiro_pode_entrar_md():
 
         return all(
-            banheiro_coracoes_md(npc_id) >= 2
+            banheiro_coracoes_md(npc_id) >= MD_BANHEIRO_CORACOES_MIN_MD
             for npc_id in banheiro_ocupantes_md()
         )
 
