@@ -36,21 +36,21 @@ init python:
     CENARIOS_REFORMA = {
 
         "salao": [
-            "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/salao_principal_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/salao_principal_nivel_3_completo_resultado.webp",
+            "images/backgrounds/hall/salao_principal_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/hall/salao_principal_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/hall/salao_principal_nivel_3_completo_resultado.webp",
         ],
 
         "escritorio": [
-            "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/escritorio_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/escritorio_nivel_3_completo_resultado.webp",
+            "images/backgrounds/office/escritorio_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/office/escritorio_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/office/escritorio_nivel_3_completo_resultado.webp",
         ],
 
         "armazem": [
-            "images/backgrounds/armazem_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/armazem_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/armazem_nivel_3_completo_resultado.webp",
+            "images/backgrounds/warehouse/armazem_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/warehouse/armazem_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/warehouse/armazem_nivel_3_completo_resultado.webp",
         ],
 
         "cozinha": [
@@ -60,49 +60,49 @@ init python:
         ],
 
         "master_room": [
-            "images/backgrounds/master_room nv 1_resultado.webp",
-            "images/backgrounds/master_room nv 2_resultado.webp",
-            "images/backgrounds/master_room nv 3_resultado.webp",
+            "images/backgrounds/master/master_room nv 1_resultado.webp",
+            "images/backgrounds/master/master_room nv 2_resultado.webp",
+            "images/backgrounds/master/master_room nv 3_resultado.webp",
         ],
 
         "hospedes": [
-            "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/quarto_de_hospedes_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/quarto_de_hospedes_nivel_3_completo_resultado.webp",
+            "images/backgrounds/hospede/quarto_de_hospedes_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/hospede/quarto_de_hospedes_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/hospede/quarto_de_hospedes_nivel_3_completo_resultado.webp",
         ],
 
         "alquimia": [
-            "images/backgrounds/alquimia_01_abandonada_resultado.webp",
-            "images/backgrounds/alquimia_02_reforma_resultado.webp",
-            "images/backgrounds/alquimia_03_completa_resultado.webp",
+            "images/backgrounds/alquimia/alquimia_01_abandonada_resultado.webp",
+            "images/backgrounds/alquimia/alquimia_02_reforma_resultado.webp",
+            "images/backgrounds/alquimia/alquimia_03_completa_resultado.webp",
         ],
 
         "ferreiro": [
-            "images/backgrounds/ferreiro_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/ferreiro_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/ferreiro_nivel_3_completo_resultado.webp",
+            "images/backgrounds/ferreiro/ferreiro_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/ferreiro/ferreiro_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/ferreiro/ferreiro_nivel_3_completo_resultado.webp",
         ],
 
         "corredor_superior": [
-            "images/backgrounds/corredor_nivel_1_resultado.webp",
-            "images/backgrounds/corredor_nivel_2_resultado.webp",
-            "images/backgrounds/corredor_nivel_3_resultado.webp",
+            "images/backgrounds/corredor/corredor_nivel_1_resultado.webp",
+            "images/backgrounds/corredor/corredor_nivel_2_resultado.webp",
+            "images/backgrounds/corredor/corredor_nivel_3_resultado.webp",
         ],
 
         "banheiro": [
-            "images/backgrounds/banheiro_nivel_1_resultado.webp",
-            "images/backgrounds/banheiro_nivel_2_resultado.webp",
-            "images/backgrounds/banheiro_nivel_3_resultado.webp",
+            "images/backgrounds/banheiro/banheiro_nivel_1_resultado.webp",
+            "images/backgrounds/banheiro/banheiro_nivel_2_resultado.webp",
+            "images/backgrounds/banheiro/banheiro_nivel_3_resultado.webp",
         ],
         "sala_refeicao": [
-            "images/backgrounds/salao_refeicao_nivel_1_abandonado_resultado.webp",
-            "images/backgrounds/salao_refeicao_nivel_2_reforma_resultado.webp",
-            "images/backgrounds/salao_refeicao_nivel_3_completo_resultado.webp",
+            "images/backgrounds/salao_refeicao/salao_refeicao_nivel_1_abandonado_resultado.webp",
+            "images/backgrounds/salao_refeicao/salao_refeicao_nivel_2_reforma_resultado.webp",
+            "images/backgrounds/salao_refeicao/salao_refeicao_nivel_3_completo_resultado.webp",
         ],
         "destilaria": [
-            "images/backgrounds/destilaria_nivel_2_resultado.webp",
+            "images/backgrounds/destilaria/destilaria_nivel_2_resultado.webp",
 
-            "images/backgrounds/destilaria_nivel_3_resultado.webp",
+            "images/backgrounds/destilaria/destilaria_nivel_3_resultado.webp",
         ],
     }
 
@@ -204,8 +204,9 @@ init python:
         # Primeiro tenta a convencao usada nas novas artes enviadas.
         padrao = PADROES_CENARIOS_HORARIO_MD.get(comodo)
         if padrao:
+            pasta = imagem_original.rsplit("/", 1)[0]
             candidatos.append(
-                "images/backgrounds/" + padrao.format(
+                pasta + "/" + padrao.format(
                     nivel=nivel, periodo=periodo
                 )
             )

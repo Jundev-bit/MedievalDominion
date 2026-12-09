@@ -256,7 +256,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
+    scene expression "images/backgrounds/hall/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -286,7 +286,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/salao_refeicao_nivel_1_abandonado_resultado.webp" with dissolve
+    scene expression "images/backgrounds/salao_refeicao/salao_refeicao_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -326,7 +326,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/ferreiro_nivel_1_abandonado_resultado.webp" with dissolve
+    scene expression "images/backgrounds/ferreiro/ferreiro_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -348,7 +348,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/alquimia_01_abandonada_resultado.webp" with dissolve
+    scene expression "images/backgrounds/alquimia/alquimia_01_abandonada_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -370,7 +370,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/armazem_nivel_1_abandonado_resultado.webp" with dissolve
+    scene expression "images/backgrounds/warehouse/armazem_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -388,7 +388,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with dissolve
+    scene expression "images/backgrounds/office/escritorio_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -420,7 +420,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/quarto_de_hospedes_nivel_1_abandonado_resultado.webp" with dissolve
+    scene expression "images/backgrounds/hospede/quarto_de_hospedes_nivel_1_abandonado_resultado.webp" with dissolve
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -438,7 +438,7 @@ label intro_parte2:
 
     hide silas normal
 
-    scene expression "images/backgrounds/master_room nv 1_resultado.webp" with fade
+    scene expression "images/backgrounds/master/master_room nv 1_resultado.webp" with fade
 
     show silas normal at npc_dialogo_direita
     with dissolve
@@ -494,7 +494,7 @@ label intro_parte3:
 
     # PRIMEIRA MANHÃ NA MANSÃO
 
-    scene expression "images/backgrounds/master_room nv 1_resultado.webp" with fade
+    scene expression "images/backgrounds/master/master_room nv 1_resultado.webp" with fade
 
     narrador "A luz da manhã atravessava as janelas do quarto principal."
 
@@ -552,7 +552,7 @@ label intro_parte3:
 
     # HALL PRINCIPAL — ENCONTRO COM KAELA
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
+    scene expression "images/backgrounds/hall/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Poucos minutos depois, Alaric desceu até o salão principal."
 
@@ -784,7 +784,7 @@ label intro_parte3:
 
     # O DIÁRIO DO ANTIGO SENHOR VALERIUS
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with fade
+    scene expression "images/backgrounds/office/escritorio_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Alaric entrou no antigo escritório de seu tio."
 
@@ -1018,7 +1018,7 @@ label inicio_sandbox:
 
     $ hud_desbloqueada = True
 
-    scene expression "images/backgrounds/salao_principal_nivel_1_abandonado_resultado.webp" with fade
+    scene expression "images/backgrounds/hall/salao_principal_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Mansão Valerius — Primeiro dia."
 
@@ -1189,7 +1189,7 @@ label status_silas:
 
 label consultar_financas:
 
-    scene expression "images/backgrounds/escritorio_nivel_1_abandonado_resultado.webp" with fade
+    scene expression "images/backgrounds/office/escritorio_nivel_1_abandonado_resultado.webp" with fade
 
     narrador "Ouro disponível: [ouro] moedas."
 
