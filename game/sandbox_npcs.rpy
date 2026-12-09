@@ -381,15 +381,8 @@ screen conversa_silas(em_master=False):
     default fala = md_eventos_fala_md("silas", "saudacao")
     default secao = ""
 
-    add Solid("#00000088")
-
-    add Transform(
-        SILAS_VISUAL_CONVERSA_MD["imagem"],
-        xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
-        fit="contain"
-    ):
-        xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
-        ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
+    if not renpy.get_screen("cenario_personagens_h_md", layer="master"):
+        use md_retrato_conversa_silas_md
 
     frame:
         xpos 650

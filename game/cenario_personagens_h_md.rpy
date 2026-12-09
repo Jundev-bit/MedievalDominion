@@ -21,6 +21,17 @@ init python:
         "zoom": 2.0
     }
 
+screen md_retrato_conversa_silas_md():
+    add Solid("#00000088")
+
+    add Transform(
+        SILAS_VISUAL_CONVERSA_MD["imagem"],
+        xysize=SILAS_VISUAL_CONVERSA_MD["tamanho"],
+        fit="contain"
+    ):
+        xpos SILAS_VISUAL_CONVERSA_MD["xpos"]
+        ypos SILAS_VISUAL_CONVERSA_MD["ypos"]
+
 screen cenario_personagens_h_md(comodo=None):
 
     # The saved store is authoritative. Old saves may restore an outdated
@@ -30,7 +41,8 @@ screen cenario_personagens_h_md(comodo=None):
 
     # Cenario atual da mansao, inclusive reformas concluidas.
     $ fundo = imagem_cenario_mansao(local_cenario)
-    $ fundo_silas = md_silas_arte_cenario_md(local_cenario, fundo)
+    $ conversando_com_silas = renpy.get_screen("conversa_silas") is not None
+    $ fundo_silas = None if conversando_com_silas else md_silas_arte_cenario_md(local_cenario, fundo)
     add (fundo_silas or fundo) xysize (1920, 1080)
 
     # Personagem escolhido no quarto do subsolo.
@@ -93,7 +105,7 @@ screen cenario_personagens_h_md(comodo=None):
             npc_presente_md(npc_id, local_cenario)
             # Silas usa retrato maior enquanto conversa; outros NPCs
             # continuam na camada master mesmo com dialogo aberto.
-            and not (npc_id == "silas" and (fundo_silas or renpy.get_screen("conversa_silas") or renpy.get_screen("md_tutorial_sala_md")))
+            and not (npc_id == "silas" and (fundo_silas or conversando_com_silas or renpy.get_screen("md_tutorial_sala_md")))
         ):
             $ posicao_npc = dados_npc["posicoes"].get(local_cenario, (925, 360))
 
@@ -111,22 +123,15 @@ screen cenario_personagens_h_md(comodo=None):
             xpos 100
             ypos 180
 
-    # Durante a conversa com Silas, o retrato maior tambem continua
-    # visivel quando H esconde a caixa de dialogo.
-    if renpy.get_screen("conversa_silas"):
-        add Transform(
-            "images/npcs/Silas_normal.png",
-            xysize=(620, 900),
-            fit="contain",
-        ):
-            xpos 100
-            ypos 300
-
     # Kaela aparece fisicamente no salao apenas durante a visita mensal.
     if local_cenario == "salao" and md_kaela_visivel_md() and not (renpy.get_screen("md_kaela_cobranca_md") or renpy.get_screen("md_kaela_conversa_md") or renpy.get_screen("md_kaela_presentes_md")):
         add Transform("images/npcs/kaela_fullbody.png", xysize=(440, 750), fit="contain"):
             xpos 1305
             ypos 300
+
+    # O escurecimento vem antes do único retrato, mesmo ao usar H.
+    if conversando_com_silas:
+        use md_retrato_conversa_silas_md
 
     # Rona, Mira, Lyra e Freya ja estao desenhadas nas imagens
     # dos seus respectivos cenarios, assim como as NPCs da taverna.
