@@ -354,20 +354,32 @@ screen main_menu():
 
     tag menu
 
-    $ arte_menu = reputacao_texto_md("images/ui/menu/Menu_inicial.png", "images/ui/menu/Menu_inicial_eng.png")
-    add Transform(arte_menu, xysize=(1920, 1080))
+    add Transform("images/ui/menu/Menu_inicial.png", xysize=(1920, 1080), fit="cover")
 
-    # As legendas já fazem parte da arte. As áreas seguem os botões desenhados.
+    $ folha = reputacao_texto_md("images/ui/menu/button_inical.png", "images/ui/menu/button_inical_eng.png")
+    # A folha tem dois estados por botão. As linhas variam um pouco por idioma.
+    $ linhas_superiores = reputacao_texto_md((29, 189), (27, 185))
+    $ linhas_inferiores = reputacao_texto_md((387, 547), (386, 544))
     $ botoes = (
-        (reputacao_texto_md("Novo Jogo", "New Game"), Start()),
-        (reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
-        (reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
-        (reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
-        (reputacao_texto_md("Sair", "Exit"), Quit(confirm=True)),
+        (0, linhas_superiores, reputacao_texto_md("Novo Jogo", "New Game"), Start()),
+        (726, linhas_superiores, reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
+        (1454, linhas_superiores, reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
+        (355, linhas_inferiores, reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
+        (1089, linhas_inferiores, reputacao_texto_md("Sair", "Quit"), Quit(confirm=True)),
     )
 
-    for indice, (rotulo, acao) in enumerate(botoes):
-        use md_painel_arte_botao_md((1374, 454 + indice * 96, 362, 71), acao, rotulo)
+    vbox:
+        xcenter 1545
+        ypos 438
+        spacing 4
+
+        for x, (y_idle, y_hover), rotulo, acao in botoes:
+            imagebutton:
+                idle Transform(folha, crop=(x, y_idle, 718, 158), xysize=(435, 96))
+                hover Transform(folha, crop=(x, y_hover, 718, 158), xysize=(435, 96))
+                focus_mask True
+                alt rotulo
+                action acao
 
 
 screen md_galeria_menu_inicial():
