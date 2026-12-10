@@ -259,6 +259,8 @@ screen md_conversa_morador_md(npc, em_master=False):
     default fala_monstra = md_monstra_fala_md(npc) if npc in MD_MONSTRAS_MD else ""
     modal True
     zorder 240
+    $ monstra = npc in MD_MONSTRAS_MD
+    $ largura_sair = 186 if monstra else 180
     if em_master:
         on "hide" action Function(md_morador_encerrar_visita_md, npc)
         on "replaced" action Function(md_morador_encerrar_visita_md, npc)
@@ -271,60 +273,70 @@ screen md_conversa_morador_md(npc, em_master=False):
             else:
                 ypos 690
                 xsize 1170
-                padding ((64, 42, 64, 46) if npc in MD_MONSTRAS_MD else (30, 24))
+                padding ((45, 42, 45, 84) if monstra else (30, 24))
                 background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
             vbox:
                 spacing 18
-                text md_morador_nome_md(npc) size 36 color "#E9C477"
-                if npc in MD_MONSTRAS_MD:
-                    text fala_monstra size 26
+                text md_morador_nome_md(npc):
+                    size 36
+                    color "#E9C477"
+                    xoffset (19 if monstra else 0)
+                if monstra:
+                    text fala_monstra size 26 xoffset 19 xmaximum 1042
                 elif npc == "vespera":
                     text reputacao_texto_md("Em que posso ajudar, Alaric?", "How can I help, Alaric?") size 26
                 elif em_master:
                     text reputacao_texto_md("Obrigada pelo convite. Podemos conversar um pouco.", "Thank you for inviting me. We can talk for a while.") size 26
                 else:
                     text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
-                if npc not in MD_MONSTRAS_MD:
+                if not monstra:
                     text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
-                hbox:
-                    spacing 14
-                    if npc in MD_MONSTRAS_MD:
-                        imagebutton:
-                            idle md_botao_quarto_arte_md("cena", "SCENE")
-                            hover md_botao_quarto_arte_md("cena", "SCENE", 0.14)
-                            alt reputacao_texto_md("Cena", "Scene")
-                            action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
-                    else:
-                        imagebutton:
-                            idle md_botao_conversa_arte_md("conversar", 170)
-                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
-                            insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
-                            sensitive md_morador_interacao_disponivel_md(npc, "conversar")
-                            action Function(md_morador_social_md, npc, "conversar")
-                        imagebutton:
-                            idle md_botao_conversa_arte_md("flertar", 155)
-                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
-                            insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
-                            sensitive md_morador_interacao_disponivel_md(npc, "flertar")
-                            action Function(md_morador_social_md, npc, "flertar")
-                        imagebutton:
-                            idle md_botao_conversa_arte_md("presentear", 180)
-                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
-                            insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
-                            sensitive md_morador_interacao_disponivel_md(npc, "presentear")
-                            action Show("md_presentes_morador_md", npc=npc)
-                        if npc == "vespera":
+                frame:
+                    background (md_fundo_barra_conversa_md() if monstra else None)
+                    padding (0, 0)
+                    if monstra:
+                        xysize (1080, 76)
+
+                    hbox:
+                        align ((0.5, 0.5) if monstra else (0.0, 0.0))
+                        spacing (18 if monstra else 14)
+                        if monstra:
                             imagebutton:
-                                idle md_botao_conversa_arte_md("eventos", 170)
-                                hover md_botao_conversa_arte_md("eventos", 170, 0.14)
-                                insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
-                                action Show("md_eventos_coracoes_md", npc=npc)
-                        use md_botao_acoes_npc_md(npc)
-                    imagebutton:
-                        idle md_botao_conversa_arte_md("sair", 180)
-                        hover md_botao_conversa_arte_md("sair", 180, 0.14)
-                        insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
-                        action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
+                                idle md_botao_quarto_arte_md("cena", "SCENE")
+                                hover md_botao_quarto_arte_md("cena", "SCENE", 0.14)
+                                alt reputacao_texto_md("Cena", "Scene")
+                                action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
+                        else:
+                            imagebutton:
+                                idle md_botao_conversa_arte_md("conversar", 170)
+                                hover md_botao_conversa_arte_md("conversar", 170, 0.14)
+                                insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
+                                sensitive md_morador_interacao_disponivel_md(npc, "conversar")
+                                action Function(md_morador_social_md, npc, "conversar")
+                            imagebutton:
+                                idle md_botao_conversa_arte_md("flertar", 155)
+                                hover md_botao_conversa_arte_md("flertar", 155, 0.14)
+                                insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
+                                sensitive md_morador_interacao_disponivel_md(npc, "flertar")
+                                action Function(md_morador_social_md, npc, "flertar")
+                            imagebutton:
+                                idle md_botao_conversa_arte_md("presentear", 180)
+                                hover md_botao_conversa_arte_md("presentear", 180, 0.14)
+                                insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
+                                sensitive md_morador_interacao_disponivel_md(npc, "presentear")
+                                action Show("md_presentes_morador_md", npc=npc)
+                            if npc == "vespera":
+                                imagebutton:
+                                    idle md_botao_conversa_arte_md("eventos", 170)
+                                    hover md_botao_conversa_arte_md("eventos", 170, 0.14)
+                                    insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
+                                    action Show("md_eventos_coracoes_md", npc=npc)
+                            use md_botao_acoes_npc_md(npc)
+                        imagebutton:
+                            idle md_botao_conversa_arte_md("sair", largura_sair)
+                            hover md_botao_conversa_arte_md("sair", largura_sair, 0.14)
+                            insensitive md_botao_conversa_arte_md("sair", largura_sair, -0.30)
+                            action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     else:
         timer 0.01 action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     key "K_ESCAPE" action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
