@@ -373,55 +373,50 @@ screen main_menu():
 screen md_galeria_menu_inicial():
     tag menu
 
-    default indice = 0
-
-    $ quadros = (
-        ("Salão da Mansão", "Manor Hall", "images/backgrounds/hall/salao_principal_nivel_3_completo_resultado.webp"),
-        ("Destilaria", "Distillery", "images/backgrounds/destilaria/destilaria_nivel_3_resultado.webp"),
-        ("Corredor Superior", "Upper Corridor", "images/backgrounds/corredor/corredor_nivel_1_resultado.webp"),
-    )
-    $ nome_pt, nome_en, imagem = quadros[indice]
+    $ eventos = [(npc, nivel) for npc, nivel in sorted(persistent.md_galeria_eventos_md) if md_galeria_evento_liberado_md(npc, nivel)]
 
     add Solid("#1D100D")
 
     vbox:
         align (0.5, 0.5)
-        spacing 18
+        spacing 24
 
-        text reputacao_texto_md("Galeria de cenários", "Scenery Gallery"):
+        text reputacao_texto_md("Galeria", "Gallery"):
             style "md_painel_arte_text"
             xalign 0.5
             size 44
 
-        frame:
-            xalign 0.5
-            padding (3, 3)
-            background Solid("#987045")
+        if eventos:
+            viewport:
+                xysize (1200, 690)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
 
-            add Transform(imagem, xysize=(1280, 720), fit="contain")
+                vbox:
+                    spacing 14
+                    xfill True
 
-        hbox:
-            xalign 0.5
-            spacing 32
+                    for npc, nivel in eventos:
+                        $ nome = MD_EVENTOS_NOMES_MD.get(npc, npc)
+                        $ titulo = __(md_eventos_roteiro_cena_md(npc)[nivel - 1][0])
+                        button:
+                            xfill True
+                            padding (24, 16)
+                            background Solid("#39221B")
+                            hover_background Solid("#563524")
+                            action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_cena_md, npc=npc, nivel=nivel, pela_galeria=True)
 
-            textbutton reputacao_texto_md("‹ Anterior", "‹ Previous"):
-                xsize 210
-                text_xalign 0.5
-                sensitive indice > 0
-                action SetScreenVariable("indice", indice - 1)
-
-            text reputacao_texto_md(nome_pt, nome_en):
+                            vbox:
+                                spacing 4
+                                text titulo size 30 color "#F4D9A0"
+                                text "{}  ·  ♥ {}".format(nome, nivel) size 22 color "#E3C6A1"
+        else:
+            text reputacao_texto_md("As cenas únicas aparecem aqui depois que você as conclui no jogo.", "One-time scenes appear here after you finish them in-game."):
                 style "md_painel_arte_text"
-                xsize 430
+                xalign 0.5
                 text_align 0.5
-                yalign 0.5
-                size 32
-
-            textbutton reputacao_texto_md("Próxima ›", "Next ›"):
-                xsize 210
-                text_xalign 0.5
-                sensitive indice + 1 < len(quadros)
-                action SetScreenVariable("indice", indice + 1)
+                size 28
 
         textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
             xalign 0.5

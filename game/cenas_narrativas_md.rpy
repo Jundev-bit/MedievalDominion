@@ -234,7 +234,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action Hide("md_cenas_narrativas_menu")
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False):
     modal True
     zorder 330
     default fase_final = False
@@ -249,9 +249,10 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
         $ exclusiva = md_narrativa_cena_coracao_md(personagem_id, evento_coracao)
         $ par_valido = (exclusiva == (numero, inicio, final) if exclusiva else evento and numero in evento.get("cenas_continuacao", ()))
-        $ permitido = par_valido and md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
+        $ acesso = md_galeria_evento_liberado_md(personagem_id, evento_coracao) if pela_galeria else md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
+        $ permitido = par_valido and acesso
         $ fechar = Hide("md_evento_narrativo_continuacao_md", md_eventos_fade_cena_md)
-        $ concluir = Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
+        $ concluir = fechar if pela_galeria else Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
         $ roteiro = evento.get("roteiro_continuacao") if evento else None
     else:
         $ permitido = (md_narrativa_pode_abrir(personagem_id, fase, numero, tipo) and (numero, inicio, final) in md_narrativa_catalogo(personagem_id, fase, tipo))

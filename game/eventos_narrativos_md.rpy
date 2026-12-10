@@ -1565,6 +1565,7 @@ default eventos_relacionamento_concluidos_md = {}
 define md_eventos_fade_cena_md = Fade(0.30, 0.06, 0.36)
 define md_eventos_fade_poses_md = Fade(0.50, 0.10, 0.60)
 default md_eventos_coracoes_poses_vistos_md = {}
+default persistent.md_galeria_eventos_md = set()
 
 
 init python:
@@ -1596,7 +1597,7 @@ init python:
             or (md_eventos_feito_md(npc, nivel) and not md_narrativa_cena_coracao_md(npc, nivel))
         )
 
-    def md_evento_narrativo_transicao_final_md(npc, nivel, evento=None, tela="md_evento_narrativo_md"):
+    def md_evento_narrativo_transicao_final_md(npc, nivel, evento=None, tela="md_evento_narrativo_md", pela_galeria=False):
         evento = evento or {}
         cena = md_narrativa_cena_coracao_md(npc, nivel)
         numeros = evento.get("cenas_continuacao", ())
@@ -1612,12 +1613,14 @@ init python:
                 Show("md_cenas_narrativas_visualizador", md_eventos_fade_cena_md,
                      _tag="md_evento_narrativo_continuacao_md", numero=numero, inicio=inicio, final=final,
                      personagem_id=npc, tipo="npc", nome_personagem=nome,
-                     evento_coracao=nivel)
+                     evento_coracao=nivel, pela_galeria=pela_galeria)
             ]
+        if pela_galeria:
+            return Hide(tela, md_eventos_fade_cena_md)
         return Function(md_eventos_finalizar_cena_md, npc, nivel, tela=tela)
 
 
-screen md_evento_narrativo_md(npc, nivel):
+screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
     modal True
     zorder 380
     default etapa = 0
@@ -1625,8 +1628,9 @@ screen md_evento_narrativo_md(npc, nivel):
     default ocultar = False
     $ fechar = Hide("md_evento_narrativo_md", md_eventos_fade_cena_md)
     $ evento = md_evento_narrativo_dados_md(npc, nivel)
+    $ permitido = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_evento_narrativo_pode_abrir_md(npc, nivel)
 
-    if not evento or not md_evento_narrativo_pode_abrir_md(npc, nivel):
+    if not evento or not permitido:
         timer 0.01 action fechar
     else:
         $ arquivo, falas = evento["etapas"][etapa]
@@ -1640,7 +1644,7 @@ screen md_evento_narrativo_md(npc, nivel):
             elif etapa + 1 < len(evento["etapas"]):
                 $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
             else:
-                $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento)
+                $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
 
             frame:
                 xpos 120
@@ -1799,10 +1803,10 @@ init 3 python:
         return md_morador_sprite_md(npc)
 
     def md_eventos_finalizar_cena_md(npc, nivel, video=None, tela="md_evento_coracao_cena_md"):
-        # Replays usam a mesma cena sem conceder progresso pela segunda vez.
         if video and renpy.loadable(video):
             renpy.invoke_in_new_context(renpy.movie_cutscene, video, stop_music=False)
         md_eventos_concluir_md(npc, nivel)
+        md_galeria_importar_eventos_md()
         renpy.hide_screen(tela)
         renpy.transition(md_eventos_fade_cena_md)
 
@@ -1846,7 +1850,7 @@ init 3 python:
         md_eventos_finalizar_cena_md(npc, nivel, tela="md_evento_coracao_poses_md")
 
 
-screen md_evento_coracao_poses_md(npc, nivel):
+screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
     modal True
     zorder 380
     default etapa = 0
@@ -1854,8 +1858,9 @@ screen md_evento_coracao_poses_md(npc, nivel):
     default ocultar = False
     $ etapas = md_eventos_poses_etapas_md(npc, nivel)
     $ fechar = Hide("md_evento_coracao_poses_md", md_eventos_fade_poses_md)
+    $ permitido = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_eventos_poses_pode_abrir_md(npc, nivel)
 
-    if not etapas or not md_eventos_poses_pode_abrir_md(npc, nivel):
+    if not etapas or not permitido:
         timer 0.01 action fechar
     else:
         $ arquivo, falas = etapas[etapa]
@@ -1872,7 +1877,7 @@ screen md_evento_coracao_poses_md(npc, nivel):
             elif etapa + 1 < len(etapas):
                 $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
             else:
-                $ avancar = Function(md_eventos_poses_finalizar_md, npc, nivel)
+                $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
 
             frame:
                 xpos 120
@@ -1899,7 +1904,7 @@ screen md_evento_coracao_poses_md(npc, nivel):
     key "game_menu" action fechar
 
 
-screen md_evento_coracao_cena_md(npc, nivel):
+screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     modal True
     zorder 380
     default indice = 0
@@ -1910,7 +1915,7 @@ screen md_evento_coracao_cena_md(npc, nivel):
     $ imagem_final = pasta + "final.webp"
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
     $ exclusiva = md_narrativa_cena_coracao_md(npc, nivel)
-    $ pode_abrir = not exclusiva or md_evento_narrativo_pode_abrir_md(npc, nivel)
+    $ pode_abrir = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else (not exclusiva or md_evento_narrativo_pode_abrir_md(npc, nivel))
 
     add Solid("#000")
     if not pode_abrir:
@@ -1934,7 +1939,7 @@ screen md_evento_coracao_cena_md(npc, nivel):
         if indice + 1 < len(falas):
             $ avancar = SetScreenVariable("indice", indice + 1)
         elif exclusiva:
-            $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md")
+            $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
         elif renpy.loadable(video):
             $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel, video)
         elif renpy.loadable(imagem_final):
@@ -2024,6 +2029,35 @@ init 3 python:
         return bool(renpy.store.eventos_relacionamento_concluidos_md.get(
             md_eventos_id_md(npc, nivel), False
         ))
+
+    def md_eventos_tela_cena_md(npc, nivel):
+        if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
+            return "md_evento_coracao_poses_md"
+        if md_evento_narrativo_dados_md(npc, nivel):
+            return "md_evento_narrativo_md"
+        return "md_evento_coracao_cena_md"
+
+    def md_galeria_importar_eventos_md():
+        # Saves anteriores já guardam quais eventos e poses foram vistos.
+        vistos = set()
+        for npc in MD_EVENTOS_NPCS_MD:
+            for nivel in range(1, 6):
+                if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
+                    concluido = md_eventos_poses_vistas_md(npc, nivel)
+                else:
+                    concluido = md_eventos_feito_md(npc, nivel) and md_narrativa_cena_coracao_md(npc, nivel)
+                if concluido:
+                    vistos.add((npc, nivel))
+        if vistos - persistent.md_galeria_eventos_md:
+            persistent.md_galeria_eventos_md = persistent.md_galeria_eventos_md | vistos
+            renpy.save_persistent()
+
+    def md_galeria_evento_liberado_md(npc, nivel):
+        if (npc, nivel) not in persistent.md_galeria_eventos_md:
+            return False
+        if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
+            return bool(md_eventos_poses_etapas_md(npc, nivel))
+        return md_narrativa_cena_coracao_md(npc, nivel) is not None
 
     def md_eventos_disponivel_md(npc, nivel):
         if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
@@ -2150,12 +2184,7 @@ screen md_eventos_coracoes_md(npc):
                                 textbutton (reputacao_texto_md("Rever", "Replay") if rever else __("Iniciar")):
                                     text_size 22
                                     sensitive (liberado or rever)
-                                    if usa_poses:
-                                        action Show("md_evento_coracao_poses_md", md_eventos_fade_poses_md, npc=npc, nivel=nivel)
-                                    elif md_evento_narrativo_dados_md(npc, nivel):
-                                        action Show("md_evento_narrativo_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
-                                    else:
-                                        action Show("md_evento_coracao_cena_md", md_eventos_fade_cena_md, npc=npc, nivel=nivel)
+                                    action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_poses_md if usa_poses else md_eventos_fade_cena_md, npc=npc, nivel=nivel)
             textbutton __("Voltar"):
                 xalign 0.5
                 text_size 24
