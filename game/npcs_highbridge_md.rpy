@@ -347,24 +347,8 @@ screen md_highbridge_conversa(npc):
 screen md_highbridge_presentes(npc):
     modal True
     zorder 220
-    add Solid("#000000BB")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 760
-        background Solid("#251018F5")
-        padding (35, 30)
-        vbox:
-            spacing 18
-            text __("Presentear {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
-            for item_id in ("rosa", "chocolate", "buque_flores"):
-                if item_id in ITENS_INVENTARIO:
-                    textbutton __("{} (Possui: {})").format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
-                        sensitive inventario_quantidades.get(item_id, 0) > 0
-                        action [Function(md_highbridge_social, npc, "presentear", item_id), Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
-            textbutton __("Voltar"):
-                action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
-    key "K_ESCAPE" action [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
+    $ voltar = [Hide("md_highbridge_presentes"), Show("md_highbridge_conversa", npc=npc)]
+    use md_menu_presentes_arte_md(md_highbridge_social, (npc, "presentear"), voltar, fechar_depois=True, disponivel=md_highbridge_interacoes.get((npc, "presentear"), -1) != dia_atual)
 
 
 screen md_highbridge_eventos(npc):

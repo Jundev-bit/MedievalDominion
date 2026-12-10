@@ -172,66 +172,71 @@ init python:
 screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=None):
     modal True
     zorder 320
+    default pagina = 0
+    $ voltar = Hide("md_cenas_narrativas_menu")
     $ contexto = md_narrativa_contexto(personagem_id, fase, tipo)
     $ cenas = md_narrativa_catalogo(personagem_id, fase, tipo) if contexto else []
     if fase == "banheiro" and not contexto:
-        timer 0.01 action Hide("md_cenas_narrativas_menu")
+        timer 0.01 action voltar
 
     add Solid("#000000C7")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 900
-        padding (42, 36)
-        background Solid("#281C29FA")
+    if comodo_atual == "master_room" and tipo in ("npc", "monstros"):
+        use md_cenas_master_arte_md(personagem_id, nome_personagem, fase, tipo, cenas, pagina, voltar)
+    else:
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 900
+            padding (42, 36)
+            background Solid("#281C29FA")
 
-        vbox:
-            spacing 20
+            vbox:
+                spacing 20
 
-            text reputacao_texto_md("CENAS", "SCENES"):
-                xalign 0.5
-                size 40
-                bold True
-                color "#E9C477"
-
-            text nome_personagem:
-                xalign 0.5
-                size 30
-                color "#F1E8D8"
-
-            if cenas:
-                viewport:
-                    xsize 816
-                    ysize 600
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
-
-                    vbox:
-                        spacing 14
-                        xfill True
-                        for numero, inicio, final in cenas:
-                            $ titulo = reputacao_texto_md("Cena {}", "Scene {}").format(numero)
-                            if fase is not None:
-                                $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero, fase))
-                            textbutton titulo:
-                                xalign 0.5
-                                text_size 28
-                                sensitive md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
-                                action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase, tipo=tipo, nome_personagem=nome_personagem)
-
-            else:
-                text reputacao_texto_md("Nenhuma cena narrativa disponivel.", "No story scenes available."):
+                text reputacao_texto_md("CENAS", "SCENES"):
                     xalign 0.5
-                    size 25
+                    size 40
+                    bold True
+                    color "#E9C477"
 
-            textbutton reputacao_texto_md("Voltar", "Back"):
-                xalign 0.5
-                text_size 27
-                action Hide("md_cenas_narrativas_menu")
+                text nome_personagem:
+                    xalign 0.5
+                    size 30
+                    color "#F1E8D8"
 
-    key "K_ESCAPE" action Hide("md_cenas_narrativas_menu")
-    key "game_menu" action Hide("md_cenas_narrativas_menu")
+                if cenas:
+                    viewport:
+                        xsize 816
+                        ysize 600
+                        mousewheel True
+                        draggable True
+                        scrollbars "vertical"
+
+                        vbox:
+                            spacing 14
+                            xfill True
+                            for numero, inicio, final in cenas:
+                                $ titulo = reputacao_texto_md("Cena {}", "Scene {}").format(numero)
+                                if fase is not None:
+                                    $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero, fase))
+                                textbutton titulo:
+                                    xalign 0.5
+                                    text_size 28
+                                    sensitive md_narrativa_pode_abrir(personagem_id, fase, numero, tipo)
+                                    action Show("md_cenas_narrativas_visualizador", numero=numero, inicio=inicio, final=final, personagem_id=personagem_id, fase=fase, tipo=tipo, nome_personagem=nome_personagem)
+
+                else:
+                    text reputacao_texto_md("Nenhuma cena narrativa disponivel.", "No story scenes available."):
+                        xalign 0.5
+                        size 25
+
+                textbutton reputacao_texto_md("Voltar", "Back"):
+                    xalign 0.5
+                    text_size 27
+                    action voltar
+
+    key "K_ESCAPE" action voltar
+    key "game_menu" action voltar
 
 
 screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False):

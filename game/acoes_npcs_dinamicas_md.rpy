@@ -238,6 +238,27 @@ init 5 python:
         renpy.show_screen("md_painel_acoes_npc_md", npc=npc)
         renpy.restart_interaction()
 
+    def md_acoes_itens_menu_md(npc, fase):
+        itens = [(
+            md_acoes_texto_md("Cenas", "Scenes"),
+            True,
+            Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc"),
+        )]
+        if fase == "banheiro" or npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+            return itens
+        catalogo = md_acoes_catalogo_md(npc)
+        for categoria in sorted(catalogo):
+            if categoria == "gallery" or "/" in categoria:
+                continue
+            etapas, _ = md_acoes_etapas_md(catalogo[categoria])
+            requisito = md_acoes_texto_md("{} corações", "{} hearts").format(md_acoes_requisito_md(categoria))
+            itens.append((
+                "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas), requisito),
+                bool(etapas) and md_acoes_pode_abrir_md(npc, categoria),
+                Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria])),
+            ))
+        return itens
+
 
 screen md_botao_acoes_npc_md(npc):
     if md_acoes_contexto_md(npc):
@@ -251,58 +272,52 @@ screen md_botao_acoes_npc_md(npc):
 screen md_painel_acoes_npc_md(npc):
     modal True
     zorder 300
+    $ voltar = Hide("md_painel_acoes_npc_md")
     if not md_acoes_contexto_md(npc):
-        timer 0.01 action Hide("md_painel_acoes_npc_md")
+        timer 0.01 action voltar
     else:
+        $ fase = md_acoes_fase_md(npc)
+        $ coracoes = md_acoes_coracoes_md(npc)
+        $ itens = md_acoes_itens_menu_md(npc, fase)
         add Solid("#000000BB")
-        frame:
-            align (0.5, 0.5)
-            xsize 960
-            padding (40, 35)
-            background Solid("#251018F5")
-            vbox:
-                spacing 20
-                text "{} - {}".format(md_acoes_texto_md("AÇÕES", "ACTIONS"), md_acoes_nome_md(npc)):
-                    xalign 0.5
-                    size 40
-                    color "#E9C477"
-                $ fase = md_acoes_fase_md(npc)
-                $ coracoes = md_acoes_coracoes_md(npc)
-                text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
-                    xalign 0.5
-                    size 26
-                viewport:
-                    xsize 880
-                    ysize 430
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
-                    vbox:
-                        spacing 12
-                        textbutton md_acoes_texto_md("Cenas", "Scenes"):
-                            xfill True
-                            text_size 26
-                            text_color "#E9C477"
-                            action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc")
-
-                        if fase != "banheiro" and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
-                            $ catalogo = md_acoes_catalogo_md(npc)
-                            for categoria in sorted(catalogo):
-                                if categoria != "gallery" and "/" not in categoria:
-                                    $ requisito = md_acoes_requisito_md(categoria)
-                                    $ etapas_categoria, despedida_categoria = md_acoes_etapas_md(catalogo[categoria])
-                                    textbutton "{} | {} | {}".format(md_acoes_categoria_nome_md(categoria), len(etapas_categoria), md_acoes_texto_md("{} corações", "{} hearts").format(requisito)):
-                                        xfill True
-                                        text_size 26
-                                        text_color "#E9C477"
-                                        sensitive bool(etapas_categoria) and md_acoes_pode_abrir_md(npc, categoria)
-                                        action Show("md_visualizador_acoes_npc_md", transition=MD_ACOES_TRANSICAO_MD, npc=npc, categoria=categoria, arquivos=tuple(catalogo[categoria]))
-                textbutton md_acoes_texto_md("Voltar", "Back"):
-                    xalign 0.5
-                    text_size 28
-                    action Hide("md_painel_acoes_npc_md")
-    key "K_ESCAPE" action Hide("md_painel_acoes_npc_md")
-    key "game_menu" action Hide("md_painel_acoes_npc_md")
+        if comodo_atual == "master_room":
+            use md_acoes_master_arte_md(md_acoes_nome_md(npc), coracoes, itens, voltar)
+        else:
+            frame:
+                align (0.5, 0.5)
+                xsize 960
+                padding (40, 35)
+                background Solid("#251018F5")
+                vbox:
+                    spacing 20
+                    text "{} - {}".format(md_acoes_texto_md("AÇÕES", "ACTIONS"), md_acoes_nome_md(npc)):
+                        xalign 0.5
+                        size 40
+                        color "#E9C477"
+                    text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
+                        xalign 0.5
+                        size 26
+                    viewport:
+                        xsize 880
+                        ysize 430
+                        mousewheel True
+                        draggable True
+                        scrollbars "vertical"
+                        vbox:
+                            spacing 12
+                            for titulo, habilitado, acao in itens:
+                                textbutton titulo:
+                                    xfill True
+                                    text_size 26
+                                    text_color "#E9C477"
+                                    sensitive habilitado
+                                    action acao
+                    textbutton md_acoes_texto_md("Voltar", "Back"):
+                        xalign 0.5
+                        text_size 28
+                        action voltar
+    key "K_ESCAPE" action voltar
+    key "game_menu" action voltar
 
 
 screen md_visualizador_acoes_npc_md(npc, categoria, arquivos=(), cena=None, fase=None):

@@ -29,74 +29,90 @@ init python:
 # ==========================================
 
 screen painel_quartos_hospedes_md():
-
     modal True
     zorder 200
+    default monstros = False
+    default pagina = 0
+
+    $ habitantes = [npc for npc in md_moradores_ids_md() if (npc in MD_MONSTRAS_MD) == monstros]
+    $ ultima_pagina = max(0, (len(habitantes) - 1) // 4)
+    $ pagina_atual = min(pagina, ultima_pagina)
+    $ moradores_da_pagina = habitantes[pagina_atual * 4:(pagina_atual + 1) * 4]
+    $ arte = md_arte_menu_idioma_md("images/ui/menu/menu_quarto")
+    $ voltar = Hide("painel_quartos_hospedes_md")
+    $ moradores_area = (159, 196, 466, 102)
+    $ monstros_area = (636, 196, 464, 102)
+    $ seta_area = (1130, 595, 72, 110)
 
     add Solid("#000000BB")
 
-    frame:
+    fixed:
+        xysize (1254, 1254)
+        at md_painel_arte_central_md(0.80)
+        add arte
 
-        xalign 0.5
-        yalign 0.5
+        if monstros:
+            add Transform(arte, crop=moradores_area, matrixcolor=BrightnessMatrix(-0.06)) pos moradores_area[:2]
+            add Transform(arte, crop=monstros_area, matrixcolor=BrightnessMatrix(0.12)) pos monstros_area[:2]
+            add Transform(arte, crop=(225, 414, 280, 54)) pos (225, 341)
+            text reputacao_texto_md("Monstros:", "Monsters:") pos (235, 344) size 36 style "md_painel_arte_text"
 
-        xsize 800
+        use md_painel_arte_botao_md(moradores_area, [SetScreenVariable("monstros", False), SetScreenVariable("pagina", 0)], reputacao_texto_md("Moradores", "Residents"))
+        use md_painel_arte_botao_md(monstros_area, [SetScreenVariable("monstros", True), SetScreenVariable("pagina", 0)], reputacao_texto_md("Monstros", "Monsters"))
 
-        background Solid("#251018F5")
+        text str(len(habitantes)) pos (514, 346) size 36 style "md_painel_arte_text"
+        text str(md_hospedes_vagas_md()) pos (1050, 346) size 36 style "md_painel_arte_text"
 
-        padding (45, 35)
+        if not moradores_da_pagina:
+            text reputacao_texto_md("Nenhum monstro nos aposentos.", "No monsters in the guest rooms."):
+                pos (257, 445)
+                size 30
+                style "md_painel_arte_text"
 
-        vbox:
+        for indice, npc in enumerate(moradores_da_pagina):
+            $ y = (405, 544, 684, 824)[indice]
+            $ nome = md_morador_nome_md(npc)
+            $ retrato = NPCS_ROTINA_MD["silas"]["imagem"] if npc == "silas" else md_morador_sprite_md(npc)
 
-            spacing 12
+            if retrato:
+                add Transform(retrato, xysize=(119, 116), fit="contain") pos (92, y + 7)
 
-            text "APOSENTOS DAS MORADORAS":
-                size 36
-                bold True
-                color "#F4D9A0"
-                xalign 0.5
+            use md_painel_arte_botao_md((83, y + 2, 810, 128), [voltar, Function(entrar_quarto_hospede_md, npc)], nome)
 
-            text __("Qual quarto deseja visitar?"):
-                size 26
-                xalign 0.5
+            text nome:
+                xpos 251
+                ycenter y + 65
+                xmaximum 625
+                size 32
+                style "md_painel_arte_text"
+                substitute False
 
-            text reputacao_texto_md("Moradores: {}/{} | Vagas livres: {}", "Residents: {}/{} | Free slots: {}").format(len(md_moradores_ids_md()), md_hospedes_capacidade_md(), md_hospedes_vagas_md()):
-                size 24
-                color "#E9C477"
-                xalign 0.5
+            if npc not in ("silas", "vespera"):
+                textbutton reputacao_texto_md("Encerrar", "End stay"):
+                    pos (900, y + 44)
+                    xsize 204
+                    text_xalign 0.5
+                    text_size 25
+                    text_color "#FFF1BE"
+                    background Solid("#470C14")
+                    hover_background Solid("#6F261D")
+                    sensitive comodo_atual == "corredor_superior"
+                    action Show("md_confirmar_saida_morador_md", npc=npc)
 
-            viewport:
-                xsize 700
-                ysize 480
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
-                vbox:
-                    spacing 10
-                    for npc_id in md_moradores_ids_md():
-                        hbox:
-                            spacing 12
-                            textbutton md_morador_nome_md(npc_id):
-                                xsize 450
-                                text_size 26
-                                text_color "#E9C477"
-                                action [Hide("painel_quartos_hospedes_md"), Function(entrar_quarto_hospede_md, npc_id)]
-                            if npc_id not in ("silas", "vespera"):
-                                textbutton reputacao_texto_md("Encerrar", "End stay"):
-                                    text_size 20
-                                    sensitive comodo_atual == "corredor_superior"
-                                    action Show("md_confirmar_saida_morador_md", npc=npc_id)
+        if pagina_atual < ultima_pagina:
+            use md_painel_arte_botao_md(seta_area, SetScreenVariable("pagina", pagina_atual + 1), reputacao_texto_md("Próxima página", "Next page"))
+        else:
+            add Transform(arte, crop=(1058, 595, 72, 110)) pos seta_area[:2]
 
-            text reputacao_texto_md("Convide NPCs da taverna, coliseu e mercados com 3 corações e 60 de confiança.", "Invite tavern, coliseum and market NPCs with 3 hearts and 60 trust."):
-                size 20
-                xmaximum 700
-                color "#E9C477"
+        if pagina_atual > 0:
+            imagebutton:
+                pos (1130, 717)
+                idle Transform(arte, crop=seta_area, xzoom=-1)
+                hover Transform(arte, crop=seta_area, xzoom=-1, matrixcolor=BrightnessMatrix(0.14))
+                alt reputacao_texto_md("Página anterior", "Previous page")
+                action SetScreenVariable("pagina", pagina_atual - 1)
 
-            textbutton __("Voltar"):
+        use md_painel_arte_botao_md((380, 1058, 497, 103), voltar, reputacao_texto_md("Voltar", "Back"))
 
-                xalign 0.5
-                text_size 28
-
-                action Hide("painel_quartos_hospedes_md")
-
-    key "K_ESCAPE" action Hide("painel_quartos_hospedes_md")
+    key "K_ESCAPE" action voltar
+    key "game_menu" action voltar

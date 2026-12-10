@@ -302,25 +302,5 @@ screen md_kaela_presentes_md():
     if not md_kaela_presente_md():
         timer 0.01 action Hide("md_kaela_presentes_md")
     else:
-        add Solid("#000000BB")
-        frame:
-            xalign 0.5
-            yalign 0.5
-            xsize 800
-            padding (34, 28)
-            background Solid("#251018F3")
-            vbox:
-                spacing 18
-                text __("Presentear Kaela") size 38 color "#E9C477"
-                for item_id in ("rosa", "chocolate", "buque_flores"):
-                    if item_id in ITENS_INVENTARIO:
-                        textbutton __("{} (Possui: {})").format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
-                            sensitive inventario_quantidades.get(item_id, 0) > 0
-                            action [
-                                Function(md_kaela_social_md, "presentear", item_id),
-                                Hide("md_kaela_presentes_md"),
-                                Show("md_kaela_conversa_md")
-                            ]
-                textbutton __("Voltar"):
-                    action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
-        key "K_ESCAPE" action [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
+        $ voltar = [Hide("md_kaela_presentes_md"), Show("md_kaela_conversa_md")]
+        use md_menu_presentes_arte_md(md_kaela_social_md, ("presentear",), voltar, fechar_depois=True, disponivel=romance_pode_interagir("kaela", "presentear", dia_atual))

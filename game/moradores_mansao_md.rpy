@@ -341,26 +341,12 @@ screen md_conversa_morador_md(npc, em_master=False):
 screen md_presentes_morador_md(npc):
     modal True
     zorder 270
+    $ voltar = Hide("md_presentes_morador_md")
     if (md_vespera_contexto_md() if npc == "vespera" else md_morador_no_quarto_md(npc)):
-        add Solid("#000000BB")
-        frame:
-            align (0.5, 0.5)
-            xsize 760
-            padding (35, 30)
-            background Solid("#251018F5")
-            vbox:
-                spacing 18
-                text reputacao_texto_md("Presentear {}", "Give a gift to {}").format(md_morador_nome_md(npc)) size 32 color "#E9C477"
-                for item_id in ("rosa", "chocolate", "buque_flores"):
-                    if item_id in ITENS_INVENTARIO:
-                        textbutton "{} ({})".format(__(ITENS_INVENTARIO[item_id]["nome"]), inventario_quantidades.get(item_id, 0)):
-                            sensitive inventario_quantidades.get(item_id, 0) > 0 and md_morador_interacao_disponivel_md(npc, "presentear")
-                            action [Function(md_morador_social_md, npc, "presentear", item_id), Hide("md_presentes_morador_md")]
-                textbutton reputacao_texto_md("Voltar", "Back"):
-                    action Hide("md_presentes_morador_md")
+        use md_menu_presentes_arte_md(md_morador_social_md, (npc, "presentear"), voltar, fechar_depois=True, disponivel=md_morador_interacao_disponivel_md(npc, "presentear"))
     else:
-        timer 0.01 action Hide("md_presentes_morador_md")
-    key "K_ESCAPE" action Hide("md_presentes_morador_md")
+        timer 0.01 action voltar
+
 
 screen md_morador_quarto_hotspot_md():
     if comodo_atual == "hospedes" and quarto_hospede_atual_md in md_moradores_ids_md() and quarto_hospede_atual_md != "silas":

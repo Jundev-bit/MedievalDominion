@@ -113,72 +113,36 @@ init -1 python:
 # ==========================================
 
 screen painel_presentes_silas():
-
     modal True
     zorder 210
+    use md_menu_presentes_arte_md(entregar_presente_silas, (), Hide("painel_presentes_silas"), disponivel=romance_pode_interagir("silas", "presentear", dia_atual))
 
+
+screen md_menu_presentes_arte_md(entregar, argumentos, voltar, fechar_depois=False, disponivel=True):
     add Solid("#000000BB")
 
-    frame:
-        xalign 0.5
-        yalign 0.5
+    fixed:
+        xysize (1536, 1024)
+        at md_painel_arte_central_md(0.91)
 
-        xsize 900
+        add md_arte_menu_idioma_md("images/ui/menu/menu_gift")
 
-        background Solid("#251018F5")
-        padding (40, 35)
+        for indice, item_id in enumerate(("rosa", "chocolate", "buque_flores")):
+            $ y = 356 + indice * 116
+            $ quantidade = inventario_quantidades.get(item_id, 0)
+            $ rotulo = __(ITENS_INVENTARIO[item_id]["nome"])
+            $ acao = Function(entregar, *(argumentos + (item_id,)))
+            $ acao = [acao, voltar] if fechar_depois else acao
+            use md_painel_arte_botao_md((117, y, 1302, 95), acao, "{} (×{})".format(rotulo, quantidade), disponivel and quantidade > 0)
 
-        vbox:
-            spacing 25
+            text "×{}".format(quantidade):
+                xcenter 675
+                ycenter y + 47
+                size 34
+                color ("#FFF1BE" if quantidade > 0 else "#C1A99C")
+                outlines [(2, "#21090E", 0, 0)]
 
-            text "PRESENTEAR SILAS":
-                size 38
-                bold True
-                color "#E9C477"
-                xalign 0.5
+        use md_painel_arte_botao_md((578, 830, 383, 88), voltar, reputacao_texto_md("Voltar", "Back"))
 
-            text __("Escolha um presente do seu inventário:"):
-                size 25
-                color "#FFFFFF"
-                xalign 0.5
-
-            for item_id in ("rosa", "chocolate", "buque_flores"):
-
-                $ presente = PRESENTES_SILAS[item_id]
-                $ nome = ITENS_INVENTARIO[item_id]["nome"]
-                $ quantidade = inventario_quantidades.get(item_id, 0)
-
-                hbox:
-                    spacing 20
-
-                    textbutton "{} (x{})".format(
-                        nome, quantidade
-                    ):
-                        xsize 370
-                        text_size 27
-                        text_color "#E9C477"
-
-                        action Function(
-                            entregar_presente_silas,
-                            item_id
-                        )
-
-                    text __("+{} Afinidade | +{} Confiança").format(
-                        presente["afinidade"],
-                        presente["confianca"]
-                    ):
-                        size 23
-                        color "#FFFFFF"
-                        yalign 0.5
-
-            text "Limite: 1 presente por dia":
-                size 22
-                color "#D9C7AD"
-                xalign 0.5
-
-            textbutton __("Voltar"):
-                xalign 0.5
-                text_size 28
-                action Hide("painel_presentes_silas")
-
-    key "K_ESCAPE" action Hide("painel_presentes_silas")
+    key "K_ESCAPE" action voltar
+    key "game_menu" action voltar
