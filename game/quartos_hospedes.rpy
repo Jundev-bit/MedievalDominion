@@ -119,8 +119,6 @@ screen painel_quartos_hospedes_md():
 
         if pagina_atual < ultima_pagina:
             use md_painel_arte_botao_md(seta_area, SetScreenVariable("pagina", pagina_atual + 1), reputacao_texto_md("Próxima página", "Next page"))
-        else:
-            add Transform(arte, crop=(1058, 595, 72, 110)) pos seta_area[:2]
 
         if pagina_atual > 0:
             imagebutton:
