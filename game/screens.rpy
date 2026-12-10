@@ -354,33 +354,80 @@ screen main_menu():
 
     tag menu
 
-    add "images/ui/menu/background.png":
-        xysize (1920, 1080)
+    $ arte_menu = reputacao_texto_md("images/ui/menu/Menu_inicial.png", "images/ui/menu/Menu_inicial_eng.png")
+    add Transform(arte_menu, xysize=(1920, 1080))
+
+    # As legendas já fazem parte da arte. As áreas seguem os botões desenhados.
+    $ botoes = (
+        (reputacao_texto_md("Novo Jogo", "New Game"), Start()),
+        (reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
+        (reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
+        (reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
+        (reputacao_texto_md("Sair", "Exit"), Quit(confirm=True)),
+    )
+
+    for indice, (rotulo, acao) in enumerate(botoes):
+        use md_painel_arte_botao_md((1374, 454 + indice * 96, 362, 71), acao, rotulo)
+
+
+screen md_galeria_menu_inicial():
+    tag menu
+
+    default indice = 0
+
+    $ quadros = (
+        ("Salão da Mansão", "Manor Hall", "images/backgrounds/hall/salao_principal_nivel_3_completo_resultado.webp"),
+        ("Destilaria", "Distillery", "images/backgrounds/destilaria/destilaria_nivel_3_resultado.webp"),
+        ("Corredor Superior", "Upper Corridor", "images/backgrounds/corredor/corredor_nivel_1_resultado.webp"),
+    )
+    $ nome_pt, nome_en, imagem = quadros[indice]
+
+    add Solid("#1D100D")
 
     vbox:
-        xpos 150
-        ypos 275
-        spacing -15
+        align (0.5, 0.5)
+        spacing 18
 
-        imagebutton:
-            idle Transform(("images/ui/menu/iniciar_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/iniciar_normal.png"), xysize=(420, 140))
-            hover Transform(("images/ui/menu/iniciar_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/iniciar_hover.png"), xysize=(420, 140))
-            action Start()
+        text reputacao_texto_md("Galeria de cenários", "Scenery Gallery"):
+            style "md_painel_arte_text"
+            xalign 0.5
+            size 44
 
-        imagebutton:
-            idle Transform(("images/ui/menu/carregar_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/carregar_normal.png"), xysize=(420, 140))
-            hover Transform(("images/ui/menu/carregar_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/carregar_hover.png"), xysize=(420, 140))
-            action ShowMenu("load")
+        frame:
+            xalign 0.5
+            padding (3, 3)
+            background Solid("#987045")
 
-        imagebutton:
-            idle Transform(("images/ui/menu/opcoes_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/opcoes_normal.png"), xysize=(420, 140))
-            hover Transform(("images/ui/menu/opcoes_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/opcoes_hover.png"), xysize=(420, 140))
-            action ShowMenu("preferences")
+            add Transform(imagem, xysize=(1280, 720), fit="contain")
 
-        imagebutton:
-            idle Transform(("images/ui/menu/sair_normal_EN.png" if _preferences.language == "english" else "images/ui/menu/sair_normal.png"), xysize=(420, 140))
-            hover Transform(("images/ui/menu/sair_hover_EN.png" if _preferences.language == "english" else "images/ui/menu/sair_hover.png"), xysize=(420, 140))
-            action Quit(confirm=True)
+        hbox:
+            xalign 0.5
+            spacing 32
+
+            textbutton reputacao_texto_md("‹ Anterior", "‹ Previous"):
+                xsize 210
+                text_xalign 0.5
+                sensitive indice > 0
+                action SetScreenVariable("indice", indice - 1)
+
+            text reputacao_texto_md(nome_pt, nome_en):
+                style "md_painel_arte_text"
+                xsize 430
+                text_align 0.5
+                yalign 0.5
+                size 32
+
+            textbutton reputacao_texto_md("Próxima ›", "Next ›"):
+                xsize 210
+                text_xalign 0.5
+                sensitive indice + 1 < len(quadros)
+                action SetScreenVariable("indice", indice + 1)
+
+        textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
+            xalign 0.5
+            action ShowMenu("main_menu")
+
+    key "game_menu" action ShowMenu("main_menu")
 
 
 
