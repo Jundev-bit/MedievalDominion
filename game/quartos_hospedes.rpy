@@ -4,6 +4,23 @@
 
 default quarto_hospede_atual_md = "silas"
 
+# Cada recorte usa os pixels do arquivo de origem e só afeta esta lista.
+define MD_APOSENTOS_ROSTOS_MD = {
+    "silas": ("images/npcs/Silas_normal.png", (352, 8, 278, 272)),
+    "mira": ("images/npcs/mira_normal.png", (365, 5, 288, 284)),
+    "lyra": ("images/npcs/lyra_normal.png", (356, 0, 288, 284)),
+    "freya": ("images/npcs/freya_normal.png", (382, 0, 284, 279)),
+    "laura": ("images/npcs/Laura.png", (352, 46, 326, 320)),
+    "sasha": ("images/npcs/Sasha.png", (307, 56, 330, 322)),
+    "thokash": ("images/npcs/Thokash.png", (360, 60, 298, 294)),
+    "valeria": ("images/npcs/Valeria.png", (375, 8, 265, 259)),
+    "vespera": ("images/npcs/vespera.png", (367, 6, 284, 279)),
+    "encontro_orc_f": ("images/battle/orc_female_atk.png", (188, 300, 300, 294)),
+    "encontro_lagarto_f": ("images/battle/Lagarto_Feminino_Ataque.png", (403, 225, 278, 273)),
+    "encontro_zumbi_f": ("images/battle/Zumbi_Feminino_Atk.png", (300, 139, 268, 263)),
+    "encontro_fantasma_f": ("images/battle/Fantasma_Feminino_Ataque.png", (503, 108, 269, 264)),
+}
+
 init python:
 
     # NPCS QUE POSSUEM QUARTOS NA MANSAO
@@ -72,10 +89,11 @@ screen painel_quartos_hospedes_md():
         for indice, npc in enumerate(moradores_da_pagina):
             $ y = (405, 544, 684, 824)[indice]
             $ nome = md_morador_nome_md(npc)
-            $ retrato = NPCS_ROTINA_MD["silas"]["imagem"] if npc == "silas" else md_morador_sprite_md(npc)
+            $ rosto = MD_APOSENTOS_ROSTOS_MD.get(npc)
 
-            if retrato:
-                add Transform(retrato, xysize=(119, 116), fit="contain") pos (92, y + 7)
+            if rosto and renpy.loadable(rosto[0]):
+                $ arquivo, recorte = rosto
+                add Transform(arquivo, crop=recorte, xysize=(119, 116)) pos (92, y + 7)
 
             use md_painel_arte_botao_md((83, y + 2, 810, 128), [voltar, Function(entrar_quarto_hospede_md, npc)], nome)
 
