@@ -292,13 +292,10 @@ screen md_conversa_morador_md(npc, em_master=False):
                 if not monstra:
                     text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
                 frame:
-                    background (md_fundo_barra_conversa_md() if monstra else None)
-                    padding (0, 0)
-                    if monstra:
-                        xysize (1080, 76)
+                    background None
+                    padding ((19, 12, 0, 12) if monstra else (0, 0))
 
                     hbox:
-                        align ((0.5, 0.5) if monstra else (0.0, 0.0))
                         spacing (18 if monstra else 14)
                         if monstra:
                             imagebutton:
