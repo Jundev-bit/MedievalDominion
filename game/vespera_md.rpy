@@ -9,10 +9,26 @@ default md_vespera_apresentada_md = False
 init 4 python:
     # Hotspot over Vespera baked into the 1920x1080 basement background.
     MD_VESPERA_POSICAO_MD = (470, 380, 320, 500)
+    MD_VESPERA_CORREDOR_VAZIO_MD = "images/backgrounds/corredor/subsolo_resultado_vazio.png"
+    MD_VESPERA_QUARTO_MD = "images/backgrounds/carcereira_room.png"
+    MD_VESPERA_QUARTO_DORMINDO_MD = "images/backgrounds/carcereira_room_sleep.png"
+
+    def md_vespera_turno_md():
+        if not negocio_ativo_md("escravos"):
+            return None
+        if 7 <= hora_atual < 20:
+            return "subsolo"
+        if 20 <= hora_atual < 23:
+            return "quarto"
+        return "dormindo"
+
+    def md_vespera_trabalhando_md():
+        return md_vespera_turno_md() == "subsolo"
 
     def md_vespera_dialogo_aberto_md():
         return (
-            negocio_ativo_md("escravos")
+            comodo_atual == "subsolo"
+            and md_vespera_trabalhando_md()
             and renpy.loadable("images/npcs/vespera.png")
             and (
                 renpy.get_screen("md_vespera_intro_md") is not None
@@ -20,19 +36,16 @@ init 4 python:
             )
         )
 
-    def md_vespera_trabalhando_md():
-        return negocio_ativo_md("escravos")
-
     def md_vespera_contexto_md():
-        return negocio_ativo_md("escravos") and (comodo_atual == "subsolo" or md_morador_no_quarto_md("vespera"))
+        return (comodo_atual == "subsolo" and md_vespera_trabalhando_md()) or md_morador_no_quarto_md("vespera")
 
     def md_vespera_apresentacao_md():
-        if comodo_atual == "subsolo" and negocio_ativo_md("escravos") and not md_vespera_apresentada_md and not renpy.get_screen("md_vespera_intro_md"):
+        if md_vespera_contexto_md() and not md_vespera_apresentada_md and not renpy.get_screen("md_vespera_intro_md"):
             renpy.show_screen("md_vespera_intro_md")
             renpy.restart_interaction()
 
     def md_vespera_concluir_intro_md():
-        if comodo_atual != "subsolo" or not negocio_ativo_md("escravos"):
+        if not md_vespera_contexto_md():
             return
         renpy.retain_after_load()
         renpy.store.md_vespera_apresentada_md = True
@@ -95,24 +108,27 @@ screen md_vespera_intro_md():
         reputacao_texto_md("Sou Vespera, a carcereira responsável pela segurança do subsolo. Bem-vindo, senhor Alaric.", "I am Vespera, the warden responsible for basement security. Welcome, Lord Alaric."),
         reputacao_texto_md("O corredor dá acesso aos quartos individuais e às demais instalações. Consulte o menu de quartos para ver os aposentos.", "The corridor leads to the individual rooms and other facilities. Use the rooms menu to see the quarters."),
         reputacao_texto_md("A sala de treinamento possui seu próprio menu e desafios. Consulte as instruções antes de iniciar uma atividade.", "The training room has its own menu and challenges. Read the instructions before starting an activity."),
-        reputacao_texto_md("Tenho meus próprios aposentos na mansão, mas fico de serviço no subsolo a qualquer hora. Pode me procurar aqui.", "I have my own quarters at the manor, but I am on duty in the basement around the clock. You can find me here.")
+        reputacao_texto_md("Fico de serviço aqui das 7h às 20h. Depois pode me procurar nos meus aposentos até as 23h.", "I'm on duty here from 7 AM to 8 PM. After that, you can find me in my quarters until 11 PM.")
     )
-    frame:
-        xpos 650
-        style "md_vespera_painel_md"
-        vbox:
-            spacing 18
-            text "Vespera" size 36 color "#E9C477"
-            text falas[etapa] size 27 xmaximum 1100
-            if etapa < len(falas) - 1:
-                textbutton reputacao_texto_md("Continuar", "Continue"):
-                    action SetScreenVariable("etapa", etapa + 1)
-            else:
-                textbutton reputacao_texto_md("Concluir", "Finish"):
-                    action Function(md_vespera_concluir_intro_md)
+    if md_vespera_contexto_md():
+        frame:
+            xpos 650
+            style "md_vespera_painel_md"
+            vbox:
+                spacing 18
+                text "Vespera" size 36 color "#E9C477"
+                text falas[etapa] size 27 xmaximum 1100
+                if etapa < len(falas) - 1:
+                    textbutton reputacao_texto_md("Continuar", "Continue"):
+                        action SetScreenVariable("etapa", etapa + 1)
+                else:
+                    textbutton reputacao_texto_md("Concluir", "Finish"):
+                        action Function(md_vespera_concluir_intro_md)
+    else:
+        timer 0.01 action Hide("md_vespera_intro_md")
 
 screen md_vespera_hotspot_md():
-    if comodo_atual == "subsolo" and negocio_ativo_md("escravos"):
+    if comodo_atual == "subsolo" and md_vespera_trabalhando_md():
         if not md_vespera_apresentada_md:
             timer 0.1 action Function(md_vespera_apresentacao_md)
         else:

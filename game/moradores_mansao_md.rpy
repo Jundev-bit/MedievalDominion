@@ -53,13 +53,12 @@ init python:
         if npc in MD_MONSTRAS_MD:
             return npc in md_monstros_moradoras_md
         if npc == "vespera":
-            # Her reserved guest room remains accessible, but she is on duty downstairs.
-            return False
+            return md_vespera_turno_md() == "quarto"
         return md_morador_elegivel_md(npc) and npc in md_moradores_recrutados_md and (hora_atual * 60 + minuto_atual >= 1150 or hora_atual * 60 + minuto_atual < 480)
 
     def md_morador_disponivel_master_md(npc):
         if npc == "vespera":
-            return negocio_ativo_md("escravos")
+            return md_vespera_turno_md() in ("subsolo", "quarto")
         return npc == "silas" or md_morador_em_casa_md(npc)
 
     def md_morador_visitante_master_md():
@@ -81,7 +80,10 @@ init python:
             renpy.show_screen("conversa_silas", em_master=True)
         else:
             if not md_morador_disponivel_master_md(npc):
-                renpy.notify(reputacao_texto_md("O morador está na cidade.", "The resident is in town."))
+                if npc == "vespera":
+                    renpy.notify(reputacao_texto_md("Vespera está dormindo.", "Vespera is asleep."))
+                else:
+                    renpy.notify(reputacao_texto_md("O morador está na cidade.", "The resident is in town."))
                 return False
             renpy.store.md_visitante_master_md = npc
             renpy.hide_screen("painel_chamar_npc_master")
@@ -353,6 +355,7 @@ screen md_morador_quarto_hotspot_md():
         $ npc = quarto_hospede_atual_md
         if md_morador_no_quarto_md(npc):
             $ sx, sy, sw, sh = MD_MORADOR_POSICAO_MD
+            $ conversar = Function(md_vespera_apresentacao_md) if npc == "vespera" and not md_vespera_apresentada_md else Show("md_conversa_morador_md", npc=npc)
             if md_morador_sprite_md(npc):
                 button:
                     xpos sx
@@ -360,7 +363,7 @@ screen md_morador_quarto_hotspot_md():
                     xysize (sw, sh)
                     background None
                     hover_background None
-                    action Show("md_conversa_morador_md", npc=npc)
+                    action conversar
                     tooltip reputacao_texto_md("Conversar com {}", "Talk to {}").format(md_morador_nome_md(npc))
             else:
                 textbutton reputacao_texto_md("Conversar com {}", "Talk to {}").format(md_morador_nome_md(npc)):
@@ -370,9 +373,13 @@ screen md_morador_quarto_hotspot_md():
                     text_size 28
                     background Solid("#48202B")
                     hover_background Solid("#713344")
-                    action Show("md_conversa_morador_md", npc=npc)
-        else:
-            text (reputacao_texto_md("Vespera está de serviço no subsolo.", "Vespera is on duty in the basement.") if npc == "vespera" else reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc))):
+                    action conversar
+        elif npc != "vespera" or md_vespera_trabalhando_md():
+            if npc == "vespera":
+                $ mensagem = reputacao_texto_md("Vespera está de serviço no subsolo.", "Vespera is on duty in the basement.")
+            else:
+                $ mensagem = reputacao_texto_md("{} está na cidade. Retorna às 19:10.", "{} is in town. Returns at 19:10.").format(md_morador_nome_md(npc))
+            text mensagem:
                 xalign 0.5
                 ypos 710
                 size 26

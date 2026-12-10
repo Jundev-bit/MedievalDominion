@@ -308,7 +308,10 @@ screen painel_chamar_npc_master():
                                         sensitive disponivel
                                         action Function(md_morador_chamar_master_md, npc)
                                     if not disponivel:
-                                        text reputacao_texto_md("Na cidade — retorna às 19:10.", "In town — returns at 19:10.") size 21 color "#D8BFA0"
+                                        if npc == "vespera":
+                                            text reputacao_texto_md("Dormindo até as 7h.", "Asleep until 7 AM.") size 21 color "#D8BFA0"
+                                        else:
+                                            text reputacao_texto_md("Na cidade — retorna às 19:10.", "In town — returns at 19:10.") size 21 color "#D8BFA0"
                                     else:
                                         text reputacao_texto_md("Disponível", "Available") size 21 color "#92D28C"
                 textbutton reputacao_texto_md("Cancelar", "Cancel"):
