@@ -354,9 +354,9 @@ screen md_morador_quarto_hotspot_md():
     if comodo_atual == "hospedes" and quarto_hospede_atual_md in md_moradores_ids_md() and quarto_hospede_atual_md != "silas":
         $ npc = quarto_hospede_atual_md
         if md_morador_no_quarto_md(npc):
-            $ sx, sy, sw, sh = MD_MORADOR_POSICAO_MD
+            $ sx, sy, sw, sh = MD_VESPERA_POSICAO_QUARTO_MD if npc == "vespera" else MD_MORADOR_POSICAO_MD
             $ conversar = Function(md_vespera_apresentacao_md) if npc == "vespera" and not md_vespera_apresentada_md else Show("md_conversa_morador_md", npc=npc)
-            if md_morador_sprite_md(npc):
+            if npc == "vespera" or md_morador_sprite_md(npc):
                 button:
                     xpos sx
                     ypos sy

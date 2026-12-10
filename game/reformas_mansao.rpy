@@ -240,7 +240,7 @@ init python:
             return MD_VESPERA_CORREDOR_VAZIO_MD
         if comodo == "hospedes":
             if quarto_hospede_atual_md == "vespera" and negocio_ativo_md("escravos"):
-                return MD_VESPERA_QUARTO_DORMINDO_MD if md_vespera_turno_md() == "dormindo" else MD_VESPERA_QUARTO_MD
+                return MD_VESPERA_FUNDOS_QUARTO_MD[md_vespera_turno_md()]
             if quarto_hospede_atual_md in md_monstros_moradoras_md:
                 return md_monstra_quarto_md(quarto_hospede_atual_md)
         comodo_reforma = normalizar_comodo_reforma(comodo)

@@ -9,9 +9,13 @@ default md_vespera_apresentada_md = False
 init 4 python:
     # Hotspot over Vespera baked into the 1920x1080 basement background.
     MD_VESPERA_POSICAO_MD = (470, 380, 320, 500)
+    MD_VESPERA_POSICAO_QUARTO_MD = (1195, 431, 520, 634)
     MD_VESPERA_CORREDOR_VAZIO_MD = "images/backgrounds/corredor/subsolo_resultado_vazio.png"
-    MD_VESPERA_QUARTO_MD = "images/backgrounds/carcereira_room.png"
-    MD_VESPERA_QUARTO_DORMINDO_MD = "images/backgrounds/carcereira_room_sleep.png"
+    MD_VESPERA_FUNDOS_QUARTO_MD = {
+        "subsolo": "images/backgrounds/carcereira_room_empty.png",
+        "quarto": "images/backgrounds/carcereira_room.png",
+        "dormindo": "images/backgrounds/carcereira_room_sleep.png",
+    }
 
     def md_vespera_turno_md():
         if not negocio_ativo_md("escravos"):
@@ -25,18 +29,15 @@ init 4 python:
     def md_vespera_trabalhando_md():
         return md_vespera_turno_md() == "subsolo"
 
-    def md_vespera_conversa_aberta_md():
-        return (
-            renpy.get_screen("md_vespera_intro_md") is not None
-            or renpy.get_screen("md_conversa_morador_md") is not None
-        )
-
     def md_vespera_dialogo_aberto_md():
         return (
             comodo_atual == "subsolo"
             and md_vespera_trabalhando_md()
             and renpy.loadable("images/npcs/vespera.png")
-            and md_vespera_conversa_aberta_md()
+            and (
+                renpy.get_screen("md_vespera_intro_md") is not None
+                or renpy.get_screen("md_conversa_morador_md") is not None
+            )
         )
 
     def md_vespera_contexto_md():

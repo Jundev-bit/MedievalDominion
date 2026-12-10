@@ -72,11 +72,9 @@ screen cenario_personagens_h_md(comodo=None):
             ypos 120
 
     # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
-    if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
+    if local_cenario == "hospedes" and quarto_hospede_atual_md != "vespera" and md_morador_no_quarto_md(quarto_hospede_atual_md):
         $ imagem_morador = md_morador_sprite_md(quarto_hospede_atual_md)
-        if quarto_hospede_atual_md == "vespera" and md_vespera_conversa_aberta_md() and renpy.loadable("images/npcs/vespera.png"):
-            add Transform("images/npcs/vespera.png", zoom=0.60) pos (59, 442)
-        elif imagem_morador:
+        if imagem_morador:
             $ mx, my, mw, mh = MD_MORADOR_POSICAO_MD
             if imagem_morador.lower().endswith(".png"):
                 add Transform(imagem_morador, xysize=(mw, mh), fit="contain") xpos mx ypos my
