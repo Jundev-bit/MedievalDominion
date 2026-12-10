@@ -13,22 +13,6 @@ init 4 python:
     MD_VESPERA_QUARTO_MD = "images/backgrounds/carcereira_room.png"
     MD_VESPERA_QUARTO_DORMINDO_MD = "images/backgrounds/carcereira_room_sleep.png"
 
-    def md_vespera_retrato_quarto_md():
-        largura, altura = 480, 396
-        faixa_suave = 36
-        inicio_faixa = altura - faixa_suave
-        mascara = [(0, 0), Solid("#FFFFFF", xysize=(largura, inicio_faixa))]
-        for linha in range(faixa_suave):
-            opacidade = 255 * (faixa_suave - 1 - linha) // faixa_suave
-            faixa = Solid((255, 255, 255, opacidade), xysize=(largura, 1))
-            mascara.extend(((0, inicio_faixa + linha), faixa))
-        return AlphaMask(
-            Transform("images/npcs/vespera.png", crop=(68, 0, 800, 660), xysize=(largura, altura)),
-            Composite((largura, altura), *mascara),
-        )
-
-    MD_VESPERA_RETRATO_QUARTO_MD = md_vespera_retrato_quarto_md()
-
     def md_vespera_turno_md():
         if not negocio_ativo_md("escravos"):
             return None
