@@ -271,7 +271,7 @@ screen md_conversa_morador_md(npc, em_master=False):
             else:
                 ypos 690
                 xsize 1170
-                padding (30, 24)
+                padding ((64, 42, 64, 46) if npc in MD_MONSTRAS_MD else (30, 24))
                 background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
             vbox:
                 spacing 18
@@ -289,13 +289,10 @@ screen md_conversa_morador_md(npc, em_master=False):
                 hbox:
                     spacing 14
                     if npc in MD_MONSTRAS_MD:
-                        textbutton reputacao_texto_md("Galeria de lembranças", "Memory gallery"):
-                            text_size 24
-                            sensitive md_galeria_monstra_disponivel_md(npc)
-                            action Show("md_galeria_monstra_md", npc=npc)
-                        textbutton reputacao_texto_md("Cenas", "Scenes"):
-                            text_size 24
-                            sensitive md_galeria_monstra_disponivel_md(npc)
+                        imagebutton:
+                            idle md_botao_quarto_arte_md("cena", "SCENE")
+                            hover md_botao_quarto_arte_md("cena", "SCENE", 0.14)
+                            alt reputacao_texto_md("Cena", "Scene")
                             action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
                     else:
                         imagebutton:
