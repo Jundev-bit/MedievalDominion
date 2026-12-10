@@ -270,7 +270,7 @@ screen md_conversa_morador_md(npc, em_master=False):
         # Keep the resident sprite on the master layer at its original brightness.
         frame:
             xpos 650
-            if npc == "vespera" and comodo_atual == "subsolo":
+            if npc == "vespera":
                 style "md_vespera_painel_md"
             else:
                 ypos 690
