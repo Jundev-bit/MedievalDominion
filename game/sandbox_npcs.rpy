@@ -308,7 +308,7 @@ screen exploracao_salao():
                 )
 
                 # Proximo a armadura do salao
-                xpos 720
+                xpos 850
                 ypos 570
 
                 action Function(
