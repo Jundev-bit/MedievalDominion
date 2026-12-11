@@ -2052,12 +2052,39 @@ init 3 python:
             persistent.md_galeria_eventos_md = persistent.md_galeria_eventos_md | vistos
             renpy.save_persistent()
 
-    def md_galeria_evento_liberado_md(npc, nivel):
-        if (npc, nivel) not in persistent.md_galeria_eventos_md:
-            return False
+    def md_galeria_evento_tem_cena_md(npc, nivel):
         if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
             return bool(md_eventos_poses_etapas_md(npc, nivel))
         return md_narrativa_cena_coracao_md(npc, nivel) is not None
+
+    def md_galeria_miniatura_md(npc, nivel):
+        roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
+        partes = (parte for parte, _, _ in roteiro[1]) if roteiro else (None,)
+        for parte in partes:
+            cena = md_narrativa_cena_coracao_md(npc, nivel, parte)
+            if cena:
+                for arquivo in cena[1:]:
+                    base, extensao = arquivo.rsplit(".", 1)
+                    if extensao.lower() != "webm":
+                        return arquivo
+                    for alternativa in MD_NARRATIVA_EXTENSOES[1:]:
+                        if renpy.loadable(base + alternativa):
+                            return base + alternativa
+        return None
+
+    def md_galeria_catalogo_md():
+        quadros = []
+        for npc in MD_EVENTOS_NPCS_MD:
+            for nivel in range(1, 6):
+                if md_galeria_evento_tem_cena_md(npc, nivel):
+                    quadros.append((npc, nivel, md_galeria_miniatura_md(npc, nivel)))
+        return tuple(quadros)
+
+    def md_galeria_evento_liberado_md(npc, nivel):
+        return (
+            (npc, nivel) in persistent.md_galeria_eventos_md
+            and md_galeria_evento_tem_cena_md(npc, nivel)
+        )
 
     def md_eventos_disponivel_md(npc, nivel):
         if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
@@ -2112,6 +2139,9 @@ init 3 python:
         ))
         renpy.restart_interaction()
         return True
+
+
+define 6 MD_GALERIA_CATALOGO_MD = md_galeria_catalogo_md()
 
 
 screen md_eventos_coracoes_md(npc):

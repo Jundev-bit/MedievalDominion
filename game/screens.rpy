@@ -385,57 +385,89 @@ screen main_menu():
 screen md_galeria_menu_inicial():
     tag menu
 
-    $ eventos = [(npc, nivel) for npc, nivel in sorted(persistent.md_galeria_eventos_md) if md_galeria_evento_liberado_md(npc, nivel)]
-
+    $ voltar = ShowMenu("main_menu")
+    $ colunas = 5
     add Solid("#1D100D")
 
-    vbox:
-        align (0.5, 0.5)
-        spacing 24
+    text reputacao_texto_md("Galeria", "Gallery"):
+        style "md_painel_arte_text"
+        xalign 0.5
+        ypos 112
+        size 48
 
-        text reputacao_texto_md("Galeria", "Gallery"):
+    if MD_GALERIA_CATALOGO_MD:
+        viewport:
+            area (254, 227, 1412, 672)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            style_prefix "md_quest"
+
+            vbox:
+                spacing 24
+
+                for inicio in range(0, len(MD_GALERIA_CATALOGO_MD), colunas):
+                    hbox:
+                        spacing 24
+
+                        for npc, nivel, miniatura in MD_GALERIA_CATALOGO_MD[inicio:inicio + colunas]:
+                            use md_galeria_quadro_md(npc, nivel, miniatura)
+    else:
+        text reputacao_texto_md("Nenhuma cena disponível.", "No scenes available."):
             style "md_painel_arte_text"
-            xalign 0.5
-            size 44
+            align (0.5, 0.5)
+            size 28
 
-        if eventos:
-            viewport:
-                xysize (1200, 690)
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
+    textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
+        xalign 0.5
+        ypos 950
+        padding (28, 12)
+        background Solid("#39221B")
+        hover_background Solid("#563524")
+        text_color "#FFF1BE"
+        action voltar
 
-                vbox:
-                    spacing 14
+    key "game_menu" action voltar
+
+
+screen md_galeria_quadro_md(npc, nivel, miniatura):
+    $ liberado = (npc, nivel) in persistent.md_galeria_eventos_md
+    $ nome = MD_EVENTOS_NOMES_MD.get(npc, npc)
+    $ titulo = __(md_eventos_roteiro_cena_md(npc)[nivel - 1][0]) if liberado else reputacao_texto_md("Cena bloqueada", "Locked scene")
+    $ fundo = miniatura or md_eventos_cenario_cena_md(md_eventos_pasta_cena_md(npc, nivel), nivel)
+
+    button:
+        xysize (260, 260)
+        padding (2, 2)
+        background Solid("#8B5B33")
+        hover_background Solid("#F4CB7F")
+        insensitive_background Solid("#63462D")
+        sensitive liberado
+        alt titulo
+        action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_cena_md, npc=npc, nivel=nivel, pela_galeria=True)
+
+        fixed:
+            xysize (256, 256)
+            clipping True
+            add Transform(fundo, xysize=(256, 256), fit="cover") align (0.5, 0.5)
+
+            if liberado:
+                frame:
                     xfill True
+                    yalign 1.0
+                    padding (12, 10)
+                    background Solid("#170D0BEA")
 
-                    for npc, nivel in eventos:
-                        $ nome = MD_EVENTOS_NOMES_MD.get(npc, npc)
-                        $ titulo = __(md_eventos_roteiro_cena_md(npc)[nivel - 1][0])
-                        button:
-                            xfill True
-                            padding (24, 16)
-                            background Solid("#39221B")
-                            hover_background Solid("#563524")
-                            action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_cena_md, npc=npc, nivel=nivel, pela_galeria=True)
-
-                            vbox:
-                                spacing 4
-                                text titulo size 30 color "#F4D9A0"
-                                text "{}  ·  ♥ {}".format(nome, nivel) size 22 color "#E3C6A1"
-        else:
-            text reputacao_texto_md("As cenas únicas aparecem aqui depois que você as conclui no jogo.", "One-time scenes appear here after you finish them in-game."):
-                style "md_painel_arte_text"
-                xalign 0.5
-                text_align 0.5
-                size 28
-
-        textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
-            xalign 0.5
-            action ShowMenu("main_menu")
-
-    key "game_menu" action ShowMenu("main_menu")
-
+                    vbox:
+                        spacing 4
+                        text titulo size 21 color "#FFF1BE"
+                        text "{}  ·  ♥ {}".format(nome, nivel) size 17 color "#E3C6A1"
+            else:
+                add Solid("#060506EB")
+                fixed:
+                    xysize (102, 102)
+                    align (0.5, 0.5)
+                    use cadeado_negocio_md(102)
 
 
 style main_menu_frame is empty
