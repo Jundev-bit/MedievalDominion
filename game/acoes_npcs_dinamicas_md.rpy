@@ -51,10 +51,7 @@ init 5 python:
         return MD_HIGHBRIDGE_NPCS.get(npc, {}).get("nome", npc)
 
     def md_acoes_coracoes_md(npc):
-        s = renpy.store
-        if npc in MD_HIGHBRIDGE_NPCS:
-            return max(0, min(5, int(s.md_highbridge_coracoes.get(npc, 0))))
-        return max(0, min(5, int(getattr(s, npc + "_coracoes", 0))))
+        return md_eventos_coracoes_atual_md(npc)
 
     def md_acoes_fase_md(npc):
         if npc == "silas" and renpy.store.comodo_atual == "banheiro":
@@ -229,7 +226,7 @@ init 5 python:
         return (cena is None
                 and md_acoes_fase_md(npc) != "banheiro"
                 and "/" not in categoria
-                and npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
+                and npc not in MD_NPCS_ACOES_EM_BREVE_MD
                 and coracoes >= md_acoes_requisito_md(categoria))
 
     def md_acoes_abrir_md(npc):
@@ -244,7 +241,7 @@ init 5 python:
             True,
             Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_acoes_nome_md(npc), fase=fase, tipo="npc"),
         )]
-        if fase == "banheiro" or npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+        if fase == "banheiro" or npc in MD_NPCS_ACOES_EM_BREVE_MD:
             return itens
         catalogo = md_acoes_catalogo_md(npc)
         for categoria in sorted(catalogo):
@@ -294,7 +291,7 @@ screen md_painel_acoes_npc_md(npc):
                         xalign 0.5
                         size 40
                         color "#E9C477"
-                    text md_acoes_texto_md("Corações: {}/5", "Hearts: {}/5").format(coracoes):
+                    text md_acoes_texto_md("Corações: {}/{}", "Hearts: {}/{}").format(coracoes, md_eventos_limite_coracoes_md(npc)):
                         xalign 0.5
                         size 26
                     viewport:

@@ -3,6 +3,9 @@
 # Cadastre a chave (npc, nível de coração) e as etapas em ordem.
 # Cada etapa tem um arquivo e falas no formato (nome, texto PT, texto EN).
 # A continuação é opcional e usa o primeiro par completo na ordem indicada.
+# Etapas com () usam as falas existentes do coração. Para uma continuação
+# exclusiva, use images/cenas/npc/<npc>/cena_0-N_inicio e cena_0-N_final.
+# As falas da continuação entram em "roteiro_continuacao", como no evento da Silas.
 define MD_EVENTOS_NARRATIVOS_MD = {
     ("silas", 1): {
         "etapas": (
@@ -49,6 +52,44 @@ define MD_EVENTOS_NARRATIVOS_MD = {
                 ("npc", "Não limpa ainda. Ainda falta acertar a última anotação.", "Don't wipe it yet. Still one last entry to fix."),
             ),
         },
+    },
+    ("lyra", 1): {
+        "etapas": (("images/cenas/narrativas/alquimia_lyra_1.png", ()),),
+    },
+    ("lyra", 2): {
+        "etapas": (("images/cenas/narrativas/alquimia_lyra_2.png", ()),),
+    },
+    ("lyra", 3): {
+        "etapas": (("images/cenas/narrativas/alquimia_lyra_3.png", ()),),
+    },
+    ("lyra", 4): {
+        "etapas": (("images/cenas/narrativas/alquimia_lyra_4.png", ()),),
+    },
+    ("lyra", 5): {
+        "etapas": (("images/cenas/narrativas/alquimia_lyra_5.png", ()),),
+    },
+    ("freya", 1): {
+        "etapas": (("images/cenas/narrativas/ferreira_freya_1.png", ()),),
+    },
+    ("freya", 2): {
+        "etapas": (("images/cenas/narrativas/ferreira_freya_2.png", ()),),
+    },
+    ("freya", 3): {
+        "etapas": (
+            ("images/cenas/narrativas/ferreiro_freya_3.png", ()),
+            ("images/cenas/narrativas/ferreiro_freya_3-1.png", ()),
+            ("images/cenas/narrativas/ferreiro_freya_3-2.png", ()),
+            ("images/cenas/narrativas/ferreiro_freya_3-3.png", ()),
+        ),
+    },
+    ("freya", 4): {
+        "etapas": (
+            ("images/cenas/narrativas/ferreiro_freya_4.png", ()),
+            ("images/cenas/narrativas/ferreiro_freya_4-1.png", ()),
+        ),
+    },
+    ("freya", 5): {
+        "etapas": (("images/cenas/narrativas/ferreiro_freya_5.png", ()),),
     },
 }
 
@@ -1587,11 +1628,29 @@ init python:
 
     def md_evento_narrativo_dados_md(npc, nivel):
         evento = MD_EVENTOS_NARRATIVOS_MD.get((npc, nivel))
-        if evento and evento["etapas"] and all(falas and renpy.loadable(arquivo) for arquivo, falas in evento["etapas"]):
+        if not evento:
+            return None
+        etapas = evento["etapas"]
+        if not etapas or not all(renpy.loadable(arquivo) for arquivo, _ in etapas):
+            return None
+        if all(falas for _, falas in etapas):
             return evento
-        return None
+
+        falas_padrao = tuple((nome, fala, None) for nome, fala in md_eventos_roteiro_cena_md(npc)[nivel - 1][1])
+        total_falas = len(falas_padrao)
+        total_etapas = len(etapas)
+        preenchidas = []
+        for indice, (arquivo, falas) in enumerate(etapas):
+            inicio = indice * total_falas // total_etapas
+            final = (indice + 1) * total_falas // total_etapas
+            preenchidas.append((arquivo, falas or falas_padrao[inicio:final]))
+        if not all(falas for _, falas in preenchidas):
+            return None
+        return dict(evento, etapas=tuple(preenchidas))
 
     def md_evento_narrativo_pode_abrir_md(npc, nivel):
+        if not 1 <= nivel <= md_eventos_limite_coracoes_md(npc):
+            return False
         return (
             md_eventos_disponivel_md(npc, nivel)
             or (md_eventos_feito_md(npc, nivel) and not md_narrativa_cena_coracao_md(npc, nivel))
@@ -1655,7 +1714,7 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
                 vbox:
                     spacing 12
                     text nome size 34 color "#E9C477"
-                    text reputacao_texto_md(pt, en) size 28 color "#FFFFFF" xmaximum 1600
+                    text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
             button:
                 xysize (1920, 1080)
@@ -1827,7 +1886,7 @@ init 3 python:
         return bool(renpy.store.md_eventos_coracoes_poses_vistos_md.get(md_eventos_id_md(npc, nivel)))
 
     def md_eventos_poses_pode_abrir_md(npc, nivel):
-        if md_eventos_poses_vistas_md(npc, nivel):
+        if nivel > md_eventos_limite_coracoes_md(npc) or md_eventos_poses_vistas_md(npc, nivel):
             return False
         return md_eventos_disponivel_md(npc, nivel) or (
             md_eventos_feito_md(npc, nivel) and md_eventos_conhecida_md(npc)
@@ -1909,13 +1968,13 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     zorder 380
     default indice = 0
 
-    $ titulo, falas = md_eventos_roteiro_cena_md(npc)[nivel - 1]
+    $ pode_abrir = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_evento_narrativo_pode_abrir_md(npc, nivel)
+    $ titulo, falas = md_eventos_roteiro_cena_md(npc)[nivel - 1] if pode_abrir else ("", ())
     $ pasta = md_eventos_pasta_cena_md(npc, nivel)
     $ video = pasta + "final.webm"
     $ imagem_final = pasta + "final.webp"
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
     $ exclusiva = md_narrativa_cena_coracao_md(npc, nivel)
-    $ pode_abrir = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else (not exclusiva or md_evento_narrativo_pode_abrir_md(npc, nivel))
 
     add Solid("#000")
     if not pode_abrir:
@@ -1979,7 +2038,9 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
 
 
 init 3 python:
-    MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD = ("rona", "sword_maiden", "nocturna", "scarlett", "valeria")
+    MD_NPCS_EVENTOS_EM_BREVE_MD = ("rona", "sword_maiden", "nocturna", "scarlett")
+    MD_NPCS_ACOES_EM_BREVE_MD = MD_NPCS_EVENTOS_EM_BREVE_MD + ("valeria",)
+    MD_NPCS_LIMITE_TRES_CORACOES_MD = ("laura", "sasha", "thokash", "valeria")
 
     MD_EVENTOS_NPCS_MD = (
         "silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera",
@@ -1992,11 +2053,16 @@ init 3 python:
         "rona": "Rona", "nocturna": "Nocturna", "scarlett": "Scarlett", "sword_maiden": "Sword Maiden",
     }
 
+    def md_eventos_limite_coracoes_md(npc):
+        return 3 if npc in MD_NPCS_LIMITE_TRES_CORACOES_MD else 5
+
     def md_eventos_coracoes_atual_md(npc):
         s = renpy.store
         if npc in MD_HIGHBRIDGE_NPCS:
-            return max(0, min(5, int(s.md_highbridge_coracoes.get(npc, 0))))
-        return max(0, min(5, int(getattr(s, npc + "_coracoes", 0))))
+            atual = s.md_highbridge_coracoes.get(npc, 0)
+        else:
+            atual = getattr(s, npc + "_coracoes", 0)
+        return max(0, min(md_eventos_limite_coracoes_md(npc), int(atual)))
 
     def md_eventos_afinidade_md(npc):
         s = renpy.store
@@ -2075,23 +2141,24 @@ init 3 python:
     def md_galeria_catalogo_md():
         quadros = []
         for npc in MD_EVENTOS_NPCS_MD:
-            for nivel in range(1, 6):
+            for nivel in range(1, md_eventos_limite_coracoes_md(npc) + 1):
                 if md_galeria_evento_tem_cena_md(npc, nivel):
                     quadros.append((npc, nivel, md_galeria_miniatura_md(npc, nivel)))
         return tuple(quadros)
 
     def md_galeria_evento_liberado_md(npc, nivel):
         return (
-            (npc, nivel) in persistent.md_galeria_eventos_md
+            1 <= nivel <= md_eventos_limite_coracoes_md(npc)
+            and (npc, nivel) in persistent.md_galeria_eventos_md
             and md_galeria_evento_tem_cena_md(npc, nivel)
         )
 
     def md_eventos_disponivel_md(npc, nivel):
-        if npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD:
+        if npc in MD_NPCS_EVENTOS_EM_BREVE_MD:
             return False
         if npc in MD_MONSTRAS_MD and (npc not in md_monstros_moradoras_md or not md_morador_no_quarto_md(npc)):
             return False
-        if npc not in MD_EVENTOS_NPCS_MD or not 1 <= nivel <= 5:
+        if npc not in MD_EVENTOS_NPCS_MD or not 1 <= nivel <= md_eventos_limite_coracoes_md(npc):
             return False
         if not md_eventos_conhecida_md(npc) or md_eventos_feito_md(npc, nivel):
             return False
@@ -2113,10 +2180,10 @@ init 3 python:
         atual = md_eventos_coracoes_atual_md(npc)
         if nivel == atual + 1 and npc != "silas":
             if npc in MD_HIGHBRIDGE_NPCS:
-                s.md_highbridge_coracoes[npc] = min(5, atual + 1)
+                s.md_highbridge_coracoes[npc] = nivel
                 s.md_highbridge_afinidade[npc] = 0
             else:
-                setattr(s, npc + "_coracoes", min(5, atual + 1))
+                setattr(s, npc + "_coracoes", nivel)
                 setattr(s, npc + "_afinidade", 0)
         s.eventos_relacionamento_concluidos_md[md_eventos_id_md(npc, nivel)] = True
         if npc in MD_HIGHBRIDGE_NPCS:
@@ -2147,7 +2214,7 @@ define 6 MD_GALERIA_CATALOGO_MD = md_galeria_catalogo_md()
 screen md_eventos_coracoes_md(npc):
     modal True
     zorder 290
-    $ em_breve = npc in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
+    $ em_breve = npc in MD_NPCS_EVENTOS_EM_BREVE_MD
     add Solid("#000000D0")
     frame:
         xalign 0.5
@@ -2170,12 +2237,14 @@ screen md_eventos_coracoes_md(npc):
             else:
                 $ roteiros = md_eventos_roteiro_cena_md(npc)
                 $ coracoes = md_eventos_coracoes_atual_md(npc)
+                $ limite = md_eventos_limite_coracoes_md(npc)
                 $ afinidade = md_eventos_afinidade_md(npc)
-                text __("Coracoes: {}/5 | Afinidade: {}/100").format(coracoes, afinidade):
+                text reputacao_texto_md("Corações: {}/{} | Afinidade: {}/100", "Hearts: {}/{} | Affinity: {}/100").format(coracoes, limite, afinidade):
                     size 24
                     color "#F4D9A0"
                 for indice, entrada in enumerate(roteiros):
                     $ nivel = indice + 1
+                    $ futuro = nivel > limite
                     $ usa_poses = (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD
                     if usa_poses:
                         $ concluido = md_eventos_poses_vistas_md(npc, nivel)
@@ -2202,6 +2271,7 @@ screen md_eventos_coracoes_md(npc):
                                 xsize 680
                                 text __(entrada[0]) size 24 color "#FFFFFF"
                                 text (
+                                    reputacao_texto_md("Disponível em uma versão futura.", "Available in a future version.") if futuro else
                                     __("Concluido") if concluido else
                                     __("Disponivel") if liberado else
                                     reputacao_texto_md("Aguardando as artes da cena.", "Waiting for scene artwork.") if arte_pendente else
@@ -2209,8 +2279,10 @@ screen md_eventos_coracoes_md(npc):
                                     __("Requer {} coracao(oes) ou 100 afinidade no proximo nivel").format(nivel)
                                 ):
                                     size 18
-                                    color ("#92D28C" if concluido else "#F1D296")
-                            if not concluido or rever:
+                                    color ("#92D28C" if concluido and not futuro else "#F1D296")
+                            if futuro:
+                                use cadeado_negocio_md(40)
+                            elif not concluido or rever:
                                 textbutton (reputacao_texto_md("Rever", "Replay") if rever else __("Iniciar")):
                                     text_size 22
                                     sensitive (liberado or rever)

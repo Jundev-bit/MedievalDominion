@@ -45,7 +45,9 @@ init python:
     def md_morador_stat_md(npc, stat):
         s = renpy.store
         if npc in MD_HIGHBRIDGE_NPCS:
-            tabela = {"coracoes": s.md_highbridge_coracoes, "afinidade": s.md_highbridge_afinidade, "confianca": s.md_highbridge_confianca, "conhecida": s.md_highbridge_conhecidas}[stat]
+            if stat == "coracoes":
+                return md_eventos_coracoes_atual_md(npc)
+            tabela = {"afinidade": s.md_highbridge_afinidade, "confianca": s.md_highbridge_confianca, "conhecida": s.md_highbridge_conhecidas}[stat]
             return tabela.get(npc, 0)
         return getattr(s, npc + "_" + stat, 0)
 
@@ -150,7 +152,8 @@ init python:
 
     def md_morador_perder_afinidade_md(npc):
         s = renpy.store
-        total = max(0, min(500, 100 * md_morador_stat_md(npc, "coracoes") + md_morador_stat_md(npc, "afinidade")) - 10)
+        coracoes = s.md_highbridge_coracoes.get(npc, 0) if npc in MD_HIGHBRIDGE_NPCS else md_morador_stat_md(npc, "coracoes")
+        total = max(0, min(500, 100 * coracoes + md_morador_stat_md(npc, "afinidade")) - 10)
         c, a = divmod(total, 100)
         if npc in MD_HIGHBRIDGE_NPCS:
             s.md_highbridge_coracoes[npc], s.md_highbridge_afinidade[npc] = c, a
@@ -205,7 +208,9 @@ screen md_convite_morador_md(npc):
             spacing 20
             text reputacao_texto_md("CONVIDAR PARA MORAR", "INVITE TO LIVE AT THE MANOR") size 36 color "#E9C477"
             text md_morador_nome_md(npc) size 30 color "#FFF0D0"
-            text reputacao_texto_md("Corações: {}/5 | Confiança: {}/100", "Hearts: {}/5 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "confianca")) size 25
+            text reputacao_texto_md("Corações: {}/{} | Confiança: {}/100", "Hearts: {}/{} | Trust: {}/100").format(
+                md_morador_stat_md(npc, "coracoes"), md_eventos_limite_coracoes_md(npc), md_morador_stat_md(npc, "confianca")
+            ) size 25
             text reputacao_texto_md("Vagas livres: {} | Alimentação adicional: {} ouro/dia", "Free slots: {} | Additional food: {} gold/day").format(md_hospedes_vagas_md(), md_alimentacao_por_morador_md()) size 23
             text reputacao_texto_md("O convite é voluntário. O personagem mantém suas atividades na cidade e retorna aos aposentos às 19:10.", "The invitation is voluntary. The character keeps their activities in town and returns to their room at 19:10.") size 23 xmaximum 820
             $ motivo = md_morador_convite_motivo_md(npc)
@@ -292,7 +297,9 @@ screen md_conversa_morador_md(npc, em_master=False):
                 else:
                     text reputacao_texto_md("É bom voltar para casa.", "It is good to be home.") size 26
                 if not monstra:
-                    text reputacao_texto_md("Corações: {}/5 | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/5 | Affinity: {}/100 | Trust: {}/100").format(md_morador_stat_md(npc, "coracoes"), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")) size 23
+                    text reputacao_texto_md("Corações: {}/{} | Afinidade: {}/100 | Confiança: {}/100", "Hearts: {}/{} | Affinity: {}/100 | Trust: {}/100").format(
+                        md_morador_stat_md(npc, "coracoes"), md_eventos_limite_coracoes_md(npc), md_morador_stat_md(npc, "afinidade"), md_morador_stat_md(npc, "confianca")
+                    ) size 23
                 frame:
                     background None
                     padding ((19, 12, 0, 12) if monstra else (0, 0))

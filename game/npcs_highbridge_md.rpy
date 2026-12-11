@@ -89,7 +89,7 @@ init python:
 
     def md_highbridge_afinidade_adicionar(npc, pontos):
         s = renpy.store
-        if npc not in MD_HIGHBRIDGE_NPCS or s.md_highbridge_coracoes[npc] >= 5:
+        if npc not in MD_HIGHBRIDGE_NPCS or md_eventos_coracoes_atual_md(npc) >= 5:
             return 0
         antes = s.md_highbridge_afinidade[npc]
         s.md_highbridge_afinidade[npc] = min(100, antes + max(0, pontos))
@@ -109,7 +109,7 @@ init python:
             fala = "Conquiste pelo menos 30 de afinidade antes de flertar."
         elif tipo == "presentear" and (item_id not in ("rosa", "chocolate", "buque_flores") or s.inventario_quantidades.get(item_id, 0) < 1):
             fala = "Voce nao possui esse presente."
-        elif (tipo == "presentear" and s.md_highbridge_coracoes.get(npc, 0) >= 5
+        elif (tipo == "presentear" and md_eventos_coracoes_atual_md(npc) >= 5
                 and s.md_highbridge_confianca.get(npc, 0) >= 100):
             fala = "Relacionamento no nivel maximo."
         elif tipo == "presentear" and not remover_item(item_id, 1):
@@ -152,8 +152,8 @@ init python:
                 fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
                 if tipo == "conversar" and md_morador_no_quarto_md(npc):
                     fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
-            if (npc not in MD_NPCS_EVENTOS_ACOES_EM_BREVE_MD
-                    and s.md_highbridge_afinidade[npc] >= 100 and s.md_highbridge_coracoes[npc] < 5):
+            proximo = md_eventos_coracoes_atual_md(npc) + 1
+            if md_eventos_disponivel_md(npc, proximo):
                 fala += __(" Um evento de coracao esta disponivel em Eventos!")
         if renpy.get_screen("md_highbridge_conversa"):
             renpy.set_screen_variable("fala", fala, screen="md_highbridge_conversa")
@@ -162,12 +162,18 @@ init python:
 
     def md_highbridge_avancar_coracao(npc):
         s = renpy.store
-        if s.md_highbridge_afinidade[npc] < 100 or s.md_highbridge_coracoes[npc] >= 5:
+        atual = md_eventos_coracoes_atual_md(npc)
+        limite = md_eventos_limite_coracoes_md(npc)
+        if atual >= limite:
+            return
+        if s.md_highbridge_afinidade[npc] < 100:
             renpy.notify(__("Atinga 100 de afinidade para liberar o proximo coracao."))
             return
         s.md_highbridge_afinidade[npc] = 0
-        s.md_highbridge_coracoes[npc] += 1
-        renpy.notify(__("{}: coracao {}/5 desbloqueado!").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"]), s.md_highbridge_coracoes[npc]))
+        s.md_highbridge_coracoes[npc] = atual + 1
+        renpy.notify(reputacao_texto_md("{} chegou a {}/{} corações!", "{} reached {}/{} hearts!").format(
+            __(MD_HIGHBRIDGE_NPCS[npc]["nome"]), atual + 1, limite
+        ))
         renpy.restart_interaction()
 
     def md_highbridge_entregar_missao(npc, indice):
@@ -252,7 +258,9 @@ screen md_highbridge_conversa(npc):
         vbox:
             spacing 12
 
-            text __("{} - {}/5 coracoes").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"]), md_highbridge_coracoes[npc]):
+            text reputacao_texto_md("{} - {}/{} corações", "{} - {}/{} hearts").format(
+                __(MD_HIGHBRIDGE_NPCS[npc]["nome"]), md_eventos_coracoes_atual_md(npc), md_eventos_limite_coracoes_md(npc)
+            ):
                 size 36
                 color "#E9C477"
 
@@ -356,6 +364,8 @@ screen md_highbridge_presentes(npc):
 screen md_highbridge_eventos(npc):
     modal True
     zorder 220
+    $ coracoes = md_eventos_coracoes_atual_md(npc)
+    $ limite = md_eventos_limite_coracoes_md(npc)
     add Solid("#000000BB")
     frame:
         xalign 0.5
@@ -366,9 +376,9 @@ screen md_highbridge_eventos(npc):
         vbox:
             spacing 18
             text __("Eventos - {}").format(__(MD_HIGHBRIDGE_NPCS[npc]["nome"])) size 36 color "#E9C477"
-            text __("Coracoes: {}/5 | Afinidade: {}/100").format(md_highbridge_coracoes[npc], md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
+            text reputacao_texto_md("Corações: {}/{} | Afinidade: {}/100", "Hearts: {}/{} | Affinity: {}/100").format(coracoes, limite, md_highbridge_afinidade[npc]) size 25 color "#FFFFFF"
             text __("Confiança: {}/100").format(md_highbridge_confianca.get(npc, 0)) size 23 color "#FFFFFF"
-            if md_highbridge_coracoes[npc] >= 5:
+            if coracoes >= limite:
                 text __("Relacionamento no nivel maximo.") size 25
             elif md_highbridge_afinidade[npc] >= 100:
                 textbutton __("Concluir evento do proximo coracao"):
