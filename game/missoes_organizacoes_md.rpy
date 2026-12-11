@@ -21,8 +21,11 @@ init 6 python:
         "encontro_zumbi_f": ("Zumbi feminina", "Female Zombie"),
         "encontro_fantasma_m": ("Fantasma masculino", "Male Ghost"),
         "encontro_fantasma_f": ("Fantasma feminina", "Female Ghost"),
+        "chefe_lobo": ("Lobo Alfa", "Alpha Wolf"),
+        "chefe_golem": ("Golem de Pedra", "Stone Golem"),
         MD_ORG_CHEFE_MD: ("Chefe Abissal", "Abyssal Boss"),
     }
+    MD_ORG_ONDAS_RESGATE_MD = 3
     # Percentage per successful sparkle: 12% ruby, 8% emerald, 5% gold.
     # Remaining 75% gives the original resource.
     MD_ORG_MINERIOS_MD = {
@@ -201,12 +204,18 @@ init 6 python:
     def md_org_preparar_onda_md(c):
         onda = c["onda_md"]
         local = c["local_resgate_md"]
-        pool = md_encontro_pool_md(local)
+        if onda == MD_ORG_ONDAS_RESGATE_MD:
+            inimigos = [MD_CHEFES_POR_MAPA_MD[local]]
+        else:
+            pool = md_encontro_pool_md(local)
+            inimigos = [renpy.random.choice(pool) for _ in range(2 if onda == 2 else 1)]
         grupo = []
-        for i in range(2 if onda == 2 else 1):
-            ident = renpy.random.choice(pool)
-            hp, dmin, dmax, nome = MD_ENCONTROS_INIMIGOS_MD[ident]
-            grupo.append({"id": ident, "nome": md_organizacao_inimigo_nome_md(ident), "vida": hp, "vida_max": hp, "dano_min": dmin, "dano_max": dmax})
+        for ident in inimigos:
+            hp, dmin, dmax, _ = MD_COMBATES_INIMIGOS_MD[ident]
+            grupo.append({
+                "id": ident, "nome": md_organizacao_inimigo_nome_md(ident),
+                "vida": hp, "vida_max": hp, "dano_min": dmin, "dano_max": dmax,
+            })
         c.update({
             "missao": grupo[0]["id"], "oponentes_md": grupo, "alvo_md": 0, "vez_inimigo_md": 0,
             "inimigo": grupo[0]["vida"], "inimigo_max": grupo[0]["vida_max"],
@@ -214,14 +223,16 @@ init 6 python:
             "defendendo": False, "submenu": "", "resultado": "lutando",
             "ataques_inimigo_md": 0, "sangramento_md": False, "acido_md": False,
             "medo_turnos_md": 0, "efeitos_md": {},
-            "mensagem": reputacao_texto_md("Resgate: onda {}/3 (1v{})", "Rescue: wave {}/3 (1v{})").format(onda, len(grupo)),
+            "mensagem": reputacao_texto_md(
+                "Resgate: onda {}/{} (1v{})", "Rescue: wave {}/{} (1v{})",
+            ).format(onda, MD_ORG_ONDAS_RESGATE_MD, len(grupo)),
         })
 
     def md_organizacao_vitoria_resgate_md(c):
         renpy.retain_after_load()
         for op in c.get("oponentes_md", []):
             md_organizacao_registrar_abate_md(op["id"])
-        if c["onda_md"] < 3:
+        if c["onda_md"] < MD_ORG_ONDAS_RESGATE_MD:
             c["onda_md"] += 1
             md_org_preparar_onda_md(c)
             renpy.restart_interaction()
