@@ -130,7 +130,7 @@ screen exploracao_salao():
             ysize 705
             background None
             hover_background None
-            action Show("md_kaela_conversa_md")
+            action Show("md_kaela_conversa_md", transition=MD_CONVERSA_TRANSICAO_MD)
             tooltip "Conversar com Kaela"
 
     # O cenario e desenhado em cenario_personagens_h_md (camada master).

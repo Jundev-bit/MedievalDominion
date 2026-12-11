@@ -129,12 +129,12 @@ init python:
         if (s.md_kaela_visita_estado_md != "cobrando"
                 or s.md_kaela_visita_ciclo_md != md_kaela_ciclo_md()
                 or s.comodo_atual != "salao"):
-            return False
+            return
 
         if pagou:
             falta = divida_falta_pagar_md()
             if falta > 0 and not divida_pagar_md(falta):
-                return False
+                return
             ganhos = md_kaela_relacao_md(
                 MD_KAELA_PAGAMENTO_AFINIDADE_MD,
                 MD_KAELA_PAGAMENTO_CONFIANCA_MD
@@ -144,6 +144,7 @@ init python:
             s.md_kaela_visita_fim_md = md_kaela_instante_md() + MD_KAELA_VISITA_DURACAO_MD
             renpy.hide_screen("md_kaela_cobranca_md")
             renpy.show_screen("md_kaela_conversa_md")
+            renpy.transition(MD_CONVERSA_TRANSICAO_MD)
             renpy.notify(__("Kaela agradeceu! Afinidade +{} | Confiança +{}.").format(*ganhos))
         else:
             ganhos = md_kaela_relacao_md(
@@ -157,7 +158,6 @@ init python:
             renpy.notify(__("Kaela foi embora. Afinidade {} | Confiança {}.").format(*ganhos))
 
         renpy.restart_interaction()
-        return True
 
     def md_kaela_social_md(tipo, item_id=None):
         s = renpy.store

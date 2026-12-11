@@ -43,13 +43,12 @@ init python:
         pessoa = subsolo_buscar_personagem_md(personagem_id)
         if (pessoa is None or not subsolo_personagem_adquirido_md(pessoa)
                 or pessoa.get("genero_md", "feminino") != "feminino"):
-            return False
+            return
         ident = str(pessoa["id"])
         conhecidos = renpy.store.md_relacionamentos_subsolo_conhecidas_md
         if ident not in conhecidos:
             renpy.retain_after_load()
             conhecidos[ident] = {"afinidade": 0, "confianca": 0, "coracoes": 0}
-        return True
 
     def md_relacionamentos_romance_visivel_md(npc):
         return (

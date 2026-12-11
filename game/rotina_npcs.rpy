@@ -146,7 +146,7 @@ screen npc_rotina_mansao_md():
                 if comodo_atual == "banheiro" and npc_id != "silas":
                     action [
                         SetVariable(dados_npc["variavel_conhecida"], True),
-                        Show("painel_interacao_banheiro_md", npc_id=npc_id)
+                        Show("painel_interacao_banheiro_md", transition=MD_CONVERSA_TRANSICAO_MD, npc_id=npc_id)
                     ]
                 else:
                     action [
@@ -154,7 +154,7 @@ screen npc_rotina_mansao_md():
                             dados_npc["variavel_conhecida"],
                             True
                         ),
-                        Show(dados_npc["tela_conversa"])
+                        Show(dados_npc["tela_conversa"], transition=MD_CONVERSA_TRANSICAO_MD)
                     ]
 
                 tooltip __("Conversar com {}").format(dados_npc["nome"])

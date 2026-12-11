@@ -1,3 +1,5 @@
+define MD_CONVERSA_TRANSICAO_MD = Dissolve(0.35)
+
 init python:
     def md_arte_menu_idioma_md(base):
         return reputacao_texto_md(base + ".png", base + "_eng.png")

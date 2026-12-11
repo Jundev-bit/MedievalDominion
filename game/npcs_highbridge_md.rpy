@@ -60,14 +60,13 @@ init python:
     def md_highbridge_preparar_npc_md(npc):
         """Migra saves antigos e garante o estado do NPC clicado."""
         if npc not in MD_HIGHBRIDGE_NPCS:
-            return False
+            return
         s = renpy.store
         renpy.retain_after_load()
         s.md_highbridge_afinidade.setdefault(npc, 0)
         s.md_highbridge_confianca.setdefault(npc, 0)
         s.md_highbridge_coracoes.setdefault(npc, 0)
         s.md_highbridge_conhecidas[npc] = True
-        return True
 
     def md_highbridge_retrato(npc):
         # Usa primeiro o retrato cadastrado no NPC, quando houver.
@@ -216,7 +215,10 @@ screen md_highbridge_hotspots(local):
                 ysize dados["h"]
                 background None
                 hover_background None
-                action [Function(md_highbridge_preparar_npc_md, npc), Show("md_highbridge_conversa", npc=npc)]
+                action [
+                    Function(md_highbridge_preparar_npc_md, npc),
+                    Show("md_highbridge_conversa", transition=MD_CONVERSA_TRANSICAO_MD, npc=npc),
+                ]
                 tooltip __("Conversar com {}").format(__(dados["nome"]))
 
 

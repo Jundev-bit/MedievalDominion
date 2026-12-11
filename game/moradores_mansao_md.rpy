@@ -73,7 +73,7 @@ init python:
 
     def md_morador_chamar_master_md(npc):
         if comodo_atual != "master_room" or npc not in md_moradores_ids_md():
-            return False
+            return
         if npc == "silas":
             renpy.store.md_visitante_master_md = None
             renpy.hide_screen("painel_chamar_npc_master")
@@ -84,12 +84,12 @@ init python:
                     renpy.notify(reputacao_texto_md("Vespera está dormindo.", "Vespera is asleep."))
                 else:
                     renpy.notify(reputacao_texto_md("O morador está na cidade.", "The resident is in town."))
-                return False
+                return
             renpy.store.md_visitante_master_md = npc
             renpy.hide_screen("painel_chamar_npc_master")
             renpy.show_screen("md_conversa_morador_md", npc=npc, em_master=True)
+        renpy.transition(MD_CONVERSA_TRANSICAO_MD)
         renpy.restart_interaction()
-        return True
 
     def md_morador_encerrar_visita_md(npc):
         if md_visitante_master_md == npc:
@@ -355,7 +355,10 @@ screen md_morador_quarto_hotspot_md():
         $ npc = quarto_hospede_atual_md
         if md_morador_no_quarto_md(npc):
             $ sx, sy, sw, sh = MD_VESPERA_POSICAO_QUARTO_MD if npc == "vespera" else MD_MORADOR_POSICAO_MD
-            $ conversar = Function(md_vespera_apresentacao_md) if npc == "vespera" and not md_vespera_apresentada_md else Show("md_conversa_morador_md", npc=npc)
+            if npc == "vespera" and not md_vespera_apresentada_md:
+                $ conversar = Function(md_vespera_apresentacao_md)
+            else:
+                $ conversar = Show("md_conversa_morador_md", transition=MD_CONVERSA_TRANSICAO_MD, npc=npc)
             if npc == "vespera" or md_morador_sprite_md(npc):
                 button:
                     xpos sx

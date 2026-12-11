@@ -3098,7 +3098,10 @@ screen md_mira_loja_personagem_global():
             ysize 730
             background None
             hover_background None
-            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+            action [
+                SetVariable("mira_conhecida", True),
+                Show("md_mira_loja_menu_global", transition=MD_CONVERSA_TRANSICAO_MD),
+            ]
             tooltip "Conversar com Mira"
 
 
@@ -3439,7 +3442,7 @@ screen md_loja_npc_especializada(loja):
             action [
                 SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
                 SetVariable("md_loja_conversa_ativa", True),
-                Show("md_loja_especializada_menu", loja=loja)
+                Show("md_loja_especializada_menu", transition=MD_CONVERSA_TRANSICAO_MD, loja=loja),
             ]
             tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
 

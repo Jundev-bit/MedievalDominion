@@ -46,6 +46,7 @@ init 4 python:
     def md_vespera_apresentacao_md():
         if md_vespera_contexto_md() and not md_vespera_apresentada_md and not renpy.get_screen("md_vespera_intro_md"):
             renpy.show_screen("md_vespera_intro_md")
+            renpy.transition(MD_CONVERSA_TRANSICAO_MD)
             renpy.restart_interaction()
 
     def md_vespera_concluir_intro_md():
@@ -143,5 +144,5 @@ screen md_vespera_hotspot_md():
                 xysize (vw, vh)
                 background None
                 hover_background None
-                action Show("md_conversa_morador_md", npc="vespera")
+                action Show("md_conversa_morador_md", transition=MD_CONVERSA_TRANSICAO_MD, npc="vespera")
                 tooltip reputacao_texto_md("Conversar com Vespera", "Talk to Vespera")
