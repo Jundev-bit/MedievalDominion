@@ -550,7 +550,14 @@ init python:
 
     # FABRICAR EQUIPAMENTO
 
-    def fabricar_equipamento_forja_md(projeto_id, selecionados):
+    def forja_pode_usar_padrao_pena_md(projeto_id):
+        return projeto_id in (
+            "espada_cobre", "espada_ferro",
+            "espada_longa_cobre_ferro", "espada_longa_ferro_aco",
+        ) and bool(md_forja_imagens_etapas_md(projeto_id))
+
+
+    def fabricar_equipamento_forja_md(projeto_id, selecionados, padrao_pena=False):
 
         if (
             renpy.get_screen("minigame_forja_md")
@@ -561,7 +568,10 @@ init python:
         if not forja_pode_fabricar_md(projeto_id, selecionados):
             return
 
-        jogo = ForjaPrecisaoMD(projeto_id)
+        if padrao_pena and not forja_pode_usar_padrao_pena_md(projeto_id):
+            return
+
+        jogo = ForjaPrecisaoMD(projeto_id, padrao_pena=padrao_pena)
 
         # CONSUMIR MATERIAIS
 
@@ -618,9 +628,10 @@ init python:
 
     class ForjaPrecisaoMD(object):
 
-        def __init__(self, projeto_id):
+        def __init__(self, projeto_id, padrao_pena=False):
 
             self.projeto_id = projeto_id
+            self.padrao_pena = padrao_pena
 
             self.raridade = CATALOGO_EQUIPAMENTOS[projeto_id].get(
                 "raridade", "comum"
@@ -664,6 +675,14 @@ init python:
         def posicao_no_instante_md(self, agora):
             return 1.0 - abs(1.0 - self.ciclo_no_instante_md(agora))
 
+        def janela_acerto_md(self):
+            if not getattr(self, "padrao_pena", False):
+                return 0.5, self.area_verde
+
+            centros = (0.34, 0.64, 0.47, 0.70, 0.30, 0.55)
+            larguras = (0.26, 0.22, 0.18, 0.15)
+            return centros[self.acertos % len(centros)], larguras[min(3, self.acertos // 3)]
+
         # MOVIMENTAR MARCADOR
 
         def atualizar(self, agora=None):
@@ -706,7 +725,8 @@ init python:
             self.proxima_martelada = agora + 0.35
 
             # ACERTO
-            if abs(self.posicao - 0.5) <= self.area_verde / 2.0:
+            centro_alvo, largura_alvo = self.janela_acerto_md()
+            if abs(self.posicao - centro_alvo) <= largura_alvo / 2.0:
 
                 self.acertos += 1
 
@@ -1396,6 +1416,24 @@ screen painel_blacksmith_md():
 
         tooltip __("Forjar equipamento")
 
+    if forja_pode_usar_padrao_pena_md(projeto_selecionado):
+        textbutton reputacao_texto_md("Forjar padrão de pena", "Forge a Feather Pattern"):
+            xpos 1130
+            xanchor 0.5
+            ypos 556
+            xysize (400, 43)
+            background Solid("#481E18")
+            hover_background Solid("#733C23")
+            insensitive_background Solid("#2B1E1A")
+            text_xalign 0.5
+            text_yalign 0.5
+            text_size 25
+            text_color "#F4D9A0"
+            text_insensitive_color "#A2948A"
+            sensitive pode_forjar
+            action Function(fabricar_equipamento_forja_md, projeto_selecionado, materiais_selecionados, padrao_pena=True)
+            tooltip reputacao_texto_md("Desafio com alvo móvel e padrão progressivo", "Challenge with a shifting target and a pattern that builds as you hit")
+
 
     # ==========================================
     # MENSAGEM DE CONFIRMACAO
@@ -1540,14 +1578,13 @@ init 1 python:
     def destilaria_comprar_receita_cerveja_md():
         s = renpy.store
         if s.comodo_atual != "loja_mercadorias" or s.destilaria_receita_cerveja_md:
-            return False
+            return
         if not gastar_ouro(DESTILARIA_PRECO_RECEITA_CERVEJA_MD, "Beer Recipe - Mira's Shop"):
-            return False
+            return
         renpy.retain_after_load()
         s.destilaria_receita_cerveja_md = True
         renpy.notify(reputacao_texto_md("Receita de cerveja adquirida!", "Beer recipe acquired!"))
         renpy.restart_interaction()
-        return True
 
 
     # CAPACIDADE AUTOMATICA POR NIVEL
@@ -2968,71 +3005,68 @@ init python:
 
 init python:
 
-    # Precos de teste, em moedas de ouro. Os itens nao cadastrados
-    # em ITENS_INVENTARIO nao aparecem nos menus.
+    # Preços de compra e revenda em ouro. None indica item sem revenda.
     MIRA_MERCADORIAS_MD = {
-        "erva_vermelha": (18, 8),
-        "erva_azul": (18, 8),
-        "erva_verde": (18, 8),
-        "ferro": (45, 22),
-        "cobre": (35, 17),
-        "bronze": (60, 30),
-        "rosa": (25, 12),
-        "chocolate": (40, 20),
-        "buque_flores": (75, 37),
+        "erva_vermelha": (30, 8),
+        "erva_azul": (30, 8),
+        "erva_verde": (30, 8),
+        "ferro": (70, 22),
+        "cobre": (50, 17),
+        "bronze": (100, 30),
+        "rosa": (45, None),
+        "chocolate": (80, None),
+        "buque_flores": (125, None),
     }
 
     # Valor padrao compartilhado com o sistema de presentes da Silas.
     MIRA_PRESENTES_MD = PRESENTES_SILAS
 
-    def mira_itens_mercado_md():
+    def mira_itens_mercado_md(vendendo=False):
         return [
-            item_id for item_id in MIRA_MERCADORIAS_MD
-            if item_id in ITENS_INVENTARIO
+            item_id for item_id, precos in MIRA_MERCADORIAS_MD.items()
+            if item_id in ITENS_INVENTARIO and (not vendendo or precos[1] is not None)
         ]
 
     def mira_mercado_comprar_md(item_id):
         if item_id not in mira_itens_mercado_md():
             renpy.notify("Mercadoria indisponivel.")
-            return False
+            return
 
         preco = MIRA_MERCADORIAS_MD[item_id][0]
         if renpy.store.ouro < preco:
             renpy.notify("Ouro insuficiente.")
-            return False
+            return
         if renpy.store.inventario_quantidades.get(item_id, 0) >= LIMITE_PESSOAL:
             renpy.notify("Limite deste item no inventario.")
-            return False
+            return
 
         if not gastar_ouro(preco, "Compra na loja da Mira"):
-            return False
+            return
 
         if not adicionar_item(item_id, 1):
             # Reembolso em caso de falha para nao perder ouro.
             ganhar_ouro(preco, "Estorno - Loja da Mira")
             renpy.notify("Sem espaco para a mercadoria; compra estornada.")
-            return False
+            return
 
         renpy.notify("Comprou 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
         renpy.restart_interaction()
-        return True
 
     def mira_mercado_vender_md(item_id):
-        if item_id not in mira_itens_mercado_md():
+        if item_id not in mira_itens_mercado_md(vendendo=True):
             renpy.notify("A loja nao compra essa mercadoria.")
-            return False
+            return
         if renpy.store.inventario_quantidades.get(item_id, 0) < 1:
             renpy.notify("Voce nao possui este item.")
-            return False
+            return
         if not remover_item(item_id, 1):
             renpy.notify("Nao foi possivel remover o item.")
-            return False
+            return
 
         preco = MIRA_MERCADORIAS_MD[item_id][1]
         ganhar_ouro(preco, "Venda na loja da Mira")
         renpy.notify("Vendeu 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
         renpy.restart_interaction()
-        return True
 
     def mira_interacao_loja_md(tipo, item_id=None):
         s = renpy.store
@@ -3200,7 +3234,7 @@ screen md_mira_loja_menu_global():
                                 yalign 0.5
                                 text_size 23
                                 action Function(md_missoes_pegar_pacote_md)
-                        for modo in ("comprar", "vender", "receitas"):
+                        for modo in ("comprar", "vender"):
                             use md_botao_loja_arte_md(modo, [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_comercio_global", modo=modo)])
 
     key "K_ESCAPE" action Hide("md_mira_loja_menu_global")
@@ -3236,40 +3270,180 @@ screen md_mira_loja_comercio_global(modo="comprar"):
     modal True
     zorder 220
     add Solid("#000000BB")
+
+    $ voltar = [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
+    $ vendendo = modo == "vender"
+    $ modo_arte = "vender" if vendendo else "comprar"
+    $ transacao = mira_mercado_vender_md if vendendo else mira_mercado_comprar_md
+    $ indice_preco = 1 if vendendo else 0
+    $ rotulo_acao = __("Vender") if vendendo else __("Comprar")
+    $ titulo = reputacao_texto_md("Vender mercadorias", "Sell goods") if vendendo else reputacao_texto_md("Comprar mercadorias", "Buy goods")
+    $ arte_voltar = "images/ui/menu/reformas/botao.svg"
+    $ arte_moedas = "images/menu_conversa/botao_comprar.png"
+
     frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 1040
-        background Solid("#211923F5")
-        padding (35, 30)
+        align (0.5, 0.5)
+        xsize 1320
+        padding (42, 94, 42, 82)
+        background Frame("images/menu_conversa/fundo_menu.png", 64, 52)
+
         vbox:
-            spacing 15
-            $ titulos = {
-                "comprar": reputacao_texto_md("Comprar mercadorias", "Buy goods"),
-                "vender": reputacao_texto_md("Vender mercadorias", "Sell goods"),
-                "receitas": reputacao_texto_md("Receitas", "Recipes"),
-            }
-            text titulos[modo]:
-                size 38
-                color "#F1D296"
-            text __("Ouro: {}").format(formatar_ouro(ouro)):
-                size 25
-                color "#F1D296"
-            if modo == "receitas":
-                textbutton (reputacao_texto_md("Receita de cerveja | Adquirida", "Beer Recipe | Purchased") if destilaria_receita_cerveja_md else reputacao_texto_md("Receita de cerveja | 1.500 ouro", "Beer Recipe | 1,500 gold")):
-                    sensitive (not destilaria_receita_cerveja_md and ouro >= DESTILARIA_PRECO_RECEITA_CERVEJA_MD and comodo_atual == "loja_mercadorias")
-                    action Function(destilaria_comprar_receita_cerveja_md)
-            else:
-                for item_id in mira_itens_mercado_md():
-                    $ dados = ITENS_INVENTARIO[item_id]
-                    $ preco = MIRA_MERCADORIAS_MD[item_id][0 if modo == "comprar" else 1]
+            spacing 16
+
+            fixed:
+                xysize (1236, 75)
+                text titulo:
+                    align (0.5, 0.45)
+                    size 46
+                    bold True
+                    color "#FFE4A5"
+                    outlines [(2, "#331407", 0, 0), (3, "#160808BB", 1, 2)]
+
+                frame:
+                    align (1.0, 0.45)
+                    padding (1, 1)
+                    background Solid("#9B6539")
+                    frame:
+                        xminimum 184
+                        padding (11, 5, 14, 5)
+                        background Solid("#28170E")
+                        hbox:
+                            spacing 11
+                            yalign 0.5
+                            add Transform(arte_moedas, crop=(73, 38, 139, 100), xysize=(52, 38)):
+                                yalign 0.5
+                            vbox:
+                                text reputacao_texto_md("OURO", "GOLD"):
+                                    size 16
+                                    bold True
+                                    kerning 1.2
+                                    color "#E8B866"
+                                text formatar_ouro(ouro):
+                                    size 26
+                                    bold True
+                                    color "#FFF0C6"
+
+                add Solid("#A77846"):
+                    align (0.5, 1.0)
+                    xysize (1236, 2)
+
+            vpgrid:
+                cols 3
+                xysize (1236, 358 if vendendo else 546)
+                spacing 18
+                mousewheel True
+                draggable True
+
+                for item_id in mira_itens_mercado_md(vendendo=vendendo):
+                    $ nome = __(ITENS_INVENTARIO[item_id]["nome"])
+                    $ imagem = IMAGENS_ITENS.get(item_id)
+                    $ preco = MIRA_MERCADORIAS_MD[item_id][indice_preco]
+                    $ preco_texto = __("{} ouro").format(formatar_ouro(preco))
                     $ qtd = inventario_quantidades.get(item_id, 0)
-                    textbutton __("{} | {} ouro | Possui: {}").format(__(dados["nome"]), preco, qtd):
-                        sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL) if modo == "comprar" else (qtd > 0))
-                        action Function(mira_mercado_comprar_md if modo == "comprar" else mira_mercado_vender_md, item_id)
-            textbutton __("Voltar"):
-                action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
-    key "K_ESCAPE" action [Hide("md_mira_loja_comercio_global"), Show("md_mira_loja_menu_global")]
+                    $ quantidade_texto = reputacao_texto_md("Possui: {}", "Owned: {}").format(qtd)
+                    $ pode_negociar = qtd > 0 if vendendo else ouro >= preco and qtd < LIMITE_PESSOAL
+                    $ descricao = "{} · {} · {}".format(rotulo_acao, nome, preco_texto)
+                    if vendendo:
+                        $ descricao += " · " + quantidade_texto
+                    button:
+                        xysize (400, 170)
+                        padding (2, 2)
+                        background Solid("#7B553C")
+                        hover_background Solid("#F0B960")
+                        insensitive_background Solid("#513940")
+                        alt descricao
+                        sensitive pode_negociar
+                        action Function(transacao, item_id)
+
+                        fixed:
+                            add Solid("#301D22")
+                            if imagem:
+                                add Transform(imagem, xysize=(146, 146), fit="contain"):
+                                    pos (9, 10)
+
+                            add Solid("#6D4B3C"):
+                                pos (156, 20)
+                                xysize (1, 126)
+
+                            vbox:
+                                xpos 168
+                                yalign 0.5
+                                xmaximum 220
+                                spacing 6
+                                text nome:
+                                    size 24
+                                    bold True
+                                    color "#FFF0D1"
+                                hbox:
+                                    spacing 10
+                                    text preco_texto:
+                                        size 24
+                                        color "#EDC076"
+                                    if vendendo:
+                                        text quantidade_texto:
+                                            yalign 0.5
+                                            size 19
+                                            color ("#E6CDB4" if qtd > 0 else "#B3A29B")
+                                add Transform(md_botao_conversa_arte_md(modo_arte, 158, 0.0 if pode_negociar else -0.30), xysize=(158, 43))
+
+            if not vendendo:
+                $ nome_receita = reputacao_texto_md("Receita de cerveja", "Beer recipe")
+                $ preco_receita = __("{} ouro").format(formatar_ouro(DESTILARIA_PRECO_RECEITA_CERVEJA_MD))
+                $ estado_receita = reputacao_texto_md("Adquirida", "Purchased") if destilaria_receita_cerveja_md else preco_receita
+                $ pode_comprar_receita = not destilaria_receita_cerveja_md and ouro >= DESTILARIA_PRECO_RECEITA_CERVEJA_MD and comodo_atual == "loja_mercadorias"
+
+                button:
+                    xysize (1236, 84)
+                    padding (2, 2)
+                    background Solid("#7B553C")
+                    hover_background Solid("#F0B960")
+                    insensitive_background Solid("#513940")
+                    sensitive pode_comprar_receita
+                    alt "{} · {}".format(nome_receita, estado_receita)
+                    action Function(destilaria_comprar_receita_cerveja_md)
+
+                    fixed:
+                        add Solid("#301D22")
+                        add Transform("images/ui/hud/livro_relatorio.png", xysize=(63, 63), fit="contain"):
+                            xpos 15
+                            yalign 0.5
+                        vbox:
+                            xpos 94
+                            yalign 0.5
+                            spacing 4
+                            text nome_receita:
+                                size 24
+                                bold True
+                                color "#FFF0D1"
+                            text estado_receita:
+                                size 23
+                                color "#EDC076"
+                        if not destilaria_receita_cerveja_md:
+                            add Transform(md_botao_conversa_arte_md("comprar", 158, 0.0 if pode_comprar_receita else -0.30), xysize=(158, 43)):
+                                align (1.0, 0.5)
+                                xoffset -16
+
+            button:
+                xysize (208, 58)
+                padding (0, 0)
+                background Transform(arte_voltar, xysize=(208, 58))
+                hover_background Transform(arte_voltar, xysize=(208, 58), matrixcolor=BrightnessMatrix(0.15))
+                alt __("Voltar")
+                action voltar
+                hbox:
+                    align (0.5, 0.5)
+                    spacing 11
+                    text "‹":
+                        yalign 0.5
+                        size 34
+                        color "#E7AF57"
+                    text __("Voltar"):
+                        yalign 0.5
+                        size 25
+                        bold True
+                        style "md_painel_arte_text"
+
+    key "K_ESCAPE" action voltar
 
 
 # ==============================================================

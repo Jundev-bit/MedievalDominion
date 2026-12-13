@@ -31,27 +31,48 @@ init python:
         def per_interact(self):
             renpy.redraw(self, 0)
 
+    # Coordenadas do contato do martelo dentro de cada quadro da animação.
+    MD_FORJA_MARTELO_CONTATO_MD = (267, 411)
+
     class MDForjaMarteloFluidoMD(renpy.Displayable):
-        """Animate the hammer separately, without rebuilding the forge screen."""
+        quadro_largura = 432
+        quadro_altura = 470
+        total_quadros_golpe = 17
+        duracao = 0.35
+        primeiro_quadro_faisca = 6
+        total_quadros_faisca = 7
+
         def __init__(self, jogo, **kwargs):
             renpy.Displayable.__init__(self, **kwargs)
             self.jogo = jogo
-            self.sprite = renpy.displayable("images/minigame_forja/martelo_forja.png")
+            atlas = renpy.displayable("images/minigame_forja/martelada_forja_quadros.png")
+            self.quadros = [
+                Transform(atlas, crop=(
+                    (indice % 6) * self.quadro_largura,
+                    (indice // 6) * self.quadro_altura,
+                    self.quadro_largura,
+                    self.quadro_altura,
+                ))
+                for indice in range(self.total_quadros_golpe + self.total_quadros_faisca)
+            ]
 
         def visit(self):
-            return [self.sprite]
+            return self.quadros
 
         def render(self, width, height, st, at):
-            desenho = renpy.Render(500, 500)
             idade = md_forja_tempo_fx.monotonic() - getattr(self.jogo, "md_forja_golpe_tempo", -999.0)
-            if 0.0 <= idade < 0.40:
-                fator = idade / 0.14 if idade < 0.14 else max(0.0, (0.40 - idade) / 0.26)
-                sprite = Transform(self.sprite, xysize=(210, 290), fit="contain", rotate=-40 + 48 * fator)
-                quadro = renpy.render(sprite, 210, 290, st, at)
-                w, h = quadro.get_size()
-                desenho.blit(quadro, (int(250 - w / 2.0), int(105 + 95 * fator - h / 2.0)))
-                renpy.redraw(self, 0.016)
-            return desenho
+            if not 0.0 <= idade < self.duracao:
+                return renpy.Render(self.quadro_largura, self.quadro_altura)
+
+            duracao_quadro = self.duracao / self.total_quadros_golpe
+            indice = min(int(idade / duracao_quadro), self.total_quadros_golpe - 1)
+            renpy.redraw(self, (indice + 1) * duracao_quadro - idade)
+
+            # As últimas células repetem os quadros do impacto sem a faísca.
+            quadro_faisca = indice - self.primeiro_quadro_faisca
+            if not self.jogo.md_forja_golpe_acerto and 0 <= quadro_faisca < self.total_quadros_faisca:
+                indice = self.total_quadros_golpe + quadro_faisca
+            return renpy.render(self.quadros[indice], width, height, st, at)
 
         def per_interact(self):
             renpy.redraw(self, 0)
@@ -61,7 +82,6 @@ init python:
         # Mantem a regra de pontuacao alinhada ao visual da barra.
         jogo.area_verde = 0.20
         jogo.md_forja_golpe_tempo = -999.0
-        jogo.md_forja_golpe_contador = 0
         jogo.md_forja_golpe_acerto = False
 
     def md_forja_espada_golpe_md(jogo):
@@ -75,32 +95,13 @@ init python:
         # (respeita o cooldown de 0.35 s do minigame).
         if jogo.acertos != antes_acertos or jogo.erros != antes_erros:
             jogo.md_forja_golpe_tempo = md_forja_tempo_fx.monotonic()
-            jogo.md_forja_golpe_contador = getattr(jogo, "md_forja_golpe_contador", 0) + 1
             jogo.md_forja_golpe_acerto = jogo.acertos > antes_acertos
 
 
-# Imagens de video declaradas no init, como exige o Ren'Py.
-# Os canais sao independentes para fumaça e faiscas simultaneas.
 image md_forja_fumaca_fx = Movie(
     play="videos/minigame_forja/efeito_fumaca_renpy.webm",
     side_mask=True,
     loop=True,
     channel="md_forja_fumaca_fx",
     size=(390, 250)
-)
-
-image md_forja_faiscas_fx_a = Movie(
-    play="videos/minigame_forja/efeito_faiscas_renpy.webm",
-    side_mask=True,
-    loop=False,
-    channel="md_forja_faiscas_fx_a",
-    size=(390, 260)
-)
-
-image md_forja_faiscas_fx_b = Movie(
-    play="videos/minigame_forja/efeito_faiscas_renpy.webm",
-    side_mask=True,
-    loop=False,
-    channel="md_forja_faiscas_fx_b",
-    size=(390, 260)
 )

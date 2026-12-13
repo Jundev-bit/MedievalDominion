@@ -4,6 +4,31 @@
 # Consumo de materiais e recompensa permanecem no sistema original.
 
 init 2 python:
+    # Os PNGs têm ângulos diferentes entre receitas e etapas. A escala é
+    # constante dentro de cada receita para preservar a proporção na transição.
+    MD_FORJA_POSES_ESPADAS_MD = {
+        "espada_cobre": (0.64, (76.5, 76.2, 76.5, 76.8, 77.2)),
+        "espada_ferro": (0.59, (-127.8, -121.7, -122.7, -121.6, -120.7)),
+        "espada_longa_cobre_ferro": (0.355, (-90, -90, -90, -90, -90)),
+        "espada_longa_ferro_aco": (0.66, (-121.3, -121.0, -120.9, -120.3, -119.5)),
+    }
+
+    def md_forja_sprite_etapa_md(projeto_id, imagem, alpha=1.0):
+        pose = MD_FORJA_POSES_ESPADAS_MD.get(projeto_id)
+        if pose is not None:
+            escala, rotacoes = pose
+            etapa = FORJA_ARTES_ETAPAS_MD[projeto_id].index(imagem)
+            return Transform(
+                imagem, zoom=escala, rotate=rotacoes[etapa], rotate_pad=False,
+                xoffset=60, alpha=alpha,
+            )
+
+        armadura = CATALOGO_EQUIPAMENTOS[projeto_id]["tipo"] in ("peitoral", "elmo", "botas")
+        return Transform(
+            imagem, xysize=(430, 450) if armadura else (175, 490), fit="contain",
+            rotate=0 if armadura else 90, zoom=0.90, alpha=alpha,
+        )
+
     def forja_blend_espada_md(jogo):
         # Cinco etapas para TODAS as receitas com artes cadastradas.
         # O motor usa 12 acertos: uma transicao por cada 3 marteladas.
@@ -19,6 +44,58 @@ init 2 python:
         progresso = (acertos % 3) / 3.0
         return etapas[bloco], etapas[bloco + 1], progresso
 
+    class MDForjaDesenhoPenaMD(renpy.Displayable):
+        def __init__(self, acertos, **kwargs):
+            super(MDForjaDesenhoPenaMD, self).__init__(**kwargs)
+            self.acertos = acertos
+
+        def render(self, width, height, st, at):
+            desenho = renpy.Render(380, 176)
+            pincel = desenho.canvas()
+            opaco = (100, 66, 53, 255)
+            ouro = (255, 210, 130, 255)
+            pincel.line(opaco, (22, 88), (361, 88), 2)
+
+            for traco in range(12):
+                x = 52 + traco * 25
+                abertura = (20, 30, 41, 52, 63, 70, 70, 63, 52, 41, 30, 18)[traco]
+                ativo = traco < self.acertos
+                cor = ouro if ativo else opaco
+                peso = 3 if ativo else 2
+                if ativo:
+                    pincel.line(ouro, (x - 25, 88), (x, 88), 3)
+
+                for lado in (-1, 1):
+                    curva = (x - 11, 88 + lado * abertura // 2)
+                    ponta = (x - 32, 88 + lado * abertura)
+                    pincel.line(cor, (x, 88), curva, peso)
+                    pincel.line(cor, curva, ponta, peso)
+
+            return desenho
+
+
+screen md_forja_trilho_pena_md(jogo):
+    $ centro, largura = jogo.janela_acerto_md()
+    $ inicio_alvo = 4 + int((centro - largura / 2.0) * 892)
+    $ tamanho_alvo = int(largura * 892)
+
+    fixed:
+        xalign 0.5
+        xysize (908, 60)
+
+        add Solid("#57332C"):
+            xysize (908, 60)
+
+        add Solid("#2A1719"):
+            pos (4, 4)
+            xysize (900, 52)
+
+        add Solid("#43825B"):
+            pos (inicio_alvo, 4)
+            xysize (tamanho_alvo, 52)
+
+        add MDForjaMarcadorFluidoMD(jogo, visual=False)
+
 
 screen minigame_forja_espada_md(jogo):
     modal True
@@ -29,79 +106,43 @@ screen minigame_forja_espada_md(jogo):
     )
 
     $ etapa_visual = min(4, jogo.acertos // 3)
+    $ padrao_pena = getattr(jogo, "padrao_pena", False)
     $ img_atual, img_proxima, alpha_proxima = forja_blend_espada_md(jogo)
     $ acertos_na_etapa = min(3, jogo.acertos % 3)
-    $ idade_golpe = md_forja_tempo_fx.monotonic() - getattr(jogo, "md_forja_golpe_tempo", -999.0)
-    $ golpe_certo = getattr(jogo, "md_forja_golpe_acerto", False)
-    $ golpe_id = getattr(jogo, "md_forja_golpe_contador", 0)
-    $ categoria_forja = CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["tipo"]
-    $ armadura_forja = categoria_forja in ("peitoral", "elmo", "botas")
-    $ sprite_forja_tamanho = (430, 450) if armadura_forja else (175, 490)
-    $ sprite_forja_rotacao = 0 if armadura_forja else 90
+    $ ponto_golpe = (1010, 540)
 
     add Solid("#100A0BEF")
 
-    # BIGORNA - coordenadas 1920x1080.
     add "images/minigame_forja/bigorna_topdown.png":
-        xpos 240
-        ypos 40
-        xysize (1440, 720)
+        align (0.5, 0.5)
+        xysize (1080, 540)
 
     # Duas camadas na MESMA posicao.
     # A atual fica visivel e a proxima surge progressivamente,
     # evitando a espada ficar semitransparente sobre a bigorna.
     fixed:
-        xpos 950
-        ypos 135
+        pos ponto_golpe
+        anchor (0.5, 0.5)
         xsize 500
         ysize 500
 
         if img_atual:
-            add Transform(
-                img_atual,
-                xysize=sprite_forja_tamanho,
-                fit="contain",
-                rotate=sprite_forja_rotacao,
-                zoom=0.90
-            ):
-                xalign 0.5
-                yalign 0.5
+            add md_forja_sprite_etapa_md(jogo.projeto_id, img_atual):
+                align (0.5, 0.5)
 
         if img_proxima and alpha_proxima > 0.0:
-            add Transform(
-                img_proxima,
-                xysize=sprite_forja_tamanho,
-                fit="contain",
-                rotate=sprite_forja_rotacao,
-                zoom=0.90,
-                alpha=alpha_proxima
-            ):
-                xalign 0.5
-                yalign 0.5
+            add md_forja_sprite_etapa_md(jogo.projeto_id, img_proxima, alpha_proxima):
+                align (0.5, 0.5)
 
-            # FUMACA CONTINUA
         if jogo.fase in ("preparar", "jogar"):
             add "md_forja_fumaca_fx":
                 xalign 0.5
                 yalign 0.5
                 alpha 0.60
 
-        # FAISCAS AO ACERTAR
-        if golpe_certo and 0.0 <= idade_golpe < 1.4:
-            if golpe_id % 2 == 0:
-                add "md_forja_faiscas_fx_a":
-                    xalign 0.5
-                    yalign 0.5
-            else:
-                add "md_forja_faiscas_fx_b":
-                    xalign 0.5
-                    yalign 0.5
-
-        # Hammer has its own redraw loop.
-        if 0.0 <= idade_golpe < 0.40:
-            add MDForjaMarteloFluidoMD(jogo):
-                xpos 0
-                ypos 0
+    add MDForjaMarteloFluidoMD(jogo):
+        pos ponto_golpe
+        anchor MD_FORJA_MARTELO_CONTATO_MD
 
     text __("FORJAMENTO - {}").format(__(CATALOGO_EQUIPAMENTOS[jogo.projeto_id]["nome"]).upper()):
         xpos 50
@@ -118,12 +159,34 @@ screen minigame_forja_espada_md(jogo):
         color "#F4D9A0"
         outlines [(2, "#180A07", 0, 0)]
 
-    # Refresh the countdown only; marker and hammer render independently.
+    if padrao_pena:
+        frame:
+            xpos 56
+            ypos 175
+            xsize 466
+            padding (26, 22)
+            background Solid("#251018F5")
+
+            vbox:
+                xalign 0.5
+                spacing 10
+
+                text reputacao_texto_md("Padrão de Pena", "Feather Pattern"):
+                    style "md_painel_arte_text"
+                    xalign 0.5
+                    size 37
+                    bold True
+
+                add MDForjaDesenhoPenaMD(jogo.acertos):
+                    xalign 0.5
+
+                text reputacao_texto_md("Traços revelados: {}/{}", "Strokes revealed: {}/{}").format(jogo.acertos, jogo.total_marteladas):
+                    xalign 0.5
+                    size 24
+                    color "#F4D9A0"
+
     if jogo.fase == "preparar":
         timer 0.10 repeat True action Function(jogo.atualizar)
-    elif 0.0 <= idade_golpe < 1.45:
-        # One cleanup refresh after the effects, not 50 screen rebuilds/sec.
-        timer max(0.01, 1.45 - idade_golpe) action Function(jogo.atualizar)
 
     if jogo.fase == "preparar":
         frame:
@@ -144,7 +207,7 @@ screen minigame_forja_espada_md(jogo):
                     xalign 0.5
                     size 106
                     color "#FFFFFF"
-                text __("Acerte 3 marteladas em cada etapa."):
+                text (reputacao_texto_md("O alvo muda a cada acerto.", "The target shifts after every hit.") if padrao_pena else __("Acerte 3 marteladas em cada etapa.")):
                     xalign 0.5
                     size 26
                     color "#F4D9A0"
@@ -162,29 +225,30 @@ screen minigame_forja_espada_md(jogo):
                 spacing 12
                 xalign 0.5
 
-                text __("Etapa {} / 5  |  Marteladas: {} / {}  |  Nesta etapa: {} / 3  |  Erros: {} / 3").format(
-                    etapa_visual + 1,
-                    jogo.acertos,
-                    jogo.total_marteladas,
-                    acertos_na_etapa,
-                    jogo.erros
-                ):
+                if padrao_pena:
+                    $ resumo = reputacao_texto_md("Acertos: {} / {}  |  Erros: {}", "Hits: {} / {}  |  Mistakes: {}").format(jogo.acertos, jogo.total_marteladas, jogo.erros)
+                else:
+                    $ resumo = __("Etapa {} / 5  |  Marteladas: {} / {}  |  Nesta etapa: {} / 3  |  Erros: {} / 3").format(etapa_visual + 1, jogo.acertos, jogo.total_marteladas, acertos_na_etapa, jogo.erros)
+
+                text resumo:
                     xalign 0.5
                     size 27
                     color "#F4D9A0"
 
-                # Barra de precisao original.
-                fixed:
-                    xalign 0.5
-                    xsize 900
-                    ysize 182
+                if padrao_pena:
+                    use md_forja_trilho_pena_md(jogo)
+                else:
+                    fixed:
+                        xalign 0.5
+                        xsize 900
+                        ysize 182
 
-                    add "images/minigame_forja/barra_precisao_sem_marcador.png":
-                        xysize (900, 182)
+                        add "images/minigame_forja/barra_precisao_sem_marcador.png":
+                            xysize (900, 182)
 
-                    add MDForjaMarcadorFluidoMD(jogo):
-                        xpos 0
-                        ypos 0
+                        add MDForjaMarcadorFluidoMD(jogo):
+                            xpos 0
+                            ypos 0
 
                 hbox:
                     xalign 0.5
