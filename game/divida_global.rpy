@@ -18,11 +18,11 @@ default divida_ultimo_resultado_md = ""
 
 init python:
 
-    DIVIDA_MINIMO_BASE_MD = 10000
+    DIVIDA_MINIMO_BASE_MD = 30000
 
-    DIVIDA_JUROS_MD = 5
+    DIVIDA_JUROS_MD = 15
 
-    DIVIDA_AUMENTO_ATRASO_MD = 5000 
+    DIVIDA_AUMENTO_ATRASO_MD = 4500 
 
     DIVIDA_PERIODO_MD = 30
 

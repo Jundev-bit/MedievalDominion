@@ -147,6 +147,10 @@ screen menu_navegacao_mansao():
 
 
     # OUTROS COMODOS DO ANDAR SUPERIOR
+    elif comodo_atual == "hospedes" and quarto_hospede_atual_md == "vespera":
+
+        use barra_navegacao(reputacao_texto_md("Voltar ao Subsolo", "Back to the Basement"), "subsolo", 0)
+
     elif comodo_atual in ("hospedes", "alquimia", "banheiro"):
 
         use barra_navegacao(

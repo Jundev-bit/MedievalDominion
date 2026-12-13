@@ -354,81 +354,120 @@ screen main_menu():
 
     tag menu
 
-    $ arte_menu = reputacao_texto_md("images/ui/menu/Menu_inicial.png", "images/ui/menu/Menu_inicial_eng.png")
-    add Transform(arte_menu, xysize=(1920, 1080))
+    add Transform("images/ui/menu/Menu_inicial.png", xysize=(1920, 1080), fit="cover")
 
-    # As legendas já fazem parte da arte. As áreas seguem os botões desenhados.
+    $ folha = reputacao_texto_md("images/ui/menu/button_inical.png", "images/ui/menu/button_inical_eng.png")
+    # A folha tem dois estados por botão. As linhas variam um pouco por idioma.
+    $ linhas_superiores = reputacao_texto_md((29, 189), (27, 185))
+    $ linhas_inferiores = reputacao_texto_md((387, 547), (386, 544))
     $ botoes = (
-        (reputacao_texto_md("Novo Jogo", "New Game"), Start()),
-        (reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
-        (reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
-        (reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
-        (reputacao_texto_md("Sair", "Exit"), Quit(confirm=True)),
+        (0, linhas_superiores, reputacao_texto_md("Novo Jogo", "New Game"), Start()),
+        (726, linhas_superiores, reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
+        (1454, linhas_superiores, reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
+        (355, linhas_inferiores, reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
+        (1089, linhas_inferiores, reputacao_texto_md("Sair", "Quit"), Quit(confirm=True)),
     )
 
-    for indice, (rotulo, acao) in enumerate(botoes):
-        use md_painel_arte_botao_md((1374, 454 + indice * 96, 362, 71), acao, rotulo)
+    vbox:
+        xcenter 1545
+        ypos 438
+        spacing 4
+
+        for x, (y_idle, y_hover), rotulo, acao in botoes:
+            imagebutton:
+                idle Transform(folha, crop=(x, y_idle, 718, 158), xysize=(435, 96))
+                hover Transform(folha, crop=(x, y_hover, 718, 158), xysize=(435, 96))
+                focus_mask True
+                alt rotulo
+                action acao
 
 
 screen md_galeria_menu_inicial():
     tag menu
 
-    default indice = 0
-
-    $ quadros = (
-        ("Salão da Mansão", "Manor Hall", "images/backgrounds/hall/salao_principal_nivel_3_completo_resultado.webp"),
-        ("Destilaria", "Distillery", "images/backgrounds/destilaria/destilaria_nivel_3_resultado.webp"),
-        ("Corredor Superior", "Upper Corridor", "images/backgrounds/corredor/corredor_nivel_1_resultado.webp"),
-    )
-    $ nome_pt, nome_en, imagem = quadros[indice]
-
+    $ voltar = ShowMenu("main_menu")
+    $ colunas = 5
     add Solid("#1D100D")
 
-    vbox:
-        align (0.5, 0.5)
-        spacing 18
+    text reputacao_texto_md("Galeria", "Gallery"):
+        style "md_painel_arte_text"
+        xalign 0.5
+        ypos 112
+        size 48
 
-        text reputacao_texto_md("Galeria de cenários", "Scenery Gallery"):
+    if MD_GALERIA_CATALOGO_MD:
+        viewport:
+            area (254, 227, 1412, 672)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            style_prefix "md_quest"
+
+            vbox:
+                spacing 24
+
+                for inicio in range(0, len(MD_GALERIA_CATALOGO_MD), colunas):
+                    hbox:
+                        spacing 24
+
+                        for npc, nivel, miniatura in MD_GALERIA_CATALOGO_MD[inicio:inicio + colunas]:
+                            use md_galeria_quadro_md(npc, nivel, miniatura)
+    else:
+        text reputacao_texto_md("Nenhuma cena disponível.", "No scenes available."):
             style "md_painel_arte_text"
-            xalign 0.5
-            size 44
+            align (0.5, 0.5)
+            size 28
 
-        frame:
-            xalign 0.5
-            padding (3, 3)
-            background Solid("#987045")
+    textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
+        xalign 0.5
+        ypos 950
+        padding (28, 12)
+        background Solid("#39221B")
+        hover_background Solid("#563524")
+        text_color "#FFF1BE"
+        action voltar
 
-            add Transform(imagem, xysize=(1280, 720), fit="contain")
+    key "game_menu" action voltar
 
-        hbox:
-            xalign 0.5
-            spacing 32
 
-            textbutton reputacao_texto_md("‹ Anterior", "‹ Previous"):
-                xsize 210
-                text_xalign 0.5
-                sensitive indice > 0
-                action SetScreenVariable("indice", indice - 1)
+screen md_galeria_quadro_md(npc, nivel, miniatura):
+    $ liberado = (npc, nivel) in persistent.md_galeria_eventos_md
+    $ nome = MD_EVENTOS_NOMES_MD.get(npc, npc)
+    $ titulo = __(md_eventos_roteiro_cena_md(npc)[nivel - 1][0]) if liberado else reputacao_texto_md("Cena bloqueada", "Locked scene")
+    $ fundo = miniatura or md_eventos_cenario_cena_md(md_eventos_pasta_cena_md(npc, nivel), nivel)
 
-            text reputacao_texto_md(nome_pt, nome_en):
-                style "md_painel_arte_text"
-                xsize 430
-                text_align 0.5
-                yalign 0.5
-                size 32
+    button:
+        xysize (260, 260)
+        padding (2, 2)
+        background Solid("#8B5B33")
+        hover_background Solid("#F4CB7F")
+        insensitive_background Solid("#63462D")
+        sensitive liberado
+        alt titulo
+        action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_cena_md, npc=npc, nivel=nivel, pela_galeria=True)
 
-            textbutton reputacao_texto_md("Próxima ›", "Next ›"):
-                xsize 210
-                text_xalign 0.5
-                sensitive indice + 1 < len(quadros)
-                action SetScreenVariable("indice", indice + 1)
+        fixed:
+            xysize (256, 256)
+            clipping True
+            add Transform(fundo, xysize=(256, 256), fit="cover") align (0.5, 0.5)
 
-        textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
-            xalign 0.5
-            action ShowMenu("main_menu")
+            if liberado:
+                frame:
+                    xfill True
+                    yalign 1.0
+                    padding (12, 10)
+                    background Solid("#170D0BEA")
 
-    key "game_menu" action ShowMenu("main_menu")
-
+                    vbox:
+                        spacing 4
+                        text titulo size 21 color "#FFF1BE"
+                        text "{}  ·  ♥ {}".format(nome, nivel) size 17 color "#E3C6A1"
+            else:
+                add Solid("#060506EB")
+                fixed:
+                    xysize (102, 102)
+                    align (0.5, 0.5)
+                    use cadeado_negocio_md(102)
 
 
 style main_menu_frame is empty

@@ -72,7 +72,7 @@ screen cenario_personagens_h_md(comodo=None):
             ypos 120
 
     # Recruited residents: dedicated transparent sprite, or framed portrait fallback.
-    if local_cenario == "hospedes" and md_morador_no_quarto_md(quarto_hospede_atual_md):
+    if local_cenario == "hospedes" and quarto_hospede_atual_md != "vespera" and md_morador_no_quarto_md(quarto_hospede_atual_md):
         $ imagem_morador = md_morador_sprite_md(quarto_hospede_atual_md)
         if imagem_morador:
             $ mx, my, mw, mh = MD_MORADOR_POSICAO_MD
@@ -119,8 +119,13 @@ screen cenario_personagens_h_md(comodo=None):
 
     # Silas explains each workshop on its first visit. Portrait stays on master.
     if renpy.get_screen("md_tutorial_sala_md") and renpy.loadable("images/npcs/Silas_normal.png"):
-        add Transform("images/npcs/Silas_normal.png", xysize=(620, 900), fit="contain"):
-            xpos 100
+        add Transform(
+            "images/npcs/Silas_normal.png", 
+            xysize=(620, 900), 
+            fit="contain"
+            ):
+            zoom 2.0
+            xpos -280
             ypos 180
 
     # Kaela aparece fisicamente no salao apenas durante a visita mensal.

@@ -130,7 +130,7 @@ screen exploracao_salao():
             ysize 705
             background None
             hover_background None
-            action Show("md_kaela_conversa_md")
+            action Show("md_kaela_conversa_md", transition=MD_CONVERSA_TRANSICAO_MD)
             tooltip "Conversar com Kaela"
 
     # O cenario e desenhado em cenario_personagens_h_md (camada master).
@@ -236,7 +236,7 @@ screen exploracao_salao():
             use md_organizacao_chefe_mapa_md
 
         # NAVEGACAO PROGRESSIVA: 4 AREAS DA FLORESTA E DA MINA
-        # Avancar pode gerar encontros; voltar continua livre de ataques.
+        # Avançar pode gerar encontros; nas áreas profundas o chefe também pode surgir na volta.
         if comodo_atual in (
             "floresta", "floresta_fundo", "floresta_fundo_deep",
             "floresta_fundo_abyss", "mina", "mina_fundo",
@@ -308,7 +308,7 @@ screen exploracao_salao():
                 )
 
                 # Proximo a armadura do salao
-                xpos 720
+                xpos 850
                 ypos 570
 
                 action Function(
@@ -527,7 +527,7 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign (0.3 if local == "floresta" else 0.7)
             yalign 0.60
-            action Function(md_avancar_exploracao_md, proximo)
+            action Function(md_mover_exploracao_md, proximo)
             tooltip "Avancar para a proxima area"
 
     if anterior is not None:
@@ -544,7 +544,7 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign 0.5
             yalign 0.93
-            action Function(trocar_comodo_10min, anterior)
+            action Function(md_mover_exploracao_md, anterior)
             tooltip "Voltar para a area anterior"
 
     $ proximo, anterior = MD_ROTAS_PROFUNDIDADE_MINA.get(local, (None, None))
@@ -563,7 +563,7 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign (0.36 if local == "mina" else 0.4)
             yalign 0.63
-            action Function(md_avancar_exploracao_md, proximo)
+            action Function(md_mover_exploracao_md, proximo)
             tooltip "Avancar para a proxima area"
 
     if anterior is not None:
@@ -580,5 +580,5 @@ screen md_navegacao_profundidade_global(local):
             )
             xalign 0.5
             yalign 0.93
-            action Function(trocar_comodo_10min, anterior)
+            action Function(md_mover_exploracao_md, anterior)
             tooltip "Voltar para a area anterior"        

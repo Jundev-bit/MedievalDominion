@@ -30,6 +30,14 @@ init 3 python:
         "mina_more_deeper_3": 2, "mina_abyss_4": 3,
     }
 
+    MD_CHANCE_CHEFE_EXPLORACAO_MD = 10
+    MD_CHEFES_POR_MAPA_MD = {
+        "floresta_fundo_deep": "chefe_lobo",
+        "floresta_fundo_abyss": "chefe_lobo",
+        "mina_more_deeper_3": "chefe_golem",
+        "mina_abyss_4": "chefe_golem",
+    }
+
     # HP, dano minimo, dano maximo e nome de exibicao para o CTB.
     MD_ENCONTROS_INIMIGOS_MD = {
         "encontro_orc_m": (75, 10, 20, "Orc Warrior"),
@@ -42,7 +50,6 @@ init 3 python:
         "encontro_fantasma_m": (62, 12, 23, "Spectral Warrior"),
     }
 
-    # As sete artes ja estao em game/images/battle/ do repositorio.
     MD_ENCONTROS_SPRITES_MD = {
         "encontro_orc_m": "images/battle/orc_man.png",
         "encontro_orc_f": "images/battle/orc_female_atk.png",
@@ -57,6 +64,14 @@ init 3 python:
     # Registra os inimigos na mesma estrutura usada pelas missoes diarias.
     MD_COMBATES_INIMIGOS_MD.update(MD_ENCONTROS_INIMIGOS_MD)
     MD_CTB_SPRITES_MD.update(MD_ENCONTROS_SPRITES_MD)
+    MD_COMBATES_INIMIGOS_MD.update({
+        "chefe_lobo": (120, 14, 20, "Alpha Wolf"),
+        "chefe_golem": (140, 15, 22, "Stone Golem"),
+    })
+    MD_CTB_SPRITES_MD.update({
+        "chefe_lobo": "images/battle/lobo_boss.png",
+        "chefe_golem": "images/battle/golem_boss.png",
+    })
 
     MD_RECURSOS_PROFUNDOS_MD = {
         "floresta_fundo": (
@@ -128,23 +143,40 @@ init 3 python:
         chances = MD_CHANCES_ENCONTRO_MD.get(local)
         if not chances:
             return False
-        chance = chances[1] if tipo == "avancar" else chances[0]
-        if renpy.random.randint(1, 100) > chance:
+        mudanca_mapa = tipo in ("avancar", "voltar")
+        chefe = MD_CHEFES_POR_MAPA_MD.get(local)
+        chance_chefe = MD_CHANCE_CHEFE_EXPLORACAO_MD if chefe else 0
+        chance_normal = chances[1] if mudanca_mapa else chances[0]
+        if tipo == "voltar":
+            chance_normal = 0
+        # Os primeiros 10 resultados são do chefe, seguidos pela chance normal do mapa.
+        sorte = renpy.random.randint(1, 100)
+        if sorte > chance_chefe + chance_normal:
             return False
         if int(s.vida_alaric) <= 0:
             renpy.notify("Alaric needs to recover health before fighting.")
             return True
 
-        inimigo_id = renpy.random.choice(md_encontro_pool_md(local))
+        if sorte <= chance_chefe:
+            inimigo_id = chefe
+            mensagem = reputacao_texto_md(
+                "{} apareceu! Derrote o chefe para continuar.",
+                "{} appeared! Defeat the boss to continue.",
+            ).format(md_organizacao_inimigo_nome_md(chefe))
+        else:
+            inimigo_id = renpy.random.choice(md_encontro_pool_md(local))
+            mensagem = "An enemy appeared! Defeat it to continue."
         profundidade = MD_PROFUNDIDADE_ENCONTRO_MD.get(local, 0)
         renpy.retain_after_load()
         s.md_encontro_pendente_md = {
             "tipo": tipo,
             "chave": chave,
             "origem": s.comodo_atual,
-            "destino": local if tipo == "avancar" else None,
+            "destino": chave if mudanca_mapa else None,
         }
-        md_encontro_iniciar_combate_md(inimigo_id, profundidade, "encontro", "An enemy appeared! Defeat it to continue.")
+        if inimigo_id == chefe:
+            s.md_encontro_pendente_md["local_chefe_md"] = local
+        md_encontro_iniciar_combate_md(inimigo_id, profundidade, "encontro", mensagem)
         return True
 
     def md_encontro_iniciar_combate_md(inimigo_id, profundidade, tipo, mensagem):
@@ -221,15 +253,20 @@ init 3 python:
         if not md_encontro_tentar_md(local, "profunda", indice):
             md_coletar_profundo_real_md(local, indice)
 
-    def md_avancar_exploracao_md(destino):
-        """Encontros somente nas setas de avancar; voltar nunca rola."""
+    def md_mover_exploracao_md(destino):
         origem = renpy.store.comodo_atual
-        rotas = MD_ROTAS_PROFUNDIDADE_FLORESTA
-        if origem not in rotas:
-            rotas = MD_ROTAS_PROFUNDIDADE_MINA
-        if rotas.get(origem, (None, None))[0] != destino:
+        proximo, anterior = MD_ROTAS_PROFUNDIDADE_FLORESTA.get(
+            origem, MD_ROTAS_PROFUNDIDADE_MINA.get(origem, (None, None))
+        )
+        if destino is None or destino not in (proximo, anterior):
             return False
-        if not md_encontro_tentar_md(destino, "avancar", destino):
+        if destino == proximo:
+            interrompido = md_encontro_tentar_md(destino, "avancar", destino)
+        else:
+            interrompido = origem in MD_CHEFES_POR_MAPA_MD and md_encontro_tentar_md(
+                origem, "voltar", destino
+            )
+        if not interrompido:
             trocar_comodo_10min(destino)
         return True
 
@@ -239,7 +276,7 @@ init 3 python:
             return
         tipo = pendente.get("tipo")
         chave = pendente.get("chave")
-        if tipo == "avancar":
+        if tipo in ("avancar", "voltar"):
             if renpy.store.comodo_atual == pendente.get("origem"):
                 trocar_comodo_10min(pendente.get("destino"))
         elif tipo == "erva":

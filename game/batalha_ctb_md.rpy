@@ -20,37 +20,57 @@ init 2 python:
         "thokash_coliseu": "images/battle/gladiador_estatico.png",
     }
 
-    def md_ctb_local_floresta_md(missao_id):
-        """Identify forest battles, including encounters and church rescue."""
+    MD_CTB_MAPAS_MINA_MD = {
+        "mina": 1,
+        "mina_fundo": 2,
+        "mina_deeper_2": 2,
+        "mina_more_deeper_3": 3,
+        "mina_abyss_4": 4,
+    }
+
+    def md_ctb_local_exploracao_md(missao_id):
+        if (missao_id not in MD_ENCONTROS_INIMIGOS_MD
+                and missao_id not in MD_CHEFES_POR_MAPA_MD.values()):
+            return None
         s = renpy.store
         c = s.md_combate_diario_md or {}
-        if missao_id in MD_ENCONTROS_INIMIGOS_MD:
-            pendente = s.md_encontro_pendente_md or {}
-            local = c.get("local_resgate_md") or pendente.get("origem") or s.comodo_atual
+        pendente = s.md_encontro_pendente_md or {}
+        return (c.get("local_resgate_md") or pendente.get("local_chefe_md")
+                or pendente.get("origem") or s.comodo_atual)
+
+    def md_ctb_local_floresta_md(missao_id):
+        """Identify forest battles, including encounters and church rescue."""
+        local = md_ctb_local_exploracao_md(missao_id)
+        if local:
             return local == "floresta" or local.startswith("floresta_")
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
-        return bool(quest and not quest.get("arena") and s.comodo_atual == "floresta")
+        return bool(quest and not quest.get("arena") and renpy.store.comodo_atual == "floresta")
 
     def md_ctb_cenario_md(missao_id):
-        """Use the dedicated forest battle art at the current in-game hour."""
+        """Select dedicated battle art, falling back to the exploration map."""
         periodo = periodo_cenario_mansao_md()
         if md_ctb_local_floresta_md(missao_id):
             candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
             if renpy.loadable(candidato):
                 return candidato
-        if missao_id == MD_ORG_CHEFE_MD:
-            return imagem_cenario_mansao(MD_ORG_LOCAL_CHEFE_MD)
-        if missao_id in MD_ENCONTROS_INIMIGOS_MD:
-            pendente = renpy.store.md_encontro_pendente_md or {}
-            return imagem_cenario_mansao(pendente.get("origem", renpy.store.comodo_atual))
+        local_exploracao = (MD_ORG_LOCAL_CHEFE_MD if missao_id == MD_ORG_CHEFE_MD
+                            else md_ctb_local_exploracao_md(missao_id))
+        if local_exploracao:
+            nivel_mina = MD_CTB_MAPAS_MINA_MD.get(local_exploracao)
+            if nivel_mina:
+                candidato = "images/battle_map/mina_{}.webp".format(nivel_mina)
+                if renpy.loadable(candidato):
+                    return candidato
+            return imagem_cenario_mansao(local_exploracao)
         # Rank F-S uses its own catalog, not the daily quest catalog.
         arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
                  or missao_id in MD_COLISEU_CATALOGOS_MD)
         local = "coliseu" if arena else "floresta"
         nome = "coliseu" if arena else "floresta_inicio"
-        candidato = "images/battle_map/{}_{}.png".format(nome, periodo)
-        if renpy.loadable(candidato):
-            return candidato
+        for extensao in ((".webp", ".png") if arena else (".png",)):
+            candidato = "images/battle_map/{}_{}{}".format(nome, periodo, extensao)
+            if renpy.loadable(candidato):
+                return candidato
         return imagem_open_world_md(local)
 
     def md_ctb_abrir_tela_md():

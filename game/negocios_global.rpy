@@ -3132,7 +3132,10 @@ screen md_mira_loja_personagem_global():
             ysize 730
             background None
             hover_background None
-            action [SetVariable("mira_conhecida", True), Show("md_mira_loja_menu_global")]
+            action [
+                SetVariable("mira_conhecida", True),
+                Show("md_mira_loja_menu_global", transition=MD_CONVERSA_TRANSICAO_MD),
+            ]
             tooltip "Conversar com Mira"
 
 
@@ -3242,28 +3245,8 @@ screen md_mira_loja_menu_global():
 screen md_mira_loja_presentes_global():
     modal True
     zorder 220
-    add Solid("#000000BB")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 740
-        background Solid("#211923F5")
-        padding (35, 30)
-        vbox:
-            spacing 18
-            text "Presentear Mira":
-                size 38
-                color "#F1D296"
-            for item_id, ganho in MIRA_PRESENTES_MD.items():
-                if item_id in ITENS_INVENTARIO:
-                    textbutton __("{} ({} no inventario)").format(
-                        ITENS_INVENTARIO[item_id]["nome"],
-                        inventario_quantidades.get(item_id, 0)
-                    ):
-                        action Function(mira_interacao_loja_md, "presentear", item_id)
-            textbutton __("Voltar"):
-                action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
-    key "K_ESCAPE" action [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
+    $ voltar = [Hide("md_mira_loja_presentes_global"), Show("md_mira_loja_menu_global")]
+    use md_menu_presentes_arte_md(mira_interacao_loja_md, ("presentear",), voltar, disponivel=romance_pode_interagir("mira", "presentear", dia_atual))
 
 
 screen md_mira_loja_comercio_global(modo="comprar"):
@@ -3633,7 +3616,7 @@ screen md_loja_npc_especializada(loja):
             action [
                 SetVariable("lyra_conhecida" if loja == "lyra" else "freya_conhecida", True),
                 SetVariable("md_loja_conversa_ativa", True),
-                Show("md_loja_especializada_menu", loja=loja)
+                Show("md_loja_especializada_menu", transition=MD_CONVERSA_TRANSICAO_MD, loja=loja),
             ]
             tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
 
@@ -3750,30 +3733,8 @@ screen md_loja_especializada_menu(loja):
 screen md_loja_especializada_presentes(loja):
     modal True
     zorder 220
-    add Solid("#000000BB")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 740
-        background Solid("#251018F5")
-        padding (35, 30)
-        vbox:
-            spacing 18
-            text ("Presentear Lyra" if loja == "lyra" else "Presentear Freya"):
-                size 38
-                color "#E9C477"
-            for item_id in ("rosa", "chocolate", "buque_flores"):
-                if item_id in ITENS_INVENTARIO:
-                    textbutton __("{} (Possui: {})").format(ITENS_INVENTARIO[item_id]["nome"], inventario_quantidades.get(item_id, 0)):
-                        sensitive inventario_quantidades.get(item_id, 0) > 0
-                        action [
-                            Function(md_loja_social_interagir, loja, "presentear", item_id),
-                            Hide("md_loja_especializada_presentes"),
-                            Show("md_loja_especializada_menu", loja=loja)
-                        ]
-            textbutton __("Voltar"):
-                action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
-    key "K_ESCAPE" action [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
+    $ voltar = [Hide("md_loja_especializada_presentes"), Show("md_loja_especializada_menu", loja=loja)]
+    use md_menu_presentes_arte_md(md_loja_social_interagir, (loja, "presentear"), voltar, fechar_depois=True, disponivel=romance_pode_interagir(loja, "presentear", dia_atual))
 
 
 screen md_loja_especializada_comercio(loja, modo="comprar"):

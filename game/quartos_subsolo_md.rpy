@@ -371,7 +371,7 @@ screen personagem_no_quarto_md():
                     ypos sy
                     action [
                         Function(md_relacionamentos_registrar_subsolo_md, pessoa["id"]),
-                        Show("conversa_personagem_quarto_md")
+                        Show("conversa_personagem_quarto_md", transition=MD_CONVERSA_TRANSICAO_MD),
                     ]
                     tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
             else:
@@ -380,7 +380,7 @@ screen personagem_no_quarto_md():
                     ypos 600
                     action [
                         Function(md_relacionamentos_registrar_subsolo_md, pessoa["id"]),
-                        Show("conversa_personagem_quarto_md")
+                        Show("conversa_personagem_quarto_md", transition=MD_CONVERSA_TRANSICAO_MD),
                     ]
 
 
