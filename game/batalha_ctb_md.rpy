@@ -68,13 +68,18 @@ init 2 python:
         # Rank F-S uses its own catalog, not the daily quest catalog.
         arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
                  or missao_id in MD_COLISEU_CATALOGOS_MD)
-        local = "coliseu" if arena else "floresta"
-        nome = "coliseu" if arena else "floresta_inicio"
-        for extensao in ((".webp", ".png") if arena else (".png",)):
-            candidato = "images/battle_map/{}_{}{}".format(nome, periodo, extensao)
-            if renpy.loadable(candidato):
-                return candidato
-        return imagem_open_world_md(local)
+        if arena:
+            # Os fundos de exploração do Coliseu têm a Valeria desenhada neles.
+            for turno in dict.fromkeys((periodo, "evening", "tarde", "manha", "noite")):
+                for extensao in (".webp", ".png"):
+                    candidato = "images/battle_map/coliseu_{}{}".format(turno, extensao)
+                    if renpy.loadable(candidato):
+                        return candidato
+            return Solid("#19121C")
+        candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
+        if renpy.loadable(candidato):
+            return candidato
+        return imagem_open_world_md("floresta")
 
     def md_ctb_abrir_tela_md():
         """Apply one entry fade, not a transition on every CTB refresh."""
