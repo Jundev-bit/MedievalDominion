@@ -172,7 +172,6 @@ screen pontos_mapa_highbridge_md():
                 ysize altura
                 padding (0, 0)
                 background Solid("#00000000")
-                hover_background Solid("#E9C47722")
 
                 if local_id == "mansao_valerius":
                     action Function(trocar_comodo_10min, "salao")

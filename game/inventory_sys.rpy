@@ -417,7 +417,6 @@ screen armazem_deposito():
                     else None
                 )
 
-                hover_background Solid("#D9B66A33")
 
                 text_size 22
                 text_color "#F4D9A0"
@@ -463,7 +462,6 @@ screen armazem_deposito():
             ysize 75
 
             background None
-            hover_background Solid("#FFD70033")
 
             sensitive total_paginas > 1
 
@@ -488,7 +486,6 @@ screen armazem_deposito():
             ysize 48
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive (
@@ -517,7 +514,6 @@ screen armazem_deposito():
             ysize 48
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive (
@@ -546,7 +542,6 @@ screen armazem_deposito():
             ysize 48
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive (
@@ -574,7 +569,6 @@ screen armazem_deposito():
             ysize 48
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive (
@@ -602,7 +596,6 @@ screen armazem_deposito():
             ysize 60
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive total_depositavel > 0
@@ -706,7 +699,6 @@ screen armazem_deposito():
                         else None
                     )
 
-                    hover_background Solid("#FFD70033")
 
                     action [
 

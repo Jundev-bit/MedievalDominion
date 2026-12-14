@@ -12,7 +12,6 @@ screen botao_relatorio_financeiro_md():
 
     imagebutton:
         idle Transform("images/ui/hud/livro_relatorio.png", zoom=0.1)
-        hover Transform("images/ui/hud/livro_relatorio.png", zoom=0.12)
 
         xpos 1150
         ypos 620
@@ -68,7 +67,6 @@ screen painel_relatorio_financeiro_md(aba_inicial="financas"):
                     textbutton reputacao_texto_md(pt, en):
                         xysize (464, 55)
                         background Solid("#624337" if aba == ident else "#391C26")
-                        hover_background Solid("#79533B")
                         text_xalign 0.5
                         text_yalign 0.5
                         text_size 27
@@ -137,6 +135,10 @@ init python:
         if isinstance(origem, str) and origem.startswith(prefixo_alimentacao):
             nome = origem[len(prefixo_alimentacao):]
             return reputacao_texto_md("Alimentação: ", "Meals: ") + nome
+        if isinstance(origem, str):
+            for prefixo_receita in ("Receita de Lyra: ", "Receita de Freya: "):
+                if origem.startswith(prefixo_receita):
+                    return __(prefixo_receita) + __(origem[len(prefixo_receita):])
         return __(origem)
 
 

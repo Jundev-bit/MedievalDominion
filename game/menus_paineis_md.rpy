@@ -8,7 +8,6 @@ transform md_painel_arte_central_md(escala):
 style md_painel_arte_button:
     padding (0, 0)
     background None
-    hover_background Solid("#FFD87C38")
     insensitive_background Solid("#17070BA8")
 
 style md_painel_arte_text:

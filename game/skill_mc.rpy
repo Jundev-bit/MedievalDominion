@@ -187,7 +187,6 @@ init python:
 style md_habilidade_button:
 
     background Solid("#572131")
-    hover_background Solid("#D4A65A")
     insensitive_background Solid("#301922")
 
 
@@ -195,7 +194,6 @@ style md_habilidade_button_text:
 
     size 23
     color "#F4D28A"
-    hover_color "#290C17"
     insensitive_color "#917881"
 
     xalign 0.5
@@ -251,21 +249,18 @@ screen arvore_habilidades_alaric():
                 if aprendida:
 
                     $ camada = "#00000000"
-                    $ camada_hover = "#FFFFFF18"
 
                 # DISPONIVEL PARA DESBLOQUEAR
 
                 elif disponivel:
 
                     $ camada = "#00000044"
-                    $ camada_hover = "#00000020"
 
                 # BLOQUEADA
 
                 else:
 
                     $ camada = "#000000BB"
-                    $ camada_hover = "#00000099"
 
                 # AREA CLICAVEL SOBRE O ICONE
 
@@ -280,7 +275,6 @@ screen arvore_habilidades_alaric():
                     padding (0, 0)
 
                     background Solid(camada)
-                    hover_background Solid(camada_hover)
 
                     action Show(
                         "detalhe_habilidade_mc",

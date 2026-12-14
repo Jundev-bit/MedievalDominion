@@ -269,28 +269,23 @@ screen md_kaela_conversa_md():
                     spacing 14
                     imagebutton:
                         idle md_botao_conversa_arte_md("conversar", 170)
-                        hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                         insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                         action Function(md_kaela_social_md, "conversar")
                     imagebutton:
                         idle md_botao_conversa_arte_md("flertar", 155)
-                        hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                         insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                         action Function(md_kaela_social_md, "flertar")
                     imagebutton:
                         idle md_botao_conversa_arte_md("presentear", 180)
-                        hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                         insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                         action [Hide("md_kaela_conversa_md"), Show("md_kaela_presentes_md")]
                     imagebutton:
                         idle md_botao_conversa_arte_md("eventos", 170)
-                        hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                         insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                         action Show("md_eventos_coracoes_md", npc="kaela")
                     use md_botao_acoes_npc_md("kaela")
                     imagebutton:
                         idle md_botao_conversa_arte_md("sair", 180)
-                        hover md_botao_conversa_arte_md("sair", 180, 0.14)
                         insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                         action Hide("md_kaela_conversa_md")
         key "K_ESCAPE" action Hide("md_kaela_conversa_md")

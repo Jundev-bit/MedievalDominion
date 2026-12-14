@@ -398,14 +398,14 @@ init python:
 
     def iniciar_treinamento_md(tipo):
         if renpy.store.comodo_atual != "sala_torturar":
-            renpy.notify("Training is only available in the torture room.")
+            renpy.notify(__("Treinamento disponível apenas na sala de tortura."))
             return
         if tipo not in TREINAMENTOS_MD:
-            renpy.notify("Treinamento indisponivel.")
+            renpy.notify(__("Treinamento indisponivel."))
             return
         pessoa = subsolo_buscar_personagem_md()
         if pessoa is None:
-            renpy.notify("Selecione um personagem antes de treinar.")
+            renpy.notify(__("Selecione um personagem antes de treinar."))
             return
         if not subsolo_marcar_treino_md(pessoa["id"]):
             return
@@ -637,7 +637,6 @@ screen painel_treinamentos_md():
                 ypos (180 + indice * 112)
                 xysize (1178, 92)
                 background "images/ui/menu/training/button.svg"
-                hover_background "images/ui/menu/training/button_hover.svg"
                 insensitive_background "images/ui/menu/training/button_disabled.svg"
                 padding (12, 0)
                 text_xalign 0.5
@@ -645,7 +644,6 @@ screen painel_treinamentos_md():
                 text_size 40
                 text_bold True
                 text_color "#E9C477"
-                text_hover_color "#FFF0C9"
                 text_insensitive_color "#806B52"
                 sensitive disponivel
                 action Function(iniciar_treinamento_md, tipo)
@@ -667,7 +665,6 @@ screen painel_treinamentos_md():
             text_yalign 0.5
             text_size 23
             text_color "#E9C477"
-            text_hover_color "#FFF0C9"
             action Function(subsolo_retornar_treino_md)
 
     key "K_ESCAPE" action Function(subsolo_retornar_treino_md)

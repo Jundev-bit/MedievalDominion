@@ -274,13 +274,11 @@ screen md_highbridge_conversa(npc):
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("conversa", 240)
-                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("missao", 240)
-                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     if npc == "valeria":
                         action Show("md_coliseu_atendente_missoes_md")
@@ -290,13 +288,11 @@ screen md_highbridge_conversa(npc):
                 if loja:
                     imagebutton:
                         idle md_botao_conversa_arte_md("loja", 240)
-                        hover md_botao_conversa_arte_md("loja", 240, 0.14)
                         insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                         action SetScreenVariable("secao", "loja")
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
-                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("md_highbridge_conversa")
 
@@ -317,25 +313,21 @@ screen md_highbridge_conversa(npc):
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("eventos", 170)
-                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc=npc)
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("conversar", 170)
-                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(md_highbridge_social, npc, "conversar")
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("flertar", 155)
-                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                             insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(md_highbridge_social, npc, "flertar")
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("presentear", 180)
-                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                             insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_highbridge_conversa"), Show("md_highbridge_presentes", npc=npc)]
 

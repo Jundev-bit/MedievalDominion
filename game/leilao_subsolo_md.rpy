@@ -122,7 +122,6 @@ screen md_leilao_palco_md():
                 ysize (MD_LEILAO_ALTURA_RETRATO_MD + MD_LEILAO_ALTURA_LEGENDA_MD)
                 padding (0, 0)
                 background None
-                hover_background Solid("#F1D29622")
                 action Show("md_leilao_detalhe_md", personagem_id=pessoa["id"])
                 tooltip __("Inspecionar {}").format(pessoa["nome"])
 

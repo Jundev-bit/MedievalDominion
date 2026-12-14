@@ -261,7 +261,6 @@ screen md_botao_acoes_npc_md(npc):
     if md_acoes_contexto_md(npc):
         imagebutton:
             idle md_botao_conversa_arte_md("acoes", 160)
-            hover md_botao_conversa_arte_md("acoes", 160, 0.14)
             insensitive md_botao_conversa_arte_md("acoes", 160, -0.30)
             action Function(md_acoes_abrir_md, npc)
 

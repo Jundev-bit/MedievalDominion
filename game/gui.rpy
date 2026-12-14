@@ -34,8 +34,8 @@ define gui.idle_color = '#888888'
 ## achieve the same effect.
 define gui.idle_small_color = '#aaaaaa'
 
-## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = '#a3e066'
+## Button labels use the same color at rest and under the pointer.
+define gui.hover_color = gui.idle_color
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.

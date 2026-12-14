@@ -113,7 +113,6 @@ screen painel_quartos_hospedes_md():
                     text_size 25
                     text_color "#FFF1BE"
                     background Solid("#470C14")
-                    hover_background Solid("#6F261D")
                     sensitive comodo_atual == "corredor_superior"
                     action Show("md_confirmar_saida_morador_md", npc=npc)
 
@@ -124,7 +123,6 @@ screen painel_quartos_hospedes_md():
             imagebutton:
                 pos (1130, 717)
                 idle Transform(arte, crop=seta_area, xzoom=-1)
-                hover Transform(arte, crop=seta_area, xzoom=-1, matrixcolor=BrightnessMatrix(0.14))
                 alt reputacao_texto_md("Página anterior", "Previous page")
                 action SetScreenVariable("pagina", pagina_atual - 1)
 

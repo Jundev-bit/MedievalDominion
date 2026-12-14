@@ -413,7 +413,6 @@ screen janela_equipamentos_mc(tipo):
                             xalign 1.0
 
                             background Solid("#78313B")
-                            hover_background Solid("#A74747")
 
                             text_size 20
                             text_bold True
@@ -545,12 +544,10 @@ screen janela_equipamentos_mc(tipo):
                                             ysize 44
 
                                             background Solid("#572131")
-                                            hover_background Solid("#D4A65A")
 
                                             text_size 22
                                             text_bold True
                                             text_color "#F4D28A"
-                                            text_hover_color "#290C17"
                                             text_xalign 0.5
 
                                             action Function(
@@ -571,12 +568,10 @@ screen janela_equipamentos_mc(tipo):
                 ysize 65
 
                 background Solid("#572131")
-                hover_background Solid("#D4A65A")
 
                 text_size 28
                 text_bold True
                 text_color "#F4D28A"
-                text_hover_color "#2B0C17"
 
                 text_xalign 0.5
                 text_yalign 0.5

@@ -14,7 +14,8 @@ init python:
 
     def formatar_ouro(valor):
 
-        return "{:,}".format(valor).replace(",", ".")
+        numero = "{:,}".format(valor)
+        return numero if _preferences.language == "english" else numero.replace(",", ".")
 
 
     # REGISTRAR MOVIMENTACAO FINANCEIRA
@@ -79,7 +80,7 @@ init python:
 
         renpy.notify(
 
-            "Você recebeu {} moedas de ouro!".format(
+            __("Você recebeu {} moedas de ouro!").format(
 
                 formatar_ouro(quantidade)
 
@@ -103,7 +104,7 @@ init python:
 
             renpy.notify(
 
-                "Ouro insuficiente! Você precisa de {} moedas.".format(
+                __("Ouro insuficiente! Você precisa de {} moedas.").format(
 
                     formatar_ouro(quantidade)
 

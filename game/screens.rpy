@@ -423,7 +423,6 @@ screen md_galeria_menu_inicial():
         ypos 950
         padding (28, 12)
         background Solid("#39221B")
-        hover_background Solid("#563524")
         text_color "#FFF1BE"
         action voltar
 
@@ -440,7 +439,6 @@ screen md_galeria_quadro_md(npc, nivel, miniatura):
         xysize (260, 260)
         padding (2, 2)
         background Solid("#8B5B33")
-        hover_background Solid("#F4CB7F")
         insensitive_background Solid("#63462D")
         sensitive liberado
         alt titulo
@@ -801,7 +799,6 @@ style page_label:
 style page_label_text:
     textalign 0.5
     layout "subtitle"
-    hover_color gui.hover_color
 
 style page_button:
     properties gui.button_properties("page_button")

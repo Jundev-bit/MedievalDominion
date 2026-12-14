@@ -261,7 +261,7 @@ screen minigame_forja_espada_md(jogo):
                         text_size 26
                         action Function(md_forja_espada_golpe_md, jogo)
 
-                text jogo.mensagem:
+                text __(jogo.mensagem):
                     xalign 0.5
                     size 26
                     color "#E9C477"
@@ -281,7 +281,7 @@ screen minigame_forja_espada_md(jogo):
                     size 40
                     bold True
                     color ("#69D68B" if jogo.fase == "sucesso" else "#FF5555")
-                text jogo.mensagem:
+                text __(jogo.mensagem):
                     xalign 0.5
                     xmaximum 950
                     text_align 0.5

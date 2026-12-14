@@ -165,11 +165,6 @@ screen exploracao_salao():
                         xysize=(140, 115),
                         fit="contain"
                     )
-                    hover Transform(
-                        "images/ui/hud/registro_armazem.png",
-                        xysize=(150, 125),
-                        fit="contain"
-                    )
                     xpos 100
                     ypos 160
                     action Show("armazem_deposito")
@@ -189,11 +184,6 @@ screen exploracao_salao():
                 idle Transform(
                     "images/ui/hud/seta_norte.png",
                     xysize=(115, 115),
-                    fit="contain"
-                )
-                hover Transform(
-                    "images/ui/hud/seta_norte.png",
-                    xysize=(125, 125),
                     fit="contain"
                 )
                 xpos 1190
@@ -253,11 +243,6 @@ screen exploracao_salao():
                     xysize=(110, 110),
                     fit="contain"
                 )
-                hover Transform(
-                    "images/ui/hud/seta_noroeste.png",
-                    xysize=(120, 120),
-                    fit="contain"
-                )
 
                 xpos 180
                 ypos 450
@@ -275,11 +260,6 @@ screen exploracao_salao():
                     fit="contain"
                 )
 
-                hover Transform(
-                    "images/ui/hud/seta_sul.png",
-                    xysize=(155, 155),
-                    fit="contain"
-                )
 
                 xalign 0.5
                 yalign 0.98
@@ -301,11 +281,6 @@ screen exploracao_salao():
                     fit="contain"
                 )
 
-                hover Transform(
-                    "images/ui/hud/seta_leste.png",
-                    xysize=(120, 120),
-                    fit="contain"
-                )
 
                 # Proximo a armadura do salao
                 xpos 850
@@ -409,13 +384,11 @@ screen conversa_silas(em_master=False):
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("conversa", 240)
-                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("missao", 240)
-                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc="silas")
 
@@ -424,7 +397,6 @@ screen conversa_silas(em_master=False):
 
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
-                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("conversa_silas")
 
@@ -439,13 +411,11 @@ screen conversa_silas(em_master=False):
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("eventos", 170)
-                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc="silas")
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("conversar", 170)
-                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action If(
                                 romance_pode_interagir("silas", "conversar", dia_atual),
@@ -458,7 +428,6 @@ screen conversa_silas(em_master=False):
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("flertar", 155)
-                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                             insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action If(
                                 (silas_coracoes * 100 + silas_afinidade) < 30,
@@ -475,7 +444,6 @@ screen conversa_silas(em_master=False):
 
                         imagebutton:
                             idle md_botao_conversa_arte_md("presentear", 180)
-                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                             insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action If(
                                 romance_pode_interagir("silas", "presentear", dia_atual),
@@ -520,11 +488,6 @@ screen md_navegacao_profundidade_global(local):
                 xysize=(140, 140),
                 fit="contain"
             )
-            hover Transform(
-                "images/ui/hud/seta_norte.png",
-                xysize=(155, 155),
-                fit="contain"
-            )
             xalign (0.3 if local == "floresta" else 0.7)
             yalign 0.60
             action Function(md_mover_exploracao_md, proximo)
@@ -535,11 +498,6 @@ screen md_navegacao_profundidade_global(local):
             idle Transform(
                 "images/ui/hud/seta_sul.png",
                 xysize=(140, 140),
-                fit="contain"
-            )
-            hover Transform(
-                "images/ui/hud/seta_sul.png",
-                xysize=(155, 155),
                 fit="contain"
             )
             xalign 0.5
@@ -556,11 +514,6 @@ screen md_navegacao_profundidade_global(local):
                 xysize=(140, 140),
                 fit="contain"
             )
-            hover Transform(
-                "images/ui/hud/seta_norte.png",
-                xysize=(155, 155),
-                fit="contain"
-            )
             xalign (0.36 if local == "mina" else 0.4)
             yalign 0.63
             action Function(md_mover_exploracao_md, proximo)
@@ -571,11 +524,6 @@ screen md_navegacao_profundidade_global(local):
             idle Transform(
                 "images/ui/hud/seta_sul.png",
                 xysize=(140, 140),
-                fit="contain"
-            )
-            hover Transform(
-                "images/ui/hud/seta_sul.png",
-                xysize=(155, 155),
                 fit="contain"
             )
             xalign 0.5

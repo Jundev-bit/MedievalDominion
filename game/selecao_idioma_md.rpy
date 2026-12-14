@@ -7,7 +7,27 @@
 # O jogador escolhe ao iniciar o jogo, antes do menu principal.
 # =============================================================
 
+image md_video_abertura = Movie(
+    play="videos/intro.webm",
+    loop=False,
+    keep_last_frame=True,
+    size=(config.screen_width, config.screen_height),
+)
+
 label splashscreen:
+    if renpy.loadable("videos/intro.webm"):
+        scene black
+        $ renpy.pause(3.0, hard=True)
+
+        show md_video_abertura:
+            alpha 0.0
+            ease 0.65 alpha 1.0
+
+        # Duração de intro.webm.
+        pause 10.0
+        hide md_video_abertura
+        $ renpy.transition(Dissolve(0.65))
+
     while True:
         call screen selecao_idioma_md
         $ renpy.change_language("english" if _return == "english" else None)

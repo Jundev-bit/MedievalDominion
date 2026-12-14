@@ -466,7 +466,6 @@ init python:
 style md_quest_button:
 
     background Solid("#671C22")
-    hover_background Solid("#D4A65A")
     insensitive_background Solid("#301922")
 
 
@@ -475,7 +474,6 @@ style md_quest_button_text:
     size 24
 
     color "#F4D28A"
-    hover_color "#290C17"
     insensitive_color "#917881"
 
     xalign 0.5
@@ -542,7 +540,6 @@ screen quest_log_mc():
                     padding (15, 8)
 
                     background Solid("#00000055")
-                    hover_background Solid("#D4A65A44")
                     selected_background Solid("#D4A65A55")
 
                     selected quest_selecionada == quest_id
@@ -879,7 +876,6 @@ screen quest_log_mc():
             ysize 60
 
             background None
-            hover_background Solid("#FFFFFF22")
 
             action Hide("quest_log_mc")
 

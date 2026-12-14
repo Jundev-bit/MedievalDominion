@@ -540,7 +540,6 @@ screen painel_reformas_mansao():
             ypos (227 + i * 55)
             xysize (520, 51)
             background Frame("images/ui/menu/reformas/linha_ativa.svg" if selecionado else "images/ui/menu/reformas/linha.svg", 20, 16)
-            hover_background Frame("images/ui/menu/reformas/linha_ativa.svg", 20, 16)
             action [SetScreenVariable("local_escolhido", chave), Function(previa.selecionar, chave)]
             fixed:
                 xysize (520, 51)
@@ -602,7 +601,6 @@ screen painel_reformas_mansao():
         ypos 874
         xysize (725, 66)
         background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
-        hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
         insensitive_background Frame("images/ui/menu/reformas/botao_bloqueado.svg", 34, 22)
         text_color "#FFF0C1"
         text_insensitive_color "#C7AA7E"
@@ -618,7 +616,6 @@ screen painel_reformas_mansao():
             ypos 951
             xysize (620, 64)
             background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
-            hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
             insensitive_background Frame("images/ui/menu/reformas/botao_bloqueado.svg", 34, 22)
             text_color "#FFE9B0"
             text_insensitive_color "#C7AA7E"
@@ -640,7 +637,6 @@ screen painel_reformas_mansao():
         ypos 968
         xysize (210, 55)
         background Frame("images/ui/menu/reformas/botao.svg", 34, 22)
-        hover_background Frame("images/ui/menu/reformas/botao_ativo.svg", 34, 22)
         text_color "#FFE9B0"
         text_size 25
         text_xalign 0.5

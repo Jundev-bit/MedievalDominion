@@ -19,14 +19,10 @@ screen botao_alquimia_md():
             xysize=(120, 120)
         )
 
-        hover Transform(
-            "images/ui/hud/maker_pot.png",
-            xysize=(130, 130)
-        )
 
         action Show("painel_alquimia_md")
 
-        tooltip "Criar Poções"
+        tooltip __("Criar Poções")
 
 
 # ==========================================
@@ -193,7 +189,6 @@ screen painel_alquimia_md():
                     ysize 71
 
                     background (Solid("#D9B66A44") if pocao_selecionada == pocao_id else None)
-                    hover_background Solid("#D9B66A33")
 
                     action [
                         SetScreenVariable("pocao_selecionada", pocao_id),
@@ -230,7 +225,6 @@ screen painel_alquimia_md():
             xsize 91
             ysize 71
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_pocoes_md", (pagina_atual_pocoes_md + 1) % total_paginas_pocoes_md)
             tooltip __("Próxima página de poções") + " ({}/{})".format(pagina_atual_pocoes_md + 1, total_paginas_pocoes_md)
 
@@ -255,7 +249,6 @@ screen painel_alquimia_md():
                 ysize 110
 
                 background None
-                hover_background Solid("#FFD70022")
 
                 sensitive preenchido
 
@@ -310,7 +303,6 @@ screen painel_alquimia_md():
                 ysize 86
 
                 background None
-                hover_background Solid("#FFD70033")
 
                 sensitive (
                     disponivel > 0
@@ -358,7 +350,6 @@ screen painel_alquimia_md():
             xsize 70
             ysize 95
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_ingredientes_md", (pagina_atual_ervas_md - 1) % total_paginas_ervas_md)
             tooltip __("Página anterior de ingredientes")
 
@@ -368,7 +359,6 @@ screen painel_alquimia_md():
             xsize 76
             ysize 95
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_ingredientes_md", (pagina_atual_ervas_md + 1) % total_paginas_ervas_md)
             tooltip __("Próxima página de ingredientes")
 
@@ -383,7 +373,6 @@ screen painel_alquimia_md():
         ysize 84
 
         background None
-        hover_background Solid("#ffd90000")
         insensitive_background Solid("#00000000")
 
         sensitive pode_criar
@@ -440,14 +429,10 @@ screen botao_blacksmith_md():
             xysize=(120, 120)
         )
 
-        hover Transform(
-            "images/ui/hud/init_forge.png",
-            xysize=(130, 130)
-        )
 
         action Show("painel_blacksmith_md")
 
-        tooltip "Forjar Itens"
+        tooltip __("Forjar Itens")
 # ==========================================
 # MENU PRINCIPAL DA FORJA
 # ==========================================
@@ -736,7 +721,7 @@ init python:
                     self.tempo_travessia * 0.93
                 )
 
-                self.mensagem = "Martelada correta!"
+                self.mensagem = __("Martelada correta!")
 
                 # VITORIA APOS COMPLETAR TODAS AS MARTELADAS
                 if self.acertos >= self.total_marteladas:
@@ -759,9 +744,8 @@ init python:
                     )
 
                     self.fase = "sucesso"
-                    self.mensagem = (
-                        CATALOGO_EQUIPAMENTOS[item_resultado]["nome"]
-                        + " fabricada com sucesso!"
+                    self.mensagem = __("{} fabricada com sucesso!").format(
+                        __(CATALOGO_EQUIPAMENTOS[item_resultado]["nome"])
                     )
 
             # ERRO
@@ -772,13 +756,12 @@ init python:
                 if self.projeto_id == "espada_ferro":
                     # NAO FALHA POR ERRAR: SO REDUZ A QUALIDADE
                     qualidade = md_forja_qualidade_por_erros_md(self.erros)
-                    self.mensagem = (
-                        "Martelada incorreta! Qualidade atual: "
-                        + FORJA_NOMES_QUALIDADE_MD[qualidade]
+                    self.mensagem = __("Martelada incorreta! Qualidade atual: {}").format(
+                        __(FORJA_NOMES_QUALIDADE_MD[qualidade])
                     )
                 else:
                     # OUTROS EQUIPAMENTOS MANTEM O LIMITE ANTIGO
-                    self.mensagem = "Martelada incorreta!"
+                    self.mensagem = __("Martelada incorreta!")
                     if self.erros >= 3:
                         self.falhar("Você atingiu o limite de erros.")
 
@@ -791,13 +774,7 @@ init python:
 
             self.fase = "falha"
 
-            self.mensagem = (
-
-                motivo
-
-                + "\nOs materiais foram perdidos."
-
-            )
+            self.mensagem = __(motivo) + "\n" + __("Os materiais foram perdidos.")
 
 
 # ==========================================
@@ -964,7 +941,7 @@ screen minigame_forja_md(jogo):
                     xsize 900
                     ysize 40
 
-                    text jogo.mensagem:
+                    text __(jogo.mensagem):
 
                         xalign 0.5
                         yalign 0.5
@@ -1006,7 +983,7 @@ screen minigame_forja_md(jogo):
 
                     )
 
-                text jogo.mensagem:
+                text __(jogo.mensagem):
 
                     xalign 0.5
                     xmaximum 760
@@ -1107,7 +1084,6 @@ screen painel_blacksmith_md():
                     else None
                 )
 
-                hover_background Solid("#D9B66A33")
                 tooltip __(dados["nome"])
 
                 action [
@@ -1149,7 +1125,7 @@ screen painel_blacksmith_md():
 
                         else:
 
-                            text "Sem imagem":
+                            text __("Sem imagem"):
 
                                 xalign 0.5
                                 yalign 0.5
@@ -1173,7 +1149,6 @@ screen painel_blacksmith_md():
             xsize 86
             ysize 69
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_projetos_forja_md", (pagina_atual_projetos_md + 1) % total_paginas_projetos_md)
             tooltip __("Próxima página de projetos") + " ({}/{})".format(pagina_atual_projetos_md + 1, total_paginas_projetos_md)
 
@@ -1206,7 +1181,6 @@ screen painel_blacksmith_md():
                 ysize 110
 
                 background None
-                hover_background Solid("#FFD70022")
 
                 sensitive preenchido
 
@@ -1308,7 +1282,6 @@ screen painel_blacksmith_md():
                 ysize 86
 
                 background None
-                hover_background Solid("#FFD70033")
 
                 sensitive (
 
@@ -1370,7 +1343,6 @@ screen painel_blacksmith_md():
             xsize 61
             ysize 95
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_materiais_forja_md", (pagina_atual_materiais_md - 1) % total_paginas_materiais_md)
             tooltip __("Página anterior de materiais")
 
@@ -1380,7 +1352,6 @@ screen painel_blacksmith_md():
             xsize 74
             ysize 95
             background None
-            hover_background Solid("#FFD70018")
             action SetScreenVariable("pagina_materiais_forja_md", (pagina_atual_materiais_md + 1) % total_paginas_materiais_md)
             tooltip __("Próxima página de materiais")
 
@@ -1398,7 +1369,6 @@ screen painel_blacksmith_md():
 
         background None
 
-        hover_background Solid("#FFD70033")
 
         insensitive_background Solid("#00000066")
 
@@ -1423,7 +1393,6 @@ screen painel_blacksmith_md():
             ypos 556
             xysize (400, 43)
             background Solid("#481E18")
-            hover_background Solid("#733C23")
             insensitive_background Solid("#2B1E1A")
             text_xalign 0.5
             text_yalign 0.5
@@ -1679,14 +1648,10 @@ screen botao_destilaria_md():
             xysize=(120, 120)
         )
 
-        hover Transform(
-            "images/ui/hud/init_distillery.png",
-            xysize=(130, 130)
-        )
 
         action Show("painel_destilaria_md")
 
-        tooltip "Produzir Bebidas"
+        tooltip __("Produzir Bebidas")
 
 
 # ==========================================
@@ -1792,7 +1757,6 @@ screen painel_destilaria_md():
                         else Solid("#00000022")
                     )
 
-                    hover_background Solid("#FFD70033")
 
                     action [
 
@@ -1894,7 +1858,6 @@ screen painel_destilaria_md():
 
             background None
 
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000044")
 
             sensitive total_paginas > 1
@@ -2027,7 +1990,6 @@ screen painel_destilaria_md():
             padding (0, 0)
 
             background Solid("#51231E")
-            hover_background Solid("#86503A")
 
             text_size 28
             text_color "#E9C477"
@@ -2070,7 +2032,6 @@ screen painel_destilaria_md():
             padding (0, 0)
 
             background Solid("#51231E")
-            hover_background Solid("#86503A")
 
             text_size 28
             text_color "#E9C477"
@@ -2118,7 +2079,6 @@ screen painel_destilaria_md():
             padding (0, 0)
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             text_size 29
@@ -2164,7 +2124,6 @@ screen painel_destilaria_md():
             ysize 41
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive dominada and meta > 0
@@ -2213,7 +2172,6 @@ screen painel_destilaria_md():
             ysize 41
 
             background None
-            hover_background Solid("#FFD70033")
             insensitive_background Solid("#00000066")
 
             sensitive dominada and total_metas < capacidade
@@ -2826,7 +2784,7 @@ init python:
             return False
         renpy.retain_after_load()
         s.destilaria_pedidos_ingredientes_md.append((s.dia_atual + 1, item_id, quantidade))
-        renpy.notify("Order placed. Delivery tomorrow.")
+        renpy.notify(__("Pedido registrado. Entrega amanhã."))
         renpy.restart_interaction()
         return True
 
@@ -3029,15 +2987,15 @@ init python:
 
     def mira_mercado_comprar_md(item_id):
         if item_id not in mira_itens_mercado_md():
-            renpy.notify("Mercadoria indisponivel.")
+            renpy.notify(__("Mercadoria indisponivel."))
             return
 
         preco = MIRA_MERCADORIAS_MD[item_id][0]
         if renpy.store.ouro < preco:
-            renpy.notify("Ouro insuficiente.")
+            renpy.notify(__("Ouro insuficiente."))
             return
         if renpy.store.inventario_quantidades.get(item_id, 0) >= LIMITE_PESSOAL:
-            renpy.notify("Limite deste item no inventario.")
+            renpy.notify(__("Limite deste item no inventario."))
             return
 
         if not gastar_ouro(preco, "Compra na loja da Mira"):
@@ -3046,26 +3004,26 @@ init python:
         if not adicionar_item(item_id, 1):
             # Reembolso em caso de falha para nao perder ouro.
             ganhar_ouro(preco, "Estorno - Loja da Mira")
-            renpy.notify("Sem espaco para a mercadoria; compra estornada.")
+            renpy.notify(__("Sem espaco para a mercadoria; compra estornada."))
             return
 
-        renpy.notify("Comprou 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
+        renpy.notify(__("Comprou 1 {}.").format(__(ITENS_INVENTARIO[item_id]["nome"])))
         renpy.restart_interaction()
 
     def mira_mercado_vender_md(item_id):
         if item_id not in mira_itens_mercado_md(vendendo=True):
-            renpy.notify("A loja nao compra essa mercadoria.")
+            renpy.notify(__("A loja nao compra essa mercadoria."))
             return
         if renpy.store.inventario_quantidades.get(item_id, 0) < 1:
-            renpy.notify("Voce nao possui este item.")
+            renpy.notify(__("Voce nao possui este item."))
             return
         if not remover_item(item_id, 1):
-            renpy.notify("Nao foi possivel remover o item.")
+            renpy.notify(__("Nao foi possivel remover o item."))
             return
 
         preco = MIRA_MERCADORIAS_MD[item_id][1]
         ganhar_ouro(preco, "Venda na loja da Mira")
-        renpy.notify("Vendeu 1 {}.".format(ITENS_INVENTARIO[item_id]["nome"]))
+        renpy.notify(__("Vendeu 1 {}.").format(__(ITENS_INVENTARIO[item_id]["nome"])))
         renpy.restart_interaction()
 
     def mira_interacao_loja_md(tipo, item_id=None):
@@ -3073,12 +3031,12 @@ init python:
         dia = s.dia_atual
         chave = ("mira", tipo)
         if s.romance_interacoes_diarias.get(chave, -1) == dia:
-            renpy.notify("Voce ja realizou esta interacao com Mira hoje.")
+            renpy.notify(__("Voce ja realizou esta interacao com Mira hoje."))
             return False
 
         if (tipo == "presentear" and s.mira_coracoes >= 5
                 and s.mira_confianca >= 100):
-            renpy.notify("Relacionamento no nivel maximo.")
+            renpy.notify(__("Relacionamento no nivel maximo."))
             return False
 
         ganho = 0
@@ -3088,19 +3046,19 @@ init python:
             mensagem = md_eventos_fala_md("mira", "conversar")
         elif tipo == "flertar":
             if s.mira_coracoes * 100 + s.mira_afinidade < 30:
-                renpy.notify("Voce precisa de 30 pontos de afinidade para flertar.")
+                renpy.notify(__("Voce precisa de 30 pontos de afinidade para flertar."))
                 return False
             ganho = 5
             mensagem = md_eventos_fala_md("mira", "flertar")
         elif tipo == "presentear":
             if item_id not in MIRA_PRESENTES_MD or item_id not in ITENS_INVENTARIO:
-                renpy.notify("Presente indisponivel.")
+                renpy.notify(__("Presente indisponivel."))
                 return False
             if s.inventario_quantidades.get(item_id, 0) < 1:
-                renpy.notify("Voce nao possui esse presente.")
+                renpy.notify(__("Voce nao possui esse presente."))
                 return False
             if not remover_item(item_id, 1):
-                renpy.notify("Nao foi possivel entregar o presente.")
+                renpy.notify(__("Nao foi possivel entregar o presente."))
                 return False
             premio = MIRA_PRESENTES_MD[item_id]
             ganho = premio["afinidade"]
@@ -3136,7 +3094,7 @@ screen md_mira_loja_personagem_global():
                 SetVariable("mira_conhecida", True),
                 Show("md_mira_loja_menu_global", transition=MD_CONVERSA_TRANSICAO_MD),
             ]
-            tooltip "Conversar com Mira"
+            tooltip __("Conversar com Mira")
 
 
 screen md_mira_loja_menu_global():
@@ -3166,10 +3124,10 @@ screen md_mira_loja_menu_global():
 
         vbox:
             spacing 12
-            text "Mira - {}/5 coracoes".format(mira_coracoes):
+            text __("{} - {}/5 coracoes").format("Mira", mira_coracoes):
                 size 36
                 color "#E9C477"
-            text fala:
+            text __(fala):
                 size 25
                 color "#FFFFFF"
                 xmaximum 1090
@@ -3178,22 +3136,18 @@ screen md_mira_loja_menu_global():
                 spacing 22
                 imagebutton:
                     idle md_botao_conversa_arte_md("conversa", 240)
-                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
                 imagebutton:
                     idle md_botao_conversa_arte_md("missao", 240)
-                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action [Function(md_mira_renovar_entrega_md), Show("md_missoes_npc_md", npc="mira")]
                 imagebutton:
                     idle md_botao_conversa_arte_md("loja", 240)
-                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
-                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("md_mira_loja_menu_global")
 
@@ -3206,22 +3160,18 @@ screen md_mira_loja_menu_global():
                         spacing 24
                         imagebutton:
                             idle md_botao_conversa_arte_md("eventos", 170)
-                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc="mira")
                         imagebutton:
                             idle md_botao_conversa_arte_md("conversar", 170)
-                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(mira_interacao_loja_md, "conversar")
                         imagebutton:
                             idle md_botao_conversa_arte_md("flertar", 155)
-                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                             insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(mira_interacao_loja_md, "flertar")
                         imagebutton:
                             idle md_botao_conversa_arte_md("presentear", 180)
-                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                             insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_mira_loja_menu_global"), Show("md_mira_loja_presentes_global")]
                         use md_botao_acoes_npc_md("mira")
@@ -3332,7 +3282,6 @@ screen md_mira_loja_comercio_global(modo="comprar"):
                         xysize (400, 170)
                         padding (2, 2)
                         background Solid("#7B553C")
-                        hover_background Solid("#F0B960")
                         insensitive_background Solid("#513940")
                         alt descricao
                         sensitive pode_negociar
@@ -3379,7 +3328,6 @@ screen md_mira_loja_comercio_global(modo="comprar"):
                     xysize (1236, 84)
                     padding (2, 2)
                     background Solid("#7B553C")
-                    hover_background Solid("#F0B960")
                     insensitive_background Solid("#513940")
                     sensitive pode_comprar_receita
                     alt "{} · {}".format(nome_receita, estado_receita)
@@ -3410,7 +3358,6 @@ screen md_mira_loja_comercio_global(modo="comprar"):
                 xysize (208, 58)
                 padding (0, 0)
                 background Transform(arte_voltar, xysize=(208, 58))
-                hover_background Transform(arte_voltar, xysize=(208, 58), matrixcolor=BrightnessMatrix(0.15))
                 alt __("Voltar")
                 action voltar
                 hbox:
@@ -3460,10 +3407,14 @@ init python:
                 "bronze": 45,
             },
             "venda": {
+                # Preços de cobre definidos com base de 350 ouro e 250 por unidade de material.
                 "espada_cobre": 850,
+                "espada_longa_cobre_ferro": 1100,
+                "machado_cobre_ferro": 850,
+                "capacete_cobre_ferro": 1350,
+                "peitoral_cobre_ferro": 1600,
+                "botas_cobre_ferro": 1100,
                 "espada_ferro": 1400,
-                # Receitas de ferro sao adquiridas separadamente para a forja.
-                # Aco/obsidiana ficam reservados para versoes futuras.
             },
         },
     }
@@ -3536,8 +3487,12 @@ init python:
     def md_loja_especializada_itens(loja, modo):
         dados = MD_LOJAS_ESPECIALIZADAS.get(loja, {})
         tabela = dados.get("venda" if modo == "comprar" else "compra", {})
-        catalogo = CATALOGO_EQUIPAMENTOS if loja == "freya" and modo == "comprar" else ITENS_INVENTARIO
-        return [item_id for item_id in tabela if item_id in catalogo]
+        if loja == "freya" and modo == "comprar":
+            return [
+                item_id for item_id in tabela if item_id in CATALOGO_EQUIPAMENTOS
+                and (item_id not in MD_FREYA_RECEITAS_FERRO_MD or md_forja_receita_disponivel_md(item_id))
+            ]
+        return [item_id for item_id in tabela if item_id in ITENS_INVENTARIO]
 
     def md_loja_especializada_nome(loja, modo, item_id):
         if loja == "freya" and modo == "comprar":
@@ -3558,43 +3513,42 @@ init python:
             return False
         preco = tabela[item_id]
         nome = md_loja_especializada_nome(loja, modo, item_id)
-        if modo == "comprar" and loja == "freya" and (item_id == "espada_aco" or "obsidiana" in item_id):
-            renpy.notify("Equipamento reservado para versao futura.")
-            return False
-        if modo == "comprar" and loja == "freya" and renpy.store.freya_coracoes < md_loja_coracoes_requisito_md(loja, item_id):
-            renpy.notify("Coracoes insuficientes com Freya para esta arma.")
-            return False
         if modo == "comprar":
+            if loja == "freya":
+                bloqueio = md_freya_bloqueio_compra_md(item_id)
+                if bloqueio:
+                    renpy.notify(bloqueio)
+                    return False
             if renpy.store.ouro < preco:
-                renpy.notify("Ouro insuficiente.")
+                renpy.notify(__("Ouro insuficiente."))
                 return False
             if loja == "freya":
                 if inventario_equipamentos.get(item_id, 0) >= LIMITE_PESSOAL:
-                    renpy.notify("Limite de equipamentos atingido.")
+                    renpy.notify(__("Limite de equipamentos atingido."))
                     return False
                 if not gastar_ouro(preco, "Compra na ferraria de Freya"):
                     return False
                 inventario_equipamentos[item_id] = inventario_equipamentos.get(item_id, 0) + 1
             else:
                 if inventario_quantidades.get(item_id, 0) >= LIMITE_PESSOAL:
-                    renpy.notify("Inventario cheio para este item.")
+                    renpy.notify(__("Inventario cheio para este item."))
                     return False
                 if not gastar_ouro(preco, "Compra na loja de Lyra"):
                     return False
                 if not adicionar_item(item_id, 1):
                     ganhar_ouro(preco, "Estorno de compra na loja de Lyra")
-                    renpy.notify("Compra estornada: sem espaco.")
+                    renpy.notify(__("Compra estornada: sem espaco."))
                     return False
-            renpy.notify("Comprou 1 {}.".format(nome))
+            renpy.notify(__("Comprou 1 {}.").format(__(nome)))
         else:
             if inventario_quantidades.get(item_id, 0) < 1:
-                renpy.notify("Voce nao possui esse material.")
+                renpy.notify(__("Voce nao possui esse material."))
                 return False
             if not remover_item(item_id, 1):
-                renpy.notify("Nao foi possivel vender este material.")
+                renpy.notify(__("Nao foi possivel vender este material."))
                 return False
             ganhar_ouro(preco, "Venda de material para {}".format(loja.capitalize()))
-            renpy.notify("Vendeu 1 {}.".format(nome))
+            renpy.notify(__("Vendeu 1 {}.").format(__(nome)))
         renpy.restart_interaction()
         return True
 
@@ -3618,7 +3572,7 @@ screen md_loja_npc_especializada(loja):
                 SetVariable("md_loja_conversa_ativa", True),
                 Show("md_loja_especializada_menu", transition=MD_CONVERSA_TRANSICAO_MD, loja=loja),
             ]
-            tooltip ("Conversar com Lyra" if loja == "lyra" else "Conversar com Freya")
+            tooltip __("Conversar com {}").format("Lyra" if loja == "lyra" else "Freya")
 
 
 screen md_loja_especializada_menu(loja):
@@ -3647,14 +3601,14 @@ screen md_loja_especializada_menu(loja):
 
         vbox:
             spacing 12
-            text "{} - {}/5 coracoes".format(
+            text __("{} - {}/5 coracoes").format(
                 "Lyra" if loja == "lyra" else "Freya",
                 lyra_coracoes if loja == "lyra" else freya_coracoes
             ):
                 size 36
                 color "#E9C477"
 
-            text fala:
+            text __(fala):
                 size 25
                 color "#FFFFFF"
                 xmaximum 1090
@@ -3663,22 +3617,18 @@ screen md_loja_especializada_menu(loja):
                 spacing 22
                 imagebutton:
                     idle md_botao_conversa_arte_md("conversa", 240)
-                    hover md_botao_conversa_arte_md("conversa", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("conversa", 240, -0.30)
                     action SetScreenVariable("secao", "conversa")
                 imagebutton:
                     idle md_botao_conversa_arte_md("missao", 240)
-                    hover md_botao_conversa_arte_md("missao", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("missao", 240, -0.30)
                     action Show("md_missoes_npc_md", npc=loja)
                 imagebutton:
                     idle md_botao_conversa_arte_md("loja", 240)
-                    hover md_botao_conversa_arte_md("loja", 240, 0.14)
                     insensitive md_botao_conversa_arte_md("loja", 240, -0.30)
                     action SetScreenVariable("secao", "loja")
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
-                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action [
                         SetVariable("md_loja_conversa_ativa", False),
@@ -3694,22 +3644,18 @@ screen md_loja_especializada_menu(loja):
                         spacing 24
                         imagebutton:
                             idle md_botao_conversa_arte_md("eventos", 170)
-                            hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                             action Show("md_eventos_coracoes_md", npc=loja)
                         imagebutton:
                             idle md_botao_conversa_arte_md("conversar", 170)
-                            hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                             insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                             action Function(md_loja_social_interagir, loja, "conversar")
                         imagebutton:
                             idle md_botao_conversa_arte_md("flertar", 155)
-                            hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                             insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                             action Function(md_loja_social_interagir, loja, "flertar")
                         imagebutton:
                             idle md_botao_conversa_arte_md("presentear", 180)
-                            hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                             insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                             action [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_presentes", loja=loja)]
                         use md_botao_acoes_npc_md(loja)
@@ -3721,8 +3667,7 @@ screen md_loja_especializada_menu(loja):
                     background md_fundo_barra_conversa_md()
                     hbox:
                         spacing 45
-                        for modo in ("comprar", "vender"):
-                            use md_botao_loja_arte_md(modo, [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo=modo)])
+                        use md_botao_loja_arte_md("comprar", [Hide("md_loja_especializada_menu"), Show("md_loja_especializada_comercio", loja=loja, modo="comprar")])
                         use md_botao_loja_arte_md("receitas", [Hide("md_loja_especializada_menu"), Show("md_loja_{}_receitas_md".format(loja))])
 
     key "K_ESCAPE" action [
@@ -3741,32 +3686,39 @@ screen md_loja_especializada_comercio(loja, modo="comprar"):
     modal True
     zorder 220
     add Solid("#000000BB")
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 1040
-        background Solid("#211923F5")
-        padding (40, 30)
-        vbox:
-            spacing 18
-            text ("{} - {}".format("Comprar" if modo == "comprar" else "Vender", MD_LOJAS_ESPECIALIZADAS[loja]["nome"])):
-                size 35
-                color "#F1D296"
-            text __("Ouro: {}").format(formatar_ouro(ouro)):
-                size 27
-                color "#F1D296"
-            for item_id in md_loja_especializada_itens(loja, modo):
-                $ preco = MD_LOJAS_ESPECIALIZADAS[loja]["venda" if modo == "comprar" else "compra"][item_id]
-                $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
-                $ nome = md_loja_especializada_nome(loja, modo, item_id)
-                textbutton __("{} | {} ouro | Possui: {}").format(nome, preco, qtd):
-                    sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL and (loja != "freya" or freya_coracoes >= md_loja_coracoes_requisito_md(loja, item_id))) if modo == "comprar" else (qtd > 0))
-                    action Function(md_loja_especializada_transacao, loja, modo, item_id)
-            if loja == "freya" and modo == "comprar":
-                text __("Ferro: 3 coracoes | Aco: 4 coracoes (em breve) | Obsidiana: 5 coracoes (em breve)") size 20 color "#E9C477"
-            textbutton __("Voltar"):
-                action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
-    key "K_ESCAPE" action [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
+    $ voltar = [Hide("md_loja_especializada_comercio"), Show("md_loja_especializada_menu", loja=loja)]
+
+    if loja == "lyra" and modo == "comprar":
+        use md_loja_lyra_pocoes_md(voltar)
+    elif loja == "freya" and modo == "comprar":
+        use md_loja_freya_equipamentos_md(voltar)
+    else:
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 1040
+            background Solid("#211923F5")
+            padding (40, 30)
+            vbox:
+                spacing 18
+                text ("{} - {}".format("Comprar" if modo == "comprar" else "Vender", MD_LOJAS_ESPECIALIZADAS[loja]["nome"])):
+                    size 35
+                    color "#F1D296"
+                text __("Ouro: {}").format(formatar_ouro(ouro)):
+                    size 27
+                    color "#F1D296"
+                for item_id in md_loja_especializada_itens(loja, modo):
+                    $ preco = MD_LOJAS_ESPECIALIZADAS[loja]["venda" if modo == "comprar" else "compra"][item_id]
+                    $ qtd = md_loja_especializada_quantidade(loja, modo, item_id)
+                    $ nome = md_loja_especializada_nome(loja, modo, item_id)
+                    textbutton __("{} | {} ouro | Possui: {}").format(nome, preco, qtd):
+                        sensitive ((ouro >= preco and qtd < LIMITE_PESSOAL and (loja != "freya" or freya_coracoes >= md_loja_coracoes_requisito_md(loja, item_id))) if modo == "comprar" else (qtd > 0))
+                        action Function(md_loja_especializada_transacao, loja, modo, item_id)
+                textbutton __("Voltar"):
+                    action voltar
+
+    key "K_ESCAPE" action voltar
+
 
 # Ingredient orders, delivered into the existing warehouse at the next day change.
 screen painel_ingredientes_destilaria_md():

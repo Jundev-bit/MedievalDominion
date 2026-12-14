@@ -253,7 +253,6 @@ screen md_botao_convite_morador_md(npc):
                 xsize 450
                 text_size 25
                 background Solid("#48202B")
-                hover_background Solid("#713344")
                 action Show("md_convite_morador_md", npc=npc)
         else:
             text reputacao_texto_md("Morador da mansão", "Manor resident"):
@@ -309,38 +308,32 @@ screen md_conversa_morador_md(npc, em_master=False):
                         if monstra:
                             imagebutton:
                                 idle md_botao_quarto_arte_md("cena", "SCENE")
-                                hover md_botao_quarto_arte_md("cena", "SCENE", 0.14)
                                 alt reputacao_texto_md("Cena", "Scene")
                                 action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
                         else:
                             imagebutton:
                                 idle md_botao_conversa_arte_md("conversar", 170)
-                                hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                                 insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                                 sensitive md_morador_interacao_disponivel_md(npc, "conversar")
                                 action Function(md_morador_social_md, npc, "conversar")
                             imagebutton:
                                 idle md_botao_conversa_arte_md("flertar", 155)
-                                hover md_botao_conversa_arte_md("flertar", 155, 0.14)
                                 insensitive md_botao_conversa_arte_md("flertar", 155, -0.30)
                                 sensitive md_morador_interacao_disponivel_md(npc, "flertar")
                                 action Function(md_morador_social_md, npc, "flertar")
                             imagebutton:
                                 idle md_botao_conversa_arte_md("presentear", 180)
-                                hover md_botao_conversa_arte_md("presentear", 180, 0.14)
                                 insensitive md_botao_conversa_arte_md("presentear", 180, -0.30)
                                 sensitive md_morador_interacao_disponivel_md(npc, "presentear")
                                 action Show("md_presentes_morador_md", npc=npc)
                             if npc == "vespera":
                                 imagebutton:
                                     idle md_botao_conversa_arte_md("eventos", 170)
-                                    hover md_botao_conversa_arte_md("eventos", 170, 0.14)
                                     insensitive md_botao_conversa_arte_md("eventos", 170, -0.30)
                                     action Show("md_eventos_coracoes_md", npc=npc)
                             use md_botao_acoes_npc_md(npc)
                         imagebutton:
                             idle md_botao_conversa_arte_md("sair", largura_sair)
-                            hover md_botao_conversa_arte_md("sair", largura_sair, 0.14)
                             insensitive md_botao_conversa_arte_md("sair", largura_sair, -0.30)
                             action [Hide("md_conversa_morador_md"), Function(md_morador_encerrar_visita_md, npc)]
     else:
@@ -382,7 +375,6 @@ screen md_morador_quarto_hotspot_md():
                     xsize 440
                     text_size 28
                     background Solid("#48202B")
-                    hover_background Solid("#713344")
                     action conversar
         elif npc != "vespera" or md_vespera_trabalhando_md():
             if npc == "vespera":

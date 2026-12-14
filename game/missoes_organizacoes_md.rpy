@@ -256,7 +256,6 @@ screen md_organizacao_resgate_mapa_md(local):
             text_size 28
             text_xalign 0.5
             background Solid("#391C26")
-            hover_background Solid("#624337")
             padding (15, 12)
             action Function(md_org_iniciar_resgate_md, local)
 
@@ -270,6 +269,5 @@ screen md_organizacao_chefe_mapa_md():
             text_size 28
             text_xalign 0.5
             background Solid("#391C26")
-            hover_background Solid("#624337")
             padding (15, 12)
             action Function(md_org_iniciar_chefe_md)

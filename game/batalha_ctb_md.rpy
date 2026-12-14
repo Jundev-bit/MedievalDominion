@@ -730,7 +730,6 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
                             $ normal = md_ctb_botao_arte_md(arte, "", rotulo_ingles)
                             imagebutton:
                                 idle normal
-                                hover md_ctb_botao_arte_md(arte, "_hover", rotulo_ingles)
                                 insensitive Transform(normal, matrixcolor=BrightnessMatrix(-0.23))
                                 sensitive disponivel
                                 action comando
@@ -808,7 +807,6 @@ screen md_ctb_combate_md():
                     if c["fase"] == "jogador" and c["resultado"] == "lutando" and not feedback_dano:
                         imagebutton:
                             idle Solid("#00000000", xysize=(440, 500))
-                            hover Solid("#E9C47712", xysize=(440, 500))
                             xpos centro
                             xanchor 0.5
                             ypos 240

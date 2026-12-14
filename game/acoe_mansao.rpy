@@ -152,7 +152,6 @@ screen md_loja_fechada_aviso_md():
                 textbutton reputacao_texto_md("Fechar", "Close"):
                     xysize (210, 54)
                     background Solid("#3F2320")
-                    hover_background Solid("#693E2B")
                     text_xalign 0.5
                     text_yalign 0.5
                     text_size 25

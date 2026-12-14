@@ -10,17 +10,6 @@ init python:
         config.overlay_screens.append("hud_fixo")
 
 
-# ANIMACAO AO PASSAR O MOUSE
-transform hud_hover:
-    zoom 1.0
-
-    on hover:
-        linear 0.18 zoom 1.10
-
-    on idle:
-        linear 0.18 zoom 1.0
-
-
 # MENU FIXO DOS CENARIOS
 screen hud_fixo():
 
@@ -84,9 +73,7 @@ screen hud_fixo():
             # QUESTS
             imagebutton:
                 idle Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
-                hover Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
                 xysize (85, 85)
-                at hud_hover
                 action Show("quest_log_mc") or renpy.get_screen("quest_log_mc")
                 tooltip _("Missões")
 
@@ -100,31 +87,22 @@ screen hud_fixo():
                         "images/ui/hud/inventario.jpg",
                         xysize=(100, 100)
                     )
-                    hover Transform(
-                        "images/ui/hud/inventario.jpg",
-                        xysize=(100, 100)
-                    )
                     xpos -7
                     ypos -7
-                    at hud_hover
                     action Show("inventario_hud")
                     tooltip _("Inventário")
 
             # STATUS DO JOGADOR
             imagebutton:
                 idle Transform("images/ui/hud/status.jpg", xysize=(85, 85))
-                hover Transform("images/ui/hud/status.jpg", xysize=(85, 85))
                 xysize (85, 85)
-                at hud_hover
                 action Show("status_alaric")
                 tooltip "Status"
 
             # RELACIONAMENTOS
             imagebutton:
                 idle Transform("images/ui/hud/relacionamento.jpg", xysize=(85, 85))
-                hover Transform("images/ui/hud/relacionamento.jpg", xysize=(85, 85))
                 xysize (85, 85)
-                at hud_hover
                 action Show("status_personagens", via_hud=True)
                 tooltip "Relacionamentos"
 
@@ -216,7 +194,6 @@ screen inventario_hud():
                 ysize 110
 
                 background None
-                hover_background Solid("#D9B66A33")
 
                 action SetScreenVariable("item_selecionado", item_id)
 

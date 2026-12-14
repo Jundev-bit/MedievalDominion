@@ -151,8 +151,6 @@ screen md_painel_missoes_npc_md(npc, tela, pagina):
                         xysize (208, 46)
                         style "md_quest_button"
                         background None
-                        hover_background Solid("#4F3422")
-                        text_hover_color "#FFF1BE"
                         text_size 21
                         action acao
                 elif rotulo:
@@ -168,7 +166,6 @@ screen md_painel_missoes_npc_md(npc, tela, pagina):
             button:
                 area (536, 687, 48, 50)
                 background None
-                hover_background Solid("#FFDD772A")
                 tooltip reputacao_texto_md("Próxima página", "Next page")
                 action proxima_pagina
 
@@ -186,7 +183,6 @@ screen md_painel_missoes_npc_md(npc, tela, pagina):
             ypos 781
             xysize (272, 60)
             background None
-            hover_background Solid("#FFDD772A")
             tooltip reputacao_texto_md("Voltar", "Back")
             action Hide(tela)
 

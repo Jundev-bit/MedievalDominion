@@ -46,7 +46,6 @@ screen md_acoes_master_arte_md(nome, coracoes, itens, voltar):
                         xfill True
                         padding (10, 3)
                         background None
-                        hover_background Solid("#FFD87C26")
                         text_size 29
                         text_color "#FFF1BE"
                         sensitive habilitado
@@ -121,7 +120,6 @@ screen md_cenas_master_arte_md(personagem_id, nome_personagem, fase, tipo, cenas
             imagebutton:
                 pos (51, 311)
                 idle Transform(arte, crop=seta, xzoom=-1)
-                hover Transform(arte, crop=seta, xzoom=-1, matrixcolor=BrightnessMatrix(0.14))
                 alt reputacao_texto_md("Página anterior", "Previous page")
                 action SetScreenVariable("pagina", pagina - 1)
 
@@ -129,7 +127,6 @@ screen md_cenas_master_arte_md(personagem_id, nome_personagem, fase, tipo, cenas
             imagebutton:
                 pos (1080, 311)
                 idle Transform(arte, crop=seta)
-                hover Transform(arte, crop=seta, matrixcolor=BrightnessMatrix(0.14))
                 alt reputacao_texto_md("Próxima página", "Next page")
                 action SetScreenVariable("pagina", pagina + 1)
 

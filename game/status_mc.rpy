@@ -195,7 +195,6 @@ screen status_alaric():
             ysize 88
 
             background None
-            hover_background Solid("#FFFFFF10")
 
             action Show("arvore_habilidades_alaric")
 
@@ -210,7 +209,6 @@ screen status_alaric():
             ysize 60
 
             background None
-            hover_background Solid("#FFFFFF10")
 
             action [Hide("detalhe_habilidade_mc"), Hide("arvore_habilidades_alaric"), Hide("janela_equipamentos_mc"), Hide("status_alaric")]
 
@@ -241,7 +239,6 @@ screen slot_equipamento_mc(tipo, x, y, tamanho):
         padding (0, 0)
 
         background None
-        hover_background Solid("#FFFFFF12")
 
         action Show("janela_equipamentos_mc", tipo=tipo)
 

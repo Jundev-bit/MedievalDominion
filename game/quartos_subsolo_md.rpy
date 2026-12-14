@@ -366,14 +366,13 @@ screen personagem_no_quarto_md():
                 imagebutton:
                     # Hitbox usa a mesma posicao e escala do sprite.
                     idle Solid("#00000000", xysize=(sw, sh))
-                    hover Solid("#00000000", xysize=(sw, sh))
                     xpos sx
                     ypos sy
                     action [
                         Function(md_relacionamentos_registrar_subsolo_md, pessoa["id"]),
                         Show("conversa_personagem_quarto_md", transition=MD_CONVERSA_TRANSICAO_MD),
                     ]
-                    tooltip "Conversar com {}".format(pessoa.get("nome", "Personagem"))
+                    tooltip __("Conversar com {}").format(pessoa.get("nome", __("Personagem")))
             else:
                 textbutton __("Conversar com {}").format(pessoa.get("nome", "Personagem")):
                     xpos 815
@@ -422,35 +421,29 @@ screen conversa_personagem_quarto_md():
                     spacing 14
                     imagebutton:
                         idle md_botao_conversa_arte_md("conversar", 170)
-                        hover md_botao_conversa_arte_md("conversar", 170, 0.14)
                         insensitive md_botao_conversa_arte_md("conversar", 170, -0.30)
                         action Function(subsolo_conversar_quarto_md, pessoa["id"])
                     if subsolo_personagem_adquirido_md(pessoa):
                         imagebutton:
                             idle md_botao_quarto_arte_md("status")
-                            hover md_botao_quarto_arte_md("status", brilho=0.14)
                             tooltip "Status"
                             action Show("md_slave_status_md", ident=pessoa["id"])
                     if md_formacao_contexto_md(pessoa):
                         imagebutton:
                             idle md_botao_quarto_arte_md("formation", "TRAINING")
-                            hover md_botao_quarto_arte_md("formation", "TRAINING", 0.14)
                             tooltip reputacao_texto_md("Formação", "Training")
                             action Show("md_formacao_profissional_painel", ident=pessoa["id"])
                     imagebutton:
                         idle md_botao_quarto_arte_md("cena", "SCENES")
-                        hover md_botao_quarto_arte_md("cena", "SCENES", 0.14)
                         tooltip reputacao_texto_md("Cenas", "Scenes")
                         action Show("md_cenas_narrativas_menu", personagem_id=pessoa["id"], nome_personagem=pessoa.get("nome", "Personagem"), tipo="escravos")
                     imagebutton:
                         idle md_botao_conversa_arte_md("sair", 180)
-                        hover md_botao_conversa_arte_md("sair", 180, 0.14)
                         insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                         action Hide("conversa_personagem_quarto_md")
             else:
                 imagebutton:
                     idle md_botao_conversa_arte_md("sair", 180)
-                    hover md_botao_conversa_arte_md("sair", 180, 0.14)
                     insensitive md_botao_conversa_arte_md("sair", 180, -0.30)
                     action Hide("conversa_personagem_quarto_md")
     key "K_ESCAPE" action Hide("conversa_personagem_quarto_md")

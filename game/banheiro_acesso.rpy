@@ -112,7 +112,6 @@ screen painel_confirmar_banheiro_md():
                     xsize 180
                     ysize 65
                     background Solid("#672A39")
-                    hover_background Solid("#86503A")
                     insensitive_background Solid("#393033")
                     text_xalign 0.5
                     text_yalign 0.5
@@ -128,7 +127,6 @@ screen painel_confirmar_banheiro_md():
                     xsize 180
                     ysize 65
                     background Solid("#672A39")
-                    hover_background Solid("#86503A")
                     text_xalign 0.5
                     text_yalign 0.5
                     text_size 30

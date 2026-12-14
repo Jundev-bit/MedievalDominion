@@ -1405,7 +1405,6 @@ screen status_personagens(via_hud=False):
         text_size 34
         text_color "#F4D9A0"
         background Solid("#29130F")
-        hover_background Solid("#684022")
 
         action If(
             via_hud,

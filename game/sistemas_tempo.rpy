@@ -183,10 +183,6 @@ screen botao_avancar_periodo_md():
             xysize=(100, 100)
         )
 
-        hover Transform(
-            "images/ui/hud/tempo_next.png",
-            xysize=(110, 110)
-        )
 
         xpos 620
         ypos 35
