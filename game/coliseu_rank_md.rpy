@@ -16,28 +16,34 @@ init 4 python:
         "zumbi_f": ("Zumbi Cacadora", "encontro_zumbi_f"),
         "fantasma": ("Fantasma", "encontro_fantasma_f"),
     }
-    # Nome em português, nome em inglês, perfil de dano e arquivo em battle/arena.
+    # Nome em português, nome em inglês, classe, perfil de dano e arquivo em battle/arena.
     MD_COLISEU_GLADIADORES_MD = {
-        "arena_f_anao": ("Gladiador Anão", "Dwarf Gladiator", "sasha_coliseu", "rankF_Gladiador_Ana.png"),
-        "arena_f_elfo": ("Gladiador Elfo", "Elf Gladiator", "sasha_coliseu", "rankF_Gladiador_Elfo.png"),
-        "arena_f_leonino": ("Gladiador Leonino", "Lionfolk Gladiator", "sasha_coliseu", "rankF_Gladiador_Leonino.png"),
-        "arena_f_reptiliana": ("Gladiadora Reptiliana", "Reptilian Gladiator", "encontro_lagarto_f", "rankF_Gladiadora_Reptiliana.png"),
-        "arena_f_orc": ("Gladiadora Orc", "Orc Gladiator", "encontro_orc_f", "rankF_Orc_Gladiadora.png"),
-        "arena_e_humano": ("Campeão Humano", "Human Champion", "thokash_coliseu", "rankE_01_humano_espada_ataque.png"),
-        "arena_e_anao": ("Anão do Martelo", "Dwarf Hammer Fighter", "sasha_coliseu", "rankE_02_anao_martelo_ataque.png"),
-        "arena_e_draconiano": ("Draconiano da Alabarda", "Draconian Halberdier", "encontro_lagarto_m", "rankE_03_draconiano_alabarda_ataque_4k.png"),
-        "arena_e_elfa": ("Elfa Arqueira", "Elf Archer", "sasha_coliseu", "rankE_03_elfa_arco_ataque.png"),
-        "arena_e_draconica": ("Dracônica da Lança", "Draconic Spear Fighter", "encontro_lagarto_f", "rankE_04_draconica_lanca_ataque.png"),
-        "arena_d_elfa": ("Elfa Negra Arqueira", "Dark Elf Archer", "sasha_coliseu", "rankD_01_elfa_negra_arco_ataque_4k.png"),
-        "arena_d_minotauro": ("Minotauro", "Minotaur", "thokash_coliseu", "rankD_02_minotauro_martelo_ataque_4k.png"),
-        "arena_d_oni": ("Oni", "Oni", "encontro_orc_m", "rankD_04_oni_mangual_ataque_4k.png"),
-        "arena_d_humana": ("Guerreira Humana", "Human Warrior", "sasha_coliseu", "rankD_05_guerreira_humana_espada_ataque_4k.png"),
-        "arena_d_orc": ("Orc do Machado", "Orc Axe Fighter", "encontro_orc_m", "rankD_05_orc_machado_ataque.png"),
+        "arena_f_anao": ("Gladiador Anão", "Dwarf Gladiator", "Guerreiro", "sasha_coliseu", "rankF_Gladiador_Ana.png"),
+        "arena_f_elfo": ("Gladiador Elfo", "Elf Gladiator", "Mago", "sasha_coliseu", "rankF_Gladiador_Elfo.png"),
+        "arena_f_leonino": ("Gladiador Leonino", "Lionfolk Gladiator", "Guerreiro", "sasha_coliseu", "rankF_Gladiador_Leonino.png"),
+        "arena_f_reptiliana": ("Gladiadora Reptiliana", "Reptilian Gladiator", "Ladino", "encontro_lagarto_f", "rankF_Gladiadora_Reptiliana.png"),
+        "arena_f_orc": ("Gladiadora Orc", "Orc Gladiator", "Guerreiro", "encontro_orc_f", "rankF_Orc_Gladiadora.png"),
+        "arena_e_humano": ("Campeão Humano", "Human Champion", "Guerreiro", "thokash_coliseu", "rankE_01_humano_espada_ataque.png"),
+        "arena_e_anao": ("Anão do Martelo", "Dwarf Hammer Fighter", "Guerreiro", "sasha_coliseu", "rankE_02_anao_martelo_ataque.png"),
+        "arena_e_draconiano": ("Draconiano da Alabarda", "Draconian Halberdier", "Guerreiro", "encontro_lagarto_m", "rankE_03_draconiano_alabarda_ataque_4k.png"),
+        "arena_e_elfa": ("Elfa Arqueira", "Elf Archer", "Ladino", "sasha_coliseu", "rankE_03_elfa_arco_ataque.png"),
+        "arena_e_draconica": ("Dracônica da Lança", "Draconic Spear Fighter", "Mago", "encontro_lagarto_f", "rankE_04_draconica_lanca_ataque.png"),
+        "arena_d_elfa": ("Elfa Negra Arqueira", "Dark Elf Archer", "Ladino", "sasha_coliseu", "rankD_01_elfa_negra_arco_ataque_4k.png"),
+        "arena_d_minotauro": ("Minotauro", "Minotaur", "Guerreiro", "thokash_coliseu", "rankD_02_minotauro_martelo_ataque_4k.png"),
+        "arena_d_oni": ("Oni", "Oni", "Mago", "encontro_orc_m", "rankD_04_oni_mangual_ataque_4k.png"),
+        "arena_d_humana": ("Guerreira Humana", "Human Warrior", "Guerreiro", "sasha_coliseu", "rankD_05_guerreira_humana_espada_ataque_4k.png"),
+        "arena_d_orc": ("Orc do Machado", "Orc Axe Fighter", "Guerreiro", "encontro_orc_m", "rankD_05_orc_machado_ataque.png"),
     }
     for gladiador_id, perfil_gladiador in MD_COLISEU_GLADIADORES_MD.items():
         MD_CTB_SPRITES_MD[gladiador_id] = MD_CTB_PASTA_ARENA_MD + perfil_gladiador[-1]
 
     MD_COLISEU_HP_INICIAL_MD = {"F": 200, "E": 400, "D": 600}
+    MD_COLISEU_NIVEIS_HABILIDADES_MD = {"F": (1, 2), "E": (2, 3), "D": (3, 4)}
+    MD_COLISEU_HABILIDADES_MD = {
+        "corte_poderoso", "proteção", "resistencia",
+        "projetil_arcano", "bola_fogo", "suporte_magico",
+        "golpe_furtivo", "furtividade", "agilidade",
+    }
     MD_COLISEU_ESCALACAO_MD = {
         "F": (
             ("arena_f_anao",), ("arena_f_elfo",), ("arena_f_reptiliana",),
@@ -66,7 +72,7 @@ init 4 python:
             for posicao, tipo in enumerate(tipos):
                 gladiador = MD_COLISEU_GLADIADORES_MD.get(tipo)
                 if gladiador:
-                    nome, nome_en, fonte, arquivo = gladiador
+                    nome, nome_en, classe, fonte, arquivo = gladiador
                     oponente_id = tipo
                     # Cada desafio acrescenta 25 HP. A dupla tem um adversário
                     # de apoio com 25 HP a menos, dentro da faixa do rank.
@@ -104,6 +110,72 @@ init 4 python:
     def md_coliseu_oponente_nome_md(oponente):
         nome_en = oponente.get("nome_en")
         return reputacao_texto_md(oponente["nome"], nome_en) if nome_en else __(oponente["nome"])
+
+    def md_coliseu_habilidades_oponente_md(combate, oponente):
+        if combate.get("tipo") != "rank" or not oponente:
+            return ()
+        niveis = MD_COLISEU_NIVEIS_HABILIDADES_MD.get(combate.get("rank"))
+        perfil = MD_COLISEU_GLADIADORES_MD.get(oponente["id"])
+        if not niveis or not perfil:
+            return ()
+        _, _, classe, _, _ = perfil
+        minimo, maximo = niveis
+        return tuple((ident, nome) for ident, nome, nivel, _ in ARVORE_HABILIDADES_MC[classe]
+                     if minimo <= nivel <= maximo and ident in MD_COLISEU_HABILIDADES_MD)
+
+    def md_coliseu_escolher_habilidade_md(combate, oponente):
+        habilidades = md_coliseu_habilidades_oponente_md(combate, oponente)
+        if not habilidades:
+            return None
+        efeitos = oponente.setdefault("efeitos_classe_md", {})
+        if efeitos.get("agilidade", 0) > 0:
+            efeitos["agilidade"] -= 1
+        # Cada gladiador conta os próprios turnos, mesmo em duplas.
+        turno = oponente.get("turnos_classe_md", 0) + 1
+        oponente["turnos_classe_md"] = turno
+        if turno % 3 != 2:
+            return None
+        inicio = oponente.get("proxima_habilidade_md", 0)
+        for tentativa in range(len(habilidades)):
+            indice = (inicio + tentativa) % len(habilidades)
+            ident, nome = habilidades[indice]
+            if ident == "suporte_magico":
+                cura = int(oponente["vida_max"] * MD_CTB_CURA_MAGICA_MD)
+                if oponente.get("cura_classe_usada_md") or oponente["vida"] > oponente["vida_max"] - cura:
+                    continue
+            elif ident in MD_CTB_BUFFS_MD and efeitos.get(MD_CTB_BUFFS_MD[ident][0], 0) > 0:
+                continue
+            oponente["proxima_habilidade_md"] = indice + 1
+            return ident, nome
+        return None
+
+    def md_coliseu_habilidade_suporte_md(combate, oponente, ident):
+        if ident == "suporte_magico":
+            cura = min(oponente["vida_max"] - oponente["vida"],
+                       max(1, int(oponente["vida_max"] * MD_CTB_CURA_MAGICA_MD)))
+            oponente["vida"] += cura
+            oponente["cura_classe_usada_md"] = True
+            if combate["oponentes_md"][combate.get("alvo_md", 0)] is oponente:
+                combate["inimigo"] = oponente["vida"]
+            return reputacao_texto_md(" Recuperou {} HP.", " Recovered {} HP.").format(cura)
+        chave, duracao, _ = MD_CTB_BUFFS_MD[ident]
+        oponente["efeitos_classe_md"][chave] = duracao
+        return ""
+
+    def md_coliseu_dano_recebido_md(combate, dano):
+        grupo = combate.get("oponentes_md", [])
+        if combate.get("tipo") != "rank" or not grupo:
+            return dano
+        efeitos = grupo[combate.get("alvo_md", 0)].get("efeitos_classe_md", {})
+        if efeitos.get("furtividade", 0) > 0:
+            efeitos["furtividade"] -= 1
+            if renpy.random.randint(1, 100) <= 35:
+                return 0
+        for chave in ("protecao", "resistencia"):
+            if efeitos.get(chave, 0) > 0:
+                efeitos[chave] -= 1
+                dano = max(1, int(dano * 0.75))
+        return dano
 
     def md_coliseu_rank_atual_md():
         s = renpy.store
