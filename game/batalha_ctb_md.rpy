@@ -49,6 +49,10 @@ init 2 python:
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
         return bool(quest and not quest.get("arena") and renpy.store.comodo_atual == "floresta")
 
+    def md_ctb_arena_md(missao_id):
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {})
+        return bool(quest.get("arena") or missao_id in MD_COLISEU_CATALOGOS_MD)
+
     def md_ctb_cenario_md(missao_id):
         """Select dedicated battle art, falling back to the exploration map."""
         periodo = periodo_cenario_mansao_md()
@@ -65,10 +69,7 @@ init 2 python:
                 if renpy.loadable(candidato):
                     return candidato
             return imagem_cenario_mansao(local_exploracao)
-        # Rank F-S uses its own catalog, not the daily quest catalog.
-        arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
-                 or missao_id in MD_COLISEU_CATALOGOS_MD)
-        if arena:
+        if md_ctb_arena_md(missao_id):
             # Os fundos de exploração do Coliseu têm a Valeria desenhada neles.
             for turno in dict.fromkeys((periodo, "evening", "tarde", "manha", "noite")):
                 for extensao in (".webp", ".png"):
@@ -798,6 +799,8 @@ screen md_ctb_combate_md():
         # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.
         add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
         add Solid("#06081018")
+        if md_ctb_arena_md(missao_id) or md_ctb_local_floresta_md(missao_id):
+            use md_efeito_estacao_md
 
         frame:
             xpos 24

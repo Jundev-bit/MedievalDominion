@@ -45,6 +45,9 @@ screen cenario_personagens_h_md(comodo=None):
     $ fundo_silas = None if conversando_com_silas else md_silas_arte_cenario_md(local_cenario, fundo)
     add (fundo_silas or fundo) xysize (1920, 1080)
 
+    if local_cenario in MD_ESTACOES_MAPAS_ABERTOS and not renpy.get_screen("md_ctb_combate_md"):
+        use md_efeito_estacao_md
+
     # Personagem escolhido no quarto do subsolo.
     if local_cenario == "quarto_escravo":
         $ pessoa_quarto = subsolo_buscar_personagem_md(quarto_escravo_selecionado_md)
