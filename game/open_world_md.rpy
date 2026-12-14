@@ -60,10 +60,10 @@ init python:
         },
         # Estabelecimentos acessiveis pelo menu lateral da Praca.
         "mercado_escravos": {
-            "manha": "slave_market_resultado.webp",
-            "tarde": "slave_market_resultado.webp",
-            "evening": "slave_market_resultado.webp",
-            "noite": "slave_market_resultado.webp",
+            "manha": "slave_market_vivian.png",
+            "tarde": "slave_market_vivian.png",
+            "evening": "slave_market_vivian.png",
+            "noite": "slave_market_vivian.png",
         },
         "loja_pocoes": {
             "manha": "loja_pocoes_manha_1920x1080_resultado.webp",

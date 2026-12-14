@@ -49,6 +49,16 @@ init python:
                         "x": 1290, "y": 280, "w": 440, "h": 690,
                         "retrato": "images/npcs/Valeria.jpg",
                         "fala": "Quer entrar na arena? Posso organizar seu combate."},
+        "vivian": {"nome": "Vivian", "local": "mercado_escravos",
+                   "x": 1485, "y": 284, "w": 270, "h": 744,
+                   "retrato": "images/npcs/Vivian.png",
+                   "retrato_no_cenario": True, "painel_x": 290,
+                   "falas": {
+                       "saudacao": ("Bem-vindo. Veio falar sobre um contrato?", "Welcome. Are you here about a contract?"),
+                       "conversar": ("Vivian fecha o livro de registros para ouvir você.", "Vivian closes her ledger to listen to you."),
+                       "flertar": ("Vivian ergue os olhos do livro e sorri.", "Vivian looks up from her ledger and smiles."),
+                       "presentear": ("Vivian agradece e guarda o presente na gaveta.", "Vivian thanks you and puts the gift in her drawer."),
+                   }},
     }
     MD_HIGHBRIDGE_MISSOES = {
         "laura": [
@@ -86,6 +96,10 @@ init python:
             if renpy.loadable(arquivo):
                 return arquivo
         return None
+
+    def md_highbridge_fala_md(npc, tipo):
+        fala = MD_HIGHBRIDGE_NPCS[npc].get("falas", {}).get(tipo)
+        return reputacao_texto_md(*fala) if fala else md_eventos_fala_md(npc, tipo)
 
     def md_highbridge_afinidade_adicionar(npc, pontos):
         s = renpy.store
@@ -144,12 +158,11 @@ init python:
                 "eris": {"conversar": "Eris fala sobre a igreja e os fiéis.", "flertar": "Eris cora levemente.", "presentear": "Eris agradece sua generosidade."},
                 "sword_maiden": {"conversar": "Sword Maiden fala sobre a igreja e seus fieis.", "flertar": "Sword Maiden sorri discretamente.", "presentear": "Sword Maiden agradece o presente."},
             }
+            fala_base = md_highbridge_fala_md(npc, tipo) or __(falas[npc][tipo])
             if tipo == "presentear":
-                fala_base = md_eventos_fala_md(npc, tipo) or falas[npc][tipo]
-                fala = __("{} Afinidade +{} | Confiança +{}.").format(__(fala_base), ganho, ganho_confianca)
+                fala = __("{} Afinidade +{} | Confiança +{}.").format(fala_base, ganho, ganho_confianca)
             else:
-                fala_base = md_eventos_fala_md(npc, tipo) or falas[npc][tipo]
-                fala = __("{} (+{} afinidade)").format(__(fala_base), ganho)
+                fala = __("{} (+{} afinidade)").format(fala_base, ganho)
                 if tipo == "conversar" and md_morador_no_quarto_md(npc):
                     fala += reputacao_texto_md(" | Confiança +{}", " | Trust +{}").format(ganho_confianca)
             proximo = md_eventos_coracoes_atual_md(npc) + 1
@@ -231,24 +244,25 @@ screen md_highbridge_hotspots(local):
 screen md_highbridge_conversa(npc):
     modal True
     zorder 220
-    default fala = md_eventos_fala_md(npc, "saudacao") or MD_HIGHBRIDGE_NPCS[npc]["fala"]
+    default fala = md_highbridge_fala_md(npc, "saudacao") or MD_HIGHBRIDGE_NPCS[npc]["fala"]
     default secao = ""
-    $ loja = MD_HIGHBRIDGE_NPCS[npc].get("loja")
+    $ dados = MD_HIGHBRIDGE_NPCS[npc]
+    $ loja = dados.get("loja")
 
-    add Solid("#00000088")
+    if not dados.get("retrato_no_cenario"):
+        add Solid("#00000088")
 
-    $ imagem = md_highbridge_retrato(npc)
-    if imagem:
-        # Restaurada a escala e a posicao originais do retrato.
-        add Transform(imagem, xysize=(620, 900), fit="contain"):
-            xpos -180
-            ypos 250
-            zoom 2.0
+        $ imagem = md_highbridge_retrato(npc)
+        if imagem:
+            add Transform(imagem, xysize=(620, 900), fit="contain"):
+                xpos -180
+                ypos 250
+                zoom 2.0
 
     use md_botao_convite_morador_md(npc)
 
     frame:
-        xpos 650
+        xpos dados.get("painel_x", 650)
         ypos 675
         xsize 1170
         ysize 365
@@ -259,7 +273,7 @@ screen md_highbridge_conversa(npc):
             spacing 12
 
             text reputacao_texto_md("{} - {}/{} corações", "{} - {}/{} hearts").format(
-                __(MD_HIGHBRIDGE_NPCS[npc]["nome"]), md_eventos_coracoes_atual_md(npc), md_eventos_limite_coracoes_md(npc)
+                __(MD_HIGHBRIDGE_NPCS[npc]["nome"]), md_eventos_coracoes_atual_md(npc), md_eventos_limite_coracoes_md(npc) or 5
             ):
                 size 36
                 color "#E9C477"

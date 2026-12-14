@@ -198,6 +198,7 @@ screen exploracao_salao():
         # Quatro ofertas semanais no palco do Mercado de Escravos.
         if comodo_atual == "mercado_escravos":
             use md_leilao_palco_md
+            use md_highbridge_hotspots(comodo_atual)
 
         if comodo_atual == "floresta":
             use md_pontos_coleta_floresta
@@ -341,6 +342,8 @@ screen exploracao_salao():
         # nao alteram a imagem de fundo nem duplicam o personagem.
         if comodo_atual in ("taverna", "casa_aristocrata", "guilda_assassinos", "igreja", "coliseu"):
             use md_highbridge_hotspots(comodo_atual)
+
+        use md_vivian_busca_md(comodo_atual)
 
         # EXIBIR NPCS CONFORME SUAS ROTINAS DIARIAS
         use npc_rotina_mansao_md

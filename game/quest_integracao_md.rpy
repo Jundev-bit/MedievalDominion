@@ -14,6 +14,7 @@ init 7 python:
 
     md_quest_registrar_externa_md("org_guilda", "org", "Caçada da Scarlett", "Scarlett's Hunt", 3, 350, org="guilda", xp=60)
     md_quest_registrar_externa_md("org_igreja", "org", "Resgate da Igreja", "Church Rescue", 1, 250, org="igreja", xp=60)
+    md_quest_registrar_externa_md(MD_VIVIAN_MISSAO_MD, "recuperacao", "Recuperação de fugitivo", "Runaway Recovery", 1, MD_VIVIAN_RECOMPENSA_MD, npc="vivian")
     for ident, (npc, item, quantidade) in MD_LOJAS_MISSOES_MD.items():
         nome = "Venda de " + ITENS_INVENTARIO[item]["nome"] if item else "Entrega diária da Mira"
         md_quest_registrar_externa_md(ident, "loja", nome, nome, quantidade, 0, npc=npc)
@@ -37,6 +38,8 @@ init 7 python:
         tipo = dados["externa_md"]
         if tipo == "loja":
             return md_loja_missao_progresso_md(ident)
+        if tipo == "recuperacao":
+            return int(md_vivian_estado_md() in ("pronta_entrega", "concluida"))
         if tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":
@@ -53,6 +56,8 @@ init 7 python:
         tipo = dados["externa_md"]
         if tipo == "loja":
             return md_loja_missao_estado_md(ident)
+        if tipo == "recuperacao":
+            return md_vivian_estado_md()
         if tipo == "org":
             return {"ativa": "em_andamento", "pronta": "pronta_entrega", "concluida": "concluida"}.get(md_org_missao_atual_md(dados["org"]).get("estado"), "nao_iniciada")
         if s.md_quest_entregas_ativas_md.get(ident):
@@ -95,6 +100,10 @@ init 7 python:
         if tipo == "loja":
             dados["categoria"] = reputacao_texto_md("Comércio", "Commerce")
             dados.update(md_loja_missao_dados_md(ident))
+        elif tipo == "recuperacao":
+            dados["categoria"] = reputacao_texto_md("Mercado de Escravos", "Slave Market")
+            dados["objetivo"] = md_vivian_objetivo_md()
+            dados["descricao"] = reputacao_texto_md("Um contrato por dia. Se aceito, permanece ativo até a entrega.", "One contract per day. Once accepted, it stays open until turned in.")
         elif tipo == "org":
             d = md_org_missao_atual_md(dados["org"])
             if dados["org"] == "guilda":

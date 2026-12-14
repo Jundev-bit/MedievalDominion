@@ -15,10 +15,10 @@ define MD_APOSENTOS_ROSTOS_MD = {
     "thokash": ("images/npcs/Thokash.png", (360, 60, 298, 294)),
     "valeria": ("images/npcs/Valeria.png", (375, 8, 265, 259)),
     "vespera": ("images/npcs/vespera.png", (367, 6, 284, 279)),
-    "encontro_orc_f": ("images/battle/orc_female_atk.png", (188, 300, 300, 294)),
-    "encontro_lagarto_f": ("images/battle/Lagarto_Feminino_Ataque.png", (403, 225, 278, 273)),
-    "encontro_zumbi_f": ("images/battle/Zumbi_Feminino_Atk.png", (300, 139, 268, 263)),
-    "encontro_fantasma_f": ("images/battle/Fantasma_Feminino_Ataque.png", (503, 108, 269, 264)),
+    "encontro_orc_f": ("images/battle/monstros/orc_female_atk.png", (188, 300, 300, 294)),
+    "encontro_lagarto_f": ("images/battle/monstros/Lagarto_Feminino_Ataque.png", (403, 225, 278, 273)),
+    "encontro_zumbi_f": ("images/battle/monstros/Zumbi_Feminino_Atk.png", (300, 139, 268, 263)),
+    "encontro_fantasma_f": ("images/battle/monstros/Fantasma_Feminino_Ataque.png", (503, 108, 269, 264)),
 }
 
 init python:

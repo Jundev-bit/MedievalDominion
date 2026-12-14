@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Medieval Dominion - Batalha CTB v0.1 (Alaric e inimigos estaticos).
 # Cenario e sprites usam a resolucao virtual 1920x1080.
-# Coloque as artes em game/images/battle/; ha fallback se ausentes.
+# Os sprites do Coliseu e da exploração ficam em pastas separadas.
 
 init 2 python:
 
@@ -11,13 +11,16 @@ init 2 python:
     MD_CTB_DANO_FADE_ENTRADA_MD = 0.18
     MD_CTB_DANO_FADE_SAIDA_MD = 0.30
 
+    MD_CTB_PASTA_ARENA_MD = "images/battle/arena/"
+    MD_CTB_PASTA_MONSTROS_MD = "images/battle/monstros/"
+
     MD_CTB_SPRITES_MD = {
         "alaric": "images/battle/Alaric_atk.png",
-        "laura_lobo": "images/battle/lobo_estatico.png",
-        "laura_javali": "images/battle/javali_estatico.png",
-        "laura_urso": "images/battle/urso_estatico.png",
-        "sasha_coliseu": "images/battle/gladiador_estatico.png",
-        "thokash_coliseu": "images/battle/gladiador_estatico.png",
+        "laura_lobo": MD_CTB_PASTA_MONSTROS_MD + "lobo_estatico.png",
+        "laura_javali": MD_CTB_PASTA_MONSTROS_MD + "javali_estatico.png",
+        "laura_urso": MD_CTB_PASTA_MONSTROS_MD + "urso_estatico.png",
+        "sasha_coliseu": MD_CTB_PASTA_ARENA_MD + "rankF_Gladiador_Ana.png",
+        "thokash_coliseu": MD_CTB_PASTA_ARENA_MD + "rankF_Gladiador_Leonino.png",
     }
 
     MD_CTB_MAPAS_MINA_MD = {
@@ -46,6 +49,10 @@ init 2 python:
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
         return bool(quest and not quest.get("arena") and renpy.store.comodo_atual == "floresta")
 
+    def md_ctb_arena_md(missao_id):
+        quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {})
+        return bool(quest.get("arena") or missao_id in MD_COLISEU_CATALOGOS_MD)
+
     def md_ctb_cenario_md(missao_id):
         """Select dedicated battle art, falling back to the exploration map."""
         periodo = periodo_cenario_mansao_md()
@@ -62,16 +69,18 @@ init 2 python:
                 if renpy.loadable(candidato):
                     return candidato
             return imagem_cenario_mansao(local_exploracao)
-        # Rank F-S uses its own catalog, not the daily quest catalog.
-        arena = (bool(MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id, {}).get("arena"))
-                 or missao_id in MD_COLISEU_CATALOGOS_MD)
-        local = "coliseu" if arena else "floresta"
-        nome = "coliseu" if arena else "floresta_inicio"
-        for extensao in ((".webp", ".png") if arena else (".png",)):
-            candidato = "images/battle_map/{}_{}{}".format(nome, periodo, extensao)
-            if renpy.loadable(candidato):
-                return candidato
-        return imagem_open_world_md(local)
+        if md_ctb_arena_md(missao_id):
+            # Os fundos de exploração do Coliseu têm a Valeria desenhada neles.
+            for turno in dict.fromkeys((periodo, "evening", "tarde", "manha", "noite")):
+                for extensao in (".webp", ".png"):
+                    candidato = "images/battle_map/coliseu_{}{}".format(turno, extensao)
+                    if renpy.loadable(candidato):
+                        return candidato
+            return Solid("#19121C")
+        candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
+        if renpy.loadable(candidato):
+            return candidato
+        return imagem_open_world_md("floresta")
 
     def md_ctb_abrir_tela_md():
         """Apply one entry fade, not a transition on every CTB refresh."""
@@ -147,6 +156,13 @@ init 2 python:
         combate["mensagem"] = ""
 
 
+    def md_ctb_proximo_oponente_md(combate):
+        vivos = [op for op in combate.get("oponentes_md", []) if op["vida"] > 0]
+        if vivos:
+            return vivos[combate.get("vez_inimigo_md", 0) % len(vivos)]
+        return None
+
+
     def md_ctb_tick_md():
         """Atualiza as barras apenas entre acoes e textos de dano."""
         s = renpy.store
@@ -173,6 +189,10 @@ init 2 python:
         efeitos = md_ctb_efeitos_md(c)
         if efeitos.get("gelo", 0) > 0:
             inimigo_vel *= 0.5
+        if c.get("tipo") == "rank":
+            proximo = md_ctb_proximo_oponente_md(c)
+            if proximo and proximo.get("efeitos_classe_md", {}).get("agilidade", 0) > 0:
+                inimigo_vel *= 1.5
 
         c["ctb_jogador"] = min(100.0, c["ctb_jogador"] + velocidade)
         c["ctb_inimigo"] = min(100.0, c["ctb_inimigo"] + inimigo_vel)
@@ -191,16 +211,32 @@ init 2 python:
             return False
 
         inimigo = MD_COMBATES_INIMIGOS_MD[c["missao"]]
-        grupo = c.get("oponentes_md", [])
-        if grupo:
-            vivos = [op for op in grupo if op["vida"] > 0]
-            if vivos:
-                op = vivos[c.get("vez_inimigo_md", 0) % len(vivos)]
-                c["vez_inimigo_md"] = c.get("vez_inimigo_md", 0) + 1
-                inimigo = (op["vida"], op["dano_min"], op["dano_max"], op["nome"])
-                c["inimigo_especial_id_md"] = op["id"]
+        oponente = md_ctb_proximo_oponente_md(c)
+        if oponente:
+            c["vez_inimigo_md"] = c.get("vez_inimigo_md", 0) + 1
+            inimigo = (oponente["vida"], oponente["dano_min"], oponente["dano_max"], oponente["nome"])
+            c["inimigo_especial_id_md"] = oponente["id"]
+
+        efeitos = md_ctb_efeitos_md(c)
+        if efeitos.get("gelo", 0) > 0:
+            efeitos["gelo"] -= 1
+        habilidade = md_coliseu_escolher_habilidade_md(c, oponente)
+        if habilidade:
+            ident, nome = habilidade
+            mensagem_habilidade = reputacao_texto_md("{} usou {}.", "{} used {}.").format(
+                md_coliseu_oponente_nome_md(oponente), __(nome)
+            )
+            if ident in MD_CTB_BUFFS_MD or ident == "suporte_magico":
+                c["mensagem"] = mensagem_habilidade + md_coliseu_habilidade_suporte_md(c, oponente, ident)
+                c["ctb_inimigo"] = 0.0
+                md_ctb_mostrar_dano_md(c, MD_CTB_DANO_INIMIGO_VISIVEL_MD)
+                return True
+
         especial = md_ctb_turno_inimigo_extra_md(c)
         dano_bruto = renpy.random.randint(inimigo[1], inimigo[2]) + int(c.get("bonus_dano", 0))
+        if habilidade:
+            fator = MD_CTB_GOLPES_FISICOS_MD.get(ident) or MD_CTB_GOLPES_MAGICOS_MD[ident]
+            dano_bruto = int(dano_bruto * fator)
         mensagem_extra = ""
 
         if especial == "mordida":
@@ -233,9 +269,15 @@ init 2 python:
         c["mensagem"] = ("O inimigo atacou: {} de dano.".format(dano)
                         if not esquivou else "Alaric esquivou do ataque!")
         c["mensagem"] += mensagem_extra
-        efeitos = md_ctb_efeitos_md(c)
-        if efeitos.get("gelo", 0) > 0:
-            efeitos["gelo"] -= 1
+        if habilidade:
+            detalhe = reputacao_texto_md(" {} de dano.", " {} damage.").format(dano)
+            if esquivou:
+                detalhe = reputacao_texto_md(" Alaric esquivou do ataque!", " Alaric dodged the attack!")
+            elif ident == "bola_fogo" and dano and c["jogador"] > 0:
+                efeitos["queimadura_alaric"] = MD_CTB_DURACAO_QUEIMADURA_MD
+                detalhe += reputacao_texto_md(" Queimadura por {} turnos.", " Burn for {} turns.").format(
+                    MD_CTB_DURACAO_QUEIMADURA_MD)
+            c["mensagem"] = mensagem_habilidade + detalhe
         vitoria_no_contra_ataque = False
         if efeitos.get("contra_ataque", 0) > 0 and c["jogador"] > 0:
             efeitos["contra_ataque"] = 0
@@ -641,10 +683,10 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
         $ status = md_ctb_status_jogador_md(c)
         if status:
             text status:
-                xpos 751
-                ypos 257
-                xmaximum 1040
-                size 15
+                xpos 1100
+                ypos 225
+                xmaximum 690
+                size 17
                 color "#FFB5A5"
 
         fixed:
@@ -751,13 +793,13 @@ screen md_ctb_combate_md():
     if c:
         $ feedback_dano = c.get("feedback_dano_md")
         $ missao_id = c["missao"]
-        $ arte_inimigo = md_ctb_sprite_md(missao_id)
-        $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ORG_INIMIGOS_NOMES_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
         $ grupo_ui = c.get("oponentes_md", [])
 
         # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.
         add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
         add Solid("#06081018")
+        if md_ctb_arena_md(missao_id) or md_ctb_local_floresta_md(missao_id):
+            use md_efeito_estacao_md
 
         frame:
             xpos 24
@@ -790,6 +832,7 @@ screen md_ctb_combate_md():
             for indice, op in enumerate(grupo_ui):
                 $ centro = int(1920 * (indice + 1) / (len(grupo_ui) + 1))
                 $ imagem_op = md_ctb_sprite_md(op["id"])
+                $ nome_op = md_coliseu_oponente_nome_md(op)
                 $ hp_op = c["inimigo"] if indice == c.get("alvo_md") else op["vida"]
                 if hp_op > 0:
                     if imagem_op:
@@ -798,7 +841,7 @@ screen md_ctb_combate_md():
                             xanchor 0.5
                             ypos 240
                     else:
-                        text op["nome"]:
+                        text nome_op:
                             xpos centro
                             xanchor 0.5
                             ypos 485
@@ -811,8 +854,14 @@ screen md_ctb_combate_md():
                             xanchor 0.5
                             ypos 240
                             action Function(md_coliseu_alvo_mudar_md, indice)
-                    use md_ctb_oponente_ui_md(c, op["nome"], hp_op, op["vida_max"], centro, indice)
+                    use md_ctb_oponente_ui_md(c, nome_op, hp_op, op["vida_max"], centro, indice)
         else:
+            if grupo_ui:
+                $ arte_inimigo = md_ctb_sprite_md(grupo_ui[0]["id"])
+                $ nome_inimigo = md_coliseu_oponente_nome_md(grupo_ui[0])
+            else:
+                $ arte_inimigo = md_ctb_sprite_md(missao_id)
+                $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ORG_INIMIGOS_NOMES_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
             if arte_inimigo:
                 add Transform(arte_inimigo, xysize=(760, 570), fit="contain"):
                     xpos 960

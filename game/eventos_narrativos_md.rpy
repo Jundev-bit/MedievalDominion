@@ -1834,6 +1834,8 @@ init 3 python:
     def md_eventos_roteiro_cena_md(npc):
         if npc in MD_MONSTRAS_MD:
             return md_monstra_eventos_md(npc)
+        if npc == "vivian":
+            return [(reputacao_texto_md("Evento {}", "Event {}").format(nivel), ()) for nivel in range(1, 6)]
         if npc in MD_EVENTOS_CENAS_ADICIONAIS_MD:
             nome = MD_EVENTOS_NOMES_MD[npc]
             return [
@@ -2040,21 +2042,22 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
 init 3 python:
     MD_NPCS_EVENTOS_EM_BREVE_MD = ("rona", "sword_maiden", "nocturna", "scarlett")
     MD_NPCS_ACOES_EM_BREVE_MD = MD_NPCS_EVENTOS_EM_BREVE_MD + ("valeria",)
-    MD_NPCS_LIMITE_TRES_CORACOES_MD = ("laura", "sasha", "thokash", "valeria")
+    MD_NPCS_LIMITES_CORACOES_MD = {"laura": 3, "sasha": 3, "thokash": 3, "valeria": 3, "vivian": 0}
 
     MD_EVENTOS_NPCS_MD = (
         "silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera",
-        "kaela", "rona", "nocturna", "scarlett", "sword_maiden",
+        "kaela", "rona", "nocturna", "scarlett", "sword_maiden", "vivian",
     )
     MD_EVENTOS_NOMES_MD = {
         "silas": "Silas Kaede", "sasha": "Sasha", "thokash": "Thokash",
         "laura": "Laura", "valeria": "Valeria", "freya": "Freya",
         "lyra": "Lyra", "mira": "Mira", "vespera": "Vespera", "kaela": "Kaela Thul",
         "rona": "Rona", "nocturna": "Nocturna", "scarlett": "Scarlett", "sword_maiden": "Sword Maiden",
+        "vivian": "Vivian",
     }
 
     def md_eventos_limite_coracoes_md(npc):
-        return 3 if npc in MD_NPCS_LIMITE_TRES_CORACOES_MD else 5
+        return MD_NPCS_LIMITES_CORACOES_MD.get(npc, 5)
 
     def md_eventos_coracoes_atual_md(npc):
         s = renpy.store
@@ -2239,7 +2242,7 @@ screen md_eventos_coracoes_md(npc):
                 $ coracoes = md_eventos_coracoes_atual_md(npc)
                 $ limite = md_eventos_limite_coracoes_md(npc)
                 $ afinidade = md_eventos_afinidade_md(npc)
-                text reputacao_texto_md("Corações: {}/{} | Afinidade: {}/100", "Hearts: {}/{} | Affinity: {}/100").format(coracoes, limite, afinidade):
+                text reputacao_texto_md("Corações: {}/{} | Afinidade: {}/100", "Hearts: {}/{} | Affinity: {}/100").format(coracoes, limite or 5, afinidade):
                     size 24
                     color "#F4D9A0"
                 for indice, entrada in enumerate(roteiros):
