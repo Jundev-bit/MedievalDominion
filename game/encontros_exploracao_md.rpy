@@ -51,14 +51,14 @@ init 3 python:
     }
 
     MD_ENCONTROS_SPRITES_MD = {
-        "encontro_orc_m": "images/battle/orc_man.png",
-        "encontro_orc_f": "images/battle/orc_female_atk.png",
-        "encontro_lagarto_m": "images/battle/Lagarto_Masculino_Ataque.png",
-        "encontro_lagarto_f": "images/battle/Lagarto_Feminino_Ataque.png",
-        "encontro_zumbi_m": "images/battle/Zumbi_Masculino_Ataque.png",
-        "encontro_zumbi_f": "images/battle/Zumbi_Feminino_Atk.png",
-        "encontro_fantasma_f": "images/battle/Fantasma_Feminino_Ataque.png",
-        "encontro_fantasma_m": "images/battle/Fantasma_Masculino_Ataque.png",
+        "encontro_orc_m": MD_CTB_PASTA_MONSTROS_MD + "orc_man.png",
+        "encontro_orc_f": MD_CTB_PASTA_MONSTROS_MD + "orc_female_atk.png",
+        "encontro_lagarto_m": MD_CTB_PASTA_MONSTROS_MD + "Lagarto_Masculino_Ataque.png",
+        "encontro_lagarto_f": MD_CTB_PASTA_MONSTROS_MD + "Lagarto_Feminino_Ataque.png",
+        "encontro_zumbi_m": MD_CTB_PASTA_MONSTROS_MD + "Zumbi_Masculino_Ataque.png",
+        "encontro_zumbi_f": MD_CTB_PASTA_MONSTROS_MD + "Zumbi_Feminino_Atk.png",
+        "encontro_fantasma_f": MD_CTB_PASTA_MONSTROS_MD + "Fantasma_Feminino_Ataque.png",
+        "encontro_fantasma_m": MD_CTB_PASTA_MONSTROS_MD + "Fantasma_Masculino_Ataque.png",
     }
 
     # Registra os inimigos na mesma estrutura usada pelas missoes diarias.
@@ -69,8 +69,8 @@ init 3 python:
         "chefe_golem": (140, 15, 22, "Stone Golem"),
     })
     MD_CTB_SPRITES_MD.update({
-        "chefe_lobo": "images/battle/lobo_boss.png",
-        "chefe_golem": "images/battle/golem_boss.png",
+        "chefe_lobo": MD_CTB_PASTA_MONSTROS_MD + "lobo_boss.png",
+        "chefe_golem": MD_CTB_PASTA_MONSTROS_MD + "golem_boss.png",
     })
 
     MD_RECURSOS_PROFUNDOS_MD = {

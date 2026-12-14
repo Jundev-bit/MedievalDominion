@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Medieval Dominion - Batalha CTB v0.1 (Alaric e inimigos estaticos).
 # Cenario e sprites usam a resolucao virtual 1920x1080.
-# Coloque as artes em game/images/battle/; ha fallback se ausentes.
+# Os sprites do Coliseu e da exploração ficam em pastas separadas.
 
 init 2 python:
 
@@ -11,13 +11,16 @@ init 2 python:
     MD_CTB_DANO_FADE_ENTRADA_MD = 0.18
     MD_CTB_DANO_FADE_SAIDA_MD = 0.30
 
+    MD_CTB_PASTA_ARENA_MD = "images/battle/arena/"
+    MD_CTB_PASTA_MONSTROS_MD = "images/battle/monstros/"
+
     MD_CTB_SPRITES_MD = {
         "alaric": "images/battle/Alaric_atk.png",
-        "laura_lobo": "images/battle/lobo_estatico.png",
-        "laura_javali": "images/battle/javali_estatico.png",
-        "laura_urso": "images/battle/urso_estatico.png",
-        "sasha_coliseu": "images/battle/gladiador_estatico.png",
-        "thokash_coliseu": "images/battle/gladiador_estatico.png",
+        "laura_lobo": MD_CTB_PASTA_MONSTROS_MD + "lobo_estatico.png",
+        "laura_javali": MD_CTB_PASTA_MONSTROS_MD + "javali_estatico.png",
+        "laura_urso": MD_CTB_PASTA_MONSTROS_MD + "urso_estatico.png",
+        "sasha_coliseu": MD_CTB_PASTA_ARENA_MD + "rankF_Gladiador_Ana.png",
+        "thokash_coliseu": MD_CTB_PASTA_ARENA_MD + "rankF_Gladiador_Leonino.png",
     }
 
     MD_CTB_MAPAS_MINA_MD = {
@@ -752,8 +755,6 @@ screen md_ctb_combate_md():
     if c:
         $ feedback_dano = c.get("feedback_dano_md")
         $ missao_id = c["missao"]
-        $ arte_inimigo = md_ctb_sprite_md(missao_id)
-        $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ORG_INIMIGOS_NOMES_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
         $ grupo_ui = c.get("oponentes_md", [])
 
         # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.
@@ -791,6 +792,7 @@ screen md_ctb_combate_md():
             for indice, op in enumerate(grupo_ui):
                 $ centro = int(1920 * (indice + 1) / (len(grupo_ui) + 1))
                 $ imagem_op = md_ctb_sprite_md(op["id"])
+                $ nome_op = md_coliseu_oponente_nome_md(op)
                 $ hp_op = c["inimigo"] if indice == c.get("alvo_md") else op["vida"]
                 if hp_op > 0:
                     if imagem_op:
@@ -799,7 +801,7 @@ screen md_ctb_combate_md():
                             xanchor 0.5
                             ypos 240
                     else:
-                        text op["nome"]:
+                        text nome_op:
                             xpos centro
                             xanchor 0.5
                             ypos 485
@@ -813,8 +815,14 @@ screen md_ctb_combate_md():
                             xanchor 0.5
                             ypos 240
                             action Function(md_coliseu_alvo_mudar_md, indice)
-                    use md_ctb_oponente_ui_md(c, op["nome"], hp_op, op["vida_max"], centro, indice)
+                    use md_ctb_oponente_ui_md(c, nome_op, hp_op, op["vida_max"], centro, indice)
         else:
+            if grupo_ui:
+                $ arte_inimigo = md_ctb_sprite_md(grupo_ui[0]["id"])
+                $ nome_inimigo = md_coliseu_oponente_nome_md(grupo_ui[0])
+            else:
+                $ arte_inimigo = md_ctb_sprite_md(missao_id)
+                $ nome_inimigo = md_organizacao_inimigo_nome_md(missao_id) if missao_id in MD_ORG_INIMIGOS_NOMES_MD else __(MD_COMBATES_INIMIGOS_MD[missao_id][3])
             if arte_inimigo:
                 add Transform(arte_inimigo, xysize=(760, 570), fit="contain"):
                     xpos 960

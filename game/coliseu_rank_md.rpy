@@ -5,7 +5,7 @@ default md_coliseu_vitorias_rank_md = {"F": 0, "E": 0, "D": 0, "C": 0, "B": 0, "
 
 init 4 python:
     MD_COLISEU_RANKS_MD = ("F", "E", "D", "C", "B", "A", "S")
-    # Perfis reaproveitam monstros e sprites ja existentes.
+    # Perfis usados pelos ranks C a S e pelos combates de saves anteriores.
     MD_COLISEU_OPONENTES_MD = {
         "gladiador": ("Gladiador", "sasha_coliseu"),
         "orc": ("Orc Guerreiro", "encontro_orc_m"),
@@ -16,10 +16,41 @@ init 4 python:
         "zumbi_f": ("Zumbi Cacadora", "encontro_zumbi_f"),
         "fantasma": ("Fantasma", "encontro_fantasma_f"),
     }
+    # Nome em português, nome em inglês, perfil de dano e arquivo em battle/arena.
+    MD_COLISEU_GLADIADORES_MD = {
+        "arena_f_anao": ("Gladiador Anão", "Dwarf Gladiator", "sasha_coliseu", "rankF_Gladiador_Ana.png"),
+        "arena_f_elfo": ("Gladiador Elfo", "Elf Gladiator", "sasha_coliseu", "rankF_Gladiador_Elfo.png"),
+        "arena_f_leonino": ("Gladiador Leonino", "Lionfolk Gladiator", "sasha_coliseu", "rankF_Gladiador_Leonino.png"),
+        "arena_f_reptiliana": ("Gladiadora Reptiliana", "Reptilian Gladiator", "encontro_lagarto_f", "rankF_Gladiadora_Reptiliana.png"),
+        "arena_f_orc": ("Gladiadora Orc", "Orc Gladiator", "encontro_orc_f", "rankF_Orc_Gladiadora.png"),
+        "arena_e_humano": ("Campeão Humano", "Human Champion", "thokash_coliseu", "rankE_01_humano_espada_ataque.png"),
+        "arena_e_anao": ("Anão do Martelo", "Dwarf Hammer Fighter", "sasha_coliseu", "rankE_02_anao_martelo_ataque.png"),
+        "arena_e_draconiano": ("Draconiano da Alabarda", "Draconian Halberdier", "encontro_lagarto_m", "rankE_03_draconiano_alabarda_ataque_4k.png"),
+        "arena_e_elfa": ("Elfa Arqueira", "Elf Archer", "sasha_coliseu", "rankE_03_elfa_arco_ataque.png"),
+        "arena_e_draconica": ("Dracônica da Lança", "Draconic Spear Fighter", "encontro_lagarto_f", "rankE_04_draconica_lanca_ataque.png"),
+        "arena_d_elfa": ("Elfa Negra Arqueira", "Dark Elf Archer", "sasha_coliseu", "rankD_01_elfa_negra_arco_ataque_4k.png"),
+        "arena_d_minotauro": ("Minotauro", "Minotaur", "thokash_coliseu", "rankD_02_minotauro_martelo_ataque_4k.png"),
+        "arena_d_oni": ("Oni", "Oni", "encontro_orc_m", "rankD_04_oni_mangual_ataque_4k.png"),
+        "arena_d_humana": ("Guerreira Humana", "Human Warrior", "sasha_coliseu", "rankD_05_guerreira_humana_espada_ataque_4k.png"),
+        "arena_d_orc": ("Orc do Machado", "Orc Axe Fighter", "encontro_orc_m", "rankD_05_orc_machado_ataque.png"),
+    }
+    for gladiador_id, perfil_gladiador in MD_COLISEU_GLADIADORES_MD.items():
+        MD_CTB_SPRITES_MD[gladiador_id] = MD_CTB_PASTA_ARENA_MD + perfil_gladiador[-1]
+
+    MD_COLISEU_HP_INICIAL_MD = {"F": 200, "E": 400, "D": 600}
     MD_COLISEU_ESCALACAO_MD = {
-        "F": (("gladiador",), ("lagarto",), ("zumbi",), ("orc",), ("gladiador", "lagarto")),
-        "E": (("orc_f",), ("zumbi_f",), ("gladiador", "orc"), ("lagarto_f",), ("fantasma",)),
-        "D": (("gladiador", "zumbi"), ("orc",), ("lagarto", "lagarto_f"), ("fantasma",), ("orc", "zumbi_f")),
+        "F": (
+            ("arena_f_anao",), ("arena_f_elfo",), ("arena_f_reptiliana",),
+            ("arena_f_orc",), ("arena_f_leonino", "arena_f_reptiliana"),
+        ),
+        "E": (
+            ("arena_e_anao",), ("arena_e_elfa",), ("arena_e_draconiano", "arena_e_anao"),
+            ("arena_e_draconica",), ("arena_e_humano",),
+        ),
+        "D": (
+            ("arena_d_elfa",), ("arena_d_orc",), ("arena_d_humana",),
+            ("arena_d_elfa", "arena_d_orc"), ("arena_d_minotauro", "arena_d_oni"),
+        ),
         "C": (("zumbi", "zumbi_f"), ("gladiador",), ("orc_f", "lagarto"), ("fantasma", "zumbi"), ("orc", "orc_f")),
         "B": (("gladiador", "orc"), ("fantasma", "lagarto_f"), ("orc", "zumbi"), ("gladiador", "lagarto_f"), ("orc_f", "zumbi_f")),
         "A": (("fantasma", "orc"), ("gladiador", "orc_f"), ("lagarto", "zumbi"), ("fantasma", "zumbi_f"), ("orc", "orc_f")),
@@ -32,13 +63,25 @@ init 4 python:
             ident = "coliseu_rank_{}_{}".format(rank.lower(), numero)
             escala = indice_rank * 18 + numero * 4
             grupo = []
-            for tipo in tipos:
-                nome, fonte = MD_COLISEU_OPONENTES_MD[tipo]
+            for posicao, tipo in enumerate(tipos):
+                gladiador = MD_COLISEU_GLADIADORES_MD.get(tipo)
+                if gladiador:
+                    nome, nome_en, fonte, arquivo = gladiador
+                    oponente_id = tipo
+                    # Cada desafio acrescenta 25 HP. A dupla tem um adversário
+                    # de apoio com 25 HP a menos, dentro da faixa do rank.
+                    vida = MD_COLISEU_HP_INICIAL_MD[rank] + 25 * max(0, numero - 1 - posicao)
+                else:
+                    nome, fonte = MD_COLISEU_OPONENTES_MD[tipo]
+                    nome_en = None
+                    oponente_id = fonte
+                    vida = MD_COMBATES_INIMIGOS_MD[fonte][0] + escala
                 base = MD_COMBATES_INIMIGOS_MD[fonte]
                 grupo.append({
-                    "id": fonte,
+                    "id": oponente_id,
                     "nome": nome,
-                    "vida": max(1, base[0] + escala),
+                    "nome_en": nome_en,
+                    "vida": max(1, vida),
                     "dano_min": max(1, base[1] + indice_rank * 2),
                     "dano_max": max(2, base[2] + indice_rank * 2 + 1),
                 })
@@ -57,6 +100,10 @@ init 4 python:
                 "novato" if indice_rank < 2 else "bronze" if indice_rank < 4
                 else "prata" if indice_rank < 6 else "campeao"
             )
+
+    def md_coliseu_oponente_nome_md(oponente):
+        nome_en = oponente.get("nome_en")
+        return reputacao_texto_md(oponente["nome"], nome_en) if nome_en else __(oponente["nome"])
 
     def md_coliseu_rank_atual_md():
         s = renpy.store
@@ -101,9 +148,10 @@ init 4 python:
             "defendendo": False, "submenu": "", "resultado": "lutando",
             "ataques_inimigo_md": 0, "sangramento_md": False,
             "acido_md": False, "medo_turnos_md": 0, "efeitos_md": {},
-            "mensagem": "Rank {} - luta {}/5. Derrote todos os adversarios!".format(
-                dados["rank"], dados["numero"]
-            ),
+            "mensagem": reputacao_texto_md(
+                "Rank {} - luta {}/5. Derrote todos os adversários!",
+                "Rank {} - fight {}/5. Defeat all opponents!",
+            ).format(dados["rank"], dados["numero"]),
         }
         renpy.hide_screen("md_coliseu_rank_md")
         renpy.hide_screen("md_highbridge_conversa")
@@ -178,7 +226,7 @@ screen md_coliseu_rank_md():
             spacing 16
             text __("RANKING DO COLISEU") size 38 color "#E9C477" xalign 0.5
             if md_coliseu_rank_concluido_md():
-                text __("Rank S concluido! Voce derrotou todos os 35 adversarios.") size 24 color "#92D28C"
+                text reputacao_texto_md("Rank S concluído! Você venceu os 35 desafios.", "Rank S completed! You won all 35 challenges.") size 24 color "#92D28C"
             else:
                 $ rank_atual = md_coliseu_rank_atual_md()
                 text __("Rank atual: {} | Vitorias: {}/5").format(rank_atual, md_coliseu_vitorias_rank_md.get(rank_atual, 0)) size 28 color "#E9C477"

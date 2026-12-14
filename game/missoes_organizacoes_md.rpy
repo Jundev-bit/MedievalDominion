@@ -11,7 +11,7 @@ init 6 python:
     MD_ORG_CHEFE_MD = "chefe_abissal"
     MD_ORG_LOCAL_CHEFE_MD = "mina_abyss_4"
     MD_COMBATES_INIMIGOS_MD[MD_ORG_CHEFE_MD] = (175, 16, 28, "Chefe Abissal")
-    MD_CTB_SPRITES_MD[MD_ORG_CHEFE_MD] = "images/battle/boss_abissal.png"
+    MD_CTB_SPRITES_MD[MD_ORG_CHEFE_MD] = MD_CTB_PASTA_MONSTROS_MD + "boss_abissal.png"
     MD_ORG_INIMIGOS_NOMES_MD = {
         "encontro_orc_m": ("Orc masculino", "Male Orc"),
         "encontro_orc_f": ("Orc feminina", "Female Orc"),
