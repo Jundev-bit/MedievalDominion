@@ -19,7 +19,7 @@ define lyra = Character("Lyra", color="#ad27a2")
 
 # Sprites padronizados: utilizar arquivos reais e limitar ao espaco da tela.
 image silas normal = Transform("images/npcs/Silas_normal.png", xysize=(680, 900), fit="contain")
-image kaela normal = Transform("images/npcs/kaela_normal.png", xysize=(680, 900), fit="contain")
+image kaela normal = Transform("images/npcs/kaela_fullbody.png", xysize=(680, 900), fit="contain")
 image freya normal = Transform("images/npcs/freya_normal.png", xysize=(680, 900), fit="contain")
 image mira normal = Transform("images/npcs/mira_normal.png", xysize=(680, 900), fit="contain")
 image lyra normal = Transform("images/npcs/lyra_normal.png", xysize=(680, 900), fit="contain")
@@ -123,13 +123,13 @@ init python:
 
 transform npc_dialogo_direita:
     xalign 0.96
-    yalign -1.15
-    zoom 1.30
+    yalign -0.70
+    zoom 1.70
 
 transform npc_dialogo_direita2:
     xalign 0.96
-    yalign -1.30
-    zoom 1.30
+    yalign -0.70
+    zoom 1.70
 
 transform npc_dialogo_esquerda:
     zoom 1.30
