@@ -35,6 +35,7 @@ init python:
             "md_loja_lyra_receitas_md", "md_loja_freya_receitas_md",
             "md_missoes_npc_md",
             "md_leilao_detalhe_md",
+            "md_highbridge_conversa", "md_highbridge_presentes",
             "md_painel_acoes_npc_md", "md_visualizador_acoes_npc_md",
             "md_cenas_narrativas_menu", "md_cenas_narrativas_visualizador",
             "md_evento_narrativo_continuacao_md", "md_evento_narrativo_md",

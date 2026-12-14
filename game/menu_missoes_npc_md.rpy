@@ -52,6 +52,8 @@ init 8 python:
         if npc == "nocturna":
             linhas.append((reputacao_texto_md("Contratos contra humanos", "Contracts against humans"),
                 reputacao_texto_md("Disponíveis em uma versão futura.", "Available in a future version."), "", None))
+        elif npc == "vivian":
+            linhas.append(md_missao_npc_linha_md(MD_VIVIAN_MISSAO_MD, Function(md_vivian_aceitar_md), Function(md_vivian_entregar_md)))
         elif npc == "scarlett":
             dado = md_org_missao_atual_md("guilda")
             resumo_comum = reputacao_texto_md("Derrote 3 monstros da variante indicada.", "Defeat 3 monsters of the specified variant.")
