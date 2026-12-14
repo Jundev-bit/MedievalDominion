@@ -299,7 +299,7 @@ screen navigation():
 
         if main_menu:
 
-            textbutton _("Start") action Start()
+            textbutton _("Start") action Show("md_boas_vindas_novo_jogo")
 
         else:
 
@@ -361,7 +361,7 @@ screen main_menu():
     $ linhas_superiores = reputacao_texto_md((29, 189), (27, 185))
     $ linhas_inferiores = reputacao_texto_md((387, 547), (386, 544))
     $ botoes = (
-        (0, linhas_superiores, reputacao_texto_md("Novo Jogo", "New Game"), Start()),
+        (0, linhas_superiores, reputacao_texto_md("Novo Jogo", "New Game"), Show("md_boas_vindas_novo_jogo")),
         (726, linhas_superiores, reputacao_texto_md("Carregar Jogo", "Load Game"), ShowMenu("load")),
         (1454, linhas_superiores, reputacao_texto_md("Configurações", "Settings"), ShowMenu("preferences")),
         (355, linhas_inferiores, reputacao_texto_md("Galeria", "Gallery"), ShowMenu("md_galeria_menu_inicial")),
@@ -380,6 +380,44 @@ screen main_menu():
                 focus_mask True
                 alt rotulo
                 action acao
+
+
+screen md_boas_vindas_novo_jogo():
+    modal True
+    zorder 200
+
+    add Solid("#000000B8")
+
+    frame:
+        align (0.5, 0.5)
+        xsize 1000
+        padding (80, 96, 80, 94)
+        background Frame("images/menu_conversa/fundo_menu.png", 85, 80)
+
+        vbox:
+            xfill True
+            spacing 30
+
+            text reputacao_texto_md(
+                "Olá, me chamo Junbit. Esse é meu primeiro jogo. Fico feliz por você baixar e testar. Agradeceria pelo feedback, seja bom ou ruim, para que eu possa melhorar em futuras versões.",
+                "Hi, my name is Junbit. This is my first game. I'm glad you downloaded it and gave it a try. I'd appreciate any feedback, positive or negative, so I can improve the game in future versions."
+            ):
+                xalign 0.5
+                text_align 0.5
+                size 32
+                color "#FFF2DE"
+
+            textbutton reputacao_texto_md("Continuar", "Continue"):
+                xalign 0.5
+                padding (36, 12)
+                background Solid("#48202B")
+                hover_background Solid("#713344")
+                text_color "#F4D9A0"
+                text_hover_color "#FFF2DE"
+                text_size 28
+                action [Hide("md_boas_vindas_novo_jogo"), Start()]
+
+    key "game_menu" action Hide("md_boas_vindas_novo_jogo")
 
 
 screen md_galeria_menu_inicial():
