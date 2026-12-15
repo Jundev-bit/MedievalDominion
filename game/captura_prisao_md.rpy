@@ -31,6 +31,46 @@ init 4 python:
         "encontro_fantasma_f": ("Fantasma consciente", "Spectral Maiden", 2, "fantasma"),
     }
 
+    MD_MONSTRAS_FALAS_CENA_MD = {
+        "encontro_lagarto_f": (
+            ("Você venceu dessa vez... Mas não pense que está livre. Deixe-me te mostrar uma recompensa que só eu posso dar.",
+             "You won this time... But don't think you're off the hook. Let me show you a reward only I can give."),
+            ("Você é um homem de grandes qualidades. Não perca tempo falando, venha me possuir antes que minha paciência esfrie.",
+             "You're a man of many virtues. Don't waste time talking. Come possess me before my patience cools."),
+            ("Sua força me excita. Me pegue. Quero sentir você dentro de mim enquanto minhas escamas tremem.",
+             "Your strength turns me on. Take me. I want to feel you inside me while my scales tremble."),
+        ),
+        "encontro_orc_f": (
+            ("Você é um guerreiro excelente, feito para procriar. Não desperdice essa energia, use seu corpo no meu.",
+             "You're an excellent warrior, made to breed. Don't waste that energy. Put your body to use on mine."),
+            ("Grande guerreiro, sua força é inabalável. Me domine como um verdadeiro macho, me faça tremer.",
+             "Great warrior, your strength is unshakable. Dominate me like a real man. Make me tremble."),
+            ("Guerreiro, eu sou sua companheira, sua mãe futura. Engravidar de você é minha maior conquista. Me encha agora.",
+             "Warrior, I'm your companion, and I'll be the mother of your child. Bearing your child would be my greatest achievement. Fill me now."),
+        ),
+        "encontro_zumbi_f": (
+            ('Perdi... Para você. Como é possível? O que é esse "sexo"? Faça comigo... quero entender.',
+             'I lost... To you. How is that possible? What is this "sex"? Do it with me... I want to understand.'),
+            ("Perdi novamente. Minha mente está vazia, apenas o desejo resta. Vamos fazer o que você quer de novo?",
+             "I lost again. My mind is empty. Only desire remains. Shall we do what you want again?"),
+            ("Não consigo te derrotar. Meu coração lento bate por você. Quer brincar de novo? Sim... me use.",
+             "I can't defeat you. My slow heart beats for you. Want to play again? Yes... use me."),
+        ),
+        "encontro_fantasma_f": (
+            ("Você queima... É estranho sentir algo tão quente num corpo tão frágil. Deixe-me provar essa sua vitalidade.",
+             "You burn... It's strange to feel something so warm in such a fragile body. Let me taste that vitality of yours."),
+            ("Sua pele é um mistério para mim. Venha cá, quero envolver você em meu frio até que você não saiba mais onde acabo e você começa.",
+             "Your skin is a mystery to me. Come here. I want to wrap you in my cold until you can no longer tell where I end and you begin."),
+            ("Eu flutuo acima de tudo, exceto por você. Me possua antes que eu esqueça como é ter peso no mundo dos vivos.",
+             "I float above everything, except you. Possess me before I forget what it feels like to have weight in the world of the living."),
+        ),
+    }
+    MD_MONSTRAS_FALAS_CENA_PADRAO_MD = (
+        ("Foi uma boa luta. Gostaria de ficar um pouco?", "That was a good fight. Would you like to stay a while?"),
+        ("Foi bom reencontrar você. Quer ficar mais um pouco comigo?", "It was good to see you again. Would you like to stay with me a little longer?"),
+        ("Você venceu outra vez, Alaric. Tenho algo para lhe mostrar, se quiser ver.", "You've won again, Alaric. I have something to show you, if you'd like to see it."),
+    )
+
     MD_MONSTRAS_ARTES_QUARTO_MD = {}
     for arquivo in sorted(MD_NARRATIVA_ARQUIVOS, key=str.casefold):
         if not arquivo.lower().startswith("images/battle/monstros/") or not arquivo.lower().endswith((".png", ".webp")):
@@ -109,18 +149,11 @@ init 4 python:
     def md_monstra_cena_numero_md(npc, numero):
         return next((cena for cena in md_narrativa_catalogo(npc, tipo="monstros") if cena[0] == numero), None)
 
-    def md_monstra_fala_vitoria_md(npc, numero):
-        primeiras = {
-            "encontro_lagarto_f": ("Você é um oponente formidável. Deixe-me agradecer de uma forma especial.", "You're a formidable opponent. Let me thank you in a special way."),
-            "encontro_orc_f": ("Fazia tempo que eu não encontrava alguém que acompanhasse meu ritmo. Fique mais um pouco, se quiser.", "It's been a while since anyone kept up with me. Stay a little longer, if you'd like."),
-            "encontro_zumbi_f": ("Você luta com coragem. Agora que a luta acabou, posso lhe fazer um convite?", "You fight with courage. Now that the battle is over, may I invite you to stay?"),
-            "encontro_fantasma_f": ("Há muito tempo ninguém me surpreendia assim. Antes de partir, escute o que tenho a lhe dizer.", "No one has surprised me like that in a long time. Before you leave, hear what I have to say."),
-        }
-        if numero == 1:
-            return reputacao_texto_md(*primeiras.get(npc, ("Foi uma boa luta. Gostaria de ficar um pouco?", "That was a good fight. Would you like to stay a while?")))
-        if numero == 2:
-            return reputacao_texto_md("Foi bom reencontrar você. Quer ficar mais um pouco comigo?", "It was good to see you again. Would you like to stay with me a little longer?")
-        return reputacao_texto_md("Você venceu outra vez, Alaric. Tenho algo para lhe mostrar, se quiser ver.", "You've won again, Alaric. I have something to show you, if you'd like to see it.")
+    def md_monstra_fala_cena_md(npc, numero):
+        falas = MD_MONSTRAS_FALAS_CENA_MD.get(npc, MD_MONSTRAS_FALAS_CENA_PADRAO_MD)
+        if 1 <= numero <= len(falas):
+            return reputacao_texto_md(*falas[numero - 1])
+        return ""
 
     def md_monstra_oferecer_md():
         if md_monstra_normalizar_ofertas_md() and not md_combate_diario_md:

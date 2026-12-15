@@ -944,27 +944,11 @@ screen md_monstra_dialogo_vitoria_md(npc, numero):
     if cena:
         $ _, inicio, final = cena
         $ nome = md_monstra_nome_md(npc)
-        $ continuar = [Hide("md_monstra_dialogo_vitoria_md"), Show("md_cenas_narrativas_visualizador", Dissolve(0.60),
+        $ continuar = [Hide("md_monstra_dialogo_vitoria_md"), Show("md_cenas_narrativas_visualizador", MD_MONSTRA_FADE_CENA_MD,
             _tag="md_monstra_cena_vitoria_md", numero=numero, inicio=inicio, final=final,
             personagem_id=npc, tipo="monstros", nome_personagem=nome, apos_vitoria=True)]
 
-        add Solid("#000000")
-        button:
-            xfill True
-            yfill True
-            background None
-            hover_background None
-            action continuar
-
-        vbox:
-            xpos 160
-            ypos 840
-            xmaximum 1600
-            spacing 16
-            text nome size 34 color "#E9C477"
-            text md_monstra_fala_vitoria_md(npc, numero) size 28 color "#FFFFFF"
-
-        key "dismiss" action continuar
+        use md_monstra_abertura_cena_md(nome, md_monstra_fala_cena_md(npc, numero), continuar)
     else:
         timer 0.01 action sair
 

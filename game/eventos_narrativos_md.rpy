@@ -3,30 +3,22 @@
 # Cadastre a chave (npc, nível de coração) e as etapas em ordem.
 # Cada etapa tem um arquivo e falas no formato (nome, texto PT, texto EN).
 # A continuação é opcional e usa o primeiro par completo na ordem indicada.
-# Etapas com () usam as falas existentes do coração. Para uma continuação
+# Etapas com () procuram suas falas pelo nome do arquivo antes do roteiro padrão. Para uma continuação
 # exclusiva, use images/cenas/npc/<npc>/cena_0-N_inicio e cena_0-N_final.
 # As falas da continuação entram em "roteiro_continuacao", como no evento da Silas.
 define MD_EVENTOS_NARRATIVOS_MD = {
     ("silas", 1): {
         "etapas": (
             ("images/cenas/narrativas/armazem_silas_1.png", (
-                ("Silas", "Separei os potes antes de fechar o armazém. Falta só acertar a última anotação.", "I sorted the jars before closing the storeroom. Just one last entry to fix."),
-                ("Alaric", "E eu aqui, sem saber onde olhar. Você fica bonita demais quando se concentra.", "And here I am not knowing where to look. You get far too pretty when you concentrate."),
-                ("Silas", "Anotação é anotação, Alaric. Se eu perder o fio, refaço tudo amanhã.", "An entry is an entry, Alaric. If I lose my place, I redo the whole thing tomorrow."),
-                ("Alaric", "Então eu fico quieto e olho. Mas depois você me diz se posso chegar mais perto.", "Then I'll stay quiet and watch. But afterwards you tell me if I may come closer."),
-                ("Silas", "Pode ficar. Só não encosta em mim, senão eu erro o número.", "You may stay. Just don't touch me, or I'll get the number wrong."),
+                ("Silas", "As três últimas jarras estão na prateleira do meio. Pode conferir os lacres enquanto eu fecho o livro?", "The last three jars are on the middle shelf. Can you check the seals while I close the ledger?"),
+                ("Alaric", "Estão intactos. Você passa tanto tempo neste corredor que já sabe de cor onde tudo fica.", "They're intact. You spend so much time in this aisle that you know where everything goes by heart."),
+                ("Silas", "Quase tudo. Você sempre me surpreende quando aparece antes de eu terminar.", "Almost everything. You always surprise me when you show up before I'm finished."),
             )),
             ("images/cenas/narrativas/armazem_silas_1-1.png", (
-                ("Alaric", "Posso te abraçar assim, por trás? Só para você parar de escrever um instante.", "May I hold you from behind like this? Just so you stop writing for a moment."),
-                ("Silas", "Pode... só um instante. Ainda tenho três potes para conferir.", "You may... just one moment. I still have three jars to check."),
-                ("Alaric", "Três potes. E se eu subir a mão pela sua cintura, quantos sobram?", "Three jars. And if I slide my hand up your waist, how many are left?"),
-                ("Silas", "Um. Talvez nenhum, se você continuar.", "One. Maybe none, if you keep going."),
-                ("Alaric", "Então deixa eu te mostrar o quanto. Ajoelha aqui, no vão entre as prateleiras.", "Then let me show you how much. Get on your knees here, in the gap between the shelves."),
-                ("Silas", "No chão do armazém? Tem poeira.", "On the storeroom floor? It's dusty."),
-                ("Alaric", "Eu ponho o meu casaco debaixo dos seus joelhos. E ficamos atrás das prateleiras, ninguém vê.", "I'll put my coat under your knees. And we stay behind the shelves, no one will see."),
-                ("Silas", "Não tem porta pra fechar, é isso que me deixa nervosa.", "There's no door to shut, that's what makes me nervous."),
-                ("Alaric", "Então a gente faz rápido e baixo. Mas você vai fazer, sim.", "Then we do it quick and quiet. But you're going to do it, yes."),
-                ("Silas", "Tudo bem... então vamos fazer isso logo, antes que eu mude de ideia.", "All right... then let's get this over with, before I change my mind."),
+                ("Alaric", "Posso te abraçar por trás, Silas? As anotações podem esperar um instante.", "May I hold you from behind, Silas? The ledger can wait a moment."),
+                ("Silas", "Pode. Só vou apoiar o livro aqui antes que ele caia.", "You may. Let me set the ledger down before I drop it."),
+                ("Alaric", "Quer ficar mais perto? Atrás das prateleiras, a gente pode conversar sem interromper a ronda.", "Would you like to stay close? We can talk behind the shelves without getting in the guard's way."),
+                ("Silas", "Quero. Me acompanhe. O armazém já pode ficar fechado por hoje.", "I would. Come with me. The storeroom can stay closed for the day."),
             )),
         ),
         "cenas_continuacao": (0, 1),
@@ -60,31 +52,285 @@ define MD_EVENTOS_NARRATIVOS_MD = {
 define MD_NARRATIVA_DIALOGOS_MD = {}
 
 
+# Falas das aberturas descobertas automaticamente, pelo nome sem extensão.
+define MD_EVENTOS_FALAS_ABERTURA_MD = {
+    "alquimia_lyra_1": (
+        ("Lyra",
+         "Se veio pela poção violeta, ainda preciso testar a mistura. Quer ver como ela mudou de cor?",
+         "If you're here for the violet potion, I still need to test the mixture. Would you like to see how it changed color?"),
+        ("Alaric",
+         "Quero. Eu sempre chego depois que os frascos já estão na prateleira.",
+         "I would. I always arrive after the bottles are already on the shelf."),
+    ),
+    "alquimia_lyra_2": (
+        ("Lyra",
+         "Olhe para o vapor. Quando ele fica lilás, é hora de tirar o caldeirão do fogo.",
+         "Watch the steam. When it turns lilac, it's time to take the cauldron off the heat."),
+        ("Alaric",
+         "Entendi. Hoje eu ajudo com a mistura em vez de só comprar o frasco.",
+         "Got it. Today I'll help with the mixture instead of just buying a bottle."),
+    ),
+    "alquimia_lyra_3": (
+        ("Alaric",
+         "Na sua loja, a gente só conversa de pé. Achei que um jantar seria uma boa desculpa para sentar.",
+         "At your shop we're always talking on our feet. I thought dinner would be a good excuse to sit down."),
+        ("Lyra",
+         "Foi uma ótima desculpa. Agora me passe o pão antes que esfrie.",
+         "It was a very good excuse. Now pass me the bread before it gets cold."),
+    ),
+    "alquimia_lyra_4": (
+        ("Lyra",
+         "Queria que você visse o laboratório à noite. Com as janelas escuras, dá para ver o brilho da mistura no teto.",
+         "I wanted you to see the laboratory at night. With the windows dark, you can see the mixture glowing on the ceiling."),
+        ("Alaric",
+         "Você me chamou só para ver o brilho?",
+         "Did you call me over just to see the glow?"),
+    ),
+    "alquimia_lyra_5": (
+        ("Lyra",
+         "Deixei o laboratório em ordem. Pode sentar aqui. A loja só abre amanhã.",
+         "I put the laboratory in order. You can sit here. The shop doesn't open until tomorrow."),
+        ("Alaric",
+         "Então esta noite eu vim ver você. As poções podem esperar.",
+         "Then tonight I came to see you. The potions can wait."),
+    ),
+    "ferreira_freya_1": (
+        ("Freya",
+         "Fique ao lado da porta, Alaric. Essa peça ainda vai soltar faísca quando eu bater.",
+         "Stay by the door, Alaric. This piece will still throw sparks when I strike it."),
+        ("Alaric",
+         "Posso esperar. Quero ver o que você está fazendo com essa barra.",
+         "I can wait. I want to see what you're making from that bar."),
+    ),
+    "ferreira_freya_2": (
+        ("Alaric",
+         "Você já largou o martelo, mas ainda está com o ombro tenso. Quer que eu ajude?",
+         "You've put down the hammer, but your shoulder is still tense. Want me to help?"),
+        ("Freya",
+         "Pode. Só não conte a ninguém que a ferreira também se cansa.",
+         "Go ahead. Just don't tell anyone that the smith gets tired too."),
+    ),
+    "ferreiro_freya_3": (
+        ("Alaric",
+         "Já anoiteceu. Vi a luz da forja da rua e imaginei que você ainda estivesse trabalhando.",
+         "It's already dark. I saw the forge glowing from the street and thought you might still be working."),
+        ("Freya",
+         "Estou acabando. Só falta guardar as tenazes. Entre, mas cuidado com o chão.",
+         "I'm just finishing. I've only got the tongs to put away. Come in, but watch your step."),
+    ),
+    "ferreiro_freya_3-1": (
+        ("Freya",
+         "Não contei com a pilha de lenha atrás de mim. Pode me dar a mão?",
+         "I forgot about the pile of firewood behind me. Can you give me a hand?"),
+        ("Alaric",
+         "Claro. Venha por aqui. Tem mais espaço longe da bancada.",
+         "Of course. Come this way. There's more room away from the workbench."),
+    ),
+    "ferreiro_freya_3-2": (
+        ("Alaric",
+         "Freya! Peguei você. O banco estava bem atrás de mim.",
+         "Freya! I've got you. The bench was right behind me."),
+        ("Freya",
+         "Pelo menos caímos longe da fornalha. Você se machucou?",
+         "At least we landed away from the furnace. Are you hurt?"),
+    ),
+    "ferreiro_freya_3-3": (
+        ("Alaric",
+         "Estou bem. Você quer que eu levante?",
+         "I'm all right. Would you like me to get up?"),
+        ("Freya",
+         "Daqui a pouco. Agora que a forja se calou, quero ficar aqui mais um instante.",
+         "In a moment. Now that the forge has gone quiet, I'd like to stay here a little longer."),
+    ),
+    "ferreiro_freya_4": (
+        ("Freya",
+         "Sempre passo por esta fonte levando encomendas. Hoje é a primeira vez que sento para ouvi-la.",
+         "I always pass this fountain while delivering orders. Today is the first time I've sat down to listen to it."),
+        ("Alaric",
+         "Podemos ficar no banco até a praça esvaziar. Você trouxe alguma encomenda hoje?",
+         "We can stay on this bench until the square clears. Did you bring any orders today?"),
+    ),
+    "ferreiro_freya_4-1": (
+        ("Freya",
+         "Hoje eu só trouxe a mim mesma. E tinha outra coisa que eu queria fazer desde que sentamos.",
+         "Today I only brought myself. And there's something else I've wanted to do since we sat down."),
+        ("Alaric",
+         "Também fiquei pensando nisso. Pode chegar mais perto.",
+         "I've been thinking about it too. You can come closer."),
+    ),
+    "mercadoria_mira_1": (
+        ("Mira",
+         "Está olhando a janela ou os pacotes? Se foi pelos pacotes, acabei de conferir a remessa.",
+         "Are you looking at the window or the packages? If it's the packages, I just checked the shipment."),
+        ("Alaric",
+         "Eu vim ver a dona da loja. Mas posso ajudar a conferir a próxima remessa.",
+         "I came to see the shopkeeper. But I can help check the next shipment."),
+    ),
+    "mercadoria_mira_2": (
+        ("Mira",
+         "Sempre peço as ervas pelo nome no balcão. Faz tempo que não caminho pela trilha para vê-las crescer.",
+         "I always order herbs by name from behind the counter. It's been a while since I walked the trail to see them growing."),
+        ("Alaric",
+         "Vamos sem pressa. Há um riacho logo depois destas árvores.",
+         "Let's take our time. There's a stream just beyond these trees."),
+    ),
+    "mercadoria_mira_3": (
+        ("Alaric",
+         "Daqui dá para ver a fogueira inteira. Quer voltar para a roda ou ficar no banco?",
+         "You can see the whole bonfire from here. Want to go back to the dancing or stay on the bench?"),
+        ("Mira",
+         "Ficar. Da loja eu escuto a festa todo ano, mas fazia tempo que eu não vinha só para aproveitar.",
+         "Stay. I hear the festival from the shop every year, but it's been a while since I came just to enjoy it."),
+    ),
+    "mercadoria_mira_4": (
+        ("Mira",
+         "Reconheci esta erva pela flor. Segure a cesta enquanto eu separo as folhas.",
+         "I recognized this herb by its flower. Hold the basket while I sort the leaves."),
+        ("Alaric",
+         "Claro. Espere um instante. Ouvi galhos estalando do outro lado da trilha.",
+         "Of course. Wait a moment. I heard branches snapping on the other side of the trail."),
+    ),
+    "mercadoria_mira_4-1": (
+        ("Alaric",
+         "Mira, venha para perto de mim. Há alguém entre aquelas árvores.",
+         "Mira, come closer to me. There's someone among those trees."),
+        ("Mira",
+         "Já vi. A cesta pode ficar. Vamos voltar juntos para a estrada.",
+         "I see them. Leave the basket. Let's go back to the road together."),
+    ),
+    "mercadoria_mira_5": (
+        ("Mira",
+         "Pode entrar. Já fechei a loja, mas deixei a vela acesa para você.",
+         "Come in. I've closed the shop, but I left the candle burning for you."),
+        ("Alaric",
+         "Que bom. Eu queria passar um tempo com você, longe do movimento do balcão.",
+         "I'm glad. I wanted to spend some time with you away from the bustle at the counter."),
+    ),
+    "bar_laura_1": (
+        ("Laura",
+         "Experimente esta caneca. Abri o barril agora e quero saber o que achou.",
+         "Try this mug. I just tapped the barrel, and I want to know what you think."),
+        ("Alaric",
+         "Só aceito se você se sentar comigo quando terminar de servir.",
+         "Only if you sit with me when you've finished serving."),
+    ),
+    "bar_laura_2": (
+        ("Laura",
+         "Só falta passar o pano no balcão. Quer esperar aqui até eu fechar?",
+         "I've only got the counter left to wipe down. Want to wait here until I close?"),
+        ("Alaric",
+         "Quero. Depois de uma noite inteira servindo os outros, você merece sentar um pouco.",
+         "I do. After a whole night serving everyone else, you deserve to sit down for a while."),
+    ),
+    "bar_laura_3": (
+        ("Alaric",
+         "O salão enfim ficou em silêncio. Quer que eu vá embora ou que fique aqui com você?",
+         "The hall's finally quiet. Would you like me to go or stay here with you?"),
+        ("Laura",
+         "Fique. Passei a noite esperando poder conversar com você sem ninguém chamar meu nome.",
+         "Stay. I've waited all night to talk to you without someone calling my name."),
+    ),
+    "taverna_sasha_1": (
+        ("Sasha",
+         "Você sentou perto da lareira. Boa escolha. Com a caneca gelada daqui, pelo menos o fogo ajuda.",
+         "You sat by the hearth. Good choice. At least the fire helps with how cold the mugs are here."),
+        ("Alaric",
+         "Escolhi pela companhia. A lareira foi sorte.",
+         "I chose it for the company. The hearth was luck."),
+    ),
+    "taverna_sasha_2": (
+        ("Sasha",
+         "Lá dentro mal se ouvia o brinde. Aqui fora dá até para ouvir a chuva pingando.",
+         "Inside you could barely hear the toast. Out here you can even hear the rain dripping."),
+        ("Alaric",
+         "Então vamos brindar de novo. Desta vez eu quero ouvir o que você tem a dizer.",
+         "Then let's toast again. This time I want to hear what you have to say."),
+    ),
+    "taverna_sasha_3": (
+        ("Sasha",
+         "O chão ainda está molhado. Dê-me a mão um instante. A rua fica mais clara perto da próxima lamparina.",
+         "The ground's still wet. Give me your hand for a moment. The street is brighter by the next lantern."),
+        ("Alaric",
+         "Posso segurar sua mão até lá. E depois, se você quiser.",
+         "I can hold your hand until we get there. And afterwards, if you'd like."),
+    ),
+    "taverna_sasha_4": (
+        ("",
+         "A caneca de Sasha escorregou da mão. Ela adormeceu com o rosto apoiado no braço, no meio do barulho da taverna.",
+         "Sasha's mug slipped from her hand. She fell asleep with her face on her arm amid the noise of the tavern."),
+    ),
+    "taverna_sasha_4-1": (
+        ("",
+         "Três homens se aproximaram da mesa. Um deles puxou a cadeira de Sasha enquanto os outros olhavam para a porta.",
+         "Three men approached the table. One pulled back Sasha's chair while the others looked toward the door."),
+    ),
+    "taverna_sasha_4-2": (
+        ("Alaric",
+         "Aquela é a Sasha. Por que estão levando ela pela rua dos fundos?",
+         "That's Sasha. Why are they taking her down the back street?"),
+    ),
+    "taverna_sasha_4-3": (
+        ("Alaric",
+         "Sasha! Consegue me ouvir?",
+         "Sasha! Can you hear me?"),
+        ("",
+         "Ela não respondeu. Os homens se viraram para a porta.",
+         "She didn't answer. The men turned toward the door."),
+    ),
+    "taverna_sasha_4-4": (
+        ("Alaric",
+         "Sasha, sou eu. Vamos sair daqui. Você consegue apoiar o braço no meu ombro?",
+         "Sasha, it's me. Let's get out of here. Can you rest your arm on my shoulder?"),
+    ),
+    "taverna_sasha_4-5": (
+        ("Sasha",
+         "Onde estou? Alaric... você dormiu nessa cadeira a noite toda?",
+         "Where am I? Alaric... did you sleep in that chair all night?"),
+    ),
+    "taverna_sasha_4-6": (
+        ("Alaric",
+         "Você está a salvo. Quer que eu chame a curandeira?",
+         "You're safe. Would you like me to call the healer?"),
+        ("Sasha",
+         "Daqui a pouco. Primeiro, fique comigo e me conte o que aconteceu na taverna.",
+         "In a little while. First, stay with me and tell me what happened at the tavern."),
+    ),
+    "taverna_thokash_1": (
+        ("Thokash",
+         "Cotovelo na mesa, Alaric. Quem perder paga a próxima rodada.",
+         "Elbow on the table, Alaric. Loser buys the next round."),
+        ("Alaric",
+         "Combinado. Só peça para a plateia esperar o fim antes de apostar.",
+         "Deal. Just ask the crowd to hold their bets until we're done."),
+    ),
+}
+
+
 # Roteiros cinematograficos por personagem, coracao e pose.
 # Uma abertura com arquivo None mostra apenas o fundo preto e o diálogo.
 define MD_EVENTOS_CORACOES_POSES_MD = {
     ("silas", 3): (
         (
             (None, (
-                ("Alaric", "Hm... quem está me cutucando?", "Mm... who's poking me?"),
+                ("Alaric", "Hm... senti alguém cutucar meu ombro. Quem está aí?", "Mm... I felt someone poke my shoulder. Who's there?"),
             )),
             ("images/cenas/narrativas/quarto_silas_3.png", (
-                ("Silas", "Alaric? Acorde... sou eu.", "Alaric? Wake up... it's me."),
+                ("Silas", "Alaric? Abra os olhos devagar. Sou eu.", "Alaric? Open your eyes slowly. It's me."),
             )),
             (None, (
-                ("Alaric", "Silas? Só mais um instante... meus olhos mal abriram.", "Silas? Just a moment... I've barely opened my eyes."),
+                ("Alaric", "Silas? Só mais um instante. Fechei os olhos de novo sem querer.", "Silas? Just a moment. I closed my eyes again without meaning to."),
             )),
             ("images/cenas/narrativas/quarto_silas_3.png", (
-                ("Silas", "Se fechar os olhos de novo, vou ter que cutucar você outra vez.", "If you close your eyes again, I'll have to poke you one more time."),
+                ("Silas", "Estou bem aqui, junto à cama. Consegue me enxergar agora?", "I'm right here beside the bed. Can you see me now?"),
             )),
             ("images/cenas/narrativas/quarto_silas_3-1.png", (
-                ("Alaric", "Pronto, acordei. O que trouxe você aqui tão cedo?", "All right, I'm awake. What brings you here so early?"),
+                ("Alaric", "Só enxergo você e as velas atrás de você. Que horas são?", "I can only see you and the candles behind you. What time is it?"),
             )),
             ("images/cenas/narrativas/quarto_silas_3-2.png", (
-                ("Silas", "Encontrei os bilhetes que você me escrevia. Queria mostrar um antes de começar o dia.", "I found the notes you used to leave me. I wanted to show you one before the day got started."),
+                ("Silas", "Ainda é cedo. Encontrei os seus bilhetes e queria mostrar um antes que a casa acorde.", "It's still early. I found your notes and wanted to show you one before the house wakes up."),
             )),
             ("images/cenas/narrativas/quarto_silas_3-3.png", (
-                ("Alaric", "Então fique aqui comigo. Agora estou acordado.", "Then stay here with me. I'm wide awake now."),
+                ("Alaric", "Agora sim, estou acordado. Sente aqui. Qual bilhete você trouxe?", "I'm awake now. Sit here. Which note did you bring?"),
             )),
         ),
         (
@@ -103,8 +349,8 @@ define MD_EVENTOS_CORACOES_POSES_MD = {
     ("silas", 4): (
         (
             ("images/cenas/narrativas/banho_silas_4.png", (
-                ("Alaric", "O trovão fez tremer as janelas. Você quer que eu feche a veneziana?", "The thunder shook the windows. Would you like me to close the shutter?"),
-                ("Silas", "Deixe uma fresta. Gosto de ouvir a chuva quando tenho companhia.", "Leave it open a little. I like listening to the rain when I have company."),
+                ("Alaric", "A água já esquentou. Quer que eu feche a veneziana enquanto você toma banho?", "The water's warm now. Would you like me to close the shutter while you bathe?"),
+                ("Silas", "Deixe uma fresta para o vapor sair. E fique mais um pouco. Gosto de ouvir a chuva com você aqui.", "Leave it cracked to let the steam out. And stay a little longer. I like hearing the rain with you here."),
             )),
         ),
         (
@@ -125,8 +371,8 @@ define MD_EVENTOS_CORACOES_POSES_MD = {
     ("silas", 5): (
         (
             ("images/cenas/narrativas/quarto_final_5.png", (
-                ("Silas", "Deixei a última tarefa para amanhã. Esta noite é nossa, se você quiser.", "I left the last task for tomorrow. Tonight is ours, if you want it."),
-                ("Alaric", "Quero, Silas. O que tinha em mente?", "I do, Silas. What did you have in mind?"),
+                ("Silas", "Deixei o trabalho lá embaixo. Quando você sentou aqui comigo, lembrei da primeira noite que passou nesta casa.", "I left the work downstairs. When you sat here with me, I remembered your first night in this house."),
+                ("Alaric", "Eu me lembro dela. Fique aqui comigo, Silas. Quero ouvir o que você pensou naquela noite.", "I remember it. Stay here with me, Silas. I want to hear what you were thinking that night."),
             )),
         ),
         (
@@ -1556,8 +1802,14 @@ init 2 python hide:
     falas_escritorio = tuple((nome, fala, None) for nome, fala in MD_EVENTOS_CORACOES_MD["silas"][1][1])
     MD_EVENTOS_CORACOES_POSES_MD[("silas", 2)] = (
         (
-            ("images/cenas/narrativas/escritorio_silas_2.png", falas_escritorio[:2]),
-            ("images/cenas/narrativas/escritorio_silas_2-1.png", falas_escritorio[2:4]),
+            ("images/cenas/narrativas/escritorio_silas_2.png", (
+                ("Silas", "Trouxe chá para nós. Se continuar olhando para esses papéis, vai deixar a xícara esfriar.", "I brought tea for us. If you keep looking at those papers, your cup will get cold."),
+                ("Alaric", "Já chega de contas por hoje. Você pode fazer uma pausa comigo?", "That's enough ledgers for today. Would you take a break with me?"),
+            )),
+            ("images/cenas/narrativas/escritorio_silas_2-1.png", (
+                ("Silas", "Posso. Queria ficar aqui do seu lado um pouco, longe da mesa.", "I would. I'd like to stay by your side for a little while, away from the desk."),
+                ("Alaric", "Então não volte para os papéis ainda. O chá ainda está quente.", "Then don't go back to the papers just yet. The tea is still warm."),
+            )),
         ),
         ((None, falas_escritorio[4:6], falas_escritorio[6:]),),
     )
@@ -1647,8 +1899,17 @@ init 5 python:
         roteiro = md_eventos_roteiro_cena_md(npc)
         falas_padrao = tuple((nome, fala, None) for nome, fala in roteiro[nivel - 1][1]) if nivel <= len(roteiro) else ()
         total_falas, total_etapas = len(falas_padrao), len(etapas)
-        return tuple((arquivo, falas or falas_padrao[indice * total_falas // total_etapas:(indice + 1) * total_falas // total_etapas])
-                     for indice, (arquivo, falas) in enumerate(etapas))
+        preenchidas = []
+        for indice, (arquivo, falas) in enumerate(etapas):
+            nome_arquivo = arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()
+            if not falas:
+                falas = MD_EVENTOS_FALAS_ABERTURA_MD.get(nome_arquivo, ())
+            if not falas:
+                inicio = indice * total_falas // total_etapas
+                final = (indice + 1) * total_falas // total_etapas
+                falas = falas_padrao[inicio:final]
+            preenchidas.append((arquivo, falas))
+        return tuple(preenchidas)
 
     def md_evento_narrativo_dados_md(npc, nivel):
         chave = (npc, nivel)
@@ -1704,18 +1965,19 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
         timer 0.01 action fechar
     else:
         $ arquivo, falas = evento["etapas"][etapa]
+        $ fala_atual = min(indice, len(falas) - 1)
         add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="cover")
 
         if not ocultar:
-            if indice + 1 < len(falas):
-                $ avancar = SetScreenVariable("indice", indice + 1)
+            if fala_atual + 1 < len(falas):
+                $ avancar = SetScreenVariable("indice", fala_atual + 1)
             elif etapa + 1 < len(evento["etapas"]):
                 $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
             else:
                 $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
 
             if falas:
-                $ nome, pt, en = falas[indice]
+                $ nome, pt, en = falas[fala_atual]
                 frame:
                     xpos 120
                     ypos 820
@@ -1724,7 +1986,8 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
                     background Solid("#25101890")
                     vbox:
                         spacing 12
-                        text nome size 34 color "#E9C477"
+                        if nome:
+                            text nome size 34 color "#E9C477"
                         text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
             button:
@@ -1941,21 +2204,22 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
         timer 0.01 action fechar
     else:
         $ arquivo, falas = etapas[etapa]
+        $ fala_atual = min(indice, len(falas) - 1)
         add Solid("#000000")
         if arquivo is not None:
             add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
                 align (0.5, 0.5)
 
         if not ocultar:
-            if indice + 1 < len(falas):
-                $ avancar = Function(md_eventos_poses_avancar_md, etapa, indice + 1)
+            if fala_atual + 1 < len(falas):
+                $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
             elif etapa + 1 < len(etapas):
                 $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
             else:
                 $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
 
             if falas:
-                $ nome, pt, en = falas[indice]
+                $ nome, pt, en = falas[fala_atual]
                 frame:
                     xpos 120
                     ypos 820

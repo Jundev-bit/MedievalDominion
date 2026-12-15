@@ -234,12 +234,36 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action voltar
 
 
+define MD_MONSTRA_FADE_CENA_MD = Dissolve(0.60)
+
+screen md_monstra_abertura_cena_md(nome, fala, avancar):
+    add Solid("#000000")
+    button:
+        xfill True
+        yfill True
+        background None
+        hover_background None
+        action avancar
+
+    vbox:
+        xpos 160
+        ypos 840
+        xmaximum 1600
+        spacing 16
+        text nome size 34 color "#E9C477"
+        text fala size 28 color "#FFFFFF"
+
+    key "dismiss" action avancar
+
+
 screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False, parte_coracao=0, apos_vitoria=False):
     modal True
     zorder 330
     default fase_final = False
     default ocultar = False
     default fala_indice = 0
+    default abertura_lida = False
+    $ fala_abertura = md_monstra_fala_cena_md(personagem_id, numero) if tipo == "monstros" and not apos_vitoria else ""
 
     if evento_silas:
         # A tela de um save anterior pode ser avaliada enquanto é removida.
@@ -271,8 +295,11 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
 
     if not permitido:
         timer 0.01 action fechar
+    elif fala_abertura and not abertura_lida:
+        $ avancar = [SetScreenVariable("abertura_lida", True), With(MD_MONSTRA_FADE_CENA_MD)]
+        use md_monstra_abertura_cena_md(nome_personagem or md_monstra_nome_md(personagem_id), fala_abertura, avancar)
     else:
-        if evento_coracao is not None or apos_vitoria:
+        if evento_coracao is not None or apos_vitoria or abertura_lida:
             add Solid("#000000")
         $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio
