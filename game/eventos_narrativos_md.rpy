@@ -306,6 +306,81 @@ define MD_EVENTOS_FALAS_ABERTURA_MD = {
          "Combinado. Só peça para a plateia esperar o fim antes de apostar.",
          "Deal. Just ask the crowd to hold their bets until we're done."),
     ),
+    "taverna_thokash_1-1": (
+        ("Thokash",
+         "Minha mão tocou a mesa. Você ganhou, Alaric! Eu pago a rodada, mas escolho o próximo desafio.",
+         "My hand hit the table. You won, Alaric! I'll buy the round, but I get to pick the next challenge."),
+        ("Alaric",
+         "Combinado. Pelo barulho que a mesa fez, é melhor escolher um desafio ao ar livre.",
+         "Deal. Judging by the noise the table made, we'd better pick something outdoors."),
+    ),
+    "taverna_thokash_2": (
+        ("Thokash",
+         "Ali vai o cervo! Era isso que eu queria dizer com um desafio ao ar livre.",
+         "There goes the stag! This is what I had in mind for an outdoor challenge."),
+        ("Alaric",
+         "Na taverna, pelo menos a mesa não saía correndo!",
+         "At the tavern, at least the table didn't run away!"),
+    ),
+    "taverna_thokash_2-1": (
+        ("Thokash",
+         "A carne já está no ponto. Quando chamei você para caçar comigo, achei que fosse reclamar do riacho.",
+         "The meat's ready. When I asked you to hunt with me, I thought you'd complain about the stream."),
+        ("Alaric",
+         "Com essa fogueira e a sua companhia? Eu aceitaria até voltar com as botas molhadas.",
+         "With this fire and your company? I'd even go back with wet boots."),
+    ),
+    "taverna_thokash_3": (
+        ("Alaric",
+         "À nossa caçada! E à Laura, que teve coragem de nos emprestar a mesma mesa.",
+         "To our hunt! And to Laura, who was brave enough to lend us the same table."),
+        ("Thokash",
+         "À mesa! Desta vez o duelo é de canecas. Vamos ver se sua sorte continua.",
+         "To the table! This time it's a duel of mugs. Let's see if your luck holds."),
+    ),
+    "taverna_thokash_3-1": (
+        ("Thokash",
+         "Olha a plateia, Alaric. Eles ainda lembram da nossa queda de braço.",
+         "Look at the crowd, Alaric. They still remember our arm-wrestling match."),
+        ("Alaric",
+         "Eu também. Meu braço só parou de doer quando você me fez correr atrás daquele cervo.",
+         "So do I. My arm only stopped aching when you made me run after that stag."),
+    ),
+    "taverna_thokash_3-2": (
+        ("Thokash",
+         "Última caneca. Ninguém começa antes de três.",
+         "Last mug. Nobody starts before three."),
+        ("Alaric",
+         "Um, dois, três!",
+         "One, two, three!"),
+    ),
+    "taverna_thokash_3-3": (
+        ("Alaric",
+         "Empatou. Se pedirem outra rodada, vai ter que ser de água.",
+         "It's a tie. If they want another round, it'll have to be water."),
+        ("Thokash",
+         "Empate aceito. Já passei tempo demais olhando para a caneca em vez de olhar para você.",
+         "I'll take the tie. I've spent too much time looking at my mug instead of looking at you."),
+    ),
+    "taverna_thokash_3-4": (
+        ("Thokash",
+         "Vem comigo. Lá em cima dá para conversar sem a taverna inteira escutar.",
+         "Come with me. We can talk upstairs without the whole tavern listening in."),
+        ("Alaric",
+         "Eu vou. Só continua segurando a minha mão.",
+         "I'm coming. Just keep holding my hand."),
+    ),
+    "taverna_thokash_3-5": (
+        ("Thokash",
+         "Devagar, Alaric. A cama já está atrás de você. Deixa eu buscar água?",
+         "Easy, Alaric. The bed's right behind you. Shall I get you some water?"),
+        ("Alaric",
+         "Aceito. E depois, quer ficar um pouco comigo?",
+         "I'd like that. And afterwards, would you stay with me for a while?"),
+        ("Thokash",
+         "Quero. Amanhã você escolhe a revanche. Por hoje, prefiro a sua companhia.",
+         "I would. Tomorrow you can pick the rematch. Tonight, I'd rather have your company."),
+    ),
 }
 
 
@@ -1821,6 +1896,9 @@ init 2 python hide:
 # Estados, transicoes e telas dos eventos de coracao.
 default eventos_relacionamento_concluidos_md = {}
 default md_eventos_narrativos_vistos_md = set()
+default md_eventos_narrativos_revisoes_vistas_md = {}
+# A primeira versão deste evento só tinha a abertura da queda de braço.
+define MD_EVENTOS_NARRATIVOS_REVISOES_MD = {("thokash", 1): 1}
 define md_eventos_fade_cena_md = Fade(0.30, 0.06, 0.36)
 define md_eventos_fade_poses_md = Fade(0.50, 0.10, 0.60)
 default md_eventos_coracoes_poses_vistos_md = {}
@@ -1934,6 +2012,8 @@ init 5 python:
         evento = md_evento_narrativo_dados_md(npc, nivel)
         if evento:
             chave = (npc, nivel)
+            if MD_EVENTOS_NARRATIVOS_REVISOES_MD.get(chave, 0) > md_eventos_narrativos_revisoes_vistas_md.get(chave, 0):
+                return True
             return chave not in md_eventos_narrativos_vistos_md and not md_galeria_evento_liberado_md(npc, nivel)
         return not md_evento_narrativo_continuacoes_md(npc, nivel)
 
@@ -2153,7 +2233,10 @@ init 3 python:
             renpy.invoke_in_new_context(renpy.movie_cutscene, video, stop_music=False)
         if tela in ("md_evento_narrativo_md", "md_evento_narrativo_continuacao_md"):
             renpy.retain_after_load()
-            md_eventos_narrativos_vistos_md.add((npc, nivel))
+            chave = (npc, nivel)
+            md_eventos_narrativos_vistos_md.add(chave)
+            if chave in MD_EVENTOS_NARRATIVOS_REVISOES_MD:
+                md_eventos_narrativos_revisoes_vistas_md[chave] = MD_EVENTOS_NARRATIVOS_REVISOES_MD[chave]
         md_eventos_concluir_md(npc, nivel)
         md_galeria_importar_eventos_md()
         renpy.hide_screen(tela)
@@ -2335,6 +2418,7 @@ init 3 python:
     MD_NPCS_EVENTOS_EM_BREVE_MD = ("rona", "sword_maiden", "nocturna", "scarlett")
     MD_NPCS_ACOES_EM_BREVE_MD = MD_NPCS_EVENTOS_EM_BREVE_MD + ("valeria",)
     MD_NPCS_LIMITES_CORACOES_MD = {"laura": 3, "sasha": 3, "thokash": 3, "valeria": 3, "vivian": 0}
+    MD_NPCS_LIMITES_FIXOS_CORACOES_MD = ("sasha", "thokash")
 
     MD_EVENTOS_NPCS_MD = (
         "silas", "sasha", "thokash", "laura", "valeria", "freya", "lyra", "mira", "vespera",
@@ -2350,6 +2434,8 @@ init 3 python:
 
     def md_eventos_limite_coracoes_md(npc):
         limite = MD_NPCS_LIMITES_CORACOES_MD.get(npc, 5)
+        if npc in MD_NPCS_LIMITES_FIXOS_CORACOES_MD:
+            return limite
         while limite < 5 and (npc, limite + 1) in MD_EVENTOS_ABERTURAS_MD:
             limite += 1
         return limite
