@@ -1960,6 +1960,7 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
     default etapa = 0
     default indice = 0
     default ocultar = False
+    default quadro_inferior_visivel = False
     $ fechar = Hide("md_evento_narrativo_md", md_eventos_fade_cena_md)
     $ evento = md_evento_narrativo_dados_md(npc, nivel)
     $ permitido = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_evento_narrativo_pode_abrir_md(npc, nivel)
@@ -1969,10 +1970,18 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
     else:
         $ arquivo, falas = evento["etapas"][etapa]
         $ fala_atual = min(indice, len(falas) - 1)
+        $ espera_quadro_inferior = (arquivo == "images/cenas/narrativas/ferreiro_freya_3-2.png" and indice == 0 and not quadro_inferior_visivel)
         add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="cover")
 
+        if espera_quadro_inferior:
+            # A divisão branca dos quadros termina em y=546 na tela de 1920×1080.
+            add Solid("#000000") ypos 546 xysize (1920, 534)
+            timer 1.0 action SetScreenVariable("quadro_inferior_visivel", True)
+
         if not ocultar:
-            if fala_atual + 1 < len(falas):
+            if espera_quadro_inferior:
+                $ avancar = NullAction()
+            elif fala_atual + 1 < len(falas):
                 $ avancar = SetScreenVariable("indice", fala_atual + 1)
             elif etapa + 1 < len(evento["etapas"]):
                 $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
