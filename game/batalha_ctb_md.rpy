@@ -721,6 +721,11 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
                     textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
                         text_size 25
                         action Function(md_ctb_sair_md)
+                    for npc in md_monstra_ids_combate_md(c):
+                        if any(numero <= md_captura_vitorias_md.get(npc, 0) for numero, _, _ in md_narrativa_catalogo(npc, tipo="monstros")):
+                            textbutton reputacao_texto_md("Cenas de {}", "{} scenes").format(md_monstra_nome_md(npc)):
+                                text_size 21
+                                action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
 
             elif not feedback_dano and c["fase"] == "jogador":
                 if c.get("submenu") == "skill":

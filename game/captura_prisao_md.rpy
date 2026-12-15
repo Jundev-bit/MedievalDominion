@@ -24,18 +24,44 @@ default encontro_fantasma_f_conhecida = False
 
 init 4 python:
     MD_MONSTRAS_MD = {
-        "encontro_orc_f": ("Orc caçadora", "Orc Huntress", 1),
-        "encontro_lagarto_f": ("Mulher-lagarto", "Lizard Huntress", 2),
-        "encontro_zumbi_f": ("Morta-viva consciente", "Undead Huntress", 1),
-        "encontro_fantasma_f": ("Fantasma consciente", "Spectral Maiden", 2),
+        "encontro_orc_f": ("Orc caçadora", "Orc Huntress", 1, "orc"),
+        "encontro_lagarto_f": ("Mulher-lagarto", "Lizard Huntress", 2, "lagarto"),
+        "encontro_zumbi_f": ("Morta-viva consciente", "Undead Huntress", 1, "zombie"),
+        "encontro_fantasma_f": ("Fantasma consciente", "Spectral Maiden", 2, "fantasma"),
     }
 
+    MD_MONSTRAS_ARTES_QUARTO_MD = {}
+    for arquivo in sorted(MD_NARRATIVA_ARQUIVOS, key=str.casefold):
+        if not arquivo.lower().startswith("images/battle/monstros/") or not arquivo.lower().endswith((".png", ".webp")):
+            continue
+        nome = md_narrativa_ident(arquivo.rsplit("/", 1)[-1].rsplit(".", 1)[0])
+        feminino = _md_narrativa_re.search(r"^(.+?)_(?:feminino|feminina|female)(?:_|$)", nome)
+        if feminino and "4k" in nome.split("_"):
+            MD_MONSTRAS_ARTES_QUARTO_MD.setdefault(feminino[1], arquivo)
+
     def md_monstra_nome_md(npc):
-        pt, en, quarto = MD_MONSTRAS_MD[npc]
+        pt, en = MD_MONSTRAS_MD[npc][:2]
         return reputacao_texto_md(pt, en)
 
     def md_monstra_quarto_md(npc):
         return "images/backgrounds/quarto_monstros_{}_resultado.webp".format(MD_MONSTRAS_MD[npc][2])
+
+    def md_monstra_pasta_md(npc):
+        dados = MD_MONSTRAS_MD.get(npc)
+        return dados[3] if dados else npc
+
+    def md_monstra_arte_quarto_md(npc):
+        if npc not in MD_MONSTRAS_MD or npc not in md_monstros_moradoras_md:
+            return None
+        especie = npc.removeprefix("encontro_").removesuffix("_f")
+        return MD_MONSTRAS_ARTES_QUARTO_MD.get(especie) or MD_MONSTRAS_ARTES_QUARTO_MD.get(md_monstra_pasta_md(npc))
+
+    def md_monstra_ids_combate_md(c):
+        if not c or c.get("resultado") != "vitoria":
+            return ()
+        ids = ([c["missao"]] if c.get("tipo") == "encontro" else
+               [op["id"] for op in c.get("oponentes_md", ())] if c.get("tipo") == "rank" else ())
+        return tuple(npc for npc in dict.fromkeys(ids) if npc in MD_MONSTRAS_MD)
 
     def md_monstra_migrar_md():
         s = renpy.store
@@ -62,15 +88,14 @@ init 4 python:
     def md_monstra_registrar_vitoria_md(c):
         if c.get("alianca_contada_md") or c.get("captura_contada_md"):
             return
+        ids = md_monstra_ids_combate_md(c)
+        if not ids:
+            return
         c["alianca_contada_md"] = True
-        ids = ([c["missao"]] if c.get("tipo") == "encontro" else
-               [op["id"] for op in c.get("oponentes_md", [])] if c.get("tipo") == "rank" else [])
-        for npc in dict.fromkeys(ids):
-            if npc not in MD_MONSTRAS_MD or npc in md_monstros_moradoras_md:
-                continue
+        for npc in ids:
             renpy.retain_after_load()
-            md_captura_vitorias_md[npc] = min(3, md_captura_vitorias_md.get(npc, 0) + 1)
-            if md_captura_vitorias_md[npc] >= 3 and npc not in md_monstros_ofertas_md:
+            md_captura_vitorias_md[npc] = md_captura_vitorias_md.get(npc, 0) + 1
+            if md_captura_vitorias_md[npc] >= 3 and npc not in md_monstros_moradoras_md and npc not in md_monstros_ofertas_md:
                 md_monstros_ofertas_md.append(npc)
 
     def md_monstra_oferecer_md():
@@ -121,7 +146,7 @@ init 4 python:
             return reputacao_texto_md("Gostei do elogio, Alaric.", "I liked that compliment, Alaric.")
         if tipo == "presentear":
             return reputacao_texto_md("Obrigada por lembrar de mim.", "Thank you for thinking of me.")
-        return reputacao_texto_md(*falas[npc])
+        return reputacao_texto_md(*falas.get(npc, ("Olá, Alaric.", "Hello, Alaric.")))
 
     def md_monstra_social_md(npc, tipo, item_id=None):
         if npc not in md_monstros_moradoras_md or not md_morador_interacao_disponivel_md(npc, tipo):

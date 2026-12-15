@@ -100,7 +100,7 @@ init python:
 
     def md_morador_sprite_md(npc):
         if npc in MD_MONSTRAS_MD:
-            return md_ctb_sprite_md(npc)
+            return md_monstra_arte_quarto_md(npc)
         # Prefer dedicated transparent art, then existing portrait.
         for caminho in ("images/npcs/{}/quarto.png".format(npc), "images/npcs/{}_fullbody.png".format(npc), "images/npcs/{}_normal.png".format(npc)):
             if renpy.loadable(caminho):

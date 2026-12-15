@@ -79,7 +79,7 @@ screen cenario_personagens_h_md(comodo=None):
         $ imagem_morador = md_morador_sprite_md(quarto_hospede_atual_md)
         if imagem_morador:
             $ mx, my, mw, mh = MD_MORADOR_POSICAO_MD
-            if imagem_morador.lower().endswith(".png"):
+            if quarto_hospede_atual_md in MD_MONSTRAS_MD or imagem_morador.lower().endswith(".png"):
                 add Transform(imagem_morador, xysize=(mw, mh), fit="contain") xpos mx ypos my
             else:
                 frame:

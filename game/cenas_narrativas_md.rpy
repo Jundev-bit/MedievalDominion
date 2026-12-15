@@ -33,12 +33,6 @@ init python:
         "videos/cenas_narrativas/",
     )
     MD_NARRATIVA_PREFIXOS = tuple(MD_NARRATIVA_RAIZES.values()) + MD_NARRATIVA_LEGADO
-    MD_NARRATIVA_MONSTROS = {
-        "encontro_fantasma_f": "fantasma",
-        "encontro_lagarto_f": "lagarto",
-        "encontro_orc_f": "orc",
-        "encontro_zumbi_f": "zombie",
-    }
 
     def md_narrativa_tipo(fase=None, tipo=None):
         return tipo if tipo in MD_NARRATIVA_RAIZES else ("npc" if fase is not None else "escravos")
@@ -61,7 +55,7 @@ init python:
             return []
         ids = {ident}
         if tipo == "monstros":
-            ids.add(MD_NARRATIVA_MONSTROS.get(ident, ident))
+            ids.add(md_monstra_pasta_md(ident))
         prefixos = (MD_NARRATIVA_RAIZES[tipo],)
         if not no_banheiro:
             prefixos += MD_NARRATIVA_LEGADO
@@ -117,7 +111,8 @@ init python:
     def md_narrativa_contexto(ident, fase, tipo=None):
         tipo = md_narrativa_tipo(fase, tipo)
         if tipo == "monstros":
-            return md_galeria_monstra_disponivel_md(ident)
+            return md_galeria_monstra_disponivel_md(ident) or (
+                ident in md_monstra_ids_combate_md(md_combate_diario_md) and renpy.get_screen("md_ctb_combate_md"))
         if tipo == "npc":
             return md_acoes_contexto_md(ident) and fase == md_acoes_fase_md(ident)
         return True
@@ -125,8 +120,11 @@ init python:
     def md_narrativa_pode_abrir(ident, fase, numero, tipo=None):
         if not md_narrativa_contexto(ident, fase, tipo):
             return False
-        if md_narrativa_tipo(fase, tipo) == "npc":
+        tipo = md_narrativa_tipo(fase, tipo)
+        if tipo == "npc":
             return md_acoes_pode_abrir_md(ident, "gallery", numero, fase)
+        if tipo == "monstros":
+            return numero <= md_captura_vitorias_md.get(ident, 0)
         return True
 
     def md_narrativa_midia(arquivo):
@@ -156,7 +154,7 @@ init python:
             grupo = "banheiro" if fase == "banheiro" else tipo
             roteiro = MD_NARRATIVA_DIALOGOS_MD.get((grupo, ident, numero), {})
             if not roteiro and tipo == "monstros":
-                roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, MD_NARRATIVA_MONSTROS.get(ident, ident), numero), {})
+                roteiro = MD_NARRATIVA_DIALOGOS_MD.get((tipo, md_monstra_pasta_md(ident), numero), {})
         falas = roteiro.get(etapa, ())
         if (not isinstance(falas, (list, tuple)) or not falas
                 or any(not isinstance(fala, (list, tuple)) or len(fala) != 3 for fala in falas)):
@@ -219,6 +217,8 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
                                 $ titulo = reputacao_texto_md("Cena {}", "Scene {}").format(numero)
                                 if fase is not None:
                                     $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero, fase))
+                                elif tipo == "monstros" and numero > md_captura_vitorias_md.get(personagem_id, 0):
+                                    $ titulo += reputacao_texto_md(" | {} vitórias", " | {} victories").format(numero)
                                 textbutton titulo:
                                     xalign 0.5
                                     text_size 28
@@ -239,7 +239,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action voltar
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False, parte_coracao=0):
     modal True
     zorder 330
     default fase_final = False
@@ -252,12 +252,14 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ fechar = Hide("md_evento_silas_continuacao_md")
     elif evento_coracao is not None:
         $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
-        $ exclusiva = md_narrativa_cena_coracao_md(personagem_id, evento_coracao)
-        $ par_valido = (exclusiva == (numero, inicio, final) if exclusiva else evento and numero in evento.get("cenas_continuacao", ()))
+        $ pares = md_evento_narrativo_continuacoes_md(personagem_id, evento_coracao, evento)
+        $ par_valido = 0 <= parte_coracao < len(pares) and pares[parte_coracao] == (numero, inicio, final)
         $ acesso = md_galeria_evento_liberado_md(personagem_id, evento_coracao) if pela_galeria else md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
         $ permitido = par_valido and acesso
         $ fechar = Hide("md_evento_narrativo_continuacao_md", md_eventos_fade_cena_md)
         $ concluir = fechar if pela_galeria else Function(md_eventos_finalizar_cena_md, personagem_id, evento_coracao, tela="md_evento_narrativo_continuacao_md")
+        if par_valido and parte_coracao + 1 < len(pares):
+            $ concluir = md_evento_narrativo_abrir_par_md(personagem_id, evento_coracao, pares[parte_coracao + 1], parte_coracao + 1, evento, "md_evento_narrativo_continuacao_md", pela_galeria)
         $ roteiro = evento.get("roteiro_continuacao") if evento else None
     else:
         $ permitido = (md_narrativa_pode_abrir(personagem_id, fase, numero, tipo) and (numero, inicio, final) in md_narrativa_catalogo(personagem_id, fase, tipo))

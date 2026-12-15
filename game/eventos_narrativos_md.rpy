@@ -53,44 +53,6 @@ define MD_EVENTOS_NARRATIVOS_MD = {
             ),
         },
     },
-    ("lyra", 1): {
-        "etapas": (("images/cenas/narrativas/alquimia_lyra_1.png", ()),),
-    },
-    ("lyra", 2): {
-        "etapas": (("images/cenas/narrativas/alquimia_lyra_2.png", ()),),
-    },
-    ("lyra", 3): {
-        "etapas": (("images/cenas/narrativas/alquimia_lyra_3.png", ()),),
-    },
-    ("lyra", 4): {
-        "etapas": (("images/cenas/narrativas/alquimia_lyra_4.png", ()),),
-    },
-    ("lyra", 5): {
-        "etapas": (("images/cenas/narrativas/alquimia_lyra_5.png", ()),),
-    },
-    ("freya", 1): {
-        "etapas": (("images/cenas/narrativas/ferreira_freya_1.png", ()),),
-    },
-    ("freya", 2): {
-        "etapas": (("images/cenas/narrativas/ferreira_freya_2.png", ()),),
-    },
-    ("freya", 3): {
-        "etapas": (
-            ("images/cenas/narrativas/ferreiro_freya_3.png", ()),
-            ("images/cenas/narrativas/ferreiro_freya_3-1.png", ()),
-            ("images/cenas/narrativas/ferreiro_freya_3-2.png", ()),
-            ("images/cenas/narrativas/ferreiro_freya_3-3.png", ()),
-        ),
-    },
-    ("freya", 4): {
-        "etapas": (
-            ("images/cenas/narrativas/ferreiro_freya_4.png", ()),
-            ("images/cenas/narrativas/ferreiro_freya_4-1.png", ()),
-        ),
-    },
-    ("freya", 5): {
-        "etapas": (("images/cenas/narrativas/ferreiro_freya_5.png", ()),),
-    },
 }
 
 # Roteiros opcionais da galeria Cenas, por (tipo, npc, número da cena).
@@ -1603,80 +1565,129 @@ init 2 python hide:
 
 # Estados, transicoes e telas dos eventos de coracao.
 default eventos_relacionamento_concluidos_md = {}
+default md_eventos_narrativos_vistos_md = set()
 define md_eventos_fade_cena_md = Fade(0.30, 0.06, 0.36)
 define md_eventos_fade_poses_md = Fade(0.50, 0.10, 0.60)
 default md_eventos_coracoes_poses_vistos_md = {}
 default persistent.md_galeria_eventos_md = set()
 
 
-init python:
+init 5 python:
+    def md_eventos_catalogar_aberturas_md(arquivos, npcs):
+        raiz = MD_NARRATIVA_LEGADO[0]
+        padrao = _md_narrativa_re.compile(r"(.+)_([1-5])(?:-(\d+))?(\.[a-z0-9]+)")
+        ids = sorted(npcs, key=len, reverse=True)
+        aberturas = {}
+        for arquivo in sorted(arquivos, key=str.casefold):
+            caminho = arquivo.lower()
+            if not caminho.startswith(raiz):
+                continue
+            m = padrao.fullmatch(caminho[len(raiz):])
+            if not m:
+                continue
+            prefixo, nivel, parte, ext = m.groups()
+            if "/" in prefixo or ext not in MD_NARRATIVA_EXTENSOES:
+                continue
+            npc = next((ident for ident in ids if prefixo == ident or prefixo.endswith("_" + ident)), None)
+            if npc:
+                partes = aberturas.setdefault((npc, int(nivel)), {})
+                partes.setdefault(int(parte or 0), arquivo)
+        return {chave: tuple(arquivos[parte] for parte in sorted(arquivos)) for chave, arquivos in aberturas.items()}
+
+    def md_eventos_catalogar_continuacoes_md(arquivos):
+        raiz = MD_NARRATIVA_RAIZES["npc"]
+        padrao = _md_narrativa_re.compile(r"([^/]+)/cena_0-([1-5])(?:-(\d+))?_(inicio|final)(\.[a-z0-9]+)")
+        dados = {}
+        for arquivo in sorted(arquivos, key=str.casefold):
+            caminho = arquivo.lower()
+            if not caminho.startswith(raiz):
+                continue
+            m = padrao.fullmatch(caminho[len(raiz):])
+            if not m:
+                continue
+            npc, nivel, parte, etapa, ext = m.groups()
+            if ext not in MD_NARRATIVA_EXTENSOES:
+                continue
+            chave = (md_narrativa_ident(npc), int(nivel))
+            etapas = dados.setdefault(chave, {}).setdefault(int(parte or 0), {})
+            prioridade = MD_NARRATIVA_EXTENSOES.index(ext)
+            if etapa not in etapas or prioridade < etapas[etapa][0]:
+                etapas[etapa] = (prioridade, arquivo)
+        return {chave: {parte: (chave[1], etapas["inicio"][1], etapas["final"][1])
+                        for parte, etapas in sorted(partes.items()) if etapas.keys() >= {"inicio", "final"}}
+                for chave, partes in dados.items()}
+
+    MD_EVENTOS_ABERTURAS_MD = md_eventos_catalogar_aberturas_md(MD_NARRATIVA_ARQUIVOS, MD_EVENTOS_NPCS_MD)
+    MD_EVENTOS_CONTINUACOES_MD = md_eventos_catalogar_continuacoes_md(MD_NARRATIVA_ARQUIVOS)
+
     def md_narrativa_cena_coracao_md(npc, nivel, parte=None):
-        # Os pares exclusivos ficam fora do catálogo de Ações.
-        pasta = "{}{}/".format(MD_NARRATIVA_RAIZES["npc"], md_narrativa_ident(npc))
-        nomes = ("cena_0-{}_".format(nivel),) if parte is None else (
-            "cena_{}-{}_".format(nivel, parte), "cena_0-{}-{}_".format(nivel, parte),
-        )
-        for nome in nomes:
-            base = pasta + nome
-            inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES
-                           if renpy.loadable(base + "inicio" + ext)), None)
-            final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES
-                          if renpy.loadable(base + "final" + ext)), None)
-            if inicio and final:
-                return (nivel, inicio, final)
-        return None
+        pares = MD_EVENTOS_CONTINUACOES_MD.get((npc, nivel), {})
+        par = pares.get(parte or 0)
+        if par or parte is None:
+            return par
+        # Compatibilidade com os nomes anteriores das poses da Silas.
+        base = "{}{}/cena_{}-{}_".format(MD_NARRATIVA_RAIZES["npc"], npc, nivel, parte)
+        inicio = next((base + "inicio" + ext for ext in MD_NARRATIVA_EXTENSOES if renpy.loadable(base + "inicio" + ext)), None)
+        final = next((base + "final" + ext for ext in MD_NARRATIVA_EXTENSOES if renpy.loadable(base + "final" + ext)), None)
+        return (nivel, inicio, final) if inicio and final else None
+
+    def md_evento_narrativo_continuacoes_md(npc, nivel, evento=None):
+        pares = MD_EVENTOS_CONTINUACOES_MD.get((npc, nivel), {})
+        if pares:
+            return tuple(pares.values())
+        numeros = (evento or {}).get("cenas_continuacao", ())
+        if numeros:
+            existentes = {par[0]: par for par in md_narrativa_catalogo(npc, tipo="npc", incluir_cena_zero=0 in numeros)}
+            primeiro = next((existentes[n] for n in numeros if n in existentes), None)
+            if primeiro:
+                return (primeiro,)
+        return ()
+
+    def md_evento_narrativo_completar_etapas_md(npc, nivel, etapas):
+        roteiro = md_eventos_roteiro_cena_md(npc)
+        falas_padrao = tuple((nome, fala, None) for nome, fala in roteiro[nivel - 1][1]) if nivel <= len(roteiro) else ()
+        total_falas, total_etapas = len(falas_padrao), len(etapas)
+        return tuple((arquivo, falas or falas_padrao[indice * total_falas // total_etapas:(indice + 1) * total_falas // total_etapas])
+                     for indice, (arquivo, falas) in enumerate(etapas))
 
     def md_evento_narrativo_dados_md(npc, nivel):
-        evento = MD_EVENTOS_NARRATIVOS_MD.get((npc, nivel))
-        if not evento:
+        chave = (npc, nivel)
+        evento = MD_EVENTOS_NARRATIVOS_MD.get(chave, {})
+        roteirizadas = tuple((arquivo, falas) for arquivo, falas in evento.get("etapas", ()) if renpy.loadable(arquivo))
+        arquivos = {arquivo for arquivo, _ in roteirizadas}
+        etapas = roteirizadas + tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get(chave, ()) if arquivo not in arquivos)
+        if not etapas:
             return None
-        etapas = evento["etapas"]
-        if not etapas or not all(renpy.loadable(arquivo) for arquivo, _ in etapas):
-            return None
-        if all(falas for _, falas in etapas):
-            return evento
-
-        falas_padrao = tuple((nome, fala, None) for nome, fala in md_eventos_roteiro_cena_md(npc)[nivel - 1][1])
-        total_falas = len(falas_padrao)
-        total_etapas = len(etapas)
-        preenchidas = []
-        for indice, (arquivo, falas) in enumerate(etapas):
-            inicio = indice * total_falas // total_etapas
-            final = (indice + 1) * total_falas // total_etapas
-            preenchidas.append((arquivo, falas or falas_padrao[inicio:final]))
-        if not all(falas for _, falas in preenchidas):
-            return None
-        return dict(evento, etapas=tuple(preenchidas))
+        return dict(evento, etapas=md_evento_narrativo_completar_etapas_md(npc, nivel, etapas))
 
     def md_evento_narrativo_pode_abrir_md(npc, nivel):
         if not 1 <= nivel <= md_eventos_limite_coracoes_md(npc):
             return False
-        return (
-            md_eventos_disponivel_md(npc, nivel)
-            or (md_eventos_feito_md(npc, nivel) and not md_narrativa_cena_coracao_md(npc, nivel))
-        )
+        if md_eventos_disponivel_md(npc, nivel):
+            return True
+        if not md_eventos_feito_md(npc, nivel):
+            return False
+        evento = md_evento_narrativo_dados_md(npc, nivel)
+        if evento:
+            chave = (npc, nivel)
+            return chave not in md_eventos_narrativos_vistos_md and not md_galeria_evento_liberado_md(npc, nivel)
+        return not md_evento_narrativo_continuacoes_md(npc, nivel)
 
     def md_evento_narrativo_transicao_final_md(npc, nivel, evento=None, tela="md_evento_narrativo_md", pela_galeria=False):
-        evento = evento or {}
-        cena = md_narrativa_cena_coracao_md(npc, nivel)
-        numeros = evento.get("cenas_continuacao", ())
-        if cena is None and numeros:
-            catalogo = md_narrativa_catalogo(npc, tipo="npc", incluir_cena_zero=0 in numeros)
-            pares = {par[0]: par for par in catalogo}
-            cena = next((pares[numero] for numero in numeros if numero in pares), None)
-        if cena:
-            numero, inicio, final = cena
-            nome = evento.get("nome_continuacao", MD_EVENTOS_NOMES_MD.get(npc, npc))
-            return [
-                Hide(tela),
-                Show("md_cenas_narrativas_visualizador", md_eventos_fade_cena_md,
-                     _tag="md_evento_narrativo_continuacao_md", numero=numero, inicio=inicio, final=final,
-                     personagem_id=npc, tipo="npc", nome_personagem=nome,
-                     evento_coracao=nivel, pela_galeria=pela_galeria)
-            ]
+        cenas = md_evento_narrativo_continuacoes_md(npc, nivel, evento)
+        if cenas:
+            return md_evento_narrativo_abrir_par_md(npc, nivel, cenas[0], 0, evento, tela, pela_galeria)
         if pela_galeria:
             return Hide(tela, md_eventos_fade_cena_md)
         return Function(md_eventos_finalizar_cena_md, npc, nivel, tela=tela)
+
+    def md_evento_narrativo_abrir_par_md(npc, nivel, cena, parte, evento, tela, pela_galeria):
+        numero, inicio, final = cena
+        nome = (evento or {}).get("nome_continuacao", MD_EVENTOS_NOMES_MD.get(npc, npc))
+        return [Hide(tela), Show("md_cenas_narrativas_visualizador", md_eventos_fade_poses_md,
+            _tag="md_evento_narrativo_continuacao_md", numero=numero, inicio=inicio, final=final,
+            personagem_id=npc, tipo="npc", nome_personagem=nome, evento_coracao=nivel,
+            parte_coracao=parte, pela_galeria=pela_galeria)]
 
 
 screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
@@ -1693,9 +1704,7 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
         timer 0.01 action fechar
     else:
         $ arquivo, falas = evento["etapas"][etapa]
-        $ nome, pt, en = falas[indice]
-
-        add Transform(arquivo, xysize=(1920, 1080), fit="cover")
+        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="cover")
 
         if not ocultar:
             if indice + 1 < len(falas):
@@ -1705,16 +1714,18 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
             else:
                 $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
 
-            frame:
-                xpos 120
-                ypos 820
-                xsize 1680
-                padding (30, 22)
-                background Solid("#25101890")
-                vbox:
-                    spacing 12
-                    text nome size 34 color "#E9C477"
-                    text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+            if falas:
+                $ nome, pt, en = falas[indice]
+                frame:
+                    xpos 120
+                    ypos 820
+                    xsize 1680
+                    padding (30, 22)
+                    background Solid("#25101890")
+                    vbox:
+                        spacing 12
+                        text nome size 34 color "#E9C477"
+                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
             button:
                 xysize (1920, 1080)
@@ -1834,8 +1845,6 @@ init 3 python:
     def md_eventos_roteiro_cena_md(npc):
         if npc in MD_MONSTRAS_MD:
             return md_monstra_eventos_md(npc)
-        if npc == "vivian":
-            return [(reputacao_texto_md("Evento {}", "Event {}").format(nivel), ()) for nivel in range(1, 6)]
         if npc in MD_EVENTOS_CENAS_ADICIONAIS_MD:
             nome = MD_EVENTOS_NOMES_MD[npc]
             return [
@@ -1843,7 +1852,8 @@ init 3 python:
                                               ("Alaric", reputacao_texto_md(*resposta))])
                 for titulo, fala, resposta in MD_EVENTOS_CENAS_ADICIONAIS_MD[npc]
             ]
-        return MD_EVENTOS_CORACOES_MD.get(npc, ())
+        return MD_EVENTOS_CORACOES_MD.get(npc) or [
+            (reputacao_texto_md("Evento {}", "Event {}").format(nivel), ()) for nivel in range(1, 6)]
 
     def md_eventos_pasta_cena_md(npc, nivel):
         return "images/eventos_coracao/{}/coracao_{:02d}/".format(npc, nivel)
@@ -1866,6 +1876,9 @@ init 3 python:
     def md_eventos_finalizar_cena_md(npc, nivel, video=None, tela="md_evento_coracao_cena_md"):
         if video and renpy.loadable(video):
             renpy.invoke_in_new_context(renpy.movie_cutscene, video, stop_music=False)
+        if tela in ("md_evento_narrativo_md", "md_evento_narrativo_continuacao_md"):
+            renpy.retain_after_load()
+            md_eventos_narrativos_vistos_md.add((npc, nivel))
         md_eventos_concluir_md(npc, nivel)
         md_galeria_importar_eventos_md()
         renpy.hide_screen(tela)
@@ -1877,6 +1890,9 @@ init 3 python:
             return ()
         abertura, partes = roteiro
         etapas = [(arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo)]
+        arquivos = {arquivo for arquivo, _ in etapas}
+        extras = tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get((npc, nivel), ()) if arquivo not in arquivos)
+        etapas.extend(md_evento_narrativo_completar_etapas_md(npc, nivel, extras))
         for parte, falas_inicio, falas_final in partes:
             par = md_narrativa_cena_coracao_md(npc, nivel, parte)
             if par is None:
@@ -1925,8 +1941,6 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
         timer 0.01 action fechar
     else:
         $ arquivo, falas = etapas[etapa]
-        $ nome, pt, en = falas[indice]
-
         add Solid("#000000")
         if arquivo is not None:
             add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
@@ -1940,16 +1954,18 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
             else:
                 $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
 
-            frame:
-                xpos 120
-                ypos 820
-                xsize 1680
-                padding (30, 22)
-                background Solid("#25101890")
-                vbox:
-                    spacing 12
-                    text nome size 34 color "#E9C477"
-                    text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+            if falas:
+                $ nome, pt, en = falas[indice]
+                frame:
+                    xpos 120
+                    ypos 820
+                    xsize 1680
+                    padding (30, 22)
+                    background Solid("#25101890")
+                    vbox:
+                        spacing 12
+                        text nome size 34 color "#E9C477"
+                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
             button:
                 xysize (1920, 1080)
@@ -1976,7 +1992,7 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     $ video = pasta + "final.webm"
     $ imagem_final = pasta + "final.webp"
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
-    $ exclusiva = md_narrativa_cena_coracao_md(npc, nivel)
+    $ exclusiva = md_evento_narrativo_continuacoes_md(npc, nivel)
 
     add Solid("#000")
     if not pode_abrir:
@@ -2024,7 +2040,7 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     else:
         if renpy.loadable(imagem_final):
             add Transform(imagem_final, xysize=(1920, 1080), fit="cover")
-        $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel)
+        $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
         textbutton reputacao_texto_md("Concluir cena", "Finish scene"):
             xalign 0.95
             yalign 0.94
@@ -2057,7 +2073,16 @@ init 3 python:
     }
 
     def md_eventos_limite_coracoes_md(npc):
-        return MD_NPCS_LIMITES_CORACOES_MD.get(npc, 5)
+        limite = MD_NPCS_LIMITES_CORACOES_MD.get(npc, 5)
+        while limite < 5 and (npc, limite + 1) in MD_EVENTOS_ABERTURAS_MD:
+            limite += 1
+        return limite
+
+    def md_eventos_em_breve_md(npc, nivel=None):
+        if npc not in MD_NPCS_EVENTOS_EM_BREVE_MD:
+            return False
+        niveis = (nivel,) if nivel is not None else range(1, 6)
+        return not any((npc, n) in MD_EVENTOS_ABERTURAS_MD for n in niveis)
 
     def md_eventos_coracoes_atual_md(npc):
         s = renpy.store
@@ -2114,7 +2139,7 @@ init 3 python:
                 if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
                     concluido = md_eventos_poses_vistas_md(npc, nivel)
                 else:
-                    concluido = md_eventos_feito_md(npc, nivel) and md_narrativa_cena_coracao_md(npc, nivel)
+                    concluido = md_eventos_feito_md(npc, nivel) and md_galeria_evento_tem_cena_md(npc, nivel)
                 if concluido:
                     vistos.add((npc, nivel))
         if vistos - persistent.md_galeria_eventos_md:
@@ -2124,13 +2149,13 @@ init 3 python:
     def md_galeria_evento_tem_cena_md(npc, nivel):
         if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
             return bool(md_eventos_poses_etapas_md(npc, nivel))
-        return md_narrativa_cena_coracao_md(npc, nivel) is not None
+        return bool(MD_EVENTOS_CONTINUACOES_MD.get((npc, nivel)))
 
     def md_galeria_miniatura_md(npc, nivel):
         roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
-        partes = (parte for parte, _, _ in roteiro[1]) if roteiro else (None,)
-        for parte in partes:
-            cena = md_narrativa_cena_coracao_md(npc, nivel, parte)
+        cenas = (tuple(md_narrativa_cena_coracao_md(npc, nivel, parte) for parte, _, _ in roteiro[1]) if roteiro
+                 else md_evento_narrativo_continuacoes_md(npc, nivel))
+        for cena in cenas:
             if cena:
                 for arquivo in cena[1:]:
                     base, extensao = arquivo.rsplit(".", 1)
@@ -2157,7 +2182,7 @@ init 3 python:
         )
 
     def md_eventos_disponivel_md(npc, nivel):
-        if npc in MD_NPCS_EVENTOS_EM_BREVE_MD:
+        if md_eventos_em_breve_md(npc, nivel):
             return False
         if npc in MD_MONSTRAS_MD and (npc not in md_monstros_moradoras_md or not md_morador_no_quarto_md(npc)):
             return False
@@ -2217,7 +2242,7 @@ define 6 MD_GALERIA_CATALOGO_MD = md_galeria_catalogo_md()
 screen md_eventos_coracoes_md(npc):
     modal True
     zorder 290
-    $ em_breve = npc in MD_NPCS_EVENTOS_EM_BREVE_MD
+    $ em_breve = md_eventos_em_breve_md(npc)
     add Solid("#000000D0")
     frame:
         xalign 0.5
@@ -2247,7 +2272,7 @@ screen md_eventos_coracoes_md(npc):
                     color "#F4D9A0"
                 for indice, entrada in enumerate(roteiros):
                     $ nivel = indice + 1
-                    $ futuro = nivel > limite
+                    $ futuro = nivel > limite or md_eventos_em_breve_md(npc, nivel)
                     $ usa_poses = (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD
                     if usa_poses:
                         $ concluido = md_eventos_poses_vistas_md(npc, nivel)
@@ -2259,7 +2284,7 @@ screen md_eventos_coracoes_md(npc):
                         $ liberado = md_eventos_disponivel_md(npc, nivel)
                         $ concluido = md_eventos_feito_md(npc, nivel)
                         $ arte_pendente = False
-                        $ rever = concluido and not md_narrativa_cena_coracao_md(npc, nivel)
+                        $ rever = concluido and md_evento_narrativo_pode_abrir_md(npc, nivel)
                     frame:
                         xsize 1030
                         background Solid("#432630DE")
