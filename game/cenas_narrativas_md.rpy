@@ -111,8 +111,7 @@ init python:
     def md_narrativa_contexto(ident, fase, tipo=None):
         tipo = md_narrativa_tipo(fase, tipo)
         if tipo == "monstros":
-            return md_galeria_monstra_disponivel_md(ident) or (
-                ident in md_monstra_ids_combate_md(md_combate_diario_md) and renpy.get_screen("md_ctb_combate_md"))
+            return md_galeria_monstra_disponivel_md(ident)
         if tipo == "npc":
             return md_acoes_contexto_md(ident) and fase == md_acoes_fase_md(ident)
         return True
@@ -123,8 +122,6 @@ init python:
         tipo = md_narrativa_tipo(fase, tipo)
         if tipo == "npc":
             return md_acoes_pode_abrir_md(ident, "gallery", numero, fase)
-        if tipo == "monstros":
-            return numero <= md_captura_vitorias_md.get(ident, 0)
         return True
 
     def md_narrativa_midia(arquivo):
@@ -217,8 +214,6 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
                                 $ titulo = reputacao_texto_md("Cena {}", "Scene {}").format(numero)
                                 if fase is not None:
                                     $ titulo += reputacao_texto_md(" | {} corações", " | {} hearts").format(md_acoes_requisito_momento_md(numero, fase))
-                                elif tipo == "monstros" and numero > md_captura_vitorias_md.get(personagem_id, 0):
-                                    $ titulo += reputacao_texto_md(" | {} vitórias", " | {} victories").format(numero)
                                 textbutton titulo:
                                     xalign 0.5
                                     text_size 28
@@ -239,7 +234,7 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
     key "game_menu" action voltar
 
 
-screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False, parte_coracao=0):
+screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=None, fase=None, tipo=None, nome_personagem=None, evento_coracao=None, evento_silas=False, pela_galeria=False, parte_coracao=0, apos_vitoria=False):
     modal True
     zorder 330
     default fase_final = False
@@ -261,6 +256,13 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         if par_valido and parte_coracao + 1 < len(pares):
             $ concluir = md_evento_narrativo_abrir_par_md(personagem_id, evento_coracao, pares[parte_coracao + 1], parte_coracao + 1, evento, "md_evento_narrativo_continuacao_md", pela_galeria)
         $ roteiro = evento.get("roteiro_continuacao") if evento else None
+    elif apos_vitoria:
+        $ pendentes = md_combate_diario_md.get("cenas_vitoria_md", ()) if md_combate_diario_md else ()
+        $ cena_atual = bool(pendentes and pendentes[0] == (personagem_id, numero))
+        $ permitido = cena_atual and md_monstra_cena_numero_md(personagem_id, numero) == (numero, inicio, final)
+        $ fechar = Function(md_ctb_avancar_cena_vitoria_md, personagem_id, numero) if cena_atual else Hide("md_monstra_cena_vitoria_md")
+        $ concluir = fechar
+        $ roteiro = None
     else:
         $ permitido = (md_narrativa_pode_abrir(personagem_id, fase, numero, tipo) and (numero, inicio, final) in md_narrativa_catalogo(personagem_id, fase, tipo))
         $ fechar = Hide("md_cenas_narrativas_visualizador")
@@ -270,7 +272,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
     if not permitido:
         timer 0.01 action fechar
     else:
-        if evento_coracao is not None:
+        if evento_coracao is not None or apos_vitoria:
             add Solid("#000000")
         $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio

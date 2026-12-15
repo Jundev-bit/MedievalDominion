@@ -23,6 +23,7 @@ default encontro_fantasma_f_confianca = 0
 default encontro_fantasma_f_conhecida = False
 
 init 4 python:
+    MD_MONSTRA_VITORIAS_ALIANCA_MD = 3
     MD_MONSTRAS_MD = {
         "encontro_orc_f": ("Orc caçadora", "Orc Huntress", 1, "orc"),
         "encontro_lagarto_f": ("Mulher-lagarto", "Lizard Huntress", 2, "lagarto"),
@@ -79,7 +80,7 @@ init 4 python:
         s = renpy.store
         validas = list(dict.fromkeys(npc for npc in s.md_monstros_ofertas_md
             if npc in MD_MONSTRAS_MD and npc not in s.md_monstros_moradoras_md
-            and s.md_captura_vitorias_md.get(npc, 0) >= 3))
+            and s.md_captura_vitorias_md.get(npc, 0) >= MD_MONSTRA_VITORIAS_ALIANCA_MD))
         if validas != s.md_monstros_ofertas_md:
             renpy.retain_after_load()
             s.md_monstros_ofertas_md = validas
@@ -92,11 +93,34 @@ init 4 python:
         if not ids:
             return
         c["alianca_contada_md"] = True
+        cenas = []
         for npc in ids:
             renpy.retain_after_load()
-            md_captura_vitorias_md[npc] = md_captura_vitorias_md.get(npc, 0) + 1
-            if md_captura_vitorias_md[npc] >= 3 and npc not in md_monstros_moradoras_md and npc not in md_monstros_ofertas_md:
-                md_monstros_ofertas_md.append(npc)
+            numero = md_captura_vitorias_md.get(npc, 0) + 1
+            md_captura_vitorias_md[npc] = numero
+            if npc not in md_monstros_moradoras_md:
+                if numero <= MD_MONSTRA_VITORIAS_ALIANCA_MD and md_monstra_cena_numero_md(npc, numero):
+                    cenas.append((npc, numero))
+                if numero >= MD_MONSTRA_VITORIAS_ALIANCA_MD and npc not in md_monstros_ofertas_md:
+                    md_monstros_ofertas_md.append(npc)
+        if cenas:
+            c["cenas_vitoria_md"] = cenas
+
+    def md_monstra_cena_numero_md(npc, numero):
+        return next((cena for cena in md_narrativa_catalogo(npc, tipo="monstros") if cena[0] == numero), None)
+
+    def md_monstra_fala_vitoria_md(npc, numero):
+        primeiras = {
+            "encontro_lagarto_f": ("Você é um oponente formidável. Deixe-me agradecer de uma forma especial.", "You're a formidable opponent. Let me thank you in a special way."),
+            "encontro_orc_f": ("Fazia tempo que eu não encontrava alguém que acompanhasse meu ritmo. Fique mais um pouco, se quiser.", "It's been a while since anyone kept up with me. Stay a little longer, if you'd like."),
+            "encontro_zumbi_f": ("Você luta com coragem. Agora que a luta acabou, posso lhe fazer um convite?", "You fight with courage. Now that the battle is over, may I invite you to stay?"),
+            "encontro_fantasma_f": ("Há muito tempo ninguém me surpreendia assim. Antes de partir, escute o que tenho a lhe dizer.", "No one has surprised me like that in a long time. Before you leave, hear what I have to say."),
+        }
+        if numero == 1:
+            return reputacao_texto_md(*primeiras.get(npc, ("Foi uma boa luta. Gostaria de ficar um pouco?", "That was a good fight. Would you like to stay a while?")))
+        if numero == 2:
+            return reputacao_texto_md("Foi bom reencontrar você. Quer ficar mais um pouco comigo?", "It was good to see you again. Would you like to stay with me a little longer?")
+        return reputacao_texto_md("Você venceu outra vez, Alaric. Tenho algo para lhe mostrar, se quiser ver.", "You've won again, Alaric. I have something to show you, if you'd like to see it.")
 
     def md_monstra_oferecer_md():
         if md_monstra_normalizar_ofertas_md() and not md_combate_diario_md:
@@ -116,7 +140,7 @@ init 4 python:
         # Assign fresh rollback-aware store values rather than leaving a
         # previously displayed modal dependent on a mutated list.
         s.md_monstros_ofertas_md = [ident for ident in s.md_monstros_ofertas_md if ident != npc]
-        if aceitar and npc not in s.md_monstros_moradoras_md and s.md_captura_vitorias_md.get(npc, 0) >= 3:
+        if aceitar and npc not in s.md_monstros_moradoras_md and s.md_captura_vitorias_md.get(npc, 0) >= MD_MONSTRA_VITORIAS_ALIANCA_MD:
             s.md_monstros_moradoras_md = s.md_monstros_moradoras_md + [npc]
             setattr(s, npc + "_conhecida", True)
             renpy.notify(reputacao_texto_md("{} tornou-se uma moradora livre.", "{} became a free resident.").format(md_monstra_nome_md(npc)))

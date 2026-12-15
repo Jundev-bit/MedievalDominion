@@ -319,6 +319,8 @@ init 2 python:
             ganho, niveis = md_xp_recompensa_combate_md(c)
             if c["tipo"] == "chefe_guilda":
                 c["mensagem"] = reputacao_texto_md("Chefe derrotado! Volte à Scarlett. {}", "Boss defeated! Return to Scarlett. {}").format(md_xp_mensagem_vitoria_md(ganho, niveis))
+            elif c.get("cenas_vitoria_md"):
+                c["mensagem"] = md_xp_mensagem_vitoria_md(ganho, niveis)
             else:
                 c["mensagem"] = (
                     "Victory! " + md_xp_mensagem_vitoria_md(ganho, niveis)
@@ -464,11 +466,40 @@ init 2 python:
         md_ctb_turno_encerrar_md(c, ofensivo=False)
         return False
 
+    def md_ctb_abrir_cena_vitoria_md():
+        combate = md_combate_diario_md
+        if not combate or combate.get("resultado") != "vitoria":
+            return
+        fila = combate.get("cenas_vitoria_md", ())
+        # Uma cena pode ter saído da pasta desde que o combate foi salvo.
+        pendentes = [(npc, numero) for npc, numero in fila if md_monstra_cena_numero_md(npc, numero)]
+        if len(pendentes) != len(fila):
+            renpy.retain_after_load()
+            combate["cenas_vitoria_md"] = pendentes
+        if pendentes:
+            npc, numero = pendentes[0]
+            renpy.show_screen("md_monstra_dialogo_vitoria_md", npc=npc, numero=numero)
+            renpy.transition(Fade(0.45, 0.10, 0.30))
+            renpy.restart_interaction()
+        else:
+            md_ctb_sair_md()
+
+    def md_ctb_avancar_cena_vitoria_md(npc, numero):
+        combate = md_combate_diario_md
+        fila = combate.get("cenas_vitoria_md", ()) if combate else ()
+        if not fila or fila[0] != (npc, numero):
+            return
+        renpy.hide_screen("md_monstra_dialogo_vitoria_md")
+        renpy.hide_screen("md_monstra_cena_vitoria_md")
+        renpy.retain_after_load()
+        combate["cenas_vitoria_md"] = fila[1:]
+        md_ctb_abrir_cena_vitoria_md()
+
     def md_ctb_sair_md(reabrir_alianca=True, atualizar=True):
         """Finaliza CTB; conclui a coleta/movimento apenas apos vitoria."""
         s = renpy.store
         combate = s.md_combate_diario_md
-        if combate and combate.get("resultado") == "lutando":
+        if combate and (combate.get("resultado") == "lutando" or combate.get("cenas_vitoria_md")):
             return
         pendente = s.md_encontro_pendente_md
         venceu_encontro = bool(combate and combate.get("tipo") == "encontro" and combate.get("resultado") == "vitoria" and pendente)
@@ -492,9 +523,11 @@ init 2 python:
         """Rebuild transient screens from the loaded game state, not the old stack."""
         s = renpy.store
         renpy.hide_screen("md_monstra_alianca_md")
+        renpy.hide_screen("md_monstra_dialogo_vitoria_md")
+        renpy.hide_screen("md_monstra_cena_vitoria_md")
         renpy.hide_screen("md_ctb_combate_md")
         combate = s.md_combate_diario_md
-        if combate and combate.get("resultado") == "lutando":
+        if combate and (combate.get("resultado") == "lutando" or combate.get("cenas_vitoria_md")):
             renpy.show_screen("md_ctb_combate_md")
             return
         if combate and combate.get("resultado") in ("vitoria", "derrota", "fuga"):
@@ -718,14 +751,10 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
                         size 30
                         bold True
                         color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
-                    textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
-                        text_size 25
-                        action Function(md_ctb_sair_md)
-                    for npc in md_monstra_ids_combate_md(c):
-                        if any(numero <= md_captura_vitorias_md.get(npc, 0) for numero, _, _ in md_narrativa_catalogo(npc, tipo="monstros")):
-                            textbutton reputacao_texto_md("Cenas de {}", "{} scenes").format(md_monstra_nome_md(npc)):
-                                text_size 21
-                                action Show("md_cenas_narrativas_menu", personagem_id=npc, nome_personagem=md_monstra_nome_md(npc), tipo="monstros")
+                    if not c.get("cenas_vitoria_md"):
+                        textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
+                            text_size 25
+                            action Function(md_ctb_sair_md)
 
             elif not feedback_dano and c["fase"] == "jogador":
                 if c.get("submenu") == "skill":
@@ -887,6 +916,9 @@ screen md_ctb_combate_md():
         if feedback_dano:
             timer (MD_CTB_DANO_FADE_ENTRADA_MD + feedback_dano[1] + MD_CTB_DANO_FADE_SAIDA_MD):
                 action SetDict(c, "feedback_dano_md", None)
+        elif c.get("cenas_vitoria_md"):
+            if not (renpy.get_screen("md_monstra_dialogo_vitoria_md") or renpy.get_screen("md_monstra_cena_vitoria_md")):
+                timer 2.0 action Function(md_ctb_abrir_cena_vitoria_md)
         elif c["resultado"] == "derrota":
             timer 1.2 action Function(md_ctb_sair_md)
         elif c["resultado"] == "lutando" and c["fase"] == "carregando":
@@ -895,9 +927,46 @@ screen md_ctb_combate_md():
     else:
         timer 0.01 modal False action Hide("md_ctb_combate_md")
 
-    if c and c.get("feedback_dano_md"):
+    if c and (c.get("feedback_dano_md") or c.get("cenas_vitoria_md")):
         key "K_ESCAPE" action NullAction()
         key "game_menu" action NullAction()
     else:
         key "K_ESCAPE" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
         key "game_menu" action (Function(md_ctb_recuar_md) if c and c.get("resultado") == "lutando" else Function(md_ctb_sair_md))
+
+
+screen md_monstra_dialogo_vitoria_md(npc, numero):
+    modal True
+    zorder 330
+    $ cena = md_monstra_cena_numero_md(npc, numero)
+    $ sair = Function(md_ctb_avancar_cena_vitoria_md, npc, numero)
+
+    if cena:
+        $ _, inicio, final = cena
+        $ nome = md_monstra_nome_md(npc)
+        $ continuar = [Hide("md_monstra_dialogo_vitoria_md"), Show("md_cenas_narrativas_visualizador", Dissolve(0.60),
+            _tag="md_monstra_cena_vitoria_md", numero=numero, inicio=inicio, final=final,
+            personagem_id=npc, tipo="monstros", nome_personagem=nome, apos_vitoria=True)]
+
+        add Solid("#000000")
+        button:
+            xfill True
+            yfill True
+            background None
+            hover_background None
+            action continuar
+
+        vbox:
+            xpos 160
+            ypos 840
+            xmaximum 1600
+            spacing 16
+            text nome size 34 color "#E9C477"
+            text md_monstra_fala_vitoria_md(npc, numero) size 28 color "#FFFFFF"
+
+        key "dismiss" action continuar
+    else:
+        timer 0.01 action sair
+
+    key "K_ESCAPE" action sair
+    key "game_menu" action sair
