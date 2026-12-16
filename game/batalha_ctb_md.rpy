@@ -10,6 +10,7 @@ init 2 python:
     MD_CTB_DANO_INIMIGO_VISIVEL_MD = 1.2
     MD_CTB_DANO_FADE_ENTRADA_MD = 0.18
     MD_CTB_DANO_FADE_SAIDA_MD = 0.30
+    MD_CTB_RESULTADO_VISIVEL_MD = 2.0
 
     MD_CTB_PASTA_ARENA_MD = "images/battle/arena/"
     MD_CTB_PASTA_MONSTROS_MD = "images/battle/monstros/"
@@ -30,6 +31,7 @@ init 2 python:
         "mina_more_deeper_3": 3,
         "mina_abyss_4": 4,
     }
+    MD_CTB_MAPAS_FLORESTA_PROFUNDA_MD = ("floresta_fundo", "floresta_fundo_deep", "floresta_fundo_abyss")
 
     def md_ctb_local_exploracao_md(missao_id):
         if (missao_id not in MD_ENCONTROS_INIMIGOS_MD
@@ -38,8 +40,10 @@ init 2 python:
         s = renpy.store
         c = s.md_combate_diario_md or {}
         pendente = s.md_encontro_pendente_md or {}
+        destino = pendente.get("destino") if pendente.get("tipo") == "avancar" else None
+        avancando_floresta = destino if destino in MD_CTB_MAPAS_FLORESTA_PROFUNDA_MD else None
         return (c.get("local_resgate_md") or pendente.get("local_chefe_md")
-                or pendente.get("origem") or s.comodo_atual)
+                or avancando_floresta or pendente.get("origem") or s.comodo_atual)
 
     def md_ctb_local_floresta_md(missao_id):
         """Identify forest battles, including encounters and church rescue."""
@@ -56,12 +60,15 @@ init 2 python:
     def md_ctb_cenario_md(missao_id):
         """Select dedicated battle art, falling back to the exploration map."""
         periodo = periodo_cenario_mansao_md()
-        if md_ctb_local_floresta_md(missao_id):
-            candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
-            if renpy.loadable(candidato):
-                return candidato
         local_exploracao = (MD_ORG_LOCAL_CHEFE_MD if missao_id == MD_ORG_CHEFE_MD
                             else md_ctb_local_exploracao_md(missao_id))
+        if md_ctb_local_floresta_md(missao_id):
+            if local_exploracao in MD_CTB_MAPAS_FLORESTA_PROFUNDA_MD:
+                candidato = "images/battle_map/{}.webp".format(local_exploracao)
+            else:
+                candidato = "images/battle_map/floresta_inicio_{}.png".format(periodo)
+            if renpy.loadable(candidato):
+                return candidato
         if local_exploracao:
             nivel_mina = MD_CTB_MAPAS_MINA_MD.get(local_exploracao)
             if nivel_mina:
@@ -299,6 +306,14 @@ init 2 python:
         return True
 
 
+    def md_ctb_monstros_masculinos_md(combate):
+        grupo = combate.get("oponentes_md", ())
+        ids = [oponente["id"] for oponente in grupo] if grupo else [combate["missao"]]
+        return all(ident in MD_ENCONTROS_INIMIGOS_MD and ident.endswith("_m") for ident in ids)
+
+    def md_ctb_resultado_temporizado_md(combate):
+        return bool(combate and (combate.get("cenas_vitoria_md") or combate.get("retorno_automatico_md")))
+
     def md_ctb_concluir_vitoria_md():
         s = renpy.store
         c = s.md_combate_diario_md
@@ -316,10 +331,11 @@ init 2 python:
             c["fase"] = "fim"
             if c["tipo"] == "encontro":
                 md_monstra_registrar_vitoria_md(c)
+                c["retorno_automatico_md"] = md_ctb_monstros_masculinos_md(c)
             ganho, niveis = md_xp_recompensa_combate_md(c)
             if c["tipo"] == "chefe_guilda":
                 c["mensagem"] = reputacao_texto_md("Chefe derrotado! Volte à Scarlett. {}", "Boss defeated! Return to Scarlett. {}").format(md_xp_mensagem_vitoria_md(ganho, niveis))
-            elif c.get("cenas_vitoria_md"):
+            elif md_ctb_resultado_temporizado_md(c):
                 c["mensagem"] = md_xp_mensagem_vitoria_md(ganho, niveis)
             else:
                 c["mensagem"] = (
@@ -334,14 +350,14 @@ init 2 python:
             c["resultado"] = "vitoria"
             c["fase"] = "fim"
             md_monstra_registrar_vitoria_md(c)
+            c["retorno_automatico_md"] = md_ctb_monstros_masculinos_md(c)
             mensagem_rank = md_coliseu_rank_registrar_vitoria_md(c)
             if mensagem_rank:
                 reputacao_ganhar_xp_md("coliseu")
             ganho, niveis = md_xp_recompensa_combate_md(c)
-            c["mensagem"] = (
-                "Vitoria no ranking!" + mensagem_rank
-                + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
-            )
+            c["mensagem"] = md_xp_mensagem_vitoria_md(ganho, niveis)
+            if not c["retorno_automatico_md"]:
+                c["mensagem"] = "Vitoria no ranking!" + mensagem_rank + " " + c["mensagem"]
             return
 
         quest = MD_MISSOES_DIARIAS_CATALOGO_MD.get(missao_id)
@@ -527,7 +543,7 @@ init 2 python:
         renpy.hide_screen("md_monstra_cena_vitoria_md")
         renpy.hide_screen("md_ctb_combate_md")
         combate = s.md_combate_diario_md
-        if combate and (combate.get("resultado") == "lutando" or combate.get("cenas_vitoria_md")):
+        if combate and (combate.get("resultado") == "lutando" or md_ctb_resultado_temporizado_md(combate)):
             renpy.show_screen("md_ctb_combate_md")
             return
         if combate and combate.get("resultado") in ("vitoria", "derrota", "fuga"):
@@ -751,7 +767,7 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
                         size 30
                         bold True
                         color ("#92D28C" if c["resultado"] == "vitoria" else "#FF9292")
-                    if not c.get("cenas_vitoria_md"):
+                    if not md_ctb_resultado_temporizado_md(c):
                         textbutton (__("Voltar à mansão") if c["resultado"] == "derrota" else __("Voltar ao cenario")):
                             text_size 25
                             action Function(md_ctb_sair_md)
@@ -916,7 +932,9 @@ screen md_ctb_combate_md():
                 action SetDict(c, "feedback_dano_md", None)
         elif c.get("cenas_vitoria_md"):
             if not (renpy.get_screen("md_monstra_dialogo_vitoria_md") or renpy.get_screen("md_monstra_cena_vitoria_md")):
-                timer 2.0 action Function(md_ctb_abrir_cena_vitoria_md)
+                timer MD_CTB_RESULTADO_VISIVEL_MD action Function(md_ctb_abrir_cena_vitoria_md)
+        elif c.get("retorno_automatico_md"):
+            timer MD_CTB_RESULTADO_VISIVEL_MD action Function(md_ctb_sair_md, reabrir_alianca=False)
         elif c["resultado"] == "derrota":
             timer 1.2 action Function(md_ctb_sair_md)
         elif c["resultado"] == "lutando" and c["fase"] == "carregando":
@@ -925,7 +943,7 @@ screen md_ctb_combate_md():
     else:
         timer 0.01 modal False action Hide("md_ctb_combate_md")
 
-    if c and (c.get("feedback_dano_md") or c.get("cenas_vitoria_md")):
+    if c and (c.get("feedback_dano_md") or md_ctb_resultado_temporizado_md(c)):
         key "K_ESCAPE" action NullAction()
         key "game_menu" action NullAction()
     else:
