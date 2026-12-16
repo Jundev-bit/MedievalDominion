@@ -832,8 +832,6 @@ screen md_ctb_combate_md():
         # Mapa original e periodo do dia continuam sendo escolhidos pelo CTB.
         add Transform(md_ctb_cenario_md(missao_id), xysize=(1920, 1080))
         add Solid("#06081018")
-        if md_ctb_arena_md(missao_id) or md_ctb_local_floresta_md(missao_id):
-            use md_efeito_estacao_md
 
         frame:
             xpos 24

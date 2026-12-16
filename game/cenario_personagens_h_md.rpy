@@ -21,6 +21,23 @@ init python:
         "zoom": 2.0
     }
 
+init python:
+    MD_FLORESTA_FUNDOS_ANIMADOS_MD = {
+        fundo + "_resultado.webp": Movie(
+            play=fundo + "_loop.webm",
+            channel="md_floresta_fundo",
+            image=fundo + "_resultado.webp",
+            start_image=fundo + "_resultado.webp",
+            loop=True,
+        )
+        for fundo in (
+            "images/backgrounds/exterior/floresta_manha",
+            "images/backgrounds/exterior/floresta_tarde",
+            "images/backgrounds/exterior/floresta_evening",
+        )
+    }
+
+
 screen md_retrato_conversa_silas_md():
     add Solid("#00000088")
 
@@ -43,10 +60,10 @@ screen cenario_personagens_h_md(comodo=None):
     $ fundo = imagem_cenario_mansao(local_cenario)
     $ conversando_com_silas = renpy.get_screen("conversa_silas") is not None
     $ fundo_silas = None if conversando_com_silas else md_silas_arte_cenario_md(local_cenario, fundo)
-    add (fundo_silas or fundo) xysize (1920, 1080)
-
-    if local_cenario in MD_ESTACOES_MAPAS_ABERTOS and not renpy.get_screen("md_ctb_combate_md"):
-        use md_efeito_estacao_md
+    $ fundo_exibido = fundo_silas or fundo
+    if local_cenario == "floresta" and not renpy.get_screen("md_ctb_combate_md"):
+        $ fundo_exibido = MD_FLORESTA_FUNDOS_ANIMADOS_MD.get(fundo_exibido, fundo_exibido)
+    add fundo_exibido xysize (1920, 1080)
 
     # Personagem escolhido no quarto do subsolo.
     if local_cenario == "quarto_escravo":
