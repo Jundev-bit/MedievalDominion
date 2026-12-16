@@ -54,45 +54,124 @@ define MD_NARRATIVA_DIALOGOS_MD = {}
 
 # Falas das aberturas descobertas automaticamente, pelo nome sem extensão.
 define MD_EVENTOS_FALAS_ABERTURA_MD = {
-    "alquimia_lyra_1": (
+    "alquimia_lyra_1": (  # Cena 1: Handjob - Lyra tenta ignorar, mas cede ao toque manual
         ("Lyra",
-         "Se veio pela poção violeta, ainda preciso testar a mistura. Quer ver como ela mudou de cor?",
-         "If you're here for the violet potion, I still need to test the mixture. Would you like to see how it changed color?"),
+        "Se veio pela poção violeta, observe apenas. Não quero que seu hálito quente contamine a mistura.",
+        "If you're here for the violet potion, observe only. I don't want your hot breath to contaminate the mixture."),
         ("Alaric",
-         "Quero. Eu sempre chego depois que os frascos já estão na prateleira.",
-         "I would. I always arrive after the bottles are already on the shelf."),
+        "A poção está longe. É você que está irradiando calor agora, Lyra. Por que se afasta?",
+        "The potion is far away. It's you who is radiating heat now, Lyra. Why do you pull away?"),
+        ("Lyra",
+        "É a temperatura do caldeirão. Pare de ficar tão perto... suas sombras estão tocando as minhas.",
+        "It's the cauldron's temperature. Stop standing so close... your shadows are touching mine."),
+        ("Alaric",
+        "Minhas sombras querem te tocar. Deixe-me ver essa mistura de perto, bem de perto.",
+        "My shadows want to touch you. Let me see this mixture up close, very up close."),
+        ("Lyra",
+        "Você é persistente como uma praga. Muito bem, mostre sua mão. Vamos ver se ela aquece o vidro mais rápido que o fogo.",
+        "You are persistent as a plague. Very well, show me your hand. Let's see if it heats the glass faster than fire."),
+        ("Alaric",
+        "Sua pele é gelada sob a luz das velas. Gostaria de aquecê-la com meu polegar.",
+        "Your skin is cold under the candlelight. I would like to warm it with my thumb."),
+        ("Lyra",
+        "Tente. Mas se sujar meu laboratório, vai pagar com juros. Agora me olhe nos olhos enquanto faz isso.",
+        "Try. But if you stain my lab, you'll pay interest. Now look me in the eyes while you do it.")
     ),
-    "alquimia_lyra_2": (
+
+    "alquimia_lyra_2": (  # Cena 2: Boobjob - Ela começa a notar o prazer, permitindo o contato íntimo do peito
         ("Lyra",
-         "Olhe para o vapor. Quando ele fica lilás, é hora de tirar o caldeirão do fogo.",
-         "Watch the steam. When it turns lilac, it's time to take the cauldron off the heat."),
+        "Olhe para o vapor. Quando ele fica lilás, é hora de tirar o caldeirão. Ou será que você só quer ver eu me curvar?",
+        "Watch the steam. When it turns lilac, it's time to take the cauldron off. Or do you just want to watch me bend over?"),
         ("Alaric",
-         "Entendi. Hoje eu ajudo com a mistura em vez de só comprar o frasco.",
-         "Got it. Today I'll help with the mixture instead of just buying a bottle."),
+        "Meu foco está no vapor e em como seus quadris tocam minha perna quando você mexe a vara.",
+        "My focus is on the steam and how your hips brush my leg when you stir the rod."),
+        ("Lyra",
+        "Está distraído. Ou talvez esteja ansioso para provar a poção... ou outra coisa mais macia.",
+        "You are distracted. Or perhaps you are eager to taste the potion... or something softer."),
+        ("Alaric",
+        "Prefiro provar o suor no seu pescoço do que qualquer elixir desta loja.",
+        "I prefer tasting the sweat on your neck rather than any elixir in this shop."),
+        ("Lyra",
+        "Imprudente. Mas... deixe-me sentir sua mão na minha cintura. Puxe-me contra meu próprio peito.",
+        "Reckless. But... let me feel your hand on my waist. Pull me against my own chest."),
+        ("Alaric",
+        "Sua respiração falhou. O vapor está subindo, Lyra, mas você está corando sob meus dedos.",
+        "Your breathing failed. The steam is rising, Lyra, but you are blushing under my fingers."),
+        ("Lyra",
+        "Cale-se e segure minha cintura com firmeza. Quero sentir a pressão dos meus seios contra sua mão até ficarem vermelhos.",
+        "Be quiet and hold my waist firmly. I want to feel the pressure of my breasts against your hand until they turn red.")
     ),
-    "alquimia_lyra_3": (
-        ("Alaric",
-         "Na sua loja, a gente só conversa de pé. Achei que um jantar seria uma boa desculpa para sentar.",
-         "At your shop we're always talking on our feet. I thought dinner would be a good excuse to sit down."),
+
+    "alquimia_lyra_3": (  # Cena 3: Blowjob - Ela já não resiste tanto, permitindo que ele tome a iniciativa oral
         ("Lyra",
-         "Foi uma ótima desculpa. Agora me passe o pão antes que esfrie.",
-         "It was a very good excuse. Now pass me the bread before it gets cold."),
+        "Na loja, ficamos de pé. Aqui, no escuro, posso permitir que você se ajoelhe diante da mestra.",
+        "In the shop, we stand. Here, in the dark, I can allow you to kneel before the master."),
+        ("Alaric",
+        "Não quero ficar de joelhos por respeito. Quero ficar de joelhos para saborear sua boca.",
+        "I don't want to kneel out of respect. I want to kneel to savor your mouth."),
+        ("Lyra",
+        "Você sempre foi guloso. Bem, o pão está fresco, mas minha garganta está seca de espera.",
+        "You have always been greedy. Well, the bread is fresh, but my throat is dry from waiting."),
+        ("Alaric",
+        "Então pare de falar sobre pão e me dê o que realmente queremos. Abra-se para mim.",
+        "Then stop talking about bread and give me what we really want. Open yourself to me."),
+        ("Lyra",
+        "Eu? Dominá-lo? Você é forte demais, Alaric. Talvez eu precise ser dominada para aceitar...",
+        "Me? Dominate you? You are too strong, Alaric. Perhaps I need to be dominated to accept..."),
+        ("Alaric",
+        "Diga-me o que fazer, elfa. Sua voz é o único comando que importa agora.",
+        "Tell me what to do, elf. Your voice is the only command that matters now."),
+        ("Lyra",
+        "Beba este vinho... ou melhor, prove como minha língua sabe deslizar pelo seu pau antes que eu mude de ideia.",
+        "Drink this wine... or better yet, taste how my tongue knows to slide down your cock before I change my mind.")
     ),
-    "alquimia_lyra_4": (
+
+    "alquimia_lyra_4": (  # Cena 4: Doggy Style em Pé - A resistência desapareceu, ela convida ativamente para a posição ereta
         ("Lyra",
-         "Queria que você visse o laboratório à noite. Com as janelas escuras, dá para ver o brilho da mistura no teto.",
-         "I wanted you to see the laboratory at night. With the windows dark, you can see the mixture glowing on the ceiling."),
+        "Queria que você visse o laboratório à noite. As paredes brilham... assim como minha pele quando você me pega por trás.",
+        "I wanted you to see the laboratory at night. The walls glow... just like my skin when you take me from behind."),
         ("Alaric",
-         "Você me chamou só para ver o brilho?",
-         "Did you call me over just to see the glow?"),
+        "Vim por causa do brilho nas janelas ou porque sei que você está esperando por mim de quatro?",
+        "Did I come for the glow in the windows or because I know you are waiting for me on all fours?"),
+        ("Lyra",
+        "Ambas as coisas. Tire suas roupas. Quero ver seu corpo nu refletido no vidro mágico enquanto entra em mim.",
+        "Both things. Take off your clothes. I want to see your naked body reflected in the magic glass as you enter me."),
+        ("Alaric",
+        "Você está tremendo. Não de frio, mas de expectativa. Venha cá, apoie-se na bancada.",
+        "You are trembling. Not from cold, but from anticipation. Come here, lean against the counter."),
+        ("Lyra",
+        "Finalmente. Suas mãos são ásperas, perfeitas para marcar minha pele escura enquanto me penetra fundo.",
+        "Finally. Your hands are rough, perfect for marking my dark skin as you penetrate me deeply."),
+        ("Alaric",
+        "Você cheira a magia antiga e desejo puro. Não há lugar melhor para estar do que dentro de você.",
+        "You smell of ancient magic and pure desire. There is no better place to be than inside you."),
+        ("Lyra",
+        "Faça amor comigo, Alaric. Quebre a calma deste laboratório com sua força bruta, empurre-me contra o vidro!",
+        "Make love to me, Alaric. Break the calm of this lab with your brute force, push me against the glass!")
     ),
-    "alquimia_lyra_5": (
+
+    "alquimia_lyra_5": (  # Cena 5: Oral -> Missionary -> Cowgirl - Aceitação plena, alegria e intensidade máxima
         ("Lyra",
-         "Deixei o laboratório em ordem. Pode sentar aqui. A loja só abre amanhã.",
-         "I put the laboratory in order. You can sit here. The shop doesn't open until tomorrow."),
+        "Deixei o laboratório em ordem. A loja pode esperar. Hoje, o único negócio importante somos nós. Comece me dando prazer com a boca.",
+        "I put the lab in order. The shop can wait. Today, the only important business is us. Start by giving me pleasure with your mouth."),
         ("Alaric",
-         "Então esta noite eu vim ver você. As poções podem esperar.",
-         "Then tonight I came to see you. The potions can wait."),
+        "Então esta noite eu vim ver você. As poções podem esperar, mas sua boca não. Depois, vou te foder como deve ser.",
+        "Then tonight I came to see you. The potions can wait, but your mouth cannot. Afterward, I will fuck you as it should be."),
+        ("Lyra",
+        "Pegue-me. Não com delicadeza de mercadorias frágeis, mas com a urgência de quem tem fome. Deite-se conosco.",
+        "Take me. Not with the gentleness of fragile goods, but with the urgency of someone who is hungry. Lie down with me."),
+        ("Alaric",
+        "Você sabe exatamente o que dizer para me perder o controle. Meu pau já está duro só de pensar em te olhar de cima.",
+        "You know exactly what to say to make me lose control. My cock is already hard just thinking about looking down at you."),
+        ("Lyra",
+        "Então levante-se e monte meu corpo. Quero ver seus olhos perdidos enquanto eu me movo sobre você, tomando tudo.",
+        "Then get up and ride my body. I want to see your lost eyes while I move over you, taking everything."),
+        ("Alaric",
+        "Suas unhas na minha costas... sim, é assim que você gosta? Mais fundo, Lyra, me faça gritar.",
+        "Your nails on my back... yes, is this how you like it? Deeper, Lyra, make me scream."),
+        ("Lyra",
+        "Mais fundo! Até sentir que nossas entranças estão entrelaçadas. Não pare até que eu grite seu nome como um feitiço final!",
+        "Deeper! Until I feel our entrails intertwined. Don't stop until I scream your name like a final spell!")
     ),
     "ferreira_freya_1": (
         ("Freya",
@@ -698,7 +777,7 @@ init 2 python:
                 ]
             ],
             [
-                "O preço da liderança",
+                "Provocação ardente",
                 [
                     [
                         "Sasha",
@@ -731,7 +810,7 @@ init 2 python:
                 ]
             ],
             [
-                "O duelo de palavras",
+                "Hora de brincar",
                 [
                     [
                         "Sasha",
@@ -764,7 +843,7 @@ init 2 python:
                 ]
             ],
             [
-                "A comandante e o coração",
+                "Resgate",
                 [
                     [
                         "Sasha",
@@ -836,7 +915,7 @@ init 2 python:
         ],
         "thokash": [
             [
-                "Um cumprimento difícil",
+                "competição acirrada",
                 [
                     [
                         "Thokash",
@@ -869,7 +948,7 @@ init 2 python:
                 ]
             ],
             [
-                "Honra entre guerreiros",
+                "Caçadas entre guerreiro",
                 [
                     [
                         "Thokash",
@@ -902,7 +981,7 @@ init 2 python:
                 ]
             ],
             [
-                "A fogueira da tribo",
+                "confiança compartilhada",
                 [
                     [
                         "Thokash",
@@ -2693,7 +2772,7 @@ init python:
 
             {
                 "id": "silas_evento_1",
-                "nome": "Histórias do passado",
+                "nome": "Um novo começo",
                 "coracoes": 1,
                 "fala": "Conheci esta mansão em tempos melhores, senhor Alaric. Espero poder vê-la prosperar novamente.",
             },

@@ -25,7 +25,7 @@ init python:
     MD_FLORESTA_PASTA_FUNDOS_MD = "images/backgrounds/exterior/"
     MD_FLORESTA_FUNDOS_ANIMADOS_MD = {
         MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp": Movie(
-            play="<volume 0.75>" + MD_FLORESTA_PASTA_FUNDOS_MD + video + "_loop.webm",
+            play="<volume 0.30>" + MD_FLORESTA_PASTA_FUNDOS_MD + video + "_loop.webm",
             channel="md_floresta_fundo",
             image=MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp",
             start_image=MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp",
