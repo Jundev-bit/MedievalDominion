@@ -22,19 +22,24 @@ init python:
     }
 
 init python:
+    MD_FLORESTA_PASTA_FUNDOS_MD = "images/backgrounds/exterior/"
     MD_FLORESTA_FUNDOS_ANIMADOS_MD = {
-        fundo + "_resultado.webp": Movie(
-            play=fundo + "_loop.webm",
+        MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp": Movie(
+            play=MD_FLORESTA_PASTA_FUNDOS_MD + video + "_loop.webm",
             channel="md_floresta_fundo",
-            image=fundo + "_resultado.webp",
-            start_image=fundo + "_resultado.webp",
+            image=MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp",
+            start_image=MD_FLORESTA_PASTA_FUNDOS_MD + quadro + "_resultado.webp",
             loop=True,
         )
-        for fundo in (
-            "images/backgrounds/exterior/floresta_manha",
-            "images/backgrounds/exterior/floresta_tarde",
-            "images/backgrounds/exterior/floresta_evening",
+        for quadro, video in (
+            ("floresta_manha", "floresta_manha"),
+            ("floresta_tarde", "floresta_tarde"),
+            ("floresta_evening", "floresta_evening"),
+            ("floresta_noite", "floresta_noite"),
+            ("floresta_fundo", "floresta_fundo"),
+            ("floresta_fundo_deep", "floresta_mas_fundo"),
         )
+        if renpy.loadable(MD_FLORESTA_PASTA_FUNDOS_MD + video + "_loop.webm")
     }
 
 
@@ -61,7 +66,7 @@ screen cenario_personagens_h_md(comodo=None):
     $ conversando_com_silas = renpy.get_screen("conversa_silas") is not None
     $ fundo_silas = None if conversando_com_silas else md_silas_arte_cenario_md(local_cenario, fundo)
     $ fundo_exibido = fundo_silas or fundo
-    if local_cenario == "floresta" and not renpy.get_screen("md_ctb_combate_md"):
+    if local_cenario in ("floresta", "floresta_fundo", "floresta_fundo_deep") and not renpy.get_screen("md_ctb_combate_md"):
         $ fundo_exibido = MD_FLORESTA_FUNDOS_ANIMADOS_MD.get(fundo_exibido, fundo_exibido)
     add fundo_exibido xysize (1920, 1080)
 
