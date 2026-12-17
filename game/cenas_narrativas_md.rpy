@@ -262,14 +262,14 @@ screen md_cena_emoldurada_md(midia):
     use md_cena_fundo_local_md
 
     fixed:
-        xysize (620, 620)
+        xysize (820, 820)
         align (0.5, 0.5)
 
         # O fundo e a mídia ficam dentro da borda. As laterais da tela
         # mostram o local atual, inclusive quando há um menu sob a cena.
-        add Solid("#160E13") xysize (548, 548) align (0.5, 0.5)
-        add Transform(midia, xysize=(500, 500), fit="contain") align (0.5, 0.5)
-        add "images/ui/hud/frame.png" xysize (620, 620)
+        add Solid("#160e1300") xysize (700, 700) align (0.5, 0.5)
+        add Transform(midia, xysize=(750, 750), fit=("fill" if isinstance(midia, Movie) else "contain")) align (0.5, 0.5)
+        add "images/ui/hud/frame.png" xysize (820, 820) align (0.5, 0.5)
 
 
 screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False):
