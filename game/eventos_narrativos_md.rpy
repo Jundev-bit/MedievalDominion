@@ -2136,44 +2136,43 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
         $ arquivo, falas = evento["etapas"][etapa]
         $ fala_atual = min(indice, len(falas) - 1)
         $ espera_quadro_inferior = (arquivo == "images/cenas/narrativas/ferreiro_freya_3-2.png" and indice == 0 and not quadro_inferior_visivel)
-        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="cover")
-
-        if espera_quadro_inferior:
-            # A divisão branca dos quadros termina em y=546 na tela de 1920×1080.
-            add Solid("#000000") ypos 546 xysize (1920, 534)
-            timer 1.0 action SetScreenVariable("quadro_inferior_visivel", True)
-
-        if not ocultar:
+        use md_narrativa_quadro_md(arquivo, ajuste="cover"):
             if espera_quadro_inferior:
-                $ avancar = NullAction()
-            elif fala_atual + 1 < len(falas):
-                $ avancar = SetScreenVariable("indice", fala_atual + 1)
-            elif etapa + 1 < len(evento["etapas"]):
-                $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
-            else:
-                $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
+                # A divisão branca dos quadros termina em y=546 na tela de 1920×1080.
+                add Solid("#000000") ypos 546 xysize (1920, 534)
+                timer 1.0 action SetScreenVariable("quadro_inferior_visivel", True)
 
-            if falas:
-                $ nome, pt, en = falas[fala_atual]
-                frame:
-                    xpos 120
-                    ypos 820
-                    xsize 1680
-                    padding (30, 22)
-                    background Solid("#25101890")
-                    vbox:
-                        spacing 12
-                        if nome:
-                            text nome size 34 color "#E9C477"
-                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+            if not ocultar:
+                if espera_quadro_inferior:
+                    $ avancar = NullAction()
+                elif fala_atual + 1 < len(falas):
+                    $ avancar = SetScreenVariable("indice", fala_atual + 1)
+                elif etapa + 1 < len(evento["etapas"]):
+                    $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
+                else:
+                    $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
 
-            button:
-                xysize (1920, 1080)
-                background None
-                hover_background None
-                action avancar
+                if falas:
+                    $ nome, pt, en = falas[fala_atual]
+                    frame:
+                        xpos 120
+                        ypos 820
+                        xsize 1680
+                        padding (30, 22)
+                        background Solid("#25101890")
+                        vbox:
+                            spacing 12
+                            if nome:
+                                text nome size 34 color "#E9C477"
+                            text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
-            key "dismiss" action avancar
+                button:
+                    xysize (1920, 1080)
+                    background None
+                    hover_background None
+                    action avancar
+
+                key "dismiss" action avancar
 
         key "K_h" action ToggleScreenVariable("ocultar")
 
@@ -2385,39 +2384,40 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
     else:
         $ arquivo, falas = etapas[etapa]
         $ fala_atual = min(indice, len(falas) - 1)
+        $ vai_ao_video_final = fala_atual + 1 == len(falas) and etapa + 1 < len(etapas) and md_narrativa_video_final_md(etapas[etapa + 1][0])
         add Solid("#000000")
-        if arquivo is not None:
-            add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
-                align (0.5, 0.5)
+        use md_narrativa_quadro_md(arquivo):
+            if not ocultar:
+                if fala_atual + 1 < len(falas):
+                    $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
+                elif etapa + 1 < len(etapas):
+                    $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
+                else:
+                    $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
 
-        if not ocultar:
-            if fala_atual + 1 < len(falas):
-                $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
-            elif etapa + 1 < len(etapas):
-                $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
-            else:
-                $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
+                if falas:
+                    $ nome, pt, en = falas[fala_atual]
+                    frame:
+                        xpos 120
+                        ypos 820
+                        xsize 1680
+                        padding (30, 22)
+                        background Solid("#25101890")
+                        vbox:
+                            spacing 12
+                            text nome size 34 color "#E9C477"
+                            text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
-            if falas:
-                $ nome, pt, en = falas[fala_atual]
-                frame:
-                    xpos 120
-                    ypos 820
-                    xsize 1680
-                    padding (30, 22)
-                    background Solid("#25101890")
-                    vbox:
-                        spacing 12
-                        text nome size 34 color "#E9C477"
-                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+                if vai_ao_video_final:
+                    use md_narrativa_continuar_md(avancar)
+                else:
+                    button:
+                        xysize (1920, 1080)
+                        background None
+                        hover_background None
+                        action avancar
 
-            button:
-                xysize (1920, 1080)
-                background None
-                hover_background None
-                action avancar
-
-            key "dismiss" action avancar
+                    key "dismiss" action avancar
 
         key "K_h" action ToggleScreenVariable("ocultar")
 

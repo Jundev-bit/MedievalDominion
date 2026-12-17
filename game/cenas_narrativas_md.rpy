@@ -96,10 +96,16 @@ init python:
                 completos[numero] = (numero, etapas["inicio"][1], etapas["final"][1])
         return [completos[numero] for numero in sorted(completos)]
 
+    def md_narrativa_video_final_md(arquivo):
+        nome = (arquivo or "").rsplit("/", 1)[-1].lower()
+        return nome == "final.webm" or nome.endswith(("_final.webm", "_end.webm", "_climax.webm"))
+
     # Cache de videos; nao recria Movie a cada atualizacao da tela.
     MD_NARRATIVA_ARQUIVOS = tuple(renpy.list_files())
     MD_NARRATIVA_FILMES = {
-        arquivo: Movie(play=arquivo, loop=True)
+        arquivo: Movie(play=arquivo,
+                       loop=not md_narrativa_video_final_md(arquivo),
+                       keep_last_frame=md_narrativa_video_final_md(arquivo))
         for arquivo in MD_NARRATIVA_ARQUIVOS
         if arquivo.lower().startswith(MD_NARRATIVA_PREFIXOS)
         and arquivo.lower().endswith(".webm")
@@ -126,6 +132,13 @@ init python:
 
     def md_narrativa_midia(arquivo):
         return MD_NARRATIVA_FILMES.get(arquivo, arquivo)
+
+    def md_narrativa_verificar_video_final_md(filme, iniciou, marcar_inicio, marcar_final):
+        tocando = renpy.music.is_playing(channel=filme.channel)
+        if tocando and not iniciou:
+            marcar_inicio()
+        elif iniciou and not tocando:
+            marcar_final()
 
     MD_NARRATIVA_DIALOGOS_PADRAO_MD = {
         "inicio": (
@@ -236,6 +249,38 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
 
 define MD_MONSTRA_FADE_CENA_MD = Dissolve(0.60)
 
+screen md_narrativa_quadro_md(arquivo, ajuste="contain"):
+    default video_iniciado = None
+    default video_concluido = None
+
+    if arquivo is not None:
+        $ midia = md_narrativa_midia(arquivo)
+        add Transform(midia, xysize=(1920, 1080), fit=ajuste) align (0.5, 0.5)
+
+    if md_narrativa_video_final_md(arquivo) and video_concluido != arquivo:
+        $ iniciou = video_iniciado == arquivo
+        $ concluir_video = SetLocalVariable("video_concluido", arquivo)
+        timer 0.05 repeat True action Function(md_narrativa_verificar_video_final_md, midia, iniciou, SetLocalVariable("video_iniciado", arquivo), concluir_video, _update_screens=False)
+        if not iniciou:
+            # Se o player estiver indisponível, a cena ainda pode prosseguir.
+            timer 2.0 action concluir_video
+    else:
+        transclude
+
+
+screen md_narrativa_continuar_md(avancar):
+    textbutton reputacao_texto_md("Continuar", "Continue"):
+        align (0.5, 0.5)
+        xminimum 300
+        text_xalign 0.5
+        text_size 32
+        text_color "#E9C477"
+        background None
+        hover_background None
+        padding (32, 18)
+        action avancar
+
+
 screen md_monstra_abertura_cena_md(nome, fala, avancar):
     add Solid("#000000")
     button:
@@ -309,46 +354,35 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ nome_fala, texto_fala = falas[atual]
 
         # As laterais livres da midia ficam transparentes.
-        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
-            align (0.5, 0.5)
+        use md_narrativa_quadro_md(arquivo):
+            if not ocultar:
+                frame:
+                    xpos 120
+                    ypos 820
+                    xsize 1680
+                    padding (30, 22)
+                    background Solid("#2510184D")
+                    vbox:
+                        spacing 12
+                        text nome_fala:
+                            size 34
+                            color "#E9C477"
+                        text texto_fala:
+                            size 28
+                            color "#FFFFFF"
+                            xmaximum 1600
 
-        if not ocultar:
-            frame:
-                xpos 120
-                ypos 820
-                xsize 1680
-                padding (30, 22)
-                background Solid("#2510184D")
-                vbox:
-                    spacing 12
-                    text nome_fala:
-                        size 34
-                        color "#E9C477"
-                    text texto_fala:
-                        size 28
-                        color "#FFFFFF"
-                        xmaximum 1600
-
-            # No ultimo dialogo inicial, somente o botao central avanca.
-            if not fase_final and ultimo:
-                $ mudar_etapa = [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
-                textbutton reputacao_texto_md("Continuar", "Continue"):
-                    align (0.5, 0.5)
-                    xminimum 300
-                    text_xalign 0.5
-                    text_size 32
-                    text_color "#E9C477"
-                    background None
-                    hover_background None
-                    padding (32, 18)
-                    action (mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_coracao is not None else mudar_etapa)
-            else:
-                # A camada transparente cobre toda a tela, inclusive a caixa de fala.
-                button:
-                    xysize (1920, 1080)
-                    background None
-                    hover_background None
-                    action If(ultimo, concluir, SetScreenVariable("fala_indice", atual + 1))
+                # No ultimo dialogo inicial, somente o botao central avanca.
+                if not fase_final and ultimo:
+                    $ mudar_etapa = [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
+                    use md_narrativa_continuar_md(mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_coracao is not None else mudar_etapa)
+                else:
+                    # A camada transparente cobre toda a tela, inclusive a caixa de fala.
+                    button:
+                        xysize (1920, 1080)
+                        background None
+                        hover_background None
+                        action If(ultimo, concluir, SetScreenVariable("fala_indice", atual + 1))
 
         key "K_h" action ToggleScreenVariable("ocultar")
     key "K_ESCAPE" action fechar
