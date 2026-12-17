@@ -21,7 +21,9 @@ init python:
             return pontos
         return int(pontos) + md_bonus_reforma_nivel_md("salao") - 1
 
-    def md_reforma_custo_md(nivel):
+    def md_reforma_custo_md(nivel, comodo=None):
+        if comodo == "quarto_escravo":
+            return CUSTOS_REFORMA_QUARTOS_SUBSOLO_MD[nivel]
         desconto = md_bonus_reforma_percentual_md("escritorio", 5, 10)
         return int(CUSTOS_REFORMA[nivel]) * (100 - desconto) // 100
 
@@ -90,6 +92,8 @@ init python:
     }
 
     def md_bonus_reforma_texto_md(comodo, nivel):
+        if comodo == "quarto_escravo":
+            return reputacao_texto_md("{} vagas nos quartos do subsolo", "{} basement room slots").format(subsolo_capacidade_quartos_md(nivel))
         if nivel < 2 or comodo not in MD_BONUS_REFORMAS_TEXTOS_MD:
             return reputacao_texto_md("Sem bônus de reforma", "No renovation bonus")
         return reputacao_texto_md(*MD_BONUS_REFORMAS_TEXTOS_MD[comodo][min(3, nivel) - 2])

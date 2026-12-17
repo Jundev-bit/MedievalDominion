@@ -42,6 +42,7 @@ init python:
     PRECO_NOVO_PERSONAGEM_SUBSOLO_MD = 500
     SUBSOLO_BONUS_ID_MD = "chi"
     SUBSOLO_PRECOS_RANK_MD = {"A": 10000, "B": 7500, "C": 5000, "D": 3000, "E": 1500, "F": 500}
+    SUBSOLO_CAPACIDADE_QUARTOS_MD = {1: 6, 2: 10, 3: 15}
 
     def subsolo_catalogo_retratos_md():
         """Support legacy flat portraits and rank folders in slave/slaves."""
@@ -193,6 +194,11 @@ init python:
             if subsolo_personagem_adquirido_md(p)
         ]
 
+    def subsolo_capacidade_quartos_md(nivel=None):
+        if nivel is None:
+            nivel = md_bonus_reforma_nivel_md("quarto_escravo")
+        return SUBSOLO_CAPACIDADE_QUARTOS_MD[nivel]
+
 
     def subsolo_personagens_catalogo_md():
         return [
@@ -215,6 +221,10 @@ init python:
 
         if not negocio_ativo_md("escravos"):
             renpy.notify("Desbloqueie o negocio do Subsolo primeiro.")
+            return False
+
+        if len(subsolo_personagens_disponiveis_md()) >= subsolo_capacidade_quartos_md():
+            renpy.notify(reputacao_texto_md("Os quartos do Subsolo estão lotados.", "The Basement rooms are full."))
             return False
 
         preco = max(1, int(personagem.get(
