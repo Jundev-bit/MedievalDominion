@@ -261,7 +261,9 @@ screen md_cena_fundo_local_md():
 screen md_cena_emoldurada_md(midia, tamanho_cena=None):
     use md_cena_fundo_local_md
 
-    $ tamanho_borda = tamanho_cena or (820, 820)
+    # Compensa a margem transparente da moldura para as bordas do vídeo
+    # terminarem sob a faixa dourada.
+    $ tamanho_borda = tuple(lado + 2 * round(lado * 0.05) for lado in tamanho_cena) if tamanho_cena else (820, 820)
     $ tamanho_midia = tamanho_cena or (750, 750)
     fixed:
         xysize tamanho_borda
