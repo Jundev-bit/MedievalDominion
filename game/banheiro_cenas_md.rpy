@@ -224,17 +224,10 @@ screen visualizador_cena_banheiro_md(npc_id, categoria, indice=0,
         etapa_atual == "climax" and desfecho_cena_banheiro_md is None
     ))
 
-    # Preserva o quarto ao redor da imagem, como na galeria do Subsolo.
     if arquivo_atual and not (
         etapa_atual == "climax" and desfecho_cena_banheiro_md is None
     ):
-        add Transform(
-            arquivo_atual,
-            xysize=(1920, 1080),
-            fit="contain",
-            xalign=0.5,
-            yalign=0.5
-        )
+        use md_cena_emoldurada_md(md_narrativa_midia(arquivo_atual))
 
     if menu_desfecho and indice_climax is not None:
         frame:

@@ -107,7 +107,7 @@ init python:
                        loop=not md_narrativa_video_final_md(arquivo),
                        keep_last_frame=md_narrativa_video_final_md(arquivo))
         for arquivo in MD_NARRATIVA_ARQUIVOS
-        if arquivo.lower().startswith(MD_NARRATIVA_PREFIXOS)
+        if arquivo.lower().startswith(MD_NARRATIVA_PREFIXOS + ("images/eventos_coracao/",))
         and arquivo.lower().endswith(".webm")
     }
 
@@ -249,13 +249,39 @@ screen md_cenas_narrativas_menu(personagem_id, nome_personagem, fase=None, tipo=
 
 define MD_MONSTRA_FADE_CENA_MD = Dissolve(0.60)
 
-screen md_narrativa_quadro_md(arquivo, ajuste="contain"):
+screen md_cena_fundo_local_md():
+    if main_menu:
+        add Transform("images/ui/menu/Menu_inicial.png", xysize=(1920, 1080), fit="cover")
+    else:
+        $ fundo = imagem_cenario_mansao(comodo_atual)
+        $ fundo = MD_FLORESTA_FUNDOS_ANIMADOS_MD.get(fundo, fundo)
+        add fundo xysize (1920, 1080)
+
+
+screen md_cena_emoldurada_md(midia):
+    use md_cena_fundo_local_md
+
+    fixed:
+        xysize (620, 620)
+        align (0.5, 0.5)
+
+        # O fundo e a mídia ficam dentro da borda. As laterais da tela
+        # mostram o local atual, inclusive quando há um menu sob a cena.
+        add Solid("#160E13") xysize (548, 548) align (0.5, 0.5)
+        add Transform(midia, xysize=(500, 500), fit="contain") align (0.5, 0.5)
+        add "images/ui/hud/frame.png" xysize (620, 620)
+
+
+screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False):
     default video_iniciado = None
     default video_concluido = None
 
     if arquivo is not None:
         $ midia = md_narrativa_midia(arquivo)
-        add Transform(midia, xysize=(1920, 1080), fit=ajuste) align (0.5, 0.5)
+        if emoldurar:
+            use md_cena_emoldurada_md(midia)
+        else:
+            add Transform(midia, xysize=(1920, 1080), fit=ajuste) align (0.5, 0.5)
 
     if md_narrativa_video_final_md(arquivo) and video_concluido != arquivo:
         $ iniciou = video_iniciado == arquivo
@@ -270,13 +296,14 @@ screen md_narrativa_quadro_md(arquivo, ajuste="contain"):
 
 screen md_narrativa_continuar_md(avancar):
     textbutton reputacao_texto_md("Continuar", "Continue"):
-        align (0.5, 0.5)
+        xcenter 1490
+        ycenter 0.5
         xminimum 300
         text_xalign 0.5
         text_size 32
         text_color "#E9C477"
-        background None
-        hover_background None
+        background Solid("#251018B0")
+        hover_background Solid("#432321E6")
         padding (32, 18)
         action avancar
 
@@ -344,8 +371,6 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ avancar = [SetScreenVariable("abertura_lida", True), With(MD_MONSTRA_FADE_CENA_MD)]
         use md_monstra_abertura_cena_md(nome_personagem or md_monstra_nome_md(personagem_id), fala_abertura, avancar)
     else:
-        if evento_coracao is not None or apos_vitoria or abertura_lida:
-            add Solid("#000000")
         $ etapa = "final" if fase_final else "inicio"
         $ arquivo = final if fase_final else inicio
         $ falas = md_narrativa_dialogos_md(personagem_id, numero, etapa, tipo, fase, nome_personagem, roteiro)
@@ -353,12 +378,11 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ ultimo = atual == len(falas) - 1
         $ nome_fala, texto_fala = falas[atual]
 
-        # As laterais livres da midia ficam transparentes.
-        use md_narrativa_quadro_md(arquivo):
+        use md_narrativa_quadro_md(arquivo, emoldurar=True):
             if not ocultar:
                 frame:
                     xpos 120
-                    ypos 820
+                    ypos 870
                     xsize 1680
                     padding (30, 22)
                     background Solid("#2510184D")
@@ -372,7 +396,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
                             color "#FFFFFF"
                             xmaximum 1600
 
-                # No ultimo dialogo inicial, somente o botao central avanca.
+                # No ultimo dialogo inicial, somente o botao avanca.
                 if not fase_final and ultimo:
                     $ mudar_etapa = [SetScreenVariable("fase_final", True), SetScreenVariable("fala_indice", 0)]
                     use md_narrativa_continuar_md(mudar_etapa + [With(md_eventos_fade_cena_md)] if evento_coracao is not None else mudar_etapa)

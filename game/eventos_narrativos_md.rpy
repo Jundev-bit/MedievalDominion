@@ -2385,8 +2385,10 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
         $ arquivo, falas = etapas[etapa]
         $ fala_atual = min(indice, len(falas) - 1)
         $ vai_ao_video_final = fala_atual + 1 == len(falas) and etapa + 1 < len(etapas) and md_narrativa_video_final_md(etapas[etapa + 1][0])
-        add Solid("#000000")
-        use md_narrativa_quadro_md(arquivo):
+        $ emoldurar = bool(arquivo and arquivo.lower().startswith(MD_NARRATIVA_RAIZES["npc"]))
+        if not emoldurar:
+            add Solid("#000000")
+        use md_narrativa_quadro_md(arquivo, emoldurar=emoldurar):
             if not ocultar:
                 if fala_atual + 1 < len(falas):
                     $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
@@ -2399,7 +2401,7 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
                     $ nome, pt, en = falas[fala_atual]
                     frame:
                         xpos 120
-                        ypos 820
+                        ypos (870 if emoldurar else 820)
                         xsize 1680
                         padding (30, 22)
                         background Solid("#25101890")
@@ -2438,7 +2440,6 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
     $ exclusiva = md_evento_narrativo_continuacoes_md(npc, nivel)
 
-    add Solid("#000")
     if not pode_abrir:
         timer 0.01 action fechar_cena
     elif indice < len(falas):
@@ -2461,9 +2462,7 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
             $ avancar = SetScreenVariable("indice", indice + 1)
         elif exclusiva:
             $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
-        elif renpy.loadable(video):
-            $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel, video)
-        elif renpy.loadable(imagem_final):
+        elif renpy.loadable(video) or renpy.loadable(imagem_final):
             $ avancar = [SetScreenVariable("indice", indice + 1), With(md_eventos_fade_cena_md)]
         else:
             $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel)
@@ -2481,20 +2480,19 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
                     xalign 1.0
                     text_size 25
                     action avancar
-    else:
-        if renpy.loadable(imagem_final):
-            add Transform(imagem_final, xysize=(1920, 1080), fit="cover")
-        $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
-        textbutton reputacao_texto_md("Concluir cena", "Finish scene"):
-            xalign 0.95
-            yalign 0.94
-            text_size 26
-            background Solid("#0E0A10F2")
-            padding (22, 12)
-            action avancar
-
-    if pode_abrir:
         key "dismiss" action avancar
+    else:
+        $ midia_final = video if renpy.loadable(video) else imagem_final if renpy.loadable(imagem_final) else None
+        $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
+        use md_narrativa_quadro_md(midia_final, emoldurar=True):
+            textbutton reputacao_texto_md("Concluir cena", "Finish scene"):
+                xalign 0.95
+                yalign 0.94
+                text_size 26
+                background Solid("#0E0A10F2")
+                padding (22, 12)
+                action avancar
+            key "dismiss" action avancar
     key "K_ESCAPE" action fechar_cena
     key "game_menu" action fechar_cena
 
