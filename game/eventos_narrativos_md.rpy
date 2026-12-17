@@ -2326,15 +2326,17 @@ init 3 python:
         renpy.hide_screen(tela)
         renpy.transition(md_eventos_fade_cena_md)
 
-    def md_eventos_poses_etapas_md(npc, nivel):
+    def md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=True):
         roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
         if roteiro is None:
             return ()
         abertura, partes = roteiro
-        etapas = [(arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo)]
-        arquivos = {arquivo for arquivo, _ in etapas}
-        extras = tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get((npc, nivel), ()) if arquivo not in arquivos)
-        etapas.extend(md_evento_narrativo_completar_etapas_md(npc, nivel, extras))
+        etapas = []
+        if incluir_abertura:
+            etapas.extend((arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo))
+            arquivos = {arquivo for arquivo, _ in etapas}
+            extras = tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get((npc, nivel), ()) if arquivo not in arquivos)
+            etapas.extend(md_evento_narrativo_completar_etapas_md(npc, nivel, extras))
         for parte, falas_inicio, falas_final in partes:
             par = md_narrativa_cena_coracao_md(npc, nivel, parte)
             if par is None:
@@ -2375,7 +2377,7 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
     default etapa = 0
     default indice = 0
     default ocultar = False
-    $ etapas = md_eventos_poses_etapas_md(npc, nivel)
+    $ etapas = md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=not pela_galeria)
     $ fechar = Hide("md_evento_coracao_poses_md", md_eventos_fade_poses_md)
     $ permitido = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_eventos_poses_pode_abrir_md(npc, nivel)
 
@@ -2594,8 +2596,16 @@ init 3 python:
 
     def md_galeria_evento_tem_cena_md(npc, nivel):
         if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
-            return bool(md_eventos_poses_etapas_md(npc, nivel))
+            return bool(md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=False))
         return bool(MD_EVENTOS_CONTINUACOES_MD.get((npc, nivel)))
+
+    def md_galeria_rever_cena_md(npc, nivel):
+        if not md_galeria_evento_liberado_md(npc, nivel):
+            return None
+        if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
+            return Show("md_evento_coracao_poses_md", md_eventos_fade_poses_md, npc=npc, nivel=nivel, pela_galeria=True)
+        evento = MD_EVENTOS_NARRATIVOS_MD.get((npc, nivel))
+        return md_evento_narrativo_transicao_final_md(npc, nivel, evento, tela="md_evento_narrativo_continuacao_md", pela_galeria=True)
 
     def md_galeria_miniatura_md(npc, nivel):
         roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
@@ -2613,12 +2623,13 @@ init 3 python:
         return None
 
     def md_galeria_catalogo_md():
-        quadros = []
+        catalogo = {}
         for npc in MD_EVENTOS_NPCS_MD:
-            for nivel in range(1, md_eventos_limite_coracoes_md(npc) + 1):
-                if md_galeria_evento_tem_cena_md(npc, nivel):
-                    quadros.append((npc, nivel, md_galeria_miniatura_md(npc, nivel)))
-        return tuple(quadros)
+            niveis = range(1, md_eventos_limite_coracoes_md(npc) + 1)
+            cenas = {nivel: md_galeria_miniatura_md(npc, nivel) for nivel in niveis if md_galeria_evento_tem_cena_md(npc, nivel)}
+            if cenas or any((npc, nivel) in MD_EVENTOS_ABERTURAS_MD for nivel in niveis):
+                catalogo[npc] = cenas
+        return catalogo
 
     def md_galeria_evento_liberado_md(npc, nivel):
         return (

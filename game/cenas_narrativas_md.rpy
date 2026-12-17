@@ -346,7 +346,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ permitido = False
         $ fechar = Hide("md_evento_silas_continuacao_md")
     elif evento_coracao is not None:
-        $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
+        $ evento = MD_EVENTOS_NARRATIVOS_MD.get((personagem_id, evento_coracao)) if pela_galeria else md_evento_narrativo_dados_md(personagem_id, evento_coracao)
         $ pares = md_evento_narrativo_continuacoes_md(personagem_id, evento_coracao, evento)
         $ par_valido = 0 <= parte_coracao < len(pares) and pares[parte_coracao] == (numero, inicio, final)
         $ acesso = md_galeria_evento_liberado_md(personagem_id, evento_coracao) if pela_galeria else md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
