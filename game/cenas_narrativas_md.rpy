@@ -258,28 +258,30 @@ screen md_cena_fundo_local_md():
         add fundo xysize (1920, 1080)
 
 
-screen md_cena_emoldurada_md(midia):
+screen md_cena_emoldurada_md(midia, tamanho_cena=None):
     use md_cena_fundo_local_md
 
+    $ tamanho_borda = tamanho_cena or (820, 820)
+    $ tamanho_midia = tamanho_cena or (750, 750)
     fixed:
-        xysize (820, 820)
+        xysize tamanho_borda
         align (0.5, 0.5)
 
         # O fundo e a mídia ficam dentro da borda. As laterais da tela
         # mostram o local atual, inclusive quando há um menu sob a cena.
         add Solid("#160e1300") xysize (700, 700) align (0.5, 0.5)
-        add Transform(midia, xysize=(750, 750), fit="contain") align (0.5, 0.5)
-        add "images/ui/hud/frame.png" xysize (820, 820) align (0.5, 0.5)
+        add Transform(midia, xysize=tamanho_midia, fit="contain") align (0.5, 0.5)
+        add "images/ui/hud/frame.png" xysize tamanho_borda align (0.5, 0.5)
 
 
-screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False):
+screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False, tamanho_cena=None):
     default video_iniciado = None
     default video_concluido = None
 
     if arquivo is not None:
         $ midia = md_narrativa_midia(arquivo)
         if emoldurar:
-            use md_cena_emoldurada_md(midia)
+            use md_cena_emoldurada_md(midia, tamanho_cena)
         else:
             add Transform(midia, xysize=(1920, 1080), fit=ajuste) align (0.5, 0.5)
 

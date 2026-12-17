@@ -2386,9 +2386,10 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
         $ fala_atual = min(indice, len(falas) - 1)
         $ vai_ao_video_final = fala_atual + 1 == len(falas) and etapa + 1 < len(etapas) and md_narrativa_video_final_md(etapas[etapa + 1][0])
         $ emoldurar = bool(arquivo and arquivo.lower().startswith(MD_NARRATIVA_RAIZES["npc"]))
+        $ tamanho_cena = (854, 480) if npc == "silas" and nivel in (4, 5) else None
         if not emoldurar:
             add Solid("#000000")
-        use md_narrativa_quadro_md(arquivo, emoldurar=emoldurar):
+        use md_narrativa_quadro_md(arquivo, emoldurar=emoldurar, tamanho_cena=tamanho_cena):
             if not ocultar:
                 if fala_atual + 1 < len(falas):
                     $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
