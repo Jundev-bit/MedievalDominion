@@ -4,7 +4,7 @@
 # Cada etapa tem um arquivo e falas no formato (nome, texto PT, texto EN).
 # A continuação é opcional e usa o primeiro par completo na ordem indicada.
 # Etapas com () procuram suas falas pelo nome do arquivo antes do roteiro padrão. Para uma continuação
-# exclusiva, use images/cenas/npc/<npc>/cena_0-N_inicio e cena_0-N_final.
+# exclusiva, use images/cenas/npc/<npc>/eventos/cena_0-N_inicio e cena_0-N_final.
 # As falas da continuação entram em "roteiro_continuacao", como no evento da Silas.
 define MD_EVENTOS_NARRATIVOS_MD = {
     ("silas", 1): {
@@ -2008,7 +2008,7 @@ init 5 python:
 
     def md_eventos_catalogar_continuacoes_md(arquivos):
         raiz = MD_NARRATIVA_RAIZES["npc"]
-        padrao = _md_narrativa_re.compile(r"([^/]+)/cena_0-([1-5])(?:-(\d+))?_(inicio|final)(\.[a-z0-9]+)")
+        padrao = _md_narrativa_re.compile(r"([^/]+)/(eventos/)?cena_0-([1-5])(?:-(\d+))?_(inicio|final)(\.[a-z0-9]+)")
         dados = {}
         for arquivo in sorted(arquivos, key=str.casefold):
             caminho = arquivo.lower()
@@ -2017,17 +2017,23 @@ init 5 python:
             m = padrao.fullmatch(caminho[len(raiz):])
             if not m:
                 continue
-            npc, nivel, parte, etapa, ext = m.groups()
+            npc, pasta_eventos, nivel, parte, etapa, ext = m.groups()
             if ext not in MD_NARRATIVA_EXTENSOES:
                 continue
             chave = (md_narrativa_ident(npc), int(nivel))
-            etapas = dados.setdefault(chave, {}).setdefault(int(parte or 0), {})
+            origem = (int(parte or 0), bool(pasta_eventos))
+            etapas = dados.setdefault(chave, {}).setdefault(origem, {})
             prioridade = MD_NARRATIVA_EXTENSOES.index(ext)
             if etapa not in etapas or prioridade < etapas[etapa][0]:
                 etapas[etapa] = (prioridade, arquivo)
-        return {chave: {parte: (chave[1], etapas["inicio"][1], etapas["final"][1])
-                        for parte, etapas in sorted(partes.items()) if etapas.keys() >= {"inicio", "final"}}
-                for chave, partes in dados.items()}
+        continuacoes = {}
+        for chave, origens in dados.items():
+            pares = continuacoes.setdefault(chave, {})
+            # O par completo em eventos substitui o par antigo da mesma parte.
+            for (parte, _), etapas in sorted(origens.items()):
+                if "inicio" in etapas and "final" in etapas:
+                    pares[parte] = (chave[1], etapas["inicio"][1], etapas["final"][1])
+        return continuacoes
 
     MD_EVENTOS_ABERTURAS_MD = md_eventos_catalogar_aberturas_md(MD_NARRATIVA_ARQUIVOS, MD_EVENTOS_NPCS_MD)
     MD_EVENTOS_CONTINUACOES_MD = md_eventos_catalogar_continuacoes_md(MD_NARRATIVA_ARQUIVOS)
