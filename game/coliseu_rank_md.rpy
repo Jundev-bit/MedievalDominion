@@ -244,8 +244,8 @@ init 4 python:
         renpy.store.md_coliseu_vitorias_rank_md[rank] = min(5, atual + 1)
         if renpy.store.md_coliseu_vitorias_rank_md[rank] >= 5:
             if md_coliseu_rank_concluido_md():
-                return " Voce conquistou o titulo maximo: RANK S!"
-            return " Rank {} concluido! Proximo rank liberado.".format(rank)
+                return __(" Voce conquistou o titulo maximo: RANK S!")
+            return __(" Rank {} concluido! Proximo rank liberado.").format(rank)
         return " Rank {}: {}/5 vitorias.".format(rank, atual + 1)
 
     def md_coliseu_alvo_mudar_md(indice):

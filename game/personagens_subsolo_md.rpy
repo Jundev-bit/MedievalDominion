@@ -226,7 +226,7 @@ init python:
         renpy.retain_after_load()
         personagem["adquirido_md"] = True
         personagem["comprado_no_leilao_md"] = True
-        renpy.notify("{} foi encaminhada ao quarto do Subsolo.".format(personagem["nome"]))
+        renpy.notify(__("{} foi encaminhada ao quarto do Subsolo.").format(personagem["nome"]))
         renpy.restart_interaction()
         return True
 

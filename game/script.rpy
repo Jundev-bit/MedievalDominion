@@ -101,7 +101,7 @@ init python:
             renpy.retain_after_load()
             renpy.store.silas_confianca += ganho_confianca
 
-        renpy.notify("Silas: Afinidade +{} | Confiança +{}".format(pontos, ganho_confianca))
+        renpy.notify(__("Silas: Afinidade +{} | Confiança +{}").format(pontos, ganho_confianca))
 
         # Conversar após aceitar a missão cumpre o objetivo provisório.
         quest_id = quest_coracao_silas_id_mc()
@@ -112,9 +112,9 @@ init python:
 
     def sandbox_silas_flertar():
         pontos, coracoes = ganhar_afinidade_silas(5)
-        renpy.notify("Silas: Afinidade +{}".format(pontos))
+        renpy.notify(__("Silas: Afinidade +{}").format(pontos))
         if coracoes:
-            renpy.notify("Silas: +{} coração!".format(coracoes))
+            renpy.notify(__("Silas: +{} coração!").format(coracoes))
 
 
 # ==========================================
@@ -1121,13 +1121,13 @@ label menu_interacao_silas:
             $ silas_confianca += pontos_confianca
 
             if pontos > 0:
-                $ renpy.notify("Silas: Afinidade +{}".format(pontos))
+                $ renpy.notify(__("Silas: Afinidade +{}").format(pontos))
                 pause 1.5
             if pontos_confianca > 0:
-                $ renpy.notify("Silas: Confiança +{}".format(pontos_confianca))
+                $ renpy.notify(__("Silas: Confiança +{}").format(pontos_confianca))
                 pause 1.5
             if novos_coracoes > 0:
-                $ renpy.notify("Silas: +{} coração!".format(novos_coracoes))
+                $ renpy.notify(__("Silas: +{} coração!").format(novos_coracoes))
                 pause 2.0
 
             jump menu_interacao_silas
@@ -1150,10 +1150,10 @@ label menu_interacao_silas:
 
                 $ pontos, novos_coracoes = ganhar_afinidade_silas(5)
                 if pontos > 0:
-                    $ renpy.notify("Silas: Afinidade +{}".format(pontos))
+                    $ renpy.notify(__("Silas: Afinidade +{}").format(pontos))
                     pause 1.5
                 if novos_coracoes > 0:
-                    $ renpy.notify("Silas: +{} coração!".format(novos_coracoes))
+                    $ renpy.notify(__("Silas: +{} coração!").format(novos_coracoes))
                     pause 2.0
             else:
                 silas "Acho que ainda precisamos nos conhecer melhor."

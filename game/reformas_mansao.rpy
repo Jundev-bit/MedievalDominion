@@ -345,7 +345,7 @@ init python:
         if concluidas:
 
             renpy.notify(
-                "{} reforma(s) concluida(s)!".format(
+                __("{} reforma(s) concluida(s)!").format(
                     len(concluidas)
                 )
             )
@@ -379,7 +379,7 @@ init python:
         # Verificar ANTES de gastar ouro para evitar qualquer cobranca.
         if not reputacao_atende_reforma_md(proximo_nivel):
             renpy.notify(
-                "Reforma bloqueada: reputacao da familia {} nivel {} necessaria (atual: {}).".format(
+                __("Reforma bloqueada: reputacao da familia {} nivel {} necessaria (atual: {}).").format(
                     reputacao_nome_familia_md(),
                     proximo_nivel,
                     reputacao_nivel_familia_md()
@@ -434,7 +434,7 @@ init python:
         elif not candidatos:
             motivo = "Todos os locais ja atingiram este nivel."
         elif not reputacao_atende_reforma_md(nivel_alvo):
-            motivo = "Reputacao familiar nivel {} necessaria.".format(nivel_alvo)
+            motivo = __("Reputacao familiar nivel {} necessaria.").format(nivel_alvo)
         elif renpy.store.ouro < custo_total:
             motivo = "Ouro insuficiente para a reforma geral."
 
@@ -475,7 +475,7 @@ init python:
             concluir_reformas()
         else:
             renpy.notify(
-                "Reforma geral iniciada: {} locais para o nivel {}.".format(
+                __("Reforma geral iniciada: {} locais para o nivel {}.").format(
                     len(locais), nivel_alvo
                 )
             )

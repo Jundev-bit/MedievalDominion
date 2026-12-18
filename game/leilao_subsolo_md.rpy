@@ -244,7 +244,7 @@ screen md_leilao_detalhe_md(personagem_id):
                             size 28
                             color "#F4D9A0"
 
-                        text "Cenas disponiveis: {}".format(quantidade_cenas):
+                        text __("Cenas disponiveis: {}").format(quantidade_cenas):
                             size 27
                             color "#F1E8D8"
 

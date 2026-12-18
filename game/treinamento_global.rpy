@@ -562,7 +562,7 @@ screen minigame_treinamento_md(jogo):
                     xalign 0.5
                     size 21
                     color "#EBC784"
-                text "Obediencia: {} -> {} (+{})".format(
+                text __("Obediencia: {} -> {} (+{})").format(
                     jogo.obediencia_antes_md,
                     jogo.obediencia_depois_md,
                     jogo.ganho_obediencia_md
@@ -570,10 +570,10 @@ screen minigame_treinamento_md(jogo):
                     xalign 0.5
                     size 30
                     color "#8DF0AD"
-                text "Vermelhos cortados: {}".format(jogo.cortados):
+                text __("Vermelhos cortados: {}").format(jogo.cortados):
                     xalign 0.5
                     size 27
-                text "Pretos cortados: {}".format(jogo.bombas):
+                text __("Pretos cortados: {}").format(jogo.bombas):
                     xalign 0.5
                     size 27
                 text "Proximo treino: amanha.":

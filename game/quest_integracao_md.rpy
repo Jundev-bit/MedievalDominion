@@ -94,7 +94,7 @@ init 7 python:
             if dados.get("missao_diaria_md"):
                 dados["descricao"] = reputacao_texto_md("A missão aceita fica ativa após dormir.", "An accepted quest stays active after sleeping.")
             return dados
-        dados["nome"] = reputacao_texto_md(dados["nome"], dados["nome_en"])
+        dados["nome"] = reputacao_texto_md(dados["nome"], __(dados["nome_en"]))
         dados["categoria"] = reputacao_texto_md("Organização", "Organization")
         dados["descricao"] = reputacao_texto_md("Prazo: mesmo dia.", "Deadline: same day.") if ident == "org_igreja" else reputacao_texto_md("Sem prazo diário.", "No daily deadline.")
         if tipo == "loja":

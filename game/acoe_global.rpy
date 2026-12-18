@@ -58,7 +58,7 @@ init python:
         if renpy.store.silas_coracoes < dados["coracoes"]:
 
             renpy.notify(
-                "Esta ação requer {} corações.".format(
+                __("Esta ação requer {} corações.").format(
                     dados["coracoes"]
                 )
             )
@@ -66,7 +66,7 @@ init python:
 
         # Apenas para testar o funcionamento.
         renpy.notify(
-            "Ação selecionada: {}.".format(
+            __("Ação selecionada: {}.").format(
                 nome_acao
             )
         )
@@ -132,7 +132,7 @@ screen painel_acoes_silas():
                                 categoria_id
                             ),
                             Notify(
-                                "Requer {} corações com Silas.".format(
+                                __("Requer {} corações com Silas.").format(
                                     dados["coracoes"]
                                 )
                             )

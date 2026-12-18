@@ -108,7 +108,7 @@ init python:
                 except Exception:
                     pass
 
-        renpy.notify("Voce coletou 1 {}.".format(nome))
+        renpy.notify(__("Voce coletou 1 {}.").format(__(nome)))
         renpy.restart_interaction()
 
     def md_debug_respawn_ervas():
@@ -193,7 +193,7 @@ init python:
         ponto["respawn_em"] = md_tempo_total_minutos() + renpy.store.md_tempo_respawn_minerios
         if renpy.store.md_tempo_mineracao > 0:
             avancar_tempo(renpy.store.md_tempo_mineracao)
-        renpy.notify("Voce minerou 1 {}.".format(ponto["nome"]))
+        renpy.notify(__("Voce minerou 1 {}.").format(__(ponto["nome"])))
         renpy.restart_interaction()
 
 screen md_pontos_coleta_mina():
@@ -253,7 +253,7 @@ init python:
 
     def md_coleta_profunda_pendente_md(local, indice):
         # Sem entrega de itens e sem respawn: apenas feedback visual.
-        renpy.notify("Ponto de coleta {}: item ainda nao definido.".format(indice + 1))
+        renpy.notify(__("Ponto de coleta {}: item ainda nao definido.").format(indice + 1))
 
 
 screen md_pontos_coleta_profundidade_md(local):

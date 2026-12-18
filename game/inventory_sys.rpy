@@ -280,7 +280,7 @@ init python:
         if total > 0:
 
             renpy.notify(
-                "{} materiais depositados no armazém.".format(total)
+                __("{} materiais depositados no armazém.").format(total)
             )
 
         else:

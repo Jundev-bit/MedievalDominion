@@ -96,11 +96,11 @@ init -1 python:
         nome = ITENS_INVENTARIO[item_id]["nome"]
 
         mensagem = (
-            "Silas recebeu {}! Afinidade +{} | Confiança +{}"
-        ).format(nome, pontos, ganho_confianca)
+            __("Silas recebeu {}! Afinidade +{} | Confiança +{}")
+        ).format(__(nome), pontos, ganho_confianca)
 
         if novos_coracoes > 0:
-            mensagem += " | +{} coração!".format(
+            mensagem += __(" | +{} coração!").format(
                 novos_coracoes
             )
 

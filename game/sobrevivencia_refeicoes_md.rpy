@@ -134,11 +134,11 @@ init 4 python:
         )
         md_sobrevivencia_atualizar_vida_md()
         if ja_ativo:
-            renpy.notify("{}: bonus de +{}% renovado por 2 combates (sem acumular).".format(
+            renpy.notify(__("{}: bonus de +{}% renovado por 2 combates (sem acumular).").format(
                 dados["nome"], dados["bonus"]
             ))
         else:
-            renpy.notify("{}: +{}% em {} por 2 combates.".format(
+            renpy.notify(__("{}: +{}% em {} por 2 combates.").format(
                 dados["nome"], dados["bonus"], dados["tipo"]
             ))
         renpy.restart_interaction()
@@ -212,7 +212,7 @@ init 4 python:
         s.mana_alaric = min(s.mana_alaric, md_sobrevivencia_max_mana_md())
         if renpy.get_screen("cenario_personagens_h_md", layer="master"):
             renpy.show_screen("cenario_personagens_h_md", _layer="master", comodo="salao")
-        renpy.notify("Alaric voltou a mansao ferido (grau {}). Procure Sword Maiden na igreja.".format(
+        renpy.notify(__("Alaric voltou a mansao ferido (grau {}). Procure Sword Maiden na igreja.").format(
             s.md_ferimento_gravidade_md
         ))
 

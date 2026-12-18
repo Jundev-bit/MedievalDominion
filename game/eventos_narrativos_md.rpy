@@ -2895,7 +2895,7 @@ init python:
             )
 
             renpy.notify(
-                "Evento concluído! Confiança +{}".format(ganho)
+                __("Evento concluído! Confiança +{}").format(ganho)
             )
 
             renpy.restart_interaction()
@@ -2930,7 +2930,7 @@ screen painel_eventos_relacionamento_md(npc_id):
 
             spacing 22
 
-            text "EVENTOS - " + dados_npc.get("nome", npc_id):
+            text __("EVENTOS - ") + dados_npc.get("nome", npc_id):
 
                 xalign 0.5
                 size 38
@@ -2968,7 +2968,7 @@ screen painel_eventos_relacionamento_md(npc_id):
                                 text (
                                     "Concluído"
                                     if concluido
-                                    else "Requer {} coração(ões)".format(evento["coracoes"])
+                                    else __("Requer {} coração(ões)").format(evento["coracoes"])
                                 ):
 
                                     size 22

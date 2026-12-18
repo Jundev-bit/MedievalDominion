@@ -505,7 +505,7 @@ screen painel_trabalhadores_md():
                                 1
                             )
 
-                    text "Capacidade efetiva: {}/{} bebidas por dia".format(
+                    text __("Capacidade efetiva: {}/{} bebidas por dia").format(
 
                         capacidade,
 

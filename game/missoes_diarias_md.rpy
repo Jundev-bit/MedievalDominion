@@ -196,7 +196,7 @@ init 1 python:
             "dia": renpy.store.dia_atual, "estado": "andamento",
             "carnes": 0,
         }
-        renpy.notify("Missao aceita: {}".format(quest["nome"]))
+        renpy.notify(__("Missao aceita: {}").format(__(quest["nome"])))
         renpy.restart_interaction()
         return True
 
@@ -247,7 +247,7 @@ init 1 python:
             anterior = s.silas_confianca
             s.silas_confianca = min(100, anterior + quest["confianca"])
             renpy.notify(
-                "Encomenda entregue! Silas: +{} afinidade, +{} confianca.".format(
+                __("Encomenda entregue! Silas: +{} afinidade, +{} confianca.").format(
                     ganho, s.silas_confianca - anterior
                 )
             )
@@ -258,7 +258,7 @@ init 1 python:
             if ouro_premio:
                 ganhar_ouro(ouro_premio, "Missao diaria - " + quest["nome"])
             renpy.notify(
-                "Missao concluida: +{} afinidade e +{} ouro.".format(ganho, ouro_premio)
+                __("Missao concluida: +{} afinidade e +{} ouro.").format(ganho, ouro_premio)
             )
         renpy.restart_interaction()
         return True
@@ -281,7 +281,7 @@ init 1 python:
         if acao == "atacar":
             dano = renpy.random.randint(11, 23)
             jogo["inimigo"] = max(0, jogo["inimigo"] - dano)
-            mensagem = "Voce causou {} de dano.".format(dano)
+            mensagem = __("Voce causou {} de dano.").format(dano)
         elif acao == "defender":
             mensagem = "Voce se protege para reduzir o proximo ataque."
         else:
@@ -298,8 +298,8 @@ init 1 python:
                 jogo["resultado"] = "vitoria"
                 ganho, niveis = md_xp_recompensa_combate_md(jogo)
                 jogo["mensagem"] = (
-                    "Vitoria! {} Agora volte para entregar a missao.".format(
-                        "Voce recebeu a carne." if item else "O publico aplaude."
+                    __("Vitoria! {} Agora volte para entregar a missao.").format(
+                        __("Voce recebeu a carne.") if item else __("O publico aplaude.")
                     ) + " " + md_xp_mensagem_vitoria_md(ganho, niveis)
                 )
         else:
@@ -307,7 +307,7 @@ init 1 python:
             if acao == "defender":
                 dano_inimigo = max(1, dano_inimigo // 2)
             jogo["jogador"] = max(0, jogo["jogador"] - dano_inimigo)
-            jogo["mensagem"] = mensagem + " O inimigo causou {} de dano.".format(dano_inimigo)
+            jogo["mensagem"] = mensagem + __(" O inimigo causou {} de dano.").format(dano_inimigo)
             if jogo["jogador"] <= 0:
                 jogo["resultado"] = "derrota"
                 jogo["mensagem"] = "Voce perdeu a luta. Pode tentar novamente."
@@ -392,11 +392,11 @@ screen md_missoes_combate_md():
                     color "#E9C477"
                     xalign 0.5
 
-                text "Sua vida: {}/100".format(jogo["jogador"]):
+                text __("Sua vida: {}/100").format(jogo["jogador"]):
                     size 30
                     color "#FFFFFF"
 
-                text "Vida do adversario: {}/{}".format(jogo["inimigo"], jogo["inimigo_max"]):
+                text __("Vida do adversario: {}/{}").format(jogo["inimigo"], jogo["inimigo_max"]):
                     size 30
                     color "#FFFFFF"
 
@@ -474,7 +474,7 @@ screen md_missoes_diario_md():
                             background Solid("#3B2933")
                             vbox:
                                 spacing 6
-                                text "{} - {}".format(quest["npc"].capitalize(), quest["nome"]):
+                                text "{} - {}".format(quest["npc"].capitalize(), __(quest["nome"])):
                                     size 26
                                     bold True
                                     color "#E9C477"

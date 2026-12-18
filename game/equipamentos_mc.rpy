@@ -280,7 +280,7 @@ init python:
         else:
             eq[destino] = item_id
 
-        comunicar_equipamento_mc("{} — equipado com sucesso!".format(dados["nome"]))
+        comunicar_equipamento_mc(__("{} — equipado com sucesso!").format(__(dados["nome"])))
         return True
 
     # Compatibilidade com codigos mais antigos que equipam a arma principal.
@@ -303,7 +303,7 @@ init python:
         inv = renpy.store.inventario_equipamentos
         inv[item_id] = inv.get(item_id, 0) + 1
         eq[destino] = None
-        comunicar_equipamento_mc("{} — removido com sucesso!".format(
+        comunicar_equipamento_mc(__("{} — removido com sucesso!").format(
             CATALOGO_EQUIPAMENTOS.get(item_id, {}).get("nome", item_id)
         ))
         return True
@@ -383,7 +383,7 @@ screen janela_equipamentos_mc(tipo):
 
                     if equipado:
 
-                        text "Equipado: {}".format(
+                        text __("Equipado: {}").format(
                             dados_equipado.get("nome", equipado)
                         ):
 
@@ -401,7 +401,7 @@ screen janela_equipamentos_mc(tipo):
 
                         if dados_equipado.get("defesa", 0) > 0:
 
-                            text "+{} de Defesa".format(
+                            text __("+{} de Defesa").format(
                                 dados_equipado["defesa"]
                             ):
 
@@ -516,7 +516,7 @@ screen janela_equipamentos_mc(tipo):
                                             size 28
                                             color "#F4D28A"
 
-                                        text "Quantidade: {}".format(quantidade):
+                                        text __("Quantidade: {}").format(quantidade):
 
                                             size 22
                                             color "#FFFFFF"
@@ -532,7 +532,7 @@ screen janela_equipamentos_mc(tipo):
                                         # DEFESA
                                         if dados.get("defesa", 0) > 0:
 
-                                            text "+{} de Defesa".format(dados["defesa"]):
+                                            text __("+{} de Defesa").format(dados["defesa"]):
 
                                                 size 22
                                                 color "#92D28C"

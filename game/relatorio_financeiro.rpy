@@ -136,9 +136,15 @@ init python:
             nome = origem[len(prefixo_alimentacao):]
             return reputacao_texto_md("Alimentação: ", "Meals: ") + nome
         if isinstance(origem, str):
-            for prefixo_receita in ("Receita de Lyra: ", "Receita de Freya: "):
-                if origem.startswith(prefixo_receita):
-                    return __(prefixo_receita) + __(origem[len(prefixo_receita):])
+            for prefixo in ("Receita de Lyra: ", "Receita de Freya: ", "Missao diaria - ", "Cadastro do Subsolo: ", "Reforma: "):
+                if origem.startswith(prefixo):
+                    return __(prefixo) + __(origem[len(prefixo):])
+            prefixo_venda = "Venda de material para "
+            if origem.startswith(prefixo_venda):
+                return __("Venda de material para {}").format(__(origem[len(prefixo_venda):]))
+            prefixo_reforma = "Reforma geral da Mansao - nivel "
+            if origem.startswith(prefixo_reforma):
+                return __("Reforma geral da Mansao - nivel {}").format(origem[len(prefixo_reforma):])
         return __(origem)
 
 

@@ -132,7 +132,7 @@ init python:
         else:
 
             renpy.notify(
-                "Pagamento realizado: {} ouro.".format(
+                __("Pagamento realizado: {} ouro.").format(
                     formatar_ouro(valor)
                 )
             )
@@ -140,6 +140,16 @@ init python:
         renpy.restart_interaction()
 
         return True
+
+
+    def divida_resultado_texto_md():
+        resultado = divida_ultimo_resultado_md
+        prefixo = "Pagamento insuficiente. "
+        sufixo = " ouro de juros foram adicionados."
+        if resultado.startswith(prefixo) and resultado.endswith(sufixo):
+            juros = resultado[len(prefixo):-len(sufixo)]
+            return __("Pagamento insuficiente. {} ouro de juros foram adicionados.").format(juros)
+        return __(resultado)
 
 
     # PROCESSAR VENCIMENTOS MENSAIS
@@ -225,7 +235,7 @@ init python:
 
         if houve_fechamento:
 
-            renpy.notify(divida_ultimo_resultado_md)
+            renpy.notify(divida_resultado_texto_md())
 
             renpy.restart_interaction()
 
@@ -377,7 +387,7 @@ screen md_financas_conteudo_divida_md():
 
         if divida_ultimo_resultado_md:
 
-            text divida_ultimo_resultado_md:
+            text divida_resultado_texto_md():
 
                 size 23
                 color "#D9C7AD"

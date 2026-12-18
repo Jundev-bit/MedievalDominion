@@ -247,19 +247,19 @@ init 2 python:
         mensagem_extra = ""
 
         if especial == "mordida":
-            mensagem_extra = " MORDIDA!"
+            mensagem_extra = __(" MORDIDA!")
             if renpy.random.randint(1, 100) <= 50:
                 c["sangramento_md"] = True
-                mensagem_extra += " Sangramento: -10% de vida por turno."
+                mensagem_extra += __(" Sangramento: -10% de vida por turno.")
         elif especial == "acido":
             c["acido_md"] = True
-            mensagem_extra = " CUSPE ACIDO! Defesa reduzida em 25% ate ser curado."
+            mensagem_extra = __(" CUSPE ACIDO! Defesa reduzida em 25% ate ser curado.")
         elif especial == "fear":
             c["medo_turnos_md"] = 3
-            mensagem_extra = " FEAR! Sua barra CTB enche mais devagar por 3 turnos."
+            mensagem_extra = __(" FEAR! Sua barra CTB enche mais devagar por 3 turnos.")
         elif especial == "pancada":
             dano_bruto *= 2
-            mensagem_extra = " PANCADA FORTE! Dano dobrado."
+            mensagem_extra = __(" PANCADA FORTE! Dano dobrado.")
 
         # Efeitos da classe do Alaric tambem influenciam o ataque inimigo.
         defesa = max(0, md_ctb_defesa_jogador_md(c) // 4)
@@ -273,8 +273,8 @@ init 2 python:
             c["jogador"] = max(0, c["jogador"] - dano)
             s.vida_alaric = c["jogador"]
         c["ctb_inimigo"] = 0.0
-        c["mensagem"] = ("O inimigo atacou: {} de dano.".format(dano)
-                        if not esquivou else "Alaric esquivou do ataque!")
+        c["mensagem"] = (__("O inimigo atacou: {} de dano.").format(dano)
+                        if not esquivou else __("Alaric esquivou do ataque!"))
         c["mensagem"] += mensagem_extra
         if habilidade:
             detalhe = reputacao_texto_md(" {} de dano.", " {} damage.").format(dano)
@@ -289,7 +289,7 @@ init 2 python:
         if efeitos.get("contra_ataque", 0) > 0 and c["jogador"] > 0:
             efeitos["contra_ataque"] = 0
             revidou = md_ctb_dano_inimigo_skill_md(c, max(1, md_ctb_dano_arma_md()))
-            c["mensagem"] += " Contra-ataque: {} de dano!".format(revidou)
+            c["mensagem"] += __(" Contra-ataque: {} de dano!").format(revidou)
             vitoria_no_contra_ataque = md_coliseu_alvo_validar_md(c)
 
         md_ctb_mostrar_dano_md(c, MD_CTB_DANO_INIMIGO_VISIVEL_MD)
@@ -387,9 +387,9 @@ init 2 python:
         ganho, niveis = md_xp_recompensa_combate_md(c)
         if carnes:
             quantidade, atual, meta = carnes
-            mensagem = "Voce conseguiu {} carnes! Progresso {}/{}.".format(quantidade, atual, meta)
+            mensagem = __("Voce conseguiu {} carnes! Progresso {}/{}.").format(quantidade, atual, meta)
             if atual >= meta:
-                mensagem += " Volte para Laura e entregue a missao."
+                mensagem += __(" Volte para Laura e entregue a missao.")
         else:
             mensagem = (
                 "Vitoria! Volte ao personagem que ofereceu a missao."
@@ -407,7 +407,7 @@ init 2 python:
         if acao == "ataque":
             base = md_ctb_dano_arma_md()
             dano = md_ctb_dano_inimigo_skill_md(c, renpy.random.randint(base + 2, base + 12))
-            c["mensagem"] = "Alaric atacou: {} de dano.".format(dano)
+            c["mensagem"] = __("Alaric atacou: {} de dano.").format(dano)
             ofensivo = True
         elif acao == "defesa":
             c["defendendo"] = True
@@ -444,12 +444,12 @@ init 2 python:
             anterior = c["jogador"]
             c["jogador"] = min(c["jogador_max"], anterior + 35)
             s.vida_alaric = c["jogador"]
-            c["mensagem"] = "Pocao de Vida: +{} de Vida.".format(c["jogador"] - anterior)
+            c["mensagem"] = __("Pocao de Vida: +{} de Vida.").format(c["jogador"] - anterior)
         else:
             anterior = c["mana"]
             c["mana"] = min(c["mana_max"], anterior + 25)
             s.mana_alaric = c["mana"]
-            c["mensagem"] = "Pocao de Mana: +{} de Mana.".format(c["mana"] - anterior)
+            c["mensagem"] = __("Pocao de Mana: +{} de Mana.").format(c["mana"] - anterior)
 
         md_ctb_turno_encerrar_md(c, ofensivo=False)
         return True
@@ -620,7 +620,7 @@ screen md_ctb_oponente_ui_md(c, nome, vida, vida_max, centro, indice=None):
             background Solid("#18171BEF")
             vbox:
                 spacing 5
-                text nome.upper():
+                text __(nome).upper():
                     xalign 0.5
                     xmaximum 350
                     textalign 0.5
@@ -743,7 +743,7 @@ screen md_ctb_painel_ui_md(c, feedback_dano):
             ypos 63
             xysize (1054, 48)
             if feedback_dano:
-                text feedback_dano[0]:
+                text __(feedback_dano[0]):
                     at md_ctb_texto_dano_md(feedback_dano[1])
                     size 21
                     color "#FFFFFF"

@@ -58,7 +58,7 @@ init python:
             subsolo_ativar_negocio_md()
 
         renpy.hide_screen("painel_desbloqueio_negocio_md")
-        renpy.notify("{} desbloqueado! Acesse novamente para entrar.".format(
+        renpy.notify(__("{} desbloqueado! Acesse novamente para entrar.").format(
             NOMES_NEGOCIOS_MD[negocio_id]
         ))
         renpy.restart_interaction()

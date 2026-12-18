@@ -198,17 +198,17 @@ init 2 python:
         if ident in MD_CTB_GOLPES_FISICOS_MD:
             escala = MD_CTB_GOLPES_FISICOS_MD[ident]
             dano = md_ctb_dano_inimigo_skill_md(c, int((base + renpy.random.randint(3, 12)) * escala))
-            mensagem = "Golpe especial: {} de dano.".format(dano)
+            mensagem = __("Golpe especial: {} de dano.").format(dano)
             ofensivo = True
             if ident == "lamina_envenenada":
                 efeitos["veneno"] = 3
-                mensagem += " Veneno por 3 turnos."
+                mensagem += __(" Veneno por 3 turnos.")
             elif ident == "corte_hemorragico":
                 efeitos["hemorragia"] = 3
-                mensagem += " Hemorragia por 3 turnos."
+                mensagem += __(" Hemorragia por 3 turnos.")
             elif ident == "quebra_armadura":
                 efeitos["quebra_armadura"] = 3
-                mensagem += " Defesa do inimigo reduzida por 3 golpes."
+                mensagem += __(" Defesa do inimigo reduzida por 3 golpes.")
 
         elif ident in ("golpe_duplo", "danca_morte"):
             quantidade = 2 if ident == "golpe_duplo" else 3
@@ -218,7 +218,7 @@ init 2 python:
                     break
                 dano = md_ctb_dano_inimigo_skill_md(c, renpy.random.randint(base // 2 + 3, base + 9))
                 danos.append(dano)
-            mensagem = "{} golpes: {} de dano.".format(len(danos), sum(danos))
+            mensagem = __("{} golpes: {} de dano.").format(len(danos), sum(danos))
             ofensivo = True
 
         elif ident in MD_CTB_GOLPES_MAGICOS_MD:
@@ -226,17 +226,17 @@ init 2 python:
             dano = md_ctb_dano_inimigo_skill_md(
                 c, int((base + renpy.random.randint(5, 12)) * fator), magia=True
             )
-            mensagem = "Magia: {} de dano.".format(dano)
+            mensagem = __("Magia: {} de dano.").format(dano)
             ofensivo = True
             if ident == "bola_fogo":
                 efeitos["queimadura"] = MD_CTB_DURACAO_QUEIMADURA_MD
-                mensagem += " Queimadura por 3 turnos."
+                mensagem += __(" Queimadura por 3 turnos.")
             elif ident == "lanca_gelo":
                 efeitos["gelo"] = 2
-                mensagem += " Inimigo mais lento por 2 turnos."
+                mensagem += __(" Inimigo mais lento por 2 turnos.")
             elif ident == "corrente_eletrica":
                 c["ctb_inimigo"] = max(0.0, c["ctb_inimigo"] - 50.0)
-                mensagem += " CTB inimigo -50%."
+                mensagem += __(" CTB inimigo -50%.")
 
         elif ident == "suporte_magico":
             anterior = c["jogador"]
@@ -244,13 +244,13 @@ init 2 python:
             s.vida_alaric = c["jogador"]
             c["sangramento_md"] = False
             c["acido_md"] = False
-            mensagem = "Cura Magica: +{} vida; sangramento e acido removidos.".format(c["jogador"] - anterior)
+            mensagem = __("Cura Magica: +{} vida; sangramento e acido removidos.").format(c["jogador"] - anterior)
 
         else:
             chave, duracao, mensagem = MD_CTB_BUFFS_MD[ident]
             efeitos[chave] = duracao
 
-        c["mensagem"] = mensagem + " (-{} MP)".format(custo)
+        c["mensagem"] = __(mensagem) + " (-{} MP)".format(custo)
         md_ctb_turno_encerrar_md(c, ofensivo=ofensivo)
         return True
 
@@ -302,16 +302,16 @@ init 2 python:
         efeitos = md_ctb_efeitos_md(combate)
         infos = []
         if combate.get("sangramento_md"):
-            infos.append("SANGRAMENTO -10% HP/turno")
+            infos.append(__("SANGRAMENTO -10% HP/turno"))
         if combate.get("acido_md"):
-            infos.append("ACIDO -25% defesa")
+            infos.append(__("ACIDO -25% defesa"))
         if combate.get("medo_turnos_md", 0) > 0:
-            infos.append("FEAR: CTB lento ({} turnos)".format(combate["medo_turnos_md"]))
+            infos.append(__("FEAR: CTB lento ({} turnos)").format(combate["medo_turnos_md"]))
         if efeitos.get("queimadura_alaric", 0) > 0:
             infos.append(reputacao_texto_md("Queimadura ({})", "Burn ({})").format(efeitos["queimadura_alaric"]))
         for chave, titulo in (("protecao", "Protecao"), ("resistencia", "Resistencia"),
                              ("barreira", "Barreira"), ("esquiva_rapida", "Esquiva"),
                              ("agilidade", "Agilidade")):
             if efeitos.get(chave, 0) > 0:
-                infos.append("{} ({})".format(titulo, efeitos[chave]))
+                infos.append("{} ({})".format(__(titulo), efeitos[chave]))
         return " | ".join(infos)

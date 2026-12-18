@@ -267,8 +267,8 @@ init python:
         }
 
         renpy.notify(
-            "Missão aceita: {}".format(
-                CATALOGO_QUESTS_MC[quest_id]["nome"]
+            __("Missão aceita: {}").format(
+                __(CATALOGO_QUESTS_MC[quest_id]["nome"])
             )
         )
 
@@ -369,8 +369,8 @@ init python:
         else:
 
             renpy.notify(
-                "Missão concluída: {}".format(
-                    dados["nome"]
+                __("Missão concluída: {}").format(
+                    __(dados["nome"])
                 )
             )
 
@@ -447,7 +447,7 @@ init python:
         if adicionadas > 0:
 
             renpy.notify(
-                "{} nova(s) missão(ões) disponível(is)!".format(
+                __("{} nova(s) missão(ões) disponível(is)!").format(
                     adicionadas
                 )
             )
@@ -653,7 +653,7 @@ screen quest_log_mc():
 
                     # CATEGORIA
 
-                    text __("Categoria: {}").format(quest["categoria"]):
+                    text __("Categoria: {}").format(__(quest["categoria"])):
 
                         size 22
 
