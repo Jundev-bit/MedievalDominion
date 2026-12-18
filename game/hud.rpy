@@ -70,6 +70,19 @@ screen hud_fixo():
             ypos 45
             spacing 15
 
+            if renpy.get_screen("exploracao_salao") and not md_combate_diario_md:
+                $ icone_mapa = "images/ui/hud/map_icon.png"
+                $ nome_mapa = reputacao_texto_md("Mapa do mundo", "World Map")
+                imagebutton:
+                    idle Transform(icone_mapa, xysize=(85, 85), fit="contain")
+                    hover Transform(icone_mapa, xysize=(85, 85), fit="contain", matrixcolor=BrightnessMatrix(0.12))
+                    insensitive Transform(icone_mapa, xysize=(85, 85), fit="contain", alpha=0.55)
+                    xysize (85, 85)
+                    sensitive comodo_atual != "mapa_mundo"
+                    action Function(trocar_comodo_10min, "mapa_mundo")
+                    tooltip nome_mapa
+                    alt nome_mapa
+
             # QUESTS
             imagebutton:
                 idle Transform("images/ui/hud/quest.jpg", xysize=(85, 85))
