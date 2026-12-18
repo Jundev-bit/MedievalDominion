@@ -334,35 +334,30 @@ screen md_visualizador_acoes_npc_md(npc, categoria, arquivos=(), cena=None, fase
     if not pode_abrir or not etapas:
         timer 0.01 action Hide("md_visualizador_acoes_npc_md")
     else:
-        add Solid("#120C12")
         $ posicao = max(0, min(indice, len(etapas) - 1))
         $ arquivo = despedida if encerramento else etapas[posicao]
         $ dialogos = md_acoes_dialogos_md(npc, rodada, encerramento)
         $ fala = dialogos[max(0, min(dialogo_indice, len(dialogos) - 1))]
         $ ultima_fala = dialogo_indice >= len(dialogos) - 1
+        $ arquivo_valido = arquivo and renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/")
 
-        if arquivo and renpy.loadable(arquivo) and arquivo.startswith(MD_ACOES_PASTA_MD + npc.lower() + "/"):
-            if arquivo in MD_ACOES_FILMES_MD:
-                add Transform(MD_ACOES_FILMES_MD[arquivo], xysize=(1920, 870), fit="contain"):
-                    xalign 0.5
-                    ypos 0
-            elif not arquivo.lower().endswith(".webm"):
-                add Transform(arquivo, xysize=(1920, 870), fit="contain"):
-                    xalign 0.5
-                    ypos 0
-            else:
+        if arquivo_valido and (arquivo in MD_ACOES_FILMES_MD or not arquivo.lower().endswith(".webm")):
+            use md_cena_emoldurada_md(MD_ACOES_FILMES_MD.get(arquivo, arquivo))
+        else:
+            use md_cena_fundo_local_md
+            if arquivo_valido:
                 text md_acoes_texto_md("Vídeo indisponível.", "Video unavailable."):
                     align (0.5, 0.4)
                     size 32
-        elif encerramento:
-            text md_acoes_texto_md("Até a próxima", "Until next time"):
-                align (0.5, 0.4)
-                size 48
-                color "#E9C477"
-        else:
-            text md_acoes_texto_md("Imagem indisponível.", "Image unavailable."):
-                align (0.5, 0.4)
-                size 32
+            elif encerramento:
+                text md_acoes_texto_md("Até a próxima", "Until next time"):
+                    align (0.5, 0.4)
+                    size 48
+                    color "#E9C477"
+            else:
+                text md_acoes_texto_md("Imagem indisponível.", "Image unavailable."):
+                    align (0.5, 0.4)
+                    size 32
 
         key "hide_windows" action ToggleScreenVariable("interface_oculta")
         if not interface_oculta:

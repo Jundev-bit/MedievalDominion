@@ -69,7 +69,6 @@ screen md_galeria_monstra_md(npc):
     default fala_indice = 0
     default interface_oculta = False
     if md_galeria_monstra_disponivel_md(npc):
-        add Solid("#120C12")
         $ arquivos = md_galeria_monstra_arquivos_md(npc)
         if arquivos:
             $ atual = min(indice, len(arquivos) - 1)
@@ -77,7 +76,7 @@ screen md_galeria_monstra_md(npc):
             $ midia = MD_GALERIA_MONSTRAS_FILMES_MD.get(arquivo, arquivo)
             $ falas = md_galeria_monstra_dialogos_md(npc, atual)
             $ nome, fala = falas[min(fala_indice, len(falas) - 1)]
-            add Transform(midia, xysize=(1920, 1080), fit="contain") align (0.5, 0.5)
+            use md_cena_emoldurada_md(midia)
             key "hide_windows" action ToggleScreenVariable("interface_oculta")
             if not interface_oculta:
                 button:
@@ -87,7 +86,7 @@ screen md_galeria_monstra_md(npc):
                     action If(fala_indice + 1 < len(falas), SetScreenVariable("fala_indice", fala_indice + 1), If(atual + 1 < len(arquivos), [SetScreenVariable("indice", atual + 1), SetScreenVariable("fala_indice", 0), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)], [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]))
                 frame:
                     xpos 120
-                    ypos 820
+                    ypos 870
                     xsize 1680
                     padding (30, 22)
                     background Solid("#251018EE")
@@ -112,6 +111,7 @@ screen md_galeria_monstra_md(npc):
                             textbutton reputacao_texto_md("Sair", "Leave"):
                                 action [Hide("md_galeria_monstra_md"), With(MD_GALERIA_MONSTRAS_TRANSICAO_MD)]
         else:
+            add Solid("#120C12")
             frame:
                 align (0.5, 0.5)
                 xsize 900

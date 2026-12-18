@@ -16,6 +16,7 @@ init python:
         "banheiro": ("Banheiro", "Bathroom"),
         "destilaria": ("Destilaria", "Distillery"),
         "sala_refeicao": ("Sala de Refeição", "Dining Room"),
+        "quarto_escravo": ("Quartos do Subsolo", "Basement Rooms"),
     }
 
     def md_reformas_nome_ui_md(comodo):
@@ -26,7 +27,7 @@ init python:
             return reputacao_texto_md("{} locais por {} ouro", "{} rooms for {} gold").format(len(resumo["locais"]), formatar_ouro(resumo["custo"]))
         if obras_reforma:
             return reputacao_texto_md("Aguarde as obras atuais.", "Wait for current renovations.")
-        if alvo == 3 and any(nivel_atual_reforma(c) < 2 for c, n in LOCAIS_REFORMA):
+        if alvo == 3 and any(reforma_local_disponivel_md(c) and nivel_atual_reforma(c) < 2 for c, n in LOCAIS_REFORMA):
             return reputacao_texto_md("Conclua o nível 2 de todos os locais.", "Complete level 2 in all rooms first.")
         if not resumo["locais"]:
             return reputacao_texto_md("Nenhuma reforma restante neste nível.", "No remaining renovations at this level.")
@@ -47,7 +48,7 @@ init python:
             if comodo in bases:
                 atual = reputacao_texto_md(*bases[comodo])
         futuro = md_bonus_reforma_texto_md(comodo, proximo) if nivel < 3 else reputacao_texto_md("Nível máximo alcançado", "Maximum level reached")
-        custo = md_reforma_custo_md(proximo) if nivel < 3 else 0
+        custo = md_reforma_custo_md(proximo, comodo) if nivel < 3 else 0
         rep = reputacao_nivel_familia_md()
         if obra:
             estado = reputacao_texto_md("Obra em andamento — nível {}", "Renovation in progress — level {}").format(obra["nivel"])
@@ -62,7 +63,10 @@ init python:
         else:
             prazo = reputacao_texto_md("Duração: {} dia(s)", "Duration: {} day(s)").format(DIAS_REFORMA[proximo])
             custo_txt = reputacao_texto_md("Custo: {} ouro", "Cost: {} gold").format(formatar_ouro(custo))
-            if not reputacao_atende_reforma_md(proximo):
+            if not reforma_local_disponivel_md(comodo):
+                estado = reputacao_texto_md("Bloqueada: desbloqueie o Subsolo.", "Locked: unlock the Basement.")
+                cor = "#FF9D8B"
+            elif not reputacao_atende_reforma_md(proximo):
                 estado = reputacao_texto_md("Bloqueada: aumente a reputação familiar.", "Locked: increase family reputation.")
                 cor = "#FF9D8B"
             elif ouro < custo:

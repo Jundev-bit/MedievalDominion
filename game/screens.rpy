@@ -422,88 +422,117 @@ screen md_boas_vindas_novo_jogo():
 
 screen md_galeria_menu_inicial():
     tag menu
+    default pagina = 0
+    default selecionado = None
 
     $ voltar = ShowMenu("main_menu")
-    $ colunas = 5
-    add Solid("#1D100D")
+    $ arte = reputacao_texto_md("images/ui/menu/galeria.png", "images/ui/menu/galeria_eng.png")
+    $ personagens = tuple(MD_GALERIA_CATALOGO_MD)
+    $ paginas = max(1, (len(personagens) + 2) // 3)
+    $ visiveis = personagens[pagina * 3:(pagina + 1) * 3]
+    $ npc = selecionado if selecionado in visiveis else (visiveis[0] if visiveis else None)
+    $ proxima = [SetScreenVariable("pagina", (pagina + 1) % paginas), SetScreenVariable("selecionado", None)]
 
-    text reputacao_texto_md("Galeria", "Gallery"):
-        style "md_painel_arte_text"
-        xalign 0.5
-        ypos 112
-        size 48
+    fixed:
+        xysize (1672, 941)
+        at md_painel_arte_central_md(1920.0 / 1672)
+        add arte xysize (1672, 941)
 
-    if MD_GALERIA_CATALOGO_MD:
-        viewport:
-            area (254, 227, 1412, 672)
-            mousewheel True
-            draggable True
-            scrollbars "vertical"
-            style_prefix "md_quest"
+        for indice, personagem in enumerate(visiveis):
+            $ y = (84, 282, 482)[indice]
+            use md_galeria_retrato_md(personagem, personagem == npc, (103, y), SetScreenVariable("selecionado", personagem))
 
-            vbox:
-                spacing 24
+        if npc:
+            text MD_EVENTOS_NOMES_MD.get(npc, npc):
+                style "md_painel_arte_text"
+                xcenter 920
+                ycenter 215
+                size 32
 
-                for inicio in range(0, len(MD_GALERIA_CATALOGO_MD), colunas):
-                    hbox:
-                        spacing 24
+            for nivel, x in enumerate((310, 569, 824, 1079, 1337), 1):
+                use md_galeria_quadro_md(npc, nivel, MD_GALERIA_CATALOGO_MD[npc].get(nivel), (x, 281))
+        else:
+            text reputacao_texto_md("Nenhuma cena disponível.", "No scenes available."):
+                style "md_painel_arte_text"
+                xcenter 920
+                ypos 520
+                size 26
 
-                        for npc, nivel, miniatura in MD_GALERIA_CATALOGO_MD[inicio:inicio + colunas]:
-                            use md_galeria_quadro_md(npc, nivel, miniatura)
-    else:
-        text reputacao_texto_md("Nenhuma cena disponível.", "No scenes available."):
-            style "md_painel_arte_text"
-            align (0.5, 0.5)
-            size 28
+        if paginas > 1:
+            text "{}/{}".format(pagina + 1, paginas):
+                style "md_painel_arte_text"
+                xcenter 118
+                ycenter 772
+                size 20
+            use md_painel_arte_botao_md((78, 794, 81, 81), proxima, reputacao_texto_md("Próximos personagens", "Next characters"))
 
-    textbutton reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"):
-        xalign 0.5
-        ypos 950
-        padding (28, 12)
-        background Solid("#39221B")
-        text_color "#FFF1BE"
-        action voltar
+        use md_painel_arte_botao_md((580, 785, 510, 67), voltar, reputacao_texto_md("Voltar ao menu inicial", "Back to Main Menu"))
 
     key "game_menu" action voltar
 
 
-screen md_galeria_quadro_md(npc, nivel, miniatura):
-    $ liberado = (npc, nivel) in persistent.md_galeria_eventos_md
+screen md_galeria_retrato_md(npc, escolhido, posicao, acao):
     $ nome = MD_EVENTOS_NOMES_MD.get(npc, npc)
-    $ titulo = __(md_eventos_roteiro_cena_md(npc)[nivel - 1][0]) if liberado else reputacao_texto_md("Cena bloqueada", "Locked scene")
-    $ fundo = miniatura or md_eventos_cenario_cena_md(md_eventos_pasta_cena_md(npc, nivel), nivel)
+    $ retrato = SILAS_VISUAL_CONVERSA_MD["imagem"] if npc == "silas" else md_eventos_retrato_cena_md(npc)
 
     button:
-        xysize (260, 260)
-        padding (2, 2)
-        background Solid("#8B5B33")
-        insensitive_background Solid("#63462D")
-        sensitive liberado
-        alt titulo
-        action Show(md_eventos_tela_cena_md(npc, nivel), md_eventos_fade_cena_md, npc=npc, nivel=nivel, pela_galeria=True)
+        pos posicao
+        xysize (120, 145)
+        padding (0, 0)
+        background Solid("#331619" if escolhido else "#170A0B")
+        hover_foreground Solid("#FFF1BE22")
+        action acao
+        alt nome
 
         fixed:
-            xysize (256, 256)
+            xysize (120, 145)
+            if retrato:
+                add Transform(retrato, crop=(0.28, 0.0, 0.44, 0.35), crop_relative=True, xysize=(120, 145), fit="cover"):
+                    align (0.5, 0.5)
+            add Solid("#16090CD9") xysize (120, 30) yalign 1.0
+            text nome:
+                style "md_painel_arte_text"
+                xalign 0.5
+                yalign 1.0
+                yoffset -5
+                size 16
+                color ("#FFE096" if escolhido else "#E7CCAD")
+
+
+screen md_galeria_quadro_md(npc, nivel, miniatura, posicao):
+    $ rever = md_galeria_rever_cena_md(npc, nivel)
+    $ descricao = reputacao_texto_md("Rever cena de {} coração(ões)", "Replay {}-heart scene") if rever else reputacao_texto_md("Cena de {} coração(ões) bloqueada", "{}-heart scene locked")
+
+    button:
+        pos posicao
+        xysize (196, 185)
+        padding (0, 0)
+        background Solid("#190B0C")
+        hover_foreground Solid("#FFF1BE22")
+        sensitive rever is not None
+        alt descricao.format(nivel)
+        action rever
+
+        fixed:
+            xysize (196, 185)
             clipping True
-            add Transform(fundo, xysize=(256, 256), fit="cover") align (0.5, 0.5)
-
-            if liberado:
-                frame:
-                    xfill True
-                    yalign 1.0
-                    padding (12, 10)
-                    background Solid("#170D0BEA")
-
-                    vbox:
-                        spacing 4
-                        text titulo size 21 color "#FFF1BE"
-                        text "{}  ·  ♥ {}".format(nome, nivel) size 17 color "#E3C6A1"
-            else:
+            if miniatura:
+                add Transform(miniatura, xysize=(196, 185), fit="cover") align (0.5, 0.5)
+            if not rever:
                 add Solid("#060506EB")
                 fixed:
-                    xysize (102, 102)
+                    xysize (64, 64)
                     align (0.5, 0.5)
-                    use cadeado_negocio_md(102)
+                    use cadeado_negocio_md(64)
+            elif not miniatura:
+                text "▶" size 52 color "#FFE096" align (0.5, 0.5)
+
+    text "♥ {}".format(nivel):
+        style "md_painel_arte_text"
+        xcenter (posicao[0] + 98)
+        ypos 500
+        size 24
+        color ("#FFE096" if rever else "#B9A08B")
 
 
 style main_menu_frame is empty

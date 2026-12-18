@@ -21,6 +21,7 @@ default niveis_reforma = {
     "banheiro": 1,
     "destilaria": 2,
     "sala_refeicao": 1,
+    "quarto_escravo": 1,
 }
 
 # Obras em andamento:
@@ -121,6 +122,7 @@ init python:
         ("banheiro", "Banheiro"),
         ("destilaria", "Destilaria"),
         ("sala_refeicao", "Sala de Refeição"),
+        ("quarto_escravo", "Quartos do Subsolo"),
     ]
 
     # TEMPO DE CONSTRUCAO EM DIAS
@@ -132,12 +134,19 @@ init python:
     }
 
     # CUSTOS CONFIGURAVEIS
-    # Zero por enquanto para facilitar os testes.
-
     CUSTOS_REFORMA = {
         2: 10000,
         3: 20000,
     }
+
+    CUSTOS_REFORMA_QUARTOS_SUBSOLO_MD = {
+        2: 50000,
+        3: 80000,
+    }
+
+    def reforma_local_disponivel_md(comodo):
+        return (comodo in CENARIOS_REFORMA
+                or (comodo == "quarto_escravo" and negocio_ativo_md("escravos")))
 
 
     def normalizar_comodo_reforma(comodo):
@@ -359,7 +368,7 @@ init python:
 
         concluir_reformas()
 
-        if comodo not in CENARIOS_REFORMA:
+        if not reforma_local_disponivel_md(comodo):
             renpy.notify("Local indisponivel.")
             return
 
@@ -387,7 +396,7 @@ init python:
             )
             return
 
-        custo = md_reforma_custo_md(proximo_nivel)
+        custo = md_reforma_custo_md(proximo_nivel, comodo)
 
         # Só inicia a obra se conseguir pagar.
         if not gastar_ouro(custo, "Reforma: " + dict(LOCAIS_REFORMA).get(comodo, comodo)):
@@ -417,13 +426,13 @@ init python:
 
         locais = [
             comodo for comodo, nome in LOCAIS_REFORMA
-            if comodo in CENARIOS_REFORMA
+            if reforma_local_disponivel_md(comodo)
         ]
         candidatos = [
             comodo for comodo in locais
             if nivel_atual_reforma(comodo) == nivel_alvo - 1
         ]
-        custo_total = len(candidatos) * md_reforma_custo_md(nivel_alvo)
+        custo_total = sum(md_reforma_custo_md(nivel_alvo, comodo) for comodo in candidatos)
 
         motivo = ""
         if any(comodo in obras_reforma for comodo in locais):
@@ -496,11 +505,11 @@ screen painel_reformas_mansao():
     $ nivel = nivel_atual_reforma(local_escolhido)
     $ obra = obras_reforma.get(local_escolhido)
     $ proximo = min(3, nivel + 1)
-    $ custo = md_reforma_custo_md(proximo) if nivel < 3 else 0
+    $ custo = md_reforma_custo_md(proximo, local_escolhido) if nivel < 3 else 0
     $ reputacao_atual = reputacao_nivel_familia_md()
     $ rep_ok = reputacao_atende_reforma_md(proximo)
     $ saldo_ok = ouro >= custo
-    $ pode_reformar = nivel < 3 and not obra and rep_ok and saldo_ok
+    $ pode_reformar = nivel < 3 and not obra and rep_ok and saldo_ok and reforma_local_disponivel_md(local_escolhido)
     $ dados_linhas = md_reformas_linhas_ui_md(local_escolhido)
     $ resumo_n2 = resumo_reforma_geral_md(2)
     $ resumo_n3 = resumo_reforma_geral_md(3)
@@ -535,15 +544,16 @@ screen painel_reformas_mansao():
     for i, (chave, nome) in enumerate(LOCAIS_REFORMA):
         $ nv = nivel_atual_reforma(chave)
         $ selecionado = chave == local_escolhido
+        $ icone = "hospedes" if chave == "quarto_escravo" else chave
         button:
             xpos 75
-            ypos (227 + i * 55)
-            xysize (520, 51)
+            ypos (227 + i * 51)
+            xysize (520, 48)
             background Frame("images/ui/menu/reformas/linha_ativa.svg" if selecionado else "images/ui/menu/reformas/linha.svg", 20, 16)
             action [SetScreenVariable("local_escolhido", chave), Function(previa.selecionar, chave)]
             fixed:
-                xysize (520, 51)
-                add ("images/ui/menu/reformas/icone_" + chave + ".svg"):
+                xysize (520, 48)
+                add ("images/ui/menu/reformas/icone_" + icone + ".svg"):
                     xpos 15
                     yalign 0.5
                     xysize (37, 37)

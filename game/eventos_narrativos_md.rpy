@@ -4,7 +4,7 @@
 # Cada etapa tem um arquivo e falas no formato (nome, texto PT, texto EN).
 # A continuação é opcional e usa o primeiro par completo na ordem indicada.
 # Etapas com () procuram suas falas pelo nome do arquivo antes do roteiro padrão. Para uma continuação
-# exclusiva, use images/cenas/npc/<npc>/cena_0-N_inicio e cena_0-N_final.
+# exclusiva, use images/cenas/npc/<npc>/eventos/cena_0-N_inicio e cena_0-N_final.
 # As falas da continuação entram em "roteiro_continuacao", como no evento da Silas.
 define MD_EVENTOS_NARRATIVOS_MD = {
     ("silas", 1): {
@@ -2008,7 +2008,7 @@ init 5 python:
 
     def md_eventos_catalogar_continuacoes_md(arquivos):
         raiz = MD_NARRATIVA_RAIZES["npc"]
-        padrao = _md_narrativa_re.compile(r"([^/]+)/cena_0-([1-5])(?:-(\d+))?_(inicio|final)(\.[a-z0-9]+)")
+        padrao = _md_narrativa_re.compile(r"([^/]+)/(eventos/)?cena_0-([1-5])(?:-(\d+))?_(inicio|final)(\.[a-z0-9]+)")
         dados = {}
         for arquivo in sorted(arquivos, key=str.casefold):
             caminho = arquivo.lower()
@@ -2017,17 +2017,23 @@ init 5 python:
             m = padrao.fullmatch(caminho[len(raiz):])
             if not m:
                 continue
-            npc, nivel, parte, etapa, ext = m.groups()
+            npc, pasta_eventos, nivel, parte, etapa, ext = m.groups()
             if ext not in MD_NARRATIVA_EXTENSOES:
                 continue
             chave = (md_narrativa_ident(npc), int(nivel))
-            etapas = dados.setdefault(chave, {}).setdefault(int(parte or 0), {})
+            origem = (int(parte or 0), bool(pasta_eventos))
+            etapas = dados.setdefault(chave, {}).setdefault(origem, {})
             prioridade = MD_NARRATIVA_EXTENSOES.index(ext)
             if etapa not in etapas or prioridade < etapas[etapa][0]:
                 etapas[etapa] = (prioridade, arquivo)
-        return {chave: {parte: (chave[1], etapas["inicio"][1], etapas["final"][1])
-                        for parte, etapas in sorted(partes.items()) if etapas.keys() >= {"inicio", "final"}}
-                for chave, partes in dados.items()}
+        continuacoes = {}
+        for chave, origens in dados.items():
+            pares = continuacoes.setdefault(chave, {})
+            # O par completo em eventos substitui o par antigo da mesma parte.
+            for (parte, _), etapas in sorted(origens.items()):
+                if "inicio" in etapas and "final" in etapas:
+                    pares[parte] = (chave[1], etapas["inicio"][1], etapas["final"][1])
+        return continuacoes
 
     MD_EVENTOS_ABERTURAS_MD = md_eventos_catalogar_aberturas_md(MD_NARRATIVA_ARQUIVOS, MD_EVENTOS_NPCS_MD)
     MD_EVENTOS_CONTINUACOES_MD = md_eventos_catalogar_continuacoes_md(MD_NARRATIVA_ARQUIVOS)
@@ -2130,44 +2136,43 @@ screen md_evento_narrativo_md(npc, nivel, pela_galeria=False):
         $ arquivo, falas = evento["etapas"][etapa]
         $ fala_atual = min(indice, len(falas) - 1)
         $ espera_quadro_inferior = (arquivo == "images/cenas/narrativas/ferreiro_freya_3-2.png" and indice == 0 and not quadro_inferior_visivel)
-        add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="cover")
-
-        if espera_quadro_inferior:
-            # A divisão branca dos quadros termina em y=546 na tela de 1920×1080.
-            add Solid("#000000") ypos 546 xysize (1920, 534)
-            timer 1.0 action SetScreenVariable("quadro_inferior_visivel", True)
-
-        if not ocultar:
+        use md_narrativa_quadro_md(arquivo, ajuste="cover"):
             if espera_quadro_inferior:
-                $ avancar = NullAction()
-            elif fala_atual + 1 < len(falas):
-                $ avancar = SetScreenVariable("indice", fala_atual + 1)
-            elif etapa + 1 < len(evento["etapas"]):
-                $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
-            else:
-                $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
+                # A divisão branca dos quadros termina em y=546 na tela de 1920×1080.
+                add Solid("#000000") ypos 546 xysize (1920, 534)
+                timer 1.0 action SetScreenVariable("quadro_inferior_visivel", True)
 
-            if falas:
-                $ nome, pt, en = falas[fala_atual]
-                frame:
-                    xpos 120
-                    ypos 820
-                    xsize 1680
-                    padding (30, 22)
-                    background Solid("#25101890")
-                    vbox:
-                        spacing 12
-                        if nome:
-                            text nome size 34 color "#E9C477"
-                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+            if not ocultar:
+                if espera_quadro_inferior:
+                    $ avancar = NullAction()
+                elif fala_atual + 1 < len(falas):
+                    $ avancar = SetScreenVariable("indice", fala_atual + 1)
+                elif etapa + 1 < len(evento["etapas"]):
+                    $ avancar = [SetScreenVariable("etapa", etapa + 1), SetScreenVariable("indice", 0), With(md_eventos_fade_cena_md)]
+                else:
+                    $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, evento, pela_galeria=pela_galeria)
 
-            button:
-                xysize (1920, 1080)
-                background None
-                hover_background None
-                action avancar
+                if falas:
+                    $ nome, pt, en = falas[fala_atual]
+                    frame:
+                        xpos 120
+                        ypos 820
+                        xsize 1680
+                        padding (30, 22)
+                        background Solid("#25101890")
+                        vbox:
+                            spacing 12
+                            if nome:
+                                text nome size 34 color "#E9C477"
+                            text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
-            key "dismiss" action avancar
+                button:
+                    xysize (1920, 1080)
+                    background None
+                    hover_background None
+                    action avancar
+
+                key "dismiss" action avancar
 
         key "K_h" action ToggleScreenVariable("ocultar")
 
@@ -2321,15 +2326,17 @@ init 3 python:
         renpy.hide_screen(tela)
         renpy.transition(md_eventos_fade_cena_md)
 
-    def md_eventos_poses_etapas_md(npc, nivel):
+    def md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=True):
         roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
         if roteiro is None:
             return ()
         abertura, partes = roteiro
-        etapas = [(arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo)]
-        arquivos = {arquivo for arquivo, _ in etapas}
-        extras = tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get((npc, nivel), ()) if arquivo not in arquivos)
-        etapas.extend(md_evento_narrativo_completar_etapas_md(npc, nivel, extras))
+        etapas = []
+        if incluir_abertura:
+            etapas.extend((arquivo, falas) for arquivo, falas in abertura if arquivo is None or renpy.loadable(arquivo))
+            arquivos = {arquivo for arquivo, _ in etapas}
+            extras = tuple((arquivo, ()) for arquivo in MD_EVENTOS_ABERTURAS_MD.get((npc, nivel), ()) if arquivo not in arquivos)
+            etapas.extend(md_evento_narrativo_completar_etapas_md(npc, nivel, extras))
         for parte, falas_inicio, falas_final in partes:
             par = md_narrativa_cena_coracao_md(npc, nivel, parte)
             if par is None:
@@ -2370,7 +2377,7 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
     default etapa = 0
     default indice = 0
     default ocultar = False
-    $ etapas = md_eventos_poses_etapas_md(npc, nivel)
+    $ etapas = md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=not pela_galeria)
     $ fechar = Hide("md_evento_coracao_poses_md", md_eventos_fade_poses_md)
     $ permitido = md_galeria_evento_liberado_md(npc, nivel) if pela_galeria else md_eventos_poses_pode_abrir_md(npc, nivel)
 
@@ -2379,39 +2386,43 @@ screen md_evento_coracao_poses_md(npc, nivel, pela_galeria=False):
     else:
         $ arquivo, falas = etapas[etapa]
         $ fala_atual = min(indice, len(falas) - 1)
-        add Solid("#000000")
-        if arquivo is not None:
-            add Transform(md_narrativa_midia(arquivo), xysize=(1920, 1080), fit="contain"):
-                align (0.5, 0.5)
+        $ vai_ao_video_final = fala_atual + 1 == len(falas) and etapa + 1 < len(etapas) and md_narrativa_video_final_md(etapas[etapa + 1][0])
+        $ emoldurar = bool(arquivo and arquivo.lower().startswith(MD_NARRATIVA_RAIZES["npc"]))
+        $ tamanho_cena = (854, 480) if npc == "silas" and nivel in (4, 5) else None
+        if not emoldurar:
+            add Solid("#000000")
+        use md_narrativa_quadro_md(arquivo, emoldurar=emoldurar, tamanho_cena=tamanho_cena):
+            if not ocultar:
+                if fala_atual + 1 < len(falas):
+                    $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
+                elif etapa + 1 < len(etapas):
+                    $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
+                else:
+                    $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
 
-        if not ocultar:
-            if fala_atual + 1 < len(falas):
-                $ avancar = Function(md_eventos_poses_avancar_md, etapa, fala_atual + 1)
-            elif etapa + 1 < len(etapas):
-                $ avancar = Function(md_eventos_poses_avancar_md, etapa + 1, 0, nova_midia=True)
-            else:
-                $ avancar = fechar if pela_galeria else Function(md_eventos_poses_finalizar_md, npc, nivel)
+                if falas:
+                    $ nome, pt, en = falas[fala_atual]
+                    frame:
+                        xpos 120
+                        ypos (870 if emoldurar else 820)
+                        xsize 1680
+                        padding (30, 22)
+                        background Solid("#25101890")
+                        vbox:
+                            spacing 12
+                            text nome size 34 color "#E9C477"
+                            text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
 
-            if falas:
-                $ nome, pt, en = falas[fala_atual]
-                frame:
-                    xpos 120
-                    ypos 820
-                    xsize 1680
-                    padding (30, 22)
-                    background Solid("#25101890")
-                    vbox:
-                        spacing 12
-                        text nome size 34 color "#E9C477"
-                        text (__(pt) if en is None else reputacao_texto_md(pt, en)) size 28 color "#FFFFFF" xmaximum 1600
+                if vai_ao_video_final:
+                    use md_narrativa_continuar_md(avancar)
+                else:
+                    button:
+                        xysize (1920, 1080)
+                        background None
+                        hover_background None
+                        action avancar
 
-            button:
-                xysize (1920, 1080)
-                background None
-                hover_background None
-                action avancar
-
-            key "dismiss" action avancar
+                    key "dismiss" action avancar
 
         key "K_h" action ToggleScreenVariable("ocultar")
 
@@ -2432,7 +2443,6 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
     $ fechar_cena = Hide("md_evento_coracao_cena_md", md_eventos_fade_cena_md)
     $ exclusiva = md_evento_narrativo_continuacoes_md(npc, nivel)
 
-    add Solid("#000")
     if not pode_abrir:
         timer 0.01 action fechar_cena
     elif indice < len(falas):
@@ -2455,9 +2465,7 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
             $ avancar = SetScreenVariable("indice", indice + 1)
         elif exclusiva:
             $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
-        elif renpy.loadable(video):
-            $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel, video)
-        elif renpy.loadable(imagem_final):
+        elif renpy.loadable(video) or renpy.loadable(imagem_final):
             $ avancar = [SetScreenVariable("indice", indice + 1), With(md_eventos_fade_cena_md)]
         else:
             $ avancar = Function(md_eventos_finalizar_cena_md, npc, nivel)
@@ -2475,20 +2483,19 @@ screen md_evento_coracao_cena_md(npc, nivel, pela_galeria=False):
                     xalign 1.0
                     text_size 25
                     action avancar
-    else:
-        if renpy.loadable(imagem_final):
-            add Transform(imagem_final, xysize=(1920, 1080), fit="cover")
-        $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
-        textbutton reputacao_texto_md("Concluir cena", "Finish scene"):
-            xalign 0.95
-            yalign 0.94
-            text_size 26
-            background Solid("#0E0A10F2")
-            padding (22, 12)
-            action avancar
-
-    if pode_abrir:
         key "dismiss" action avancar
+    else:
+        $ midia_final = video if renpy.loadable(video) else imagem_final if renpy.loadable(imagem_final) else None
+        $ avancar = md_evento_narrativo_transicao_final_md(npc, nivel, tela="md_evento_coracao_cena_md", pela_galeria=pela_galeria)
+        use md_narrativa_quadro_md(midia_final, emoldurar=True):
+            textbutton reputacao_texto_md("Concluir cena", "Finish scene"):
+                xalign 0.95
+                yalign 0.94
+                text_size 26
+                background Solid("#0E0A10F2")
+                padding (22, 12)
+                action avancar
+            key "dismiss" action avancar
     key "K_ESCAPE" action fechar_cena
     key "game_menu" action fechar_cena
 
@@ -2589,8 +2596,16 @@ init 3 python:
 
     def md_galeria_evento_tem_cena_md(npc, nivel):
         if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
-            return bool(md_eventos_poses_etapas_md(npc, nivel))
+            return bool(md_eventos_poses_etapas_md(npc, nivel, incluir_abertura=False))
         return bool(MD_EVENTOS_CONTINUACOES_MD.get((npc, nivel)))
+
+    def md_galeria_rever_cena_md(npc, nivel):
+        if not md_galeria_evento_liberado_md(npc, nivel):
+            return None
+        if (npc, nivel) in MD_EVENTOS_CORACOES_POSES_MD:
+            return Show("md_evento_coracao_poses_md", md_eventos_fade_poses_md, npc=npc, nivel=nivel, pela_galeria=True)
+        evento = MD_EVENTOS_NARRATIVOS_MD.get((npc, nivel))
+        return md_evento_narrativo_transicao_final_md(npc, nivel, evento, tela="md_evento_narrativo_continuacao_md", pela_galeria=True)
 
     def md_galeria_miniatura_md(npc, nivel):
         roteiro = MD_EVENTOS_CORACOES_POSES_MD.get((npc, nivel))
@@ -2608,12 +2623,13 @@ init 3 python:
         return None
 
     def md_galeria_catalogo_md():
-        quadros = []
+        catalogo = {}
         for npc in MD_EVENTOS_NPCS_MD:
-            for nivel in range(1, md_eventos_limite_coracoes_md(npc) + 1):
-                if md_galeria_evento_tem_cena_md(npc, nivel):
-                    quadros.append((npc, nivel, md_galeria_miniatura_md(npc, nivel)))
-        return tuple(quadros)
+            niveis = range(1, md_eventos_limite_coracoes_md(npc) + 1)
+            cenas = {nivel: md_galeria_miniatura_md(npc, nivel) for nivel in niveis if md_galeria_evento_tem_cena_md(npc, nivel)}
+            if cenas or any((npc, nivel) in MD_EVENTOS_ABERTURAS_MD for nivel in niveis):
+                catalogo[npc] = cenas
+        return catalogo
 
     def md_galeria_evento_liberado_md(npc, nivel):
         return (

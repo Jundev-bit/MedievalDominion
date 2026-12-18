@@ -554,18 +554,11 @@ screen visualizador_cena_quarto_md(categoria, indice=0, dialogo_indice=0,
         etapa_atual == "climax" and desfecho_cena_subsolo_md is None
     ))
 
-    # Imagens continuam centralizadas e com fundo da tela transparente.
     # Se so existir imagem de climax, ela nao aparece antes da escolha.
     if arquivo_atual and not (
         etapa_atual == "climax" and desfecho_cena_subsolo_md is None
     ):
-        add Transform(
-            arquivo_atual,
-            xysize=(1920, 1080),
-            fit="contain",
-            xalign=0.5,
-            yalign=0.5
-        )
+        use md_cena_emoldurada_md(md_narrativa_midia(arquivo_atual))
     elif not arquivo_atual:
         text "Nenhuma imagem cadastrada nesta categoria.":
             xalign 0.5

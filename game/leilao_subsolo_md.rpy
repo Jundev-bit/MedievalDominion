@@ -190,7 +190,10 @@ screen md_leilao_detalhe_md(personagem_id):
     $ retrato = subsolo_imagem_quarto_md(pessoa) if pessoa else None
     $ preco = int(pessoa.get("preco_aquisicao_md", PRECO_NOVO_PERSONAGEM_SUBSOLO_MD)) if pessoa else 0
     $ quantidade_cenas = md_leilao_total_cenas_md(personagem_id) if pessoa else 0 if pessoa else 0
-    $ pode_comprar = bool(ainda_ofertada and subsolo_personagem_comercializavel_md(pessoa) and negocio_ativo_md("escravos") and ouro >= preco)
+    $ ocupados = len(subsolo_personagens_disponiveis_md())
+    $ capacidade = subsolo_capacidade_quartos_md()
+    $ tem_vaga = ocupados < capacidade
+    $ pode_comprar = bool(ainda_ofertada and subsolo_personagem_comercializavel_md(pessoa) and negocio_ativo_md("escravos") and tem_vaga and ouro >= preco)
 
     add Solid("#000000B9")
 
@@ -256,6 +259,11 @@ screen md_leilao_detalhe_md(personagem_id):
                             size 23
                             color "#D6C7BB"
 
+                        if negocio_ativo_md("escravos"):
+                            text reputacao_texto_md("Quartos ocupados: {}/{}", "Occupied rooms: {}/{}").format(ocupados, capacidade):
+                                size 23
+                                color ("#E9C477" if tem_vaga else "#FFAAAA")
+
                         if not negocio_ativo_md("escravos"):
                             text __("Desbloqueie o negocio do Subsolo para comprar."):
                                 size 23
@@ -265,6 +273,12 @@ screen md_leilao_detalhe_md(personagem_id):
                             text "Oferta encerrada.":
                                 size 25
                                 color "#FFAAAA"
+                        elif not tem_vaga:
+                            $ quartos_no_maximo = nivel_atual_reforma("quarto_escravo") >= 3
+                            text (reputacao_texto_md("Os quartos do Subsolo estão lotados.", "The Basement rooms are full.") if quartos_no_maximo else reputacao_texto_md("Amplie os quartos nas Reformas da Mansão.", "Expand the rooms in Manor Renovations.")):
+                                size 23
+                                color "#FFAAAA"
+                                xmaximum 500
                         elif ouro < preco:
                             text __("Ouro insuficiente."):
                                 size 25
