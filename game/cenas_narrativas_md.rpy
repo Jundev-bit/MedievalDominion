@@ -104,8 +104,8 @@ init python:
     MD_NARRATIVA_ARQUIVOS = tuple(renpy.list_files())
     MD_NARRATIVA_FILMES = {
         arquivo: Movie(play=arquivo,
-                       loop=not md_narrativa_video_final_md(arquivo),
-                       keep_last_frame=md_narrativa_video_final_md(arquivo))
+                    loop=not md_narrativa_video_final_md(arquivo),
+                    keep_last_frame=md_narrativa_video_final_md(arquivo))
         for arquivo in MD_NARRATIVA_ARQUIVOS
         if arquivo.lower().startswith(MD_NARRATIVA_PREFIXOS + ("images/eventos_coracao/",))
         and arquivo.lower().endswith(".webm")
@@ -172,7 +172,7 @@ init python:
         nome = nome_personagem or ident.replace("_", " ").title() or reputacao_texto_md("Personagem", "Character")
         return tuple(
             ("Alaric" if quem == "alaric" else nome if quem == "npc" else quem,
-             reputacao_texto_md(pt, en))
+            reputacao_texto_md(pt, en))
             for quem, pt, en in falas
         )
 
@@ -258,32 +258,28 @@ screen md_cena_fundo_local_md():
         add fundo xysize (1920, 1080)
 
 
-screen md_cena_emoldurada_md(midia, tamanho_cena=None):
+screen md_cena_emoldurada_md(midia):
     use md_cena_fundo_local_md
 
-    # Compensa a margem transparente da moldura para as bordas do vídeo
-    # terminarem sob a faixa dourada.
-    $ tamanho_borda = tuple(lado + 2 * round(lado * 0.05) for lado in tamanho_cena) if tamanho_cena else (820, 820)
-    $ tamanho_midia = tamanho_cena or (750, 750)
     fixed:
-        xysize tamanho_borda
+        xysize (820, 820)
         align (0.5, 0.5)
 
         # O fundo e a mídia ficam dentro da borda. As laterais da tela
         # mostram o local atual, inclusive quando há um menu sob a cena.
         add Solid("#160e1300") xysize (700, 700) align (0.5, 0.5)
-        add Transform(midia, xysize=tamanho_midia, fit="contain") align (0.5, 0.5)
-        add "images/ui/hud/frame.png" xysize tamanho_borda align (0.5, 0.5)
+        add Transform(midia, xysize=(750, 750), fit="contain") align (0.5, 0.5)
+        add "images/ui/hud/frame.png" xysize (820, 820) align (0.5, 0.5)
 
 
-screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False, tamanho_cena=None):
+screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False):
     default video_iniciado = None
     default video_concluido = None
 
     if arquivo is not None:
         $ midia = md_narrativa_midia(arquivo)
         if emoldurar:
-            use md_cena_emoldurada_md(midia, tamanho_cena)
+            use md_cena_emoldurada_md(midia)
         else:
             add Transform(midia, xysize=(1920, 1080), fit=ajuste) align (0.5, 0.5)
 
@@ -299,7 +295,7 @@ screen md_narrativa_quadro_md(arquivo, ajuste="contain", emoldurar=False, tamanh
 
 
 screen md_narrativa_continuar_md(avancar):
-    textbutton reputacao_texto_md("Continuar", "Continue"):
+    textbutton reputacao_texto_md("Gozar", "Cum"):
         xcenter 1490
         ycenter 0.5
         xminimum 300
@@ -346,7 +342,7 @@ screen md_cenas_narrativas_visualizador(numero, inicio, final, personagem_id=Non
         $ permitido = False
         $ fechar = Hide("md_evento_silas_continuacao_md")
     elif evento_coracao is not None:
-        $ evento = MD_EVENTOS_NARRATIVOS_MD.get((personagem_id, evento_coracao)) if pela_galeria else md_evento_narrativo_dados_md(personagem_id, evento_coracao)
+        $ evento = md_evento_narrativo_dados_md(personagem_id, evento_coracao)
         $ pares = md_evento_narrativo_continuacoes_md(personagem_id, evento_coracao, evento)
         $ par_valido = 0 <= parte_coracao < len(pares) and pares[parte_coracao] == (numero, inicio, final)
         $ acesso = md_galeria_evento_liberado_md(personagem_id, evento_coracao) if pela_galeria else md_evento_narrativo_pode_abrir_md(personagem_id, evento_coracao)
