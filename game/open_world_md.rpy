@@ -3,7 +3,6 @@
 # MEDIEVAL DOMINION - HIGHBRIDGE / MUNDO ABERTO
 # ==============================================================
 # Integra o mapa e a Taverna ao sandbox existente.
-# O HUD principal permanece em game/hud.rpy, sem modificacoes.
 #
 # Areas clicaveis usam as coordenadas da imagem 1920x1080.
 # Para ajustar um ponto no mapa, edite apenas x, y, largura e altura
@@ -28,6 +27,23 @@ init python:
         ("floresta", "Floresta", 484, 802, 219, 79),
         ("mina", "Mina", 1305, 870, 200, 78),
     )
+
+    # A arte inglesa de entardecer usa outros pontos para os rótulos.
+    MD_MAPA_EVENING_INGLES_MD = "world_map_evening_resultado.webp"
+    MD_MAPA_EVENING_PONTOS_INGLES_MD = {
+        "coliseu": (460, 190, 205, 62),
+        "guilda_aventureiros": (70, 321, 252, 72),
+        "palacio_real": (1275, 198, 242, 56),
+        "quartel_soldados": (1033, 302, 214, 64),
+        "casa_aristocrata": (1447, 304, 232, 61),
+        "mansao_valerius": (842, 397, 217, 71),
+        "taverna": (422, 486, 205, 65),
+        "igreja": (1274, 468, 194, 64),
+        "mercado": (1041, 671, 213, 68),
+        "guilda_assassinos": (1422, 663, 229, 66),
+        "floresta": (489, 801, 203, 66),
+        "mina": (1355, 879, 160, 65),
+    }
 
     # Arquivos EXATOS confirmados em images/backgrounds/exterior/.
     # Cada local recebe a variante correta segundo o relogio do jogo.
@@ -139,6 +155,7 @@ init python:
             ingles = {
                 "manha": "world_map_manha_eng_resultado.webp",
                 "tarde": "world_map_tarde_eng_resultado.webp",
+                "evening": MD_MAPA_EVENING_INGLES_MD,
                 "noite": "world_map_night_eng_resultado.webp",
             }
             arquivo = ingles.get(periodo)
@@ -162,14 +179,11 @@ screen pontos_mapa_highbridge_md():
     zorder 15
 
     if comodo_atual == "mapa_mundo":
-
+        $ mapa_evening_ingles = imagem_open_world_md("mapa_mundo").endswith("/" + MD_MAPA_EVENING_INGLES_MD)
         for local_id, nome, x, y, largura, altura in PONTOS_MAPA_HIGHBRIDGE_MD:
-
+            $ area_padrao = (x, y, largura, altura)
             button:
-                xpos x
-                ypos y
-                xsize largura
-                ysize altura
+                area (MD_MAPA_EVENING_PONTOS_INGLES_MD.get(local_id, area_padrao) if mapa_evening_ingles else area_padrao)
                 padding (0, 0)
                 background Solid("#00000000")
 
